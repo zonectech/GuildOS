@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { ANNOUNCEMENT_REACTIONS, AnnouncementModel, CommunityThreadMessageModel, CommunityThreadModel, InboxStateModel } from '../../models/community-inbox.model';
+import { ANNOUNCEMENT_REACTIONS, AnnouncementModel, CommunityThreadMessageModel, CommunityThreadModel, InboxStateModel, ScheduledAnnouncementModel } from '../../models/community-inbox.model';
 import { CommunityModel } from '../../models/community.model';
 import { ContentReportModel } from '../../models/content-report.model';
 import { EventModel } from '../../models/event.model';
@@ -85,6 +85,29 @@ export async function postInThread(threadId: string, userId: string, input: { co
   if (!isStudent) await requireTeam(String(thread.communityId), userId);
   if (!isStudent && blocked(await state(String(thread.studentId)), String(thread.communityId))) throw new Error('This student has paused messages from your community');
   return addMessage(thread, userId, !isStudent, content);
+}
+
+/** Organizer-initiated event support: opens or reuses the community's one support thread with an attendee. */
+export async function messageAttendee(communityId: string, actorId: string, input: { eventId?: unknown; userId?: unknown; message?: unknown }) {
+  await requireTeam(communityId, actorId);
+  const attendeeId = text(input.userId, 40);
+  const eventId = text(input.eventId, 40);
+  const content = text(input.message, 2000);
+  if (!mongoose.isValidObjectId(attendeeId) || !mongoose.isValidObjectId(eventId)) throw new Error('Choose an attendee and event');
+  if (content.length < 2) throw new Error('Write a message');
+  const registration = await EventRegistrationModel.findOne({
+    eventId, userId: attendeeId, status: { $nin: ['CANCELLED', 'REJECTED'] },
+  }).select('_id').lean();
+  if (!registration) throw new Error('This person is not registered for the event');
+  const event = await EventModel.findOne({ _id: eventId, communityId, deletedAt: null }).select('_id').lean();
+  if (!event) throw new Error('Event not found');
+  const thread = await CommunityThreadModel.findOneAndUpdate(
+    { communityId, studentId: attendeeId },
+    { $setOnInsert: { communityId, studentId: attendeeId, eventId }, $set: { status: 'OPEN' } },
+    { upsert: true, new: true },
+  );
+  await addMessage(thread, actorId, true, content);
+  return thread;
 }
 
 async function addMessage(thread: any, senderId: string, fromTeam: boolean, content: string) {
@@ -212,17 +235,19 @@ export async function audienceOf(communityId: string, audience: { kind?: unknown
   return { kind, eventId, ids: [...new Set(ids)].filter((id) => !blockers.has(id)) };
 }
 
-export async function postAnnouncement(communityId: string, authorId: string, input: { text?: unknown; image?: unknown; eventId?: unknown; audience?: { kind?: unknown; eventId?: unknown } }) {
+export async function postAnnouncement(communityId: string, authorId: string, input: { text?: unknown; image?: unknown; eventId?: unknown; audience?: { kind?: unknown; eventId?: unknown }; skipRateLimit?: boolean }) {
   await requireTeam(communityId, authorId);
   const body = text(input.text, 2000);
   if (body.length < 3) throw new Error('Write your announcement');
   const image = text(input.image, 300);
   if (image && !/^(\/uploads\/|https:\/\/)/.test(image)) throw new Error('Upload the image first');
   const attach = mongoose.isValidObjectId(input.eventId) ? await EventModel.findOne({ _id: input.eventId, communityId, deletedAt: null }).select('_id').lean() : null;
-  const last = (await AnnouncementModel.findOne({ communityId }).sort({ createdAt: -1 }).select('createdAt').lean()) as { createdAt: Date } | null;
-  if (last && Date.now() - new Date(last.createdAt).getTime() < LIMITS.announceGapMs) throw new Error('One announcement every 10 minutes. Try again shortly');
-  const today = await AnnouncementModel.countDocuments({ communityId, createdAt: { $gte: new Date(Date.now() - 86400_000) } });
-  if (today >= LIMITS.announcePerDay) throw new Error('That’s 10 announcements today. Try again tomorrow');
+  if (!input.skipRateLimit) {
+    const last = (await AnnouncementModel.findOne({ communityId }).sort({ createdAt: -1 }).select('createdAt').lean()) as { createdAt: Date } | null;
+    if (last && Date.now() - new Date(last.createdAt).getTime() < LIMITS.announceGapMs) throw new Error('One announcement every 10 minutes. Try again shortly');
+    const today = await AnnouncementModel.countDocuments({ communityId, createdAt: { $gte: new Date(Date.now() - 86400_000) } });
+    if (today >= LIMITS.announcePerDay) throw new Error('That’s 10 announcements today. Try again tomorrow');
+  }
 
   const aud = await audienceOf(communityId, input.audience ?? {});
   const who = await teamIdentity(communityId, authorId);
@@ -234,11 +259,70 @@ export async function postAnnouncement(communityId: string, authorId: string, in
   return a;
 }
 
+export async function scheduleAnnouncement(communityId: string, authorId: string, input: { text?: unknown; image?: unknown; eventId?: unknown; audience?: { kind?: unknown; eventId?: unknown }; scheduledAt?: unknown }) {
+  await requireTeam(communityId, authorId);
+  const body = text(input.text, 2000);
+  if (body.length < 3) throw new Error('Write your announcement');
+  const at = new Date(String(input.scheduledAt ?? ''));
+  if (Number.isNaN(at.getTime()) || at.getTime() < Date.now() + 60_000) throw new Error('Choose a time at least one minute from now');
+  if (at.getTime() > Date.now() + 366 * 86400_000) throw new Error('Schedule announcements up to one year ahead');
+  const aud = await audienceOf(communityId, input.audience ?? {});
+  return ScheduledAnnouncementModel.create({
+    communityId, authorId, scheduledAt: at,
+    payload: { text: body, image: text(input.image, 300), eventId: text(input.eventId, 40), audience: { kind: aud.kind, eventId: aud.eventId ?? '' } },
+  });
+}
+
+export async function listScheduledAnnouncements(communityId: string, actorId: string) {
+  await requireTeam(communityId, actorId);
+  return ScheduledAnnouncementModel.find({ communityId, status: { $in: ['SCHEDULED', 'SENDING', 'FAILED'] } }).sort({ scheduledAt: 1 }).limit(100).lean();
+}
+
+export async function cancelScheduledAnnouncement(communityId: string, actorId: string, id: string) {
+  await requireTeam(communityId, actorId);
+  const result = await ScheduledAnnouncementModel.findOneAndUpdate(
+    { _id: id, communityId, status: { $in: ['SCHEDULED', 'FAILED'] } },
+    { $set: { status: 'CANCELLED' } },
+    { new: true },
+  );
+  if (!result) throw new Error('Scheduled announcement is already sending or no longer exists');
+  return { cancelled: true };
+}
+
+export async function processScheduledAnnouncements(now = new Date()) {
+  const jobs = await ScheduledAnnouncementModel.find({ status: 'SCHEDULED', scheduledAt: { $lte: now } }).sort({ scheduledAt: 1 }).limit(20);
+  let sent = 0;
+  for (const job of jobs) {
+    const claimed = await ScheduledAnnouncementModel.findOneAndUpdate(
+      { _id: job._id, status: 'SCHEDULED' },
+      { $set: { status: 'SENDING' }, $inc: { attempts: 1 } },
+      { new: true },
+    );
+    if (!claimed) continue;
+    try {
+      const a = await postAnnouncement(String(job.communityId), String(job.authorId), {
+        ...job.payload.toObject(),
+        audience: job.payload.audience?.toObject?.() ?? job.payload.audience,
+        skipRateLimit: true,
+      });
+      claimed.status = 'SENT'; claimed.sentAt = new Date(); claimed.announcementId = a._id; claimed.lastError = '';
+      await claimed.save(); sent += 1;
+    } catch (error) {
+      claimed.status = claimed.attempts >= 3 ? 'FAILED' : 'SCHEDULED';
+      claimed.scheduledAt = new Date(Date.now() + 5 * 60_000);
+      claimed.lastError = error instanceof Error ? error.message.slice(0, 300) : 'Delivery failed';
+      await claimed.save();
+    }
+  }
+  return sent;
+}
+
 const shapeAnnouncement = (a: any, userId: string | null, community?: any, event?: any, author?: { name: string; pronouns: string; avatar: string; former: boolean; hideName: boolean }) => {
   const counts: Record<string, number> = {};
   for (const r of a.reactions ?? []) counts[r.emoji] = (counts[r.emoji] ?? 0) + 1;
   return {
     id: String(a._id), communityId: String(a.communityId), text: a.text, image: a.image, createdAt: a.createdAt, audience: a.audience, deliveredCount: a.deliveredCount,
+    emailSent: a.emailSent ?? 0, emailFailed: a.emailFailed ?? 0,
     reactions: ANNOUNCEMENT_REACTIONS.map((emoji) => ({ emoji, count: counts[emoji] ?? 0, mine: Boolean(userId && (a.reactions ?? []).some((r: any) => String(r.userId) === userId && r.emoji === emoji)) })),
     community: community ? { id: String(community._id), name: community.name, slug: community.slug, logo: community.logo, verified: community.verificationStatus === 'VERIFIED' } : null,
     event: event ? { id: String(event._id), title: event.title, slug: event.slug, startDate: event.startDate, venue: event.venue, bannerImage: event.bannerImage, type: event.type } : null,

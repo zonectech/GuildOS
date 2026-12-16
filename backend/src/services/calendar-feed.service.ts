@@ -4,6 +4,7 @@ import { siteLink } from '../utils/site-link';
 import { UserModel } from '../models/user.model';
 import { EventModel } from '../models/event.model';
 import { EventRegistrationModel } from '../models/event-registration.model';
+import { CommunityModel } from '../models/community.model';
 
 /**
  * Personal iCal subscription feed ("subscribe once, every event you register for
@@ -135,4 +136,55 @@ export async function buildUserCalendar(calendarToken: string): Promise<string> 
 
   lines.push('END:VCALENDAR');
   return lines.join('\r\n');
+}
+
+/** Public calendar for a community's listed events; no attendee or private event data. */
+export async function buildCommunityCalendar(slug: string): Promise<{ name: string; ics: string }> {
+  const community = await CommunityModel.findOne({ slug: slug.toLowerCase(), archivedAt: null }).select('_id name visibility verificationStatus').lean();
+  if (!community || community.visibility === 'PRIVATE') throw new Error('Community calendar not found');
+  const cutoff = new Date(Date.now() - 30 * 86400_000);
+  const events = await EventModel.find({
+    communityId: community._id,
+    deletedAt: null,
+    visibility: 'PUBLIC',
+    status: { $in: ['PUBLISHED', 'ANNOUNCED', 'CHECK_IN', 'CHECK_OUT', 'COMPLETED'] },
+    endDate: { $gte: cutoff },
+  }).select('title slug shortDescription venue startDate endDate days status').sort({ startDate: 1 }).lean();
+  const stamp = icsStamp(new Date());
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    `PRODID:-//${config.brandName}//Community Events//EN`,
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${icsEscape(community.name)} events`,
+    'X-PUBLISHED-TTL:PT1H',
+  ];
+  for (const event of events) {
+    const url = siteLink(`/events/${event.slug}`);
+    const days = (event.days ?? []).filter((d) => d.date && !d.cancelled);
+    if (days.length > 1) {
+      days.forEach((day) => {
+        const dayNo = (event.days ?? []).indexOf(day) + 1;
+        const start = dayInstant(day.date as Date, day.startTime || '09:00');
+        const end = day.endTime ? dayInstant(day.date as Date, day.endTime) : new Date(start.getTime() + 4 * 3600_000);
+        lines.push(
+          'BEGIN:VEVENT', `UID:${event._id}-day${dayNo}@guildos`, `DTSTAMP:${stamp}`, `DTSTART:${icsStamp(start)}`, `DTEND:${icsStamp(end)}`,
+          ...foldLine(`SUMMARY:${icsEscape(`${event.title}, Day ${dayNo}${day.theme ? `: ${day.theme}` : ''}`)}`),
+          ...foldLine(`DESCRIPTION:${icsEscape([event.shortDescription, url].filter(Boolean).join('\n'))}`),
+          ...foldLine(`LOCATION:${icsEscape(day.venue || event.venue || '')}`), ...foldLine(`URL:${url}`), 'END:VEVENT',
+        );
+      });
+    } else if (event.startDate) {
+      const end = event.endDate ? new Date(event.endDate) : new Date(new Date(event.startDate).getTime() + 3600_000);
+      lines.push(
+        'BEGIN:VEVENT', `UID:${event._id}@guildos`, `DTSTAMP:${stamp}`, `DTSTART:${icsStamp(new Date(event.startDate))}`, `DTEND:${icsStamp(end)}`,
+        ...foldLine(`SUMMARY:${icsEscape(event.title)}`),
+        ...foldLine(`DESCRIPTION:${icsEscape([event.shortDescription, url].filter(Boolean).join('\n'))}`),
+        ...foldLine(`LOCATION:${icsEscape(event.venue || '')}`), ...foldLine(`URL:${url}`), 'END:VEVENT',
+      );
+    }
+  }
+  lines.push('END:VCALENDAR');
+  return { name: community.name, ics: lines.join('\r\n') };
 }

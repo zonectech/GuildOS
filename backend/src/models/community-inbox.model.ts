@@ -60,12 +60,38 @@ const announcementSchema = new Schema(
     /** For REGISTERED / ATTENDED audiences: exactly who it went to. ALL = current members (worked out on read). */
     recipientIds: { type: [Schema.Types.ObjectId], default: [], index: true },
     deliveredCount: { type: Number, default: 0 },
+    emailSent: { type: Number, default: 0 },
+    emailFailed: { type: Number, default: 0 },
     reactions: { type: [{ _id: false, userId: Schema.Types.ObjectId, emoji: String }], default: [] },
     hiddenAt: { type: Date, default: null },
     createdAt: { type: Date, default: () => new Date(), index: true },
   },
   { versionKey: false },
 );
+
+const scheduledAnnouncementSchema = new Schema(
+  {
+    communityId: { type: Schema.Types.ObjectId, ref: 'Community', required: true, index: true },
+    authorId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    payload: {
+      text: { type: String, required: true, maxlength: 2000 },
+      image: { type: String, default: '' },
+      eventId: { type: String, default: '' },
+      audience: {
+        kind: { type: String, enum: ['ALL', 'REGISTERED', 'ATTENDED'], default: 'ALL' },
+        eventId: { type: String, default: '' },
+      },
+    },
+    scheduledAt: { type: Date, required: true, index: true },
+    status: { type: String, enum: ['SCHEDULED', 'SENDING', 'SENT', 'FAILED', 'CANCELLED'], default: 'SCHEDULED', index: true },
+    attempts: { type: Number, default: 0 },
+    lastError: { type: String, default: '' },
+    announcementId: { type: Schema.Types.ObjectId, ref: 'Announcement', default: null },
+    sentAt: { type: Date, default: null },
+  },
+  { timestamps: true, versionKey: false },
+);
+scheduledAnnouncementSchema.index({ communityId: 1, scheduledAt: 1 });
 
 const inboxStateSchema = new Schema(
   {
@@ -79,4 +105,5 @@ const inboxStateSchema = new Schema(
 export const CommunityThreadModel: mongoose.Model<any> = mongoose.models.CommunityThread || model('CommunityThread', threadSchema);
 export const CommunityThreadMessageModel: mongoose.Model<any> = mongoose.models.CommunityThreadMessage || model('CommunityThreadMessage', threadMessageSchema);
 export const AnnouncementModel: mongoose.Model<any> = mongoose.models.Announcement || model('Announcement', announcementSchema);
+export const ScheduledAnnouncementModel: mongoose.Model<any> = mongoose.models.ScheduledAnnouncement || model('ScheduledAnnouncement', scheduledAnnouncementSchema);
 export const InboxStateModel: mongoose.Model<any> = mongoose.models.InboxState || model('InboxState', inboxStateSchema);

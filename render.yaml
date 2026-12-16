@@ -1,0 +1,34 @@
+# Initial isolated staging deployment; see backend/RENDER-DEPLOYMENT.md before use.
+services:
+  - type: web
+    name: kintriva-api-staging
+    runtime: node
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --include=dev --workspace backend && npm run build --workspace backend
+    startCommand: npm run start --workspace backend
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: DISABLE_BACKGROUND_JOBS
+        value: 'true'
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PUBLIC_API_URL
+        fromService:
+          type: web
+          name: kintriva-api-staging
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: FRONTEND_URL
+        value: https://ontheroll-web2.vercel.app
+      - key: CORS_ORIGIN
+        value: https://ontheroll-web2.vercel.app
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: BRAND_NAME
+        value: Kintriva

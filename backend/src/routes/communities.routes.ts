@@ -60,6 +60,7 @@ import { CommunityCreationLimitError } from '../services/community-creation-poli
 import { bulkInviteLimiter } from '../middleware/rate-limit';
 import { recordAdminAction } from '../services/admin-audit.service';
 import type { CertificateNamePlacement } from '../models/event.model';
+import { buildCommunityCalendar } from '../services/calendar-feed.service';
 
 import { stripPrivateCommunityFields, toPersonCard } from '../utils/public-shapes';
 
@@ -71,6 +72,18 @@ communitiesRouter.get('/', async (_req, res) => {
     return res.json({ communities });
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to fetch communities' });
+  }
+});
+
+communitiesRouter.get('/calendar/:slug/events.ics', async (req, res) => {
+  try {
+    const calendar = await buildCommunityCalendar(req.params.slug);
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', `inline; filename="${calendar.name.replace(/[^a-z0-9_-]+/gi, '-')}-events.ics"`);
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.send(calendar.ics);
+  } catch {
+    return res.status(404).json({ error: 'Community calendar not found' });
   }
 });
 

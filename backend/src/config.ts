@@ -63,6 +63,7 @@ export const config = {
     .split(',')
     .map((u) => u.trim())
     .filter(Boolean),
+  backgroundJobsEnabled: process.env.DISABLE_BACKGROUND_JOBS !== 'true',
   isProduction: process.env.NODE_ENV === 'production',
   rateLimitWindowMs: 1000 * 60,
   // Per address + path, per minute. A campus or hostel network shares one address, so this is a flood

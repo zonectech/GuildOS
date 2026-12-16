@@ -23,6 +23,7 @@
  * Email is switched off while this runs, so nothing is sent.
  */
 process.env.SMTP_HOST = '';
+import { TEST_DATA_DIR } from './test-env';
 import { createDemoCommunityLogo } from './demo-community-logo';
 
 /**
@@ -33,7 +34,7 @@ function demoPassword() {
   if (process.env.DEMO_PASSWORD) return process.env.DEMO_PASSWORD;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const fs = require('node:fs') as typeof import('node:fs'); const path = require('node:path') as typeof import('node:path'); const crypto = require('node:crypto') as typeof import('node:crypto');
-  const file = path.resolve(process.cwd(), '.testdb', 'demo-password.txt');
+  const file = path.join(TEST_DATA_DIR, 'demo-password.txt');
   if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8').trim();
   const made = `Demo-${crypto.randomBytes(9).toString('base64url')}7a`;
   fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, made);
@@ -58,9 +59,13 @@ async function main() {
   // Demo data lives only in the local test database. Removing it works anywhere (that is how it left the live one).
   const removing = process.argv.includes('remove');
   if (!removing && !/^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(config.mongoUri)) {
-    throw new Error('Demo data only goes into the local test database. Start it with "npm run dev:test", then run "npm run demo:test".');
+    throw new Error('Demo data only goes into the local test database. Start it with "npm run dev:test", then run "npm run demo".');
   }
-  await mongoose.connect(config.mongoUri);
+  try {
+    await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
+  } catch {
+    throw new Error('The local test database isn\'t running. Start it in another terminal with "npm run dev:test", then run "npm run demo" again.');
+  }
   const db = mongoose.connection.db!;
 
   await remove(db);
@@ -231,6 +236,26 @@ async function main() {
   }
   await recalcCommunityEventCount(community._id);
 
+  // The test database is git-ignored. Keep the two everyday demo logins together with the generated
+  // password so the local design team can reopen the site without searching terminal history.
+  const fs = await import('node:fs/promises');
+  const path = await import('node:path');
+  await fs.mkdir(TEST_DATA_DIR, { recursive: true });
+  await fs.writeFile(path.join(TEST_DATA_DIR, 'demo-credentials.txt'), [
+    'Kintriva local demo logins',
+    'Website: http://localhost:3005',
+    '',
+    `Student email: ${STUDENT}`,
+    `Organizer email: ${ORGANIZER}`,
+    `Password: ${PASSWORD}`,
+    '',
+    'Student profile: Ada Demo (registrations, live check-in, attendance history, certificate)',
+    'Organizer profile: Tobi Demo (AI Builders Club owner with 12 demo events)',
+    '',
+    'Local-only. Never use these accounts or this password outside the isolated test stack.',
+    '',
+  ].join('\n'), { encoding: 'utf8', mode: 0o600 });
+
   console.log(`
 Demo data ready. Password for the demo accounts: ${PASSWORD}
   Student    ${STUDENT}
@@ -241,6 +266,7 @@ Demo data ready. Password for the demo accounts: ${PASSWORD}
   Admin      ${ADMIN}   (Vice President of the club, not its Owner)
   Unverified ${UNVERIFIED}   (email not verified: attended Python for Beginners, certificate held)
 Community: AI Builders Club (/communities/${SLUG}), 12 events.
+Saved login details: backend/.testdb/demo-credentials.txt
 Remove it with: npm run demo -- remove`);
   await mongoose.disconnect();
 }

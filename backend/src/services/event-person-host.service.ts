@@ -11,7 +11,7 @@ export function publicHostPerson(user: any) {
   return { id: String(user._id), name: user.fullName, username: user.profile.username, avatar: user.profile.avatar || '' };
 }
 
-/** Person credits never grant event-management or community access. */
+/** Personal host credits never grant event-management or community access. */
 export async function invitePersonHost(eventId: string, actorId: string, username: string) {
   const event = await requireEventManager(eventId, actorId);
   const normalized = String(username || '').trim().toLowerCase().replace(/^@/, '');
@@ -29,7 +29,7 @@ export async function invitePersonHost(eventId: string, actorId: string, usernam
     try { invite = await EventPersonHostModel.create({ eventId, userId: user._id, invitedBy: actorId }); }
     catch (error: any) { if (error?.code === 11000) throw new Error('That person already has a co-host invitation'); throw error; }
   }
-  await createNotification({ userId: String(user._id), actorId, type: 'SYSTEM', title: 'Co-host invitation', body: 'You have been invited to co-host an event. Open it to accept or decline.', link: '/events/' + encodeURIComponent(event.slug) });
+  await createNotification({ userId: String(user._id), actorId, type: 'SYSTEM', title: 'Event host invitation', body: 'You have been invited to appear as a host on an event. Open it to accept or decline. This invitation does not grant management access.', link: '/events/' + encodeURIComponent(event.slug) });
   return { id: String(invite._id), status: invite.status };
 }
 

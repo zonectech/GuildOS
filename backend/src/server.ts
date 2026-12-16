@@ -52,6 +52,8 @@ import { seedAdminIfConfigured } from './services/admin-seed.service';
 import { startOpportunitySyncScheduler } from './services/opportunity-ingest.service';
 import { startEventReminderScheduler, remindAnticipators } from './services/event-notification.service';
 import { startEventFinalizeScheduler } from './services/event-scheduler';
+import { processScheduledAnnouncements } from './services/community/community-inbox.service';
+import { groupChatRouter } from './routes/group-chat.routes';
 import { verifyPremiumPayment, expireLapsedPremium, reconcilePendingPayments } from './services/premium.service';
 import { sendWeeklyDigests, remindFinishedLeaderSessions } from './services/weekly-digest.service';
 import { sweepDisappearingMessages } from './services/messaging.service';
@@ -258,6 +260,7 @@ async function startServer() {
   app.use('/api/admin/community-access', adminCommunityAccessRouter);
   app.use('/api/messages', messageRouter);
   app.use('/api/inbox', inboxRouter);
+  app.use('/api/group-chat', groupChatRouter);
   app.use('/api/assistant', assistantRouter);
   app.use('/api/admin/communities', adminCommunitiesRouter);
   app.use('/api/admin/recruiters', adminRecruitersRouter);
@@ -303,8 +306,14 @@ async function startServer() {
   server.listen(config.port, () => {
     console.log(`Backend running on http://localhost:${config.port}`);
     console.log('[GuildOS] Database is connected and server is ready');
+    if (!config.backgroundJobsEnabled) {
+      console.log('[GuildOS] Background jobs and startup maintenance are disabled');
+      return;
+    }
     startEventReminderScheduler();
     startEventFinalizeScheduler();
+    setTimeout(() => { void processScheduledAnnouncements().catch(() => undefined); }, 45_000);
+    setInterval(() => { void processScheduledAnnouncements().catch(() => undefined); }, 60_000);
     setTimeout(() => { void processCommunityEventAlerts().catch(() => undefined); }, 30_000);
     setInterval(() => { void processCommunityEventAlerts().catch(() => undefined); }, 60_000);
     void seedAdminIfConfigured();

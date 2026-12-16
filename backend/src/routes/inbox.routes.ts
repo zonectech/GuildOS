@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { broadcastLimiter, messageSendLimiter, reportLimiter } from '../middleware/rate-limit';
 import {
-  audienceOf, blockedCommunities, communityAnnouncements, markAnnouncementsSeen, messageCommunity, myAnnouncements, openThread, postAnnouncement,
+  audienceOf, blockedCommunities, cancelScheduledAnnouncement, communityAnnouncements, listScheduledAnnouncements, markAnnouncementsSeen, messageAttendee, messageCommunity, myAnnouncements, openThread, postAnnouncement, scheduleAnnouncement,
   postInThread, react, reportContent, requireTeam, setBlocked, setThreadStatus, studentThreads, teamThreads, unreadCounts, viewingThread,
 } from '../services/community/community-inbox.service';
 
@@ -29,6 +29,9 @@ inboxRouter.get('/chats', requireAuth, async (req: AuthenticatedRequest, res) =>
 });
 inboxRouter.post('/chats', requireAuth, messageSendLimiter, async (req: AuthenticatedRequest, res) => {
   try { return res.status(201).json({ chat: await messageCommunity(uid(req), req.body ?? {}) }); } catch (e) { return fail(res, e, 'Unable to send'); }
+});
+inboxRouter.post('/community/:communityId/attendees/message', requireAuth, messageSendLimiter, async (req: AuthenticatedRequest, res) => {
+  try { return res.status(201).json({ chat: await messageAttendee(req.params.communityId, uid(req), req.body ?? {}) }); } catch (e) { return fail(res, e, 'Unable to message attendee'); }
 });
 inboxRouter.get('/chats/:id', requireAuth, async (req: AuthenticatedRequest, res) => {
   try { return res.json(await openThread(req.params.id, uid(req))); } catch (e) { return fail(res, e, 'Unable to open'); }
@@ -83,4 +86,13 @@ inboxRouter.post('/community/:communityId/audience', requireAuth, async (req: Au
 });
 inboxRouter.post('/community/:communityId/announcements', requireAuth, broadcastLimiter, async (req: AuthenticatedRequest, res) => {
   try { const a = await postAnnouncement(req.params.communityId, uid(req), req.body ?? {}); return res.status(201).json({ announcement: { id: String(a._id), deliveredCount: a.deliveredCount } }); } catch (e) { return fail(res, e, 'Unable to send'); }
+});
+inboxRouter.post('/community/:communityId/announcements/schedule', requireAuth, broadcastLimiter, async (req: AuthenticatedRequest, res) => {
+  try { const job = await scheduleAnnouncement(req.params.communityId, uid(req), req.body ?? {}); return res.status(201).json({ scheduled: job }); } catch (e) { return fail(res, e, 'Unable to schedule'); }
+});
+inboxRouter.get('/community/:communityId/announcements/scheduled', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json({ scheduled: await listScheduledAnnouncements(req.params.communityId, uid(req)) }); } catch (e) { return fail(res, e, 'Unable to load'); }
+});
+inboxRouter.delete('/community/:communityId/announcements/scheduled/:id', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json(await cancelScheduledAnnouncement(req.params.communityId, uid(req), req.params.id)); } catch (e) { return fail(res, e, 'Unable to cancel'); }
 });

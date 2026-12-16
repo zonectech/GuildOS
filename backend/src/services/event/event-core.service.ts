@@ -354,7 +354,12 @@ export async function getEventBySlug(slug: string, viewerId?: string) {
     speakers,
     sponsors,
     community: community
-      ? { id: community._id.toString(), name: community.name, slug: community.slug, logo: community.logo, verificationStatus: community.verificationStatus }
+      ? {
+          id: community._id.toString(), name: community.name, slug: community.slug, logo: community.logo,
+          verificationStatus: community.verificationStatus, shortDescription: community.shortDescription ?? '',
+          category: community.category ?? '', university: community.university ?? '',
+          memberCount: community.memberCount ?? 0, eventCount: community.eventCount ?? 0,
+        }
       : null,
     coHosts,
     viewerPartnershipInvite,
