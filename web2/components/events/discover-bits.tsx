@@ -28,8 +28,8 @@ export function Ticker({ events }: { events: Event[] }) {
   if (!items.length) return null;
   const row = [...items, ...items, ...items];
   return (
-    <div className="ticker relative flex items-center overflow-hidden border-b-2 border-[#2E4742] bg-night text-cream" aria-label="What's happening">
-      <span className="relative z-[2] flex shrink-0 items-center gap-3 self-stretch border-r-2 border-[#2E4742] bg-night px-4 font-mono text-[11px] font-bold tracking-[.04em] whitespace-nowrap"><span className="size-2.5 animate-[ring_2.4s_ease-in-out_infinite] rounded-full bg-red shadow-[0_0_0_4px_rgb(229_57_39/.3)]" />On now</span>
+    <div className="ticker relative flex items-center overflow-hidden border-b-2 border-[#2D1566] bg-night text-cream" aria-label="What's happening">
+      <span className="relative z-[2] flex shrink-0 items-center gap-3 self-stretch border-r-2 border-[#2D1566] bg-night px-4 font-mono text-[11px] font-bold tracking-[.04em] whitespace-nowrap"><span className="size-2.5 animate-[ring_2.4s_ease-in-out_infinite] rounded-full bg-red shadow-[0_0_0_4px_rgb(229_57_39/.3)]" />On now</span>
       <div className="ticker-track flex w-max gap-10 py-3 pl-8 text-[14px] motion-reduce:animate-none">
         {[...row, ...row].map((it, i) => (
           <span key={i} aria-hidden={i >= items.length ? true : undefined} className="flex shrink-0 items-center gap-2 whitespace-nowrap">
@@ -103,8 +103,8 @@ export function HappeningNow({ events, attended, live = true }: { events: Event[
         </div>
         {can.prev || can.next ? (
           <div className="hidden gap-1.5 sm:flex">
-            <button type="button" aria-label="Previous" disabled={!can.prev} onClick={() => nudge(-1)} className="press grid size-11 place-items-center border-2 border-night bg-surface shadow-[4px_4px_0_#10201D] hover:shadow-[2px_2px_0_#10201D] disabled:pointer-events-none disabled:opacity-35"><ChevronLeft size={18} /></button>
-            <button type="button" aria-label="Next" disabled={!can.next} onClick={() => nudge(1)} className="press grid size-11 place-items-center border-2 border-night bg-surface shadow-[4px_4px_0_#10201D] hover:shadow-[2px_2px_0_#10201D] disabled:pointer-events-none disabled:opacity-35"><ChevronRight size={18} /></button>
+            <button type="button" aria-label="Previous" disabled={!can.prev} onClick={() => nudge(-1)} className="press grid size-11 place-items-center border-2 border-night bg-surface shadow-[4px_4px_0_#190A38] hover:shadow-[2px_2px_0_#190A38] disabled:pointer-events-none disabled:opacity-35"><ChevronLeft size={18} /></button>
+            <button type="button" aria-label="Next" disabled={!can.next} onClick={() => nudge(1)} className="press grid size-11 place-items-center border-2 border-night bg-surface shadow-[4px_4px_0_#190A38] hover:shadow-[2px_2px_0_#190A38] disabled:pointer-events-none disabled:opacity-35"><ChevronRight size={18} /></button>
           </div>
         ) : null}
       </div>

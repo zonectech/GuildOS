@@ -32,9 +32,9 @@ export function PageHero({ eyebrow, title, lead, actions, aside, children, cente
       <div className={`${WIDTH[width]} ${pad} ${center ? 'flex flex-col items-center text-center' : ''}`}>
         <div className={aside ? 'grid items-end gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1fr)_auto]' : ''}>
           <div className={center ? 'flex flex-col items-center' : ''}>
-            {eyebrow ? <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#CFE0DB] uppercase md:text-[.78rem]">{eyebrow}</p> : null}
-            <h1 id={id ?? 'page-h'} className={`${eyebrow ? 'mt-3.5' : ''} ${compact ? 'text-[clamp(2.2rem,4.4vw,3.5rem)]' : 'text-[clamp(2.6rem,5.6vw,4.5rem)]'} leading-[.94] font-extrabold tracking-[-.04em] break-words [&_em]:text-coral [&_em]:not-italic`}>{title}</h1>
-            {lead ? <div className={`mt-4 max-w-[60ch] text-[1.05rem] leading-[1.55] text-[#CFE0DB] ${center ? 'mx-auto' : ''}`}>{lead}</div> : null}
+            {eyebrow ? <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{eyebrow}</p> : null}
+            <h1 id={id ?? 'page-h'} className={`${eyebrow ? 'mt-3.5' : ''} ${compact ? 'text-[clamp(2.2rem,4.4vw,3.5rem)]' : 'text-[clamp(2.6rem,5.6vw,4.5rem)]'} leading-[.94] font-extrabold tracking-[-.04em] break-words [&_em]:not-italic`}>{title}</h1>
+            {lead ? <div className={`mt-4 max-w-[60ch] text-[1.05rem] leading-[1.55] text-[#D9CFF2] ${center ? 'mx-auto' : ''}`}>{lead}</div> : null}
             {actions ? <div className={`mt-7 flex flex-wrap gap-3.5 pr-1.5 pb-1.5 ${center ? 'justify-center' : ''}`}>{actions}</div> : null}
           </div>
           {aside ? <div className="min-w-0">{aside}</div> : null}
@@ -52,7 +52,7 @@ export function HeroStats({ items }: { items: { value: React.ReactNode; label: s
       {items.map((s, i) => (
         <li key={s.label}>
           <span className={`block font-display leading-[.9] font-extrabold tracking-[-.03em] ${i === 0 ? 'text-[3rem] text-gold' : 'text-[2.4rem]'}`}>{s.value}</span>
-          <span className="mt-2 block font-mono text-[.68rem] tracking-[.08em] text-[#CFE0DB] uppercase">{s.label}</span>
+          <span className="mt-2 block font-mono text-[.68rem] tracking-[.08em] text-[#D9CFF2] uppercase">{s.label}</span>
         </li>
       ))}
     </ul>
@@ -133,7 +133,7 @@ export function Rail({ group, aside, active, width = 'wide' }: { group: Group; a
         <nav aria-label={{ explore: 'Explore', you: 'You', organize: 'Organize', inbox: 'Inbox' }[group]} className="no-bar -mb-0.5 flex min-w-0 gap-6 overflow-x-auto">
           {tabs.map((t) => (
             <Link key={t.href} href={t.href} aria-current={on === t.href ? 'page' : undefined}
-              className={`relative shrink-0 py-4 font-mono text-[12.5px] whitespace-nowrap transition-colors ${on === t.href ? 'font-bold text-night' : 'text-[#52635F] hover:text-night hover:underline hover:underline-offset-[6px]'}`}>
+              className={`relative shrink-0 py-4 font-mono text-[12.5px] whitespace-nowrap transition-colors ${on === t.href ? 'font-bold text-night' : 'text-[#5B4F78] hover:text-night hover:underline hover:underline-offset-[6px]'}`}>
               {t.label}
               {on === t.href ? <m.span layoutId={`rail-${group}`} className="absolute inset-x-0 bottom-0 h-[4px] bg-red" transition={spring.snap} /> : null}
             </Link>

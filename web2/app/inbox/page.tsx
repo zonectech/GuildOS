@@ -70,7 +70,7 @@ function Inbox() {
   const go = (t: Tab) => { setTab(t); router.replace(`/inbox?tab=${t}`, { scroll: false }); };
   const openChat = (id: string) => { setChatId(id); router.replace(`/inbox?chat=${id}`, { scroll: false }); };
   if (!user) return gate;
-  const badge = (n?: number) => (n ? <m.span key={n} initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={spring.bouncy} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-none bg-coral px-1.5 text-[11.5px] font-bold text-[#10201D] tabular-nums">{n > 99 ? '99+' : n}</m.span> : null);
+  const badge = (n?: number) => (n ? <m.span key={n} initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={spring.bouncy} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-none bg-coral px-1.5 text-[11.5px] font-bold text-[#190A38] tabular-nums">{n > 99 ? '99+' : n}</m.span> : null);
   const tabs: [Tab, string, number | undefined][] = [['chats', 'Chats', live.chats], ['groups', 'Group chats', undefined], ['announcements', 'Announcements', live.announcements], ['updates', 'Event updates', undefined]];
 
   return (

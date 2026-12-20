@@ -256,7 +256,7 @@ function StampsRow({ stamps, name }: { stamps: StampT[]; name: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <b className="text-[16px]">You have {n} stamp{n === 1 ? '' : 's'} from {name}</b>
         {regular ? (
-          <m.span initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-gold px-3 py-1 text-[13px] font-extrabold text-[#10201D]">★ Regular</m.span>
+          <m.span initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-gold px-3 py-1 text-[13px] font-extrabold text-[#190A38]">★ Regular</m.span>
         ) : <span className="text-[13px] text-muted">{5 - n} more to become a Regular</span>}
       </div>
       {!regular ? <div className="h-2 overflow-hidden rounded-full bg-mist"><m.div className="h-full origin-left rounded-full bg-gold" initial={{ scaleX: 0 }} animate={{ scaleX: n / 5 }} transition={spring.soft} /></div> : null}

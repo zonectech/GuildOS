@@ -158,7 +158,7 @@ export function Scanner({ eventId, mode, onScanned }: { eventId: string; mode: '
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId, mode]);
 
-  const tone = !shown ? '' : shown.kind === 'ok' ? 'bg-green text-white' : shown.kind === 'already' || shown.kind === 'unverified' ? 'bg-gold text-[#10201D]' : 'bg-coral text-[#10201D]';
+  const tone = !shown ? '' : shown.kind === 'ok' ? 'bg-green text-white' : shown.kind === 'already' || shown.kind === 'unverified' ? 'bg-gold text-[#190A38]' : 'bg-coral text-[#190A38]';
   const verb = mode === 'in' ? 'checked in' : 'checked out';
   return (
     <div className="flex flex-col gap-4">

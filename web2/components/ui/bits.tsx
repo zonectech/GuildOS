@@ -12,7 +12,7 @@ export function DateTile({ value, tz, size = 'md', className = '' }: { value: st
   if (!d) return null;
   const s = { sm: ['w-10', 'text-[9px]', 'text-[17px]'], md: ['w-12', 'text-[10px]', 'text-[21px]'], lg: ['w-14', 'text-[11px]', 'text-[25px]'] }[size];
   return (
-    <span aria-label={`${d.day} ${d.month}`} className={`inline-flex ${s[0]} shrink-0 flex-col overflow-hidden border-2 border-night bg-cream text-center text-night shadow-[3px_3px_0_#10201D] ${className}`}>
+    <span aria-label={`${d.day} ${d.month}`} className={`inline-flex ${s[0]} shrink-0 flex-col overflow-hidden border-2 border-night bg-cream text-center text-night shadow-[3px_3px_0_#190A38] ${className}`}>
       <i className={`border-b-2 border-night bg-night py-[3px] font-mono font-bold not-italic uppercase tracking-[.08em] text-gold ${s[1]}`}>{d.month}</i>
       <b className={`font-display font-extrabold leading-[1.15] tracking-tight tabular-nums ${s[2]} py-0.5`}>{d.day}</b>
     </span>
@@ -68,10 +68,10 @@ export function CountUp({ to, className = '' }: { to: number; className?: string
 type BtnKind = 'primary' | 'secondary' | 'ghost' | 'gold';
 // Lime with an ink shadow for the main action, paper with an ink shadow for the rest.
 const KIND: Record<BtnKind, string> = {
-  primary: 'press border-2 border-night bg-coral text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] dark:shadow-[5px_5px_0_#10201D] dark:hover:shadow-[3px_3px_0_#10201D]',
-  secondary: 'press border-2 border-night bg-surface text-ink shadow-[5px_5px_0_#10201D] hover:shadow-[3px_3px_0_#10201D] hover:bg-mist',
+  primary: 'press border-2 border-night bg-coral text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] dark:shadow-[5px_5px_0_#190A38] dark:hover:shadow-[3px_3px_0_#190A38]',
+  secondary: 'press border-2 border-night bg-surface text-ink shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38] hover:bg-mist',
   ghost: 'text-ink underline-offset-4 hover:bg-mist hover:underline',
-  gold: 'press border-2 border-night bg-gold text-night shadow-[5px_5px_0_#10201D] hover:shadow-[3px_3px_0_#10201D]',
+  gold: 'press border-2 border-night bg-gold text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]',
 };
 const base = 'inline-flex select-none items-center justify-center gap-2 font-mono font-[650] tracking-[.01em] whitespace-nowrap transition-[transform,box-shadow,background-color] disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none';
 const SIZE = { sm: 'h-9 px-3.5 text-[12px]', md: 'h-11 px-5 text-[13px]', lg: 'h-14 px-6 text-[14px]' };

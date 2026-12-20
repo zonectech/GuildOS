@@ -21,9 +21,9 @@ export function AuthCard({ stamp, title, lead, children, onSubmit }: { stamp: st
         <m.span aria-hidden className="pointer-events-none absolute top-8 right-6 hidden opacity-90 sm:block lg:top-auto lg:right-14 lg:bottom-16" initial={{ scale: 1.8, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: -10, opacity: 1, transition: { ...spring.bouncy, delay: 0.1 } }}>
           <Stamp label={stamp} size={120} tilt={0} />
         </m.span>
-        <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#CFE0DB] uppercase md:text-[.78rem]">{stamp}</p>
+        <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{stamp}</p>
         <h1 id="auth-h" className="mt-3.5 max-w-[12ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[.94] font-extrabold tracking-[-.04em]">{title}</h1>
-        <p className="mt-4 max-w-[44ch] text-[1.05rem] leading-[1.55] text-[#CFE0DB]">{lead}</p>
+        <p className="mt-4 max-w-[44ch] text-[1.05rem] leading-[1.55] text-[#D9CFF2]">{lead}</p>
       </section>
       <div className="flex items-start justify-center bg-paper px-4 py-10 sm:px-8 lg:pt-20 lg:pb-16">
         <Body onSubmit={onSubmit} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0, transition: spring.soft }} className="flex w-full max-w-[440px] flex-col gap-4">

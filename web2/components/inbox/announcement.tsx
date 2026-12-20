@@ -37,7 +37,7 @@ export function AnnouncementCard({ a, onChange, onBlocked, preview, isNew }: { a
         {a.community ? <CommunityLogo c={a.community} size={40} /> : null}
         <span className="min-w-0 flex-1">
           <b className="flex items-center gap-1 truncate text-[15px]">{a.community?.name}{a.community?.verified ? <VerifiedTick size={14} /> : null}</b>
-          <small className="flex items-center gap-1 text-[12.5px] text-muted">{preview ? 'Preview' : when(a.createdAt)}{a.audience.kind !== 'ALL' ? <><span>·</span><Users size={11} />{a.audience.kind === 'REGISTERED' ? 'to people registered' : 'to people who attended'}</> : null}{isNew ? <span className="ml-1 rounded-none bg-coral px-1.5 text-[10.5px] font-bold text-[#10201D]">NEW</span> : null}</small>
+          <small className="flex items-center gap-1 text-[12.5px] text-muted">{preview ? 'Preview' : when(a.createdAt)}{a.audience.kind !== 'ALL' ? <><span>·</span><Users size={11} />{a.audience.kind === 'REGISTERED' ? 'to people registered' : 'to people who attended'}</> : null}{isNew ? <span className="ml-1 rounded-none bg-coral px-1.5 text-[10.5px] font-bold text-[#190A38]">NEW</span> : null}</small>
         </span>
         {!preview ? (
           <span className="relative">

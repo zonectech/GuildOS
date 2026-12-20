@@ -137,7 +137,7 @@ export function RequestFlow() {
     <PageHero compact width="narrow" id="request-h" eyebrow="Organize · Start a community" title={<>Start a <em>community.</em></>}
       lead="Tell us about your community and show you’re allowed to run it. A reviewer checks every request once; after that you run events freely."
       actions={<Btn kind="secondary" href="/communities/request/status">Your requests</Btn>} />
-    <Rail width="narrow" group="organize" aside={<span className="font-mono text-[12px] text-[#52635F]" aria-live="polite">{saved ? 'Draft saved on this device' : ' '}</span>} />
+    <Rail width="narrow" group="organize" aside={<span className="font-mono text-[12px] text-[#5B4F78]" aria-live="polite">{saved ? 'Draft saved on this device' : ' '}</span>} />
     <Band width="narrow" tight inner="flex flex-col gap-7 pb-16">
 
       <p className="-mb-2 text-[13px] text-muted"><span aria-hidden className="text-coral-text">*</span> Required</p>

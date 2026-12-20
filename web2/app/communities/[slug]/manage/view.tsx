@@ -75,8 +75,8 @@ export function ManageView({ slug }: { slug: string }) {
     <div className="light border-b-2 border-night bg-sand text-night">
       <nav aria-label="Manage" className="shell-w no-bar flex gap-6 overflow-x-auto">
         {tabs.map((t) => (
-          <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative shrink-0 py-3.5 font-mono text-[12.5px] whitespace-nowrap ${tab === t.value ? 'font-bold text-night' : 'text-[#52635F] hover:text-night'}`}>
-            {t.label}{t.count ? <m.span key={t.count} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring.bouncy} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-none bg-coral px-1.5 text-[11.5px] text-[#10201D]">{t.count}</m.span> : null}
+          <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative shrink-0 py-3.5 font-mono text-[12.5px] whitespace-nowrap ${tab === t.value ? 'font-bold text-night' : 'text-[#5B4F78] hover:text-night'}`}>
+            {t.label}{t.count ? <m.span key={t.count} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring.bouncy} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-none bg-coral px-1.5 text-[11.5px] text-[#190A38]">{t.count}</m.span> : null}
             {tab === t.value ? <m.span layoutId="manage-tab" className="absolute inset-x-0 bottom-0 h-[3px] bg-night" transition={spring.snap} /> : null}
           </button>
         ))}

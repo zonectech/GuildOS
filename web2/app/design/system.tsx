@@ -63,7 +63,7 @@ export function DesignSystem() {
         </div>
       </Section>
 
-      <Section title="Type" note="Barlow Semi Condensed for headings (tight letter-spacing), Inter for body text, Martian Mono for labels and buttons.">
+      <Section title="Type" note="Archivo 900 for headings, Inter for body text, Martian Mono for labels and buttons.">
         <div className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-6">
           <span className="font-display text-[64px] font-extrabold leading-none tracking-[-.04em]">Every event counts</span>
           <span className="font-display text-[40px] font-extrabold leading-none tracking-[-.03em]">Happening now</span>
@@ -148,7 +148,7 @@ export function DesignSystem() {
           <DateTile value={"2026-11-14T13:00:00.000Z"} size="sm" /><DateTile value={"2026-11-14T13:00:00.000Z"} /><DateTile value={"2026-11-14T13:00:00.000Z"} size="lg" />
           <Btn>Register</Btn><Btn kind="secondary">Share</Btn><Btn kind="gold">View certificate</Btn>
           <Chip on={chip} onClick={() => setChip(!chip)}>My department</Chip>
-          <span className="live-ring inline-flex items-center gap-1.5 rounded-none bg-coral px-3 py-1.5 text-[12px] font-extrabold uppercase text-[#10201D]"><span className="live-dot size-1.5 rounded-full bg-[#10201D]" />Live</span>
+          <span className="live-ring inline-flex items-center gap-1.5 rounded-none bg-coral px-3 py-1.5 text-[12px] font-extrabold uppercase text-[#190A38]"><span className="live-dot size-1.5 rounded-full bg-[#190A38]" />Live</span>
           <Btn kind="secondary" size="sm" onClick={() => toast('Toasts slide in and bounce')}>Show a toast</Btn>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">

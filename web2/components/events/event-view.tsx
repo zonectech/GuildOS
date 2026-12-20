@@ -160,7 +160,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
   return (
     <>
-    <PageHero id="event-h" eyebrow={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[#F4A261]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></span>}
+    <PageHero id="event-h" eyebrow={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[#F5A060]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></span>}
       title={event.title}
       lead={<a href={event.community.slug ? `/communities/${event.community.slug}` : undefined} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></a>}
       aside={<div className="w-full border-2 border-night lg:w-[460px]">

@@ -25,11 +25,11 @@ const ACTIVE: Registration['status'][] = ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OU
 /** The QR pass, printed in: it flips down from the top edge like a ticket coming out of a machine. */
 export function Pass({ reg, title, name }: { reg: Registration; title: string; name: string }) {
   const [qr, setQr] = useState('');
-  useEffect(() => { void import('qrcode').then((Q) => Q.toDataURL(reg.qrToken, { margin: 1, width: 360, color: { dark: '#10201D', light: '#FFFFFF' } }).then(setQr)); }, [reg.qrToken]);
+  useEffect(() => { void import('qrcode').then((Q) => Q.toDataURL(reg.qrToken, { margin: 1, width: 360, color: { dark: '#190A38', light: '#FFFFFF' } }).then(setQr)); }, [reg.qrToken]);
   return (
     <m.div key="pass" initial={{ rotateX: -92, opacity: 0, y: -8 }} animate={{ rotateX: 0, opacity: 1, y: 0, transition: { ...spring.bouncy, delay: 0.05 } }} exit={{ opacity: 0, scale: 0.96 }}
       style={{ transformOrigin: 'top center', transformPerspective: 900 }}
-      className="relative overflow-hidden rounded-none border-2 border-line bg-white text-[#10201D] shadow-lift">
+      className="relative overflow-hidden rounded-none border-2 border-line bg-white text-[#190A38] shadow-lift">
       <div className="flex items-center justify-between bg-green px-4 py-2.5 text-white"><span className="flex items-center gap-2 text-[13px] font-bold"><Ticket size={15} />Your pass</span><span className="text-[12px] font-semibold opacity-85">Show at the door</span></div>
       <div className="flex flex-col items-center gap-2 px-5 pt-4 pb-5">
         {qr ? <img src={qr} alt={`QR pass for ${title}`} width={200} height={200} className="size-[200px]" /> : <div className="shimmer size-[200px] rounded-xl" />}

@@ -19,7 +19,7 @@ import { BUILDING_NAMES, BUILDINGS, iconFor, iconFromText } from '@/components/h
 const cleanTitle = (t: string) => t.replace(/^\[(DEMO|TEST)\]\s*/i, '');
 
 /** A row button: the same pressed-in box as the rest of the site, sized for lists. */
-const rowBtn = (tone: 'coral' | 'gold' | 'cream') => `press inline-flex h-11 min-w-[128px] items-center justify-center border-2 border-night px-4 font-mono text-[12.5px] font-[650] text-night shadow-[4px_4px_0_#10201D] hover:shadow-[2px_2px_0_#10201D] ${tone === 'coral' ? 'bg-coral' : tone === 'gold' ? 'bg-gold' : 'bg-cream'}`;
+const rowBtn = (tone: 'coral' | 'gold' | 'cream') => `press inline-flex h-11 min-w-[128px] items-center justify-center border-2 border-night px-4 font-mono text-[12.5px] font-[650] text-night shadow-[4px_4px_0_#190A38] hover:shadow-[2px_2px_0_#190A38] ${tone === 'coral' ? 'bg-coral' : tone === 'gold' ? 'bg-gold' : 'bg-cream'}`;
 
 /**
  * The home page: a campus skyline you can play with, then this week's events, communities, your stamp book
@@ -72,17 +72,17 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       {/* Hero: the skyline on deep green. */}
       <section aria-label="Kintriva" className="on-dark border-b-2 border-night bg-deep">
         <Skyline spots={spots}
-          title={<>Collect a stamp from <em className="text-coral not-italic">every campus event.</em></>}
+          title={<>Collect a stamp from <em className="not-italic">every campus event.</em></>}
           lead="Register and a building lights up. Get scanned in at the venue and the event's stamp goes on your profile, for good."
-          actions={<Link href="/events" className="press inline-flex h-12 items-center border-2 border-night bg-cream px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#10201D] hover:shadow-[3px_3px_0_#10201D]">See events</Link>} />
+          actions={<Link href="/events" className="press inline-flex h-12 items-center border-2 border-night bg-cream px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">See events</Link>} />
       </section>
 
       {/* The rail. */}
       <div className="border-b-2 border-night bg-cream text-night">
         <div className="shell-w flex flex-col items-center gap-3 py-4 text-center lg:flex-row lg:justify-center lg:gap-7">
-          <p className="font-display text-[clamp(1.3rem,2.4vw,1.625rem)] leading-[1.05] font-extrabold tracking-[-.02em]">Every event you attend, <em className="whitespace-nowrap text-red not-italic">stamped on your profile.</em></p>
+          <p className="font-display text-[clamp(1.3rem,2.4vw,1.625rem)] leading-[1.05] font-extrabold tracking-[-.02em]">Every event you attend, <em className="whitespace-nowrap not-italic">stamped on your profile.</em></p>
           <span aria-hidden="true" className="hidden h-7 w-[2px] bg-sand lg:block" />
-          <p className="font-mono text-[11px] font-bold tracking-[.08em] text-[#52635F] uppercase">Free to join · Certificates when organizers offer them</p>
+          <p className="font-mono text-[11px] font-bold tracking-[.08em] text-[#5B4F78] uppercase">Free to join · Certificates when organizers offer them</p>
         </div>
       </div>
 
@@ -91,7 +91,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       <section aria-labelledby="areas-h" className="border-b-2 border-night bg-paper py-[clamp(48px,6vw,80px)]">
         <div className="shell-w">
           <p className="eyebrow">Find your way</p>
-          <h2 id="areas-h" className="band-heading mt-3">Four places, <em className="text-red not-italic dark:text-coral">everything in them.</em></h2>
+          <h2 id="areas-h" className="band-heading mt-3">Four places, <em className="not-italic">everything in them.</em></h2>
           <ul className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {AREAS.map((a) => (
               <li key={a.title} className="pop flex flex-col border-2 border-night bg-surface">
@@ -126,7 +126,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                 return (
                   <li key={e.id} className="grid grid-cols-[52px_minmax(0,1fr)] items-center gap-x-[22px] gap-y-2 border-t-2 border-night py-5 pr-1 sm:grid-cols-[64px_minmax(0,1fr)_auto]">
                     {/* A cream tile, so the icon reads on paper and on the dark theme alike. */}
-                    <span className="block border-2 border-night bg-cream p-1.5 shadow-[3px_3px_0_#10201D]"><PixelIcon name={iconFor(e.type)} /></span>
+                    <span className="block border-2 border-night bg-cream p-1.5 shadow-[3px_3px_0_#190A38]"><PixelIcon name={iconFor(e.type)} /></span>
                     <div className="min-w-0">
                       <h3 className="font-display text-[clamp(1.4rem,2.2vw,1.75rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
                         <Link href={`/events/${e.slug}`} className="underline-offset-4 hover:underline">{cleanTitle(e.title)}</Link>
@@ -180,7 +180,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       <section id="stamps" className="light border-b-2 border-night bg-gold py-[clamp(56px,7vw,96px)] text-night">
         <div className="shell-w">
           <p className="eyebrow">Stamp book</p>
-          <h2 className="band-heading mt-3">{user ? <>Your stamp <em className="text-night underline decoration-[6px] underline-offset-[10px]">book.</em></> : <>A stamp for <em className="text-night underline decoration-[6px] underline-offset-[10px]">every event.</em></>}</h2>
+          <h2 className="band-heading mt-3">{user ? <>Your stamp <em className="underline decoration-[6px] underline-offset-[10px]">book.</em></> : <>A stamp for <em className="underline decoration-[6px] underline-offset-[10px]">every event.</em></>}</h2>
           <p className="mt-4 mb-9 max-w-[56ch] text-[1.08rem] leading-[1.6]">
             {user ? (stamps === null ? 'Opening your stamp book…' : attended.length ? `${attended.length} collected so far. Each one is an event you were scanned in and out of.` : 'Empty for now. Attend your first event and its stamp lands here.') : 'Every event you attend is stamped on your profile: proof you were there, that anyone can check.'}
           </p>
@@ -188,12 +188,12 @@ export function Home({ events, communities }: { events: Event[] | null; communit
             {Array.from({ length: 6 }, (_, n) => {
               const s = book[n];
               return (
-                <li key={s?.eventId ?? `slot-${n}`} className={`flex flex-col items-center border-2 border-night px-3 pt-5 pb-4 text-center transition-[background-color,box-shadow] duration-500 ${s ? 'bg-cream shadow-[5px_5px_0_#10201D]' : 'bg-transparent'}`}>
+                <li key={s?.eventId ?? `slot-${n}`} className={`flex flex-col items-center border-2 border-night px-3 pt-5 pb-4 text-center transition-[background-color,box-shadow] duration-500 ${s ? 'bg-cream shadow-[5px_5px_0_#190A38]' : 'bg-transparent'}`}>
                   <span className="mb-3.5 block w-[min(100%,96px)]"><PixelIcon name={s ? iconFromText(s.eventTitle) : n === 5 ? 'crown' : BUILDINGS[n]} locked={!s} /></span>
                   {s ? (
                     <>
                       <h3 className="line-clamp-2 font-display text-[1.15rem] leading-[1.05] font-extrabold"><Link href={`/events/${s.eventSlug}`} className="hover:underline">{cleanTitle(s.eventTitle)}</Link></h3>
-                      <span className="mt-1.5 font-mono text-[10.5px] text-[#52635F]">{s.date ? fmtDate(s.date) : 'Collected'}</span>
+                      <span className="mt-1.5 font-mono text-[10.5px] text-[#5B4F78]">{s.date ? fmtDate(s.date) : 'Collected'}</span>
                     </>
                   ) : (
                     <>
@@ -218,7 +218,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       <section className="light border-b-2 border-night bg-coral py-[clamp(56px,7vw,96px)] text-night">
         <div className="shell-w flex flex-wrap items-center justify-between gap-7">
           <div>
-            <h2 className="band-heading">{user ? <>Find your <em className="text-night underline decoration-[6px] underline-offset-[10px]">next stamp.</em></> : <>Your stamp book <em className="text-night underline decoration-[6px] underline-offset-[10px]">is waiting.</em></>}</h2>
+            <h2 className="band-heading">{user ? <>Find your <em className="underline decoration-[6px] underline-offset-[10px]">next stamp.</em></> : <>Your stamp book <em className="underline decoration-[6px] underline-offset-[10px]">is waiting.</em></>}</h2>
             <p className="mt-4 max-w-[52ch] text-[1.08rem] leading-[1.6]">{user ? 'There is always something on. Pick an event, register, and show up.' : 'Sign up free, register for an event, and get scanned in at the door. That is all it takes.'}</p>
           </div>
           <div className="flex flex-wrap gap-4">
@@ -227,7 +227,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         </div>
       </section>
 
-      <footer className="on-dark bg-deep text-[15px] text-[#CFE0DB]">
+      <footer className="on-dark bg-bar text-[15px] text-[#D9CFF2]">
         <div className="shell-w grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
             <p className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-.03em] text-cream">Kintriva<span className="text-coral">.</span></p>

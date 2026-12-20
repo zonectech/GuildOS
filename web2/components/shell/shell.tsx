@@ -195,8 +195,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <LiveContext.Provider value={live}>
     <div className="flex min-h-dvh flex-col">
-      {/* The top bar: a forest band ruled off in ink, as on hacktoberfest.com. */}
-      <header className="sticky top-0 z-40 border-b-2 border-night bg-forest text-cream before:absolute before:inset-x-0 before:-top-[120px] before:h-[120px] before:bg-forest before:content-['']">
+      {/* The top bar: the darkest purple, ruled off in ink. */}
+      <header className="sticky top-0 z-40 border-b-2 border-night bg-bar text-cream before:absolute before:inset-x-0 before:-top-[120px] before:h-[120px] before:bg-forest before:content-['']">
         <nav aria-label="Main" className="shell-w flex min-h-[var(--nav-h)] items-center justify-between gap-3 md:gap-[30px]">
           <Logo />
           <div className="hidden min-w-0 flex-1 items-center justify-end gap-5 font-mono text-[12.5px] lg:flex xl:gap-[27px]">
@@ -243,7 +243,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {user ? (
           <>
             {/* Create: the pink square that presses in. */}
-            <m.a href="/events/new" aria-label="Create" whileTap={{ x: 2, y: 2, boxShadow: '1px 1px 0 #10201D' }} transition={spring.snap}
+            <m.a href="/events/new" aria-label="Create" whileTap={{ x: 2, y: 2, boxShadow: '1px 1px 0 #190A38' }} transition={spring.snap}
               className="my-2 grid size-[50px] shrink-0 place-items-center self-center border-2 border-night bg-coral text-night shadow-[4px_4px_0_var(--maroon)]">
               <Plus size={24} strokeWidth={2.6} />
             </m.a>

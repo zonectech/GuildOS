@@ -83,7 +83,7 @@ export function Workspace({ slug }: { slug: string }) {
   const external = ev.draft.attendanceSource === 'EXTERNAL';
   return (
     <>
-    <PageHero compact id="workspace-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><Link href={ev.community ? `/communities/${ev.community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={17} />{ev.community?.name ?? 'Back'}</Link><span className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-0.5 text-[12.5px] font-bold ${phase === 'LIVE' ? 'bg-coral text-[#10201D]' : phase === 'CANCELLED' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}> {phase === 'LIVE' ? <span className="size-1.5 animate-pulse rounded-full bg-[#10201D]" /> : null}{PHASE_LABEL[phase]}{external ? ' · external listing' : ''} </span></span>}
+    <PageHero compact id="workspace-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><Link href={ev.community ? `/communities/${ev.community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={17} />{ev.community?.name ?? 'Back'}</Link><span className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-0.5 text-[12.5px] font-bold ${phase === 'LIVE' ? 'bg-coral text-[#190A38]' : phase === 'CANCELLED' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}> {phase === 'LIVE' ? <span className="size-1.5 animate-pulse rounded-full bg-[#190A38]" /> : null}{PHASE_LABEL[phase]}{external ? ' · external listing' : ''} </span></span>}
       title={ev.draft.title}
       lead={<>{fmtWhen(ev.draft.startDate, ev.draft.timezone)} · {ev.draft.mode === 'VIRTUAL' ? 'Online' : ev.draft.venue}</>}
       actions={<>
@@ -588,11 +588,11 @@ function StudentReports({ ev }: { ev: Loaded }) {
   const open = list.filter((i) => i.status === 'SENT').length;
   return (
     <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <h2 className="text-[18px] font-extrabold">Reports from students {open ? <span className="ml-1 rounded-none bg-coral px-2 py-0.5 text-[12px] text-[#10201D]">{open} new</span> : null}</h2>
+      <h2 className="text-[18px] font-extrabold">Reports from students {open ? <span className="ml-1 rounded-none bg-coral px-2 py-0.5 text-[12px] text-[#190A38]">{open} new</span> : null}</h2>
       <p className="text-[14px] text-muted">If a report is right, fix the record above (Correct), then reply. Students see your reply on their passport.</p>
       <ul className="flex flex-col gap-3">{list.map((i) => (
         <li key={i.id} className="flex flex-col gap-2 rounded-2xl bg-mist p-3 text-[14.5px]">
-          <span className="flex items-center justify-between gap-2"><b>{i.studentName}</b><span className={`rounded-none px-2 py-0.5 text-[12px] font-bold ${i.status === 'SENT' ? 'bg-coral text-[#10201D]' : 'bg-tint text-green-text'}`}>{i.status === 'SENT' ? 'Sent' : 'Reviewed'}</span></span>
+          <span className="flex items-center justify-between gap-2"><b>{i.studentName}</b><span className={`rounded-none px-2 py-0.5 text-[12px] font-bold ${i.status === 'SENT' ? 'bg-coral text-[#190A38]' : 'bg-tint text-green-text'}`}>{i.status === 'SENT' ? 'Sent' : 'Reviewed'}</span></span>
           <span>“{i.message}”</span>
           {i.status === 'REVIEWED' ? <span className="text-muted"><b>Your reply:</b> {i.response}</span> : (
             <div className="flex gap-2">

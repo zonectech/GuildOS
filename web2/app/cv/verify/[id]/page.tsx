@@ -39,7 +39,7 @@ export default async function CvVerifyPage({ params }: Props) {
   const when = cv.refreshedAt ?? cv.generatedAt;
   return (
     <>
-    <PageHero width="medium" id="cv-h" eyebrow={<span className="inline-flex items-center gap-1.5 text-[#F4A261]"><BadgeCheck size={15} />Verified CV</span>}
+    <PageHero width="medium" id="cv-h" eyebrow={<span className="inline-flex items-center gap-1.5 text-[#F5A060]"><BadgeCheck size={15} />Verified CV</span>}
       title={<>{cv.ownerName}<em>.</em></>}
       lead={<>Built by {BRAND} from {cv.ownerName}&apos;s own records · {cv.refreshedAt ? 'updated' : 'made'} {fmtDate(when, null, { year: true })}</>}
       actions={<Btn kind="secondary" href={`${API_BASE_URL}/api/cv/verify/${enc(cv.verificationId)}/pdf`}><Download size={16} />Download the verified CV (PDF)</Btn>}

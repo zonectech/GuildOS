@@ -27,7 +27,7 @@ export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?
 
   return (
     <>
-    <PageHero compact width="narrow" id="door-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><a href={`/events/${ev.slug}`} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={15} />Event page</a><span className="inline-flex items-center gap-1.5 text-[#F4A261]"><ShieldCheck size={14} />Event Helper · door only</span></span>}
+    <PageHero compact width="narrow" id="door-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><a href={`/events/${ev.slug}`} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={15} />Event page</a><span className="inline-flex items-center gap-1.5 text-[#F5A060]"><ShieldCheck size={14} />Event Helper · door only</span></span>}
       title={ev.draft.title} lead={fmtWhen(ev.draft.startDate, ev.draft.timezone)} />
     <div className="mx-auto w-[min(calc(100%-30px),760px)] md:w-[min(calc(100%-40px),760px)] flex flex-col gap-5 pt-8 pb-20">
       {offline ? <p role="status" className="rounded-2xl bg-mist px-4 py-3 text-[14px]"><b>You&apos;re offline.</b> The door opened from the attendee list saved on this device. Scans are kept here and sent when you&apos;re back online.</p> : null}

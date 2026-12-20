@@ -84,7 +84,7 @@ export function EventCard({ event, priority, attended }: { event: Event; priorit
 
   return (
     <m.article variants={rise} className={`relative ${live ? 'live-card' : ''}`}>
-      <div className="group relative flex h-full flex-col overflow-hidden border-2 border-night bg-surface shadow-lift transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_var(--maroon)] dark:hover:shadow-[9px_9px_0_#10201D] motion-reduce:transition-none">
+      <div className="group relative flex h-full flex-col overflow-hidden border-2 border-night bg-surface shadow-lift transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_var(--maroon)] dark:hover:shadow-[9px_9px_0_#190A38] motion-reduce:transition-none">
         <Link href={`/events/${event.slug}`} onClick={rememberList} className="absolute inset-0 z-10" aria-label={`${event.title}, ${shortWhen(event)}`} />
         <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-night bg-tint">
           <div className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]">

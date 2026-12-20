@@ -24,26 +24,26 @@ export const FLOOR: Record<Building, string[]> = { farm: ['BLLLLLBBLLLLLB', 'BLL
 export const FLOOR_AT: Record<Building, number> = { farm: 6, code: 4, mic: 13, ball: 8, book: 8 };
 export const tower = (i: Building, floors: number) => { const p = [...PLANS[i]]; p.splice(FLOOR_AT[i], 0, ...Array.from({ length: Math.max(0, floors - 1) }, () => FLOOR[i]).flat()); return p; };
 
-export const SKY = '#3D5F58';
+export const SKY = '#3D1D7D';
 /** Unlit: forest tones on the deep-green sky. */
-export const OFF: Record<string, string> = { B: '#2E4742', L: '#284B44', P: '#52786F', S: '#46695F', N: '#5A8076' };
-const LIT: Record<Building, string> = { farm: '#CFE0DB', code: '#B8A6E6', mic: '#CFE86B', ball: '#F4A261', book: '#F7F7F2' };
+export const OFF: Record<string, string> = { B: '#2D1566', L: '#2A1260', P: '#5A3BA0', S: '#4A2A8C', N: '#6A4DB0' };
+const LIT: Record<Building, string> = { farm: '#D9CFF2', code: '#C5B3F5', mic: '#CFE86A', ball: '#F5A060', book: '#F8F7F0' };
 // The library lights up in its own terracotta and cream.
-const LIBRARY: Record<string, string> = { B: '#C45A3A', S: '#E8855C', P: '#EDC3A6', N: '#F7F7F2', L: '#B8A6E6' };
+const LIBRARY: Record<string, string> = { B: '#C45A3A', S: '#E8855C', P: '#EDC3A6', N: '#F8F7F0', L: '#C5B3F5' };
 export const hue = (i: Building, c: string) => (i === 'book' ? LIBRARY[c] ?? '' : c === 'L' ? LIT[i] : '');
 
 export const TREE = ['.TTT.', 'TTTTT', 'TTTTT', '.TTT.', '..K..', '..K..'];
-export const TREE_COLOURS: Record<string, string> = { T: '#1F3D37', K: '#2E4742' };
-export const GROUND = ['#5A8076', '#284B44'];
+export const TREE_COLOURS: Record<string, string> = { T: '#1E0B45', K: '#2D1566' };
+export const GROUND = ['#6A4DB0', '#2A1260'];
 
 /** The runner: a student in a pink cap. Four leg frames. */
 export const RUNNER_BODY = ['.hhhh..', '.hhhhhh', '.sses..', '.ssss..', 'pcccc..', 'pcccc..', 'pccccs.', '.cccc..'];
 export const RUNNER_LEGS = [['.llll..', 'll..ll.', 'l....l.'], ['.llll..', '.l.ll..', 'l..l...'], ['.llll..', '..ll...', '..ll...'], ['.llll..', '.ll.l..', '.l..l..']];
-export const RUNNER_COLOURS: Record<string, string> = { h: '#CFE86B', s: '#B87450', e: '#10201D', c: '#F7F7F2', p: '#F4A261', l: '#B8A6E6' };
+export const RUNNER_COLOURS: Record<string, string> = { h: '#CFE86A', s: '#B87450', e: '#190A38', c: '#F8F7F0', p: '#F5A060', l: '#C5B3F5' };
 /** Book stacks to jump over, and the stamp coins to collect. */
 export const BOOKS = [['ccccc', '.sss.', 'bbbbb'], ['ccccc', '.sss.', 'bbbbb', '.ccc.', 'sssss']];
 export const COIN = ['.sss.', 'swwws', 'swcws', 'swwws', '.sss.'];
-export const ICON_COLOURS: Record<string, string> = { c: '#CFE86B', s: '#F4A261', m: '#3D5F58', p: '#2E4742', b: '#B8A6E6', w: '#F7F7F2' };
+export const ICON_COLOURS: Record<string, string> = { c: '#CFE86A', s: '#F5A060', m: '#3D1D7D', p: '#2D1566', b: '#C5B3F5', w: '#F8F7F0' };
 
 /** 9×9 stamp icons. */
 export const ICONS = {

@@ -196,7 +196,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
 
   return (
     <>
-    <PageHero compact id="event-form-h" eyebrow={<Link href={ev && published0 ? `/events/${ev.slug}/manage` : community ? `/communities/${community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 font-mono text-[12.5px] text-[#F7F7F2]/80 hover:text-[#F7F7F2] hover:underline"><ArrowLeft size={17} />{published0 ? 'Event workspace' : 'Back'}</Link>}
+    <PageHero compact id="event-form-h" eyebrow={<Link href={ev && published0 ? `/events/${ev.slug}/manage` : community ? `/communities/${community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 font-mono text-[12.5px] text-[#F8F7F0]/80 hover:text-[#F8F7F0] hover:underline"><ArrowLeft size={17} />{published0 ? 'Event workspace' : 'Back'}</Link>}
       title={existing ? (published0 ? <>Edit <em>event.</em></> : <>Finish your <em>draft.</em></>) : <>Create an <em>event.</em></>}
       lead="Drafts save as you type. Nothing goes live until you publish."
       actions={<>

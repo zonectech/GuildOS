@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Barlow_Semi_Condensed, Inter } from 'next/font/google';
+import { Archivo, Inter } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
@@ -11,7 +11,7 @@ import { BRAND, NOINDEX } from '@/lib/brand';
 import { themeScript } from '@/lib/theme';
 
 // The type of hacktoberfest.com: condensed display, Inter for reading, Martian Mono for labels.
-const display = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-barlow', display: 'swap' });
+const display = Archivo({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-archivo', display: 'swap' });
 const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 // Martian Mono is served from the app (variable, latin), so a slow font CDN never stops a build.
 const mono = localFont({ src: './fonts/martian-mono-latin.woff2', weight: '100 800', variable: '--font-martian', display: 'swap' });
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   ...(NOINDEX ? { robots: { index: false, follow: false, nocache: true } } : {}),
 };
 export const viewport: Viewport = {
-  themeColor: '#3D5F58',
+  themeColor: '#250F52',
   width: 'device-width', initialScale: 1, viewportFit: 'cover',
 };
 

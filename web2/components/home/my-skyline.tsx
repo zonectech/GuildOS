@@ -34,7 +34,7 @@ export function MySkyline({ record, name, signedIn }: { record: SkylineRecord; n
     const cv = ref.current; const q = cv?.getContext('2d');
     if (!cv || !q) return;
     const css = getComputedStyle(document.body);
-    const display = `${css.getPropertyValue('--font-barlow').trim() || 'Arial'}, Arial, sans-serif`;
+    const display = `${css.getPropertyValue('--font-archivo').trim() || 'Arial'}, Arial, sans-serif`;
     const body = `${css.getPropertyValue('--font-inter').trim() || 'Arial'}, Arial, sans-serif`;
     const aim: { [key: string]: number } = { com: shown.communities * 5, star: shown.certificates * 5 };
     BUILDINGS.forEach((i) => { aim[i] = shown.floors[i] ? tower(i, shown.floors[i]).length : 0; });
@@ -45,20 +45,20 @@ export function MySkyline({ record, name, signedIn }: { record: SkylineRecord; n
       let x = 3;
       BUILDINGS.forEach((i, n) => {
         const w = tower(i, 1)[0].length, rows = tower(i, Math.max(1, shown.floors[i])), h = Math.min(c[i] || 0, rows.length);
-        if (h < 1) for (let a = 0; a < w; a++) X(a % 3 === 2 ? SKY : '#2E4742', x + a, FLOOR - 1);
-        for (let j = 0; j < Math.round(h); j++) [...rows[rows.length - 1 - j]].forEach((ch, a) => { const z = hue(i, ch) || (ch === 'B' ? '#52786F' : ''); if (z) X(z, x + a, FLOOR - 1 - j); });
+        if (h < 1) for (let a = 0; a < w; a++) X(a % 3 === 2 ? SKY : '#2D1566', x + a, FLOOR - 1);
+        for (let j = 0; j < Math.round(h); j++) [...rows[rows.length - 1 - j]].forEach((ch, a) => { const z = hue(i, ch) || (ch === 'B' ? '#5A3BA0' : ''); if (z) X(z, x + a, FLOOR - 1 - j); });
         x += w;
-        if (n < 4 && n < Math.round((c.com || 0) / 5)) TREE.forEach((r, j) => [...r].forEach((ch, a) => { if (ch !== '.') X(ch === 'T' ? '#CFE0DB' : '#7FA399', x + a + 0.5, FLOOR - 5 + j); }));
+        if (n < 4 && n < Math.round((c.com || 0) / 5)) TREE.forEach((r, j) => [...r].forEach((ch, a) => { if (ch !== '.') X(ch === 'T' ? '#D9CFF2' : '#7FA399', x + a + 0.5, FLOOR - 5 + j); }));
         x += 4;
       });
-      for (let a = 0; a < 90; a++) { X('#7FA399', a, FLOOR); X('#284B44', a, FLOOR + 1); }
-      [[62, 24], [72, 19], [81, 25]].forEach(([a, b], n) => { if (n < Math.round((c.star || 0) / 5)) STAR.forEach((r, j) => [...r].forEach((ch, m) => { if (ch !== '.') X('#F4A261', a + m, b + j); })); });
-      q.textBaseline = 'alphabetic'; q.textAlign = 'left'; q.fillStyle = '#F7F7F2';
+      for (let a = 0; a < 90; a++) { X('#7FA399', a, FLOOR); X('#2A1260', a, FLOOR + 1); }
+      [[62, 24], [72, 19], [81, 25]].forEach(([a, b], n) => { if (n < Math.round((c.star || 0) / 5)) STAR.forEach((r, j) => [...r].forEach((ch, m) => { if (ch !== '.') X('#F5A060', a + m, b + j); })); });
+      q.textBaseline = 'alphabetic'; q.textAlign = 'left'; q.fillStyle = '#F8F7F0';
       let z = 92; do { q.font = font(800, z, display); z -= 4; } while (q.measureText(label).width > 1000 && z > 30);
       q.fillText(label, 38, 122);
-      q.font = font(500, 40, body); q.fillStyle = '#CFE0DB'; q.fillText(line, 40, 178);
-      q.font = font(800, 52, display); q.fillStyle = '#F7F7F2'; q.fillText('Kintriva', 38, 1012);
-      q.font = font(500, 36, body); q.fillStyle = '#CFE0DB'; q.textAlign = 'right'; q.fillText('My campus, event by event', 1040, 1008);
+      q.font = font(500, 40, body); q.fillStyle = '#D9CFF2'; q.fillText(line, 40, 178);
+      q.font = font(800, 52, display); q.fillStyle = '#F8F7F0'; q.fillText('Kintriva', 38, 1012);
+      q.font = font(500, 36, body); q.fillStyle = '#D9CFF2'; q.textAlign = 'right'; q.fillText('My campus, event by event', 1040, 1008);
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cur.current = { ...aim }; paint(); return; }
     // Grows a few tiles at a time toward the record.
@@ -87,7 +87,7 @@ export function MySkyline({ record, name, signedIn }: { record: SkylineRecord; n
     <div className="grid items-center gap-x-12 gap-y-8 min-[820px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div>
         <p className="eyebrow">Your record, drawn</p>
-        <h2 className="band-heading mt-3">Your own <em className="text-night">campus skyline.</em></h2>
+        <h2 className="band-heading mt-3">Your own <em className="">campus skyline.</em></h2>
         <p className="mt-4 mb-6 max-w-[52ch] text-[1.08rem] leading-[1.6]">It starts as empty plots and grows only from what you do. The more you take part, the more it looks like your own story.</p>
         <dl className="mb-7 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
           {[['Attend an event', 'a floor goes up'], ['Join a community', 'a tree grows'], ['Earn a certificate', 'a star appears']].map(([a, b]) => (
@@ -101,13 +101,13 @@ export function MySkyline({ record, name, signedIn }: { record: SkylineRecord; n
           ))}
         </div>
         {signedIn ? (
-          <button type="button" onClick={save} className="press inline-flex h-11 items-center gap-2 border-2 border-night bg-cream px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#10201D] hover:shadow-[3px_3px_0_#10201D]">
+          <button type="button" onClick={save} className="press inline-flex h-11 items-center gap-2 border-2 border-night bg-cream px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
             <Download size={16} />Save as image
           </button>
         ) : null}
       </div>
       <canvas ref={ref} width={1080} height={1080} role="img" aria-label={`Campus skyline for ${label}: ${line}`}
-        className="block w-[calc(100%-6px)] max-w-[560px] justify-self-center border-2 border-night shadow-[6px_6px_0_#10201D] min-[820px]:justify-self-end" />
+        className="block w-[calc(100%-6px)] max-w-[560px] justify-self-center border-2 border-night shadow-[6px_6px_0_#190A38] min-[820px]:justify-self-end" />
     </div>
   );
 }

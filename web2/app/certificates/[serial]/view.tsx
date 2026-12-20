@@ -29,7 +29,7 @@ export function CertificateView({ serial, initial = null }: { serial: string; in
   return (
     <>
     <PageHero width="medium" id="cert-h"
-      eyebrow={c.verified ? <span className="inline-flex items-center gap-1.5 text-[#F4A261]"><BadgeCheck size={15} />Verified certificate</span> : <>Not valid: {c.status.toLowerCase()}</>}
+      eyebrow={c.verified ? <span className="inline-flex items-center gap-1.5 text-[#F5A060]"><BadgeCheck size={15} />Verified certificate</span> : <>Not valid: {c.status.toLowerCase()}</>}
       title={<>{c.attendeeName}<em>.</em></>}
       lead={<>{c.type === 'ATTENDANCE' ? 'Participation' : c.type.charAt(0) + c.type.slice(1).toLowerCase()} in <b className="text-cream">{c.eventTitle}</b>. Issued by {c.communityName}{c.university ? ` · ${c.university}` : ''}{c.issuedAt ? ` · ${fmtDate(c.issuedAt, null, { year: true })}` : ''}.</>}
       actions={<>

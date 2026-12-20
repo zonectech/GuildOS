@@ -4,59 +4,59 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ── Design tokens ─────────────────────────────────────────────── */
-/* Kintriva's look: ink #10201d, forest green, warm paper, with lime / apricot / violet / lavender accents,
+/* Kintriva's look: ink #190A38, warm paper, deep purple with lime / orange / lavender / cream accents,
    square corners, 2px ink borders and hard offset shadows (no blur). */
 :root { --nav-h: 72px; }
 @media (min-width: 768px) { :root { --nav-h: 82px; } }
 :root, .light {
-  --paper: #F2F2EB;
-  --surface: #F7F7F2;
-  --raised: #F7F7F2;
-  --ink: #10201D;
-  --muted: #52635F;
+  --paper: #F4F2EC;
+  --surface: #F8F7F0;
+  --raised: #F8F7F0;
+  --ink: #190A38;
+  --muted: #5B4F78;
   /* Borders are ink: every box is drawn with a hard outline. */
-  --line: #10201D;
-  --mist: #E4E5DA;
+  --line: #190A38;
+  --mist: #E9E4F2;
   /* Forest: fills (cream text on it is 7:1). Text accents use the same forest. */
-  --green: #3D5F58;
-  --green-text: #3D5F58;
-  --tint: #CFE0DB;
+  --green: #3D1D7D;
+  --green-text: #3D1D7D;
+  --tint: #D9CFF2;
   /* Ochre and pink are fills with ink text; never white text on them. */
-  --gold: #F4A261;
-  --coral: #CFE86B;
+  --gold: #F5A060;
+  --coral: #CFE86A;
   --coral-text: #B3261E;
   --red: #6B4FD8;
-  --sky: #B8A6E6;
-  --deep: #3D5F58;
-  --maroon: #10201D;
+  --sky: #C5B3F5;
+  --deep: #3D1D7D;
+  --maroon: #190A38;
   --stamp-gold: #9A6A00;
   --danger: #B42318;
   --danger-hover: #912018;
   --glow: transparent;
   /* Hard offset shadows: ink for things on the page, maroon for things that lift (cards, CTAs). */
-  --shadow-ink: #10201D;
+  --shadow-ink: #190A38;
   --shadow-card: 4px 4px 0 var(--shadow-ink);
   --shadow-lift: 7px 7px 0 var(--maroon);
 }
-/* Dark (the default): one forest green, the same as the hero, with cream type and ink outlines.
+/* Dark (the default): one deep purple, the same as the hero, with cream type and ink outlines.
    Cards and quieter bands are lighter steps of the same green, never a darker one. */
 .dark {
-  --paper: #3D5F58;
-  --surface: #46695F;
-  --raised: #52786F;
-  --ink: #F7F7F2;
-  --muted: #CFE0DB;
-  --line: #10201D;
-  --mist: #4A6E66;
+  --paper: #3D1D7D;
+  --surface: #4A2A8C;
+  --raised: #5A3BA0;
+  --ink: #F8F7F0;
+  --muted: #D9CFF2;
+  --line: #190A38;
+  --mist: #4F3094;
   /* Fills with cream text on them are ink in the dark. */
-  --green: #10201D;
-  /* Accent text on forest green: a light ochre (5:1 on the page, 4.5:1 on cards). */
+  --green: #190A38;
+  /* Accent text on deep purple: a light ochre (5:1 on the page, 4.5:1 on cards). */
   --green-text: #D4EC74;
-  --tint: #4A6E66;
+  --tint: #4F3094;
   --coral-text: #F6C4C1;
-  --stamp-gold: #F4A261;
+  --stamp-gold: #F5A060;
   --glow: transparent;
-  --shadow-ink: #10201D;
+  --shadow-ink: #190A38;
   --shadow-card: 4px 4px 0 var(--shadow-ink);
   --shadow-lift: 7px 7px 0 var(--shadow-ink);
   color-scheme: dark;
@@ -80,11 +80,14 @@
   --color-sky: var(--sky);
   --color-deep: var(--deep);
   --color-maroon: var(--maroon);
-  --color-forest: #3D5F58;
-  --color-cream: #F7F7F2;
-  --color-sand: #E4E5DA;
-  --color-night: #10201D;
-  --font-display: var(--font-barlow), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --color-forest: #250F52;
+  --color-bar: #250F52;
+  --color-cream: #F8F7F0;
+  --color-sand: #E9E4F2;
+  --color-night: #190A38;
+  --font-display: var(--font-archivo), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* Archivo headings run at 900; "extrabold" maps there so every heading class picks it up. */
+  --font-weight-extrabold: 900;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: var(--font-martian), ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
   --shadow-card: var(--shadow-card);
@@ -107,10 +110,10 @@
   h1, h2, h3, .display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; line-height: .98; text-wrap: balance; }
   h1 { letter-spacing: -0.04em; line-height: .94; }
   /* Emphasis inside a heading is a colour, never italics. */
-  h1 em, h2 em, .display em { font-style: normal; color: var(--red); }
-  .dark h1 em, .dark h2 em, .on-dark h1 em, .on-dark h2 em { color: var(--coral); }
-  ::selection { background: var(--coral); color: #10201D; }
-  :focus-visible { outline: 3px solid #F7F7F2; outline-offset: 2px; box-shadow: 0 0 0 5px #10201D; }
+  h1 em, h2 em, .display em { font-style: normal; color: inherit; }
+  
+  ::selection { background: var(--coral); color: #190A38; }
+  :focus-visible { outline: 3px solid #F8F7F0; outline-offset: 2px; box-shadow: 0 0 0 5px #190A38; }
   a { color: inherit; text-decoration: none; }
   img { max-width: 100%; }
 }
@@ -126,13 +129,13 @@ body::after { content: ''; position: fixed; z-index: 1000; inset: 0; pointer-eve
 /* Big band heading. */
 .band-heading { font-family: var(--font-display); font-size: clamp(2.6rem, 4.8vw, 4.5rem); font-weight: 800; letter-spacing: -.04em; line-height: .94; text-wrap: balance; }
 /* A full-width colour band, ruled off with ink. */
-.band { border-bottom: 2px solid #10201D; }
+.band { border-bottom: 2px solid #190A38; }
 .shell-w { width: min(calc(100% - 30px), 1280px); margin-inline: auto; }
 @media (min-width: 768px) { .shell-w { width: min(calc(100% - 40px), 1280px); } }
 @media (min-width: 1700px) { .shell-w { width: min(calc(100% - 40px), 1440px); } }
 /* Box: cream panel, 2px ink border, hard maroon shadow. */
-.box { border: 2px solid #10201D; background: var(--surface); box-shadow: 7px 7px 0 var(--maroon); }
-.dark .box { box-shadow: 7px 7px 0 #10201D; }
+.box { border: 2px solid #190A38; background: var(--surface); box-shadow: 7px 7px 0 var(--maroon); }
+.dark .box { box-shadow: 7px 7px 0 #190A38; }
 /* Anything that presses in: lifts on hover by shrinking its shadow toward the corner. */
 .press { transition: transform 150ms ease, box-shadow 150ms ease; }
 .press:hover { transform: translate(2px, 2px); }
@@ -140,7 +143,7 @@ body::after { content: ''; position: fixed; z-index: 1000; inset: 0; pointer-eve
 /* Tiles that pop out toward you on hover (logo walls, cards). */
 .pop { transition: transform 150ms ease, box-shadow 150ms ease; }
 .pop:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--maroon); }
-.dark .pop:hover { box-shadow: 4px 4px 0 #10201D; }
+.dark .pop:hover { box-shadow: 4px 4px 0 #190A38; }
 /* The red dot of the "on now" strip: a soft ring that swells. */
 @keyframes ring { 50% { box-shadow: 0 0 0 7px rgb(229 57 39 / .12); } }
 /* Hex badge (sticker). */
@@ -182,7 +185,7 @@ body::after { content: ''; position: fixed; z-index: 1000; inset: 0; pointer-eve
 /* Faded ends drawn on top (not a mask), so the moving strip stays on the GPU and nothing repaints. */
 .ticker::before, .ticker::after { content: ''; position: absolute; top: 0; bottom: 0; width: 8%; z-index: 1; pointer-events: none; }
 .ticker::before { display: none; }
-.ticker::after { right: 0; background: linear-gradient(270deg, #10201D, transparent); }
+.ticker::after { right: 0; background: linear-gradient(270deg, #190A38, transparent); }
 .ticker:hover .ticker-track { animation-play-state: paused; }
 
 /* Markdown descriptions. */

@@ -158,7 +158,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
         obs.forEach((q) => { q.x -= v * dt; }); pick.forEach((q) => { q.x -= v * dt; }); obs = obs.filter((q) => q.x > -8);
         pick = pick.filter((q) => {
           if (q.x < x0 + 7 && q.x + 5 > x0 && q.y < GY + y && q.y + 5 > GY - 10 + y) {
-            for (let i = 0; i < 6; i++) bits.push({ x: q.x + 2, y: q.y + 2, l: 0.4, u: Math.cos(i) * 18, v: Math.sin(i) * 18, c: '#F4A261' });
+            for (let i = 0; i < 6; i++) bits.push({ x: q.x + 2, y: q.y + 2, l: 0.4, u: Math.cos(i) * 18, v: Math.sin(i) * 18, c: '#F5A060' });
             sc++; setScore(sc); return false;
           }
           return q.x > -8;
@@ -214,15 +214,15 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
         <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
           <div>
             <h1 className="max-w-[13em] text-[clamp(2.6rem,5.4vw,4.5rem)] leading-[.94] font-extrabold tracking-[-.04em]">
-              {result ? (result.best ? <>New best: <em className="text-gold not-italic">{stamps(result.n)}</em></> : <>Game over with <em className="text-coral not-italic">{stamps(result.n)}</em></>) : title}
+              {result ? (result.best ? <>New best: <em className="not-italic">{stamps(result.n)}</em></> : <>Game over with <em className="not-italic">{stamps(result.n)}</em></>) : title}
             </h1>
-            <p className="mt-4 max-w-[46ch] text-[1.08rem] leading-[1.55] text-[#CFE0DB]">
+            <p className="mt-4 max-w-[46ch] text-[1.08rem] leading-[1.55] text-[#D9CFF2]">
               {result ? 'The game is just for fun. Stamps on your profile only come from events you actually attend.' : lead}
             </p>
           </div>
           <div className="flex flex-wrap gap-3.5 pr-1.5 pb-1.5">
             <button ref={startBtn} type="button" onClick={(e) => { e.stopPropagation(); e.currentTarget.blur(); control.current?.start(); }}
-              className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#10201D] hover:shadow-[3px_3px_0_#10201D]">
+              className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
               {result ? 'Play again' : 'Press start'}
             </button>
             {actions}
@@ -237,7 +237,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       <div className="relative shrink-0">
         <canvas ref={canvas} className="block w-full" role="img"
           aria-label={`A campus skyline drawn in even squares. Each building stands for an upcoming event: ${spots.map((s) => s.title).join(', ') || 'none yet'}. Buildings light up for events you're going to.`} />
-        <div ref={chipRef} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 max-w-[min(320px,80vw)] truncate border-2 border-night bg-cream px-2.5 py-1.5 font-mono text-[11.5px] leading-tight font-bold whitespace-nowrap text-night shadow-[3px_3px_0_#10201D] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.8,.2,1)] [&>span]:text-red ${playing ? 'opacity-0' : ''}`} />
+        <div ref={chipRef} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 max-w-[min(320px,80vw)] truncate border-2 border-night bg-cream px-2.5 py-1.5 font-mono text-[11.5px] leading-tight font-bold whitespace-nowrap text-night shadow-[3px_3px_0_#190A38] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.8,.2,1)] [&>span]:text-red ${playing ? 'opacity-0' : ''}`} />
       </div>
     </div>
   );

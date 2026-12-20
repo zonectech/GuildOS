@@ -85,7 +85,7 @@ function DemoBanner({ show }: { show: boolean }) {
     <AnimatePresence initial={false}>
       {show && !off ? (
         <m.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} role="status"
-          className="border-b-2 border-[#2E4742] bg-night text-cream">
+          className="border-b-2 border-[#2D1566] bg-night text-cream">
           <div className="shell-w flex min-h-[44px] items-center gap-3 text-[14px]">
           <FlaskConical size={16} className="shrink-0 text-gold" />
           <span className="flex-1"><b className="mr-2 font-mono text-[11px] tracking-[.06em] text-gold uppercase">Demo data</b>Some events here are samples for testing (the AI Builders Club ones).</span>
@@ -217,9 +217,9 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
         <div className="flex flex-col items-center gap-9">
           <HeroStats items={stats.map((s) => ({ value: events ? s.value.toLocaleString() : '—', label: s.label }))} />
           <div className="flex w-full max-w-[640px] gap-3">
-            <label className="flex h-14 w-full items-center gap-3 border-2 border-night bg-cream px-4 text-night shadow-[5px_5px_0_#10201D] focus-within:shadow-[5px_5px_0_var(--coral)]">
+            <label className="flex h-14 w-full items-center gap-3 border-2 border-night bg-cream px-4 text-night shadow-[5px_5px_0_#190A38] focus-within:shadow-[5px_5px_0_var(--coral)]">
               <Search size={19} />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search events, clubs, schools" aria-label="Search events" className="h-full w-full bg-transparent text-[16px] outline-none placeholder:text-[#52635F]" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search events, clubs, schools" aria-label="Search events" className="h-full w-full bg-transparent text-[16px] outline-none placeholder:text-[#5B4F78]" />
             </label>
             {filterButton}
           </div>
