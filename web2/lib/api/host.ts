@@ -24,6 +24,8 @@ export interface EventDraft {
   timezone: string;
   mode: 'PHYSICAL' | 'VIRTUAL' | 'HYBRID';
   venue: string;
+  /** Written directions for places a map can’t find. Stored in the event’s address field. */
+  address: string;
   meetingLink: string;
   /** RegistrationSettings */
   attendanceSource: 'GUILDOS' | 'EXTERNAL';
@@ -54,7 +56,7 @@ export const emptyDraft = (): EventDraft => {
   return {
     registrationQuestions: [], waitlistEnabled: false, whatToBring: '',
     title: '', type: 'WORKSHOP', typeLabel: '', shortDescription: '', description: '', bannerImage: '', startDate: start.toISOString(), endDate: end.toISOString(), timezone: 'Africa/Lagos',
-    mode: 'PHYSICAL', venue: '', meetingLink: '', attendanceSource: 'GUILDOS', partnerRegistrationUrl: '', partnerRegistrationLabel: '', capacity: 0, registrationDeadline: null,
+    mode: 'PHYSICAL', venue: '', address: '', meetingLink: '', attendanceSource: 'GUILDOS', partnerRegistrationUrl: '', partnerRegistrationLabel: '', capacity: 0, registrationDeadline: null,
     audience: 'EVERYONE', registrationPolicy: 'OPEN', registrationClosed: false, guestListVisible: true, qrEnabled: true, checkOutRequired: true, certificateEnabled: false,
     visibility: 'PUBLIC',
   };
@@ -73,7 +75,7 @@ const toHostEvent = (e: RawHostEvent): HostEvent => {
     draft: {
       registrationQuestions: pick('registrationQuestions'), waitlistEnabled: pick('waitlistEnabled'), whatToBring: pick('whatToBring'),
       title: e.title ?? '', type: (EVENT_TYPES as readonly string[]).includes(String(e.type)) ? (e.type as HostEventType) : 'OTHER', typeLabel: e.typeLabel ?? '', shortDescription: pick('shortDescription'), description: pick('description'),
-      bannerImage: e.bannerImage ?? '', startDate: e.startDate ?? d.startDate, endDate: e.endDate ?? d.endDate, timezone: pick('timezone'), mode: pick('mode'), venue: pick('venue'), meetingLink: pick('meetingLink'),
+      bannerImage: e.bannerImage ?? '', startDate: e.startDate ?? d.startDate, endDate: e.endDate ?? d.endDate, timezone: pick('timezone'), mode: pick('mode'), venue: pick('venue'), address: pick('address'), meetingLink: pick('meetingLink'),
       attendanceSource: pick('attendanceSource'), partnerRegistrationUrl: pick('partnerRegistrationUrl'), partnerRegistrationLabel: pick('partnerRegistrationLabel'), capacity: pick('capacity'),
       registrationDeadline: e.registrationDeadline ?? null, registrationClosed: pick('registrationClosed'), visibility: e.visibility === 'UNLISTED' ? 'UNLISTED' : 'PUBLIC', audience: pick('audience'), registrationPolicy: pick('registrationPolicy'), guestListVisible: pick('guestListVisible'), qrEnabled: pick('qrEnabled'), checkOutRequired: pick('checkOutRequired'), certificateEnabled: pick('certificateEnabled'),
     },

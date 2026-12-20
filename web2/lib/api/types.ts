@@ -79,6 +79,8 @@ export interface Event {
   endDate: string | null;
   timezone: string;
   venue: string;
+  /** The organizer’s written directions, for places a map can’t find. */
+  directions?: string;
   state: string;
   community: Community;
   goingCount: number;

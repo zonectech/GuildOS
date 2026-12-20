@@ -159,6 +159,25 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
       : event.mode === 'HYBRID' ? 'In person and online' : event.mode === 'VIRTUAL' ? (ext ? `Join details are on ${ext}` : 'Join link unlocks when you check in') : undefined;
   const pastChip = past ? <span className={`absolute top-4 left-4 rounded-none px-3 py-1.5 text-[13px] font-extrabold backdrop-blur ${cancelled ? 'bg-ink text-paper' : 'bg-[rgb(17_23_20/.72)] text-white'}`}>{cancelled ? 'Cancelled' : 'Past event'}</span> : null;
 
+  const details = <>
+            <Row icon={<DateTile value={event.startDate} tz={event.timezone} />} title={when.day} sub={when.time} />
+            <Row icon={<IconTile>{event.mode === 'VIRTUAL' ? <Globe size={20} /> : <MapPin size={20} />}</IconTile>} title={placeLabel(event)} sub={placeSub}>
+            </Row>
+            <VenueMap event={event} />
+            <Row icon={<IconTile><Ticket size={20} /></IconTile>} title={status} sub={statusSub} />
+            {/* External listings get no certificate row: we don't verify attendance for them. */}
+            {!cancelled && !ext ? (
+              <Row icon={<IconTile><Award size={20} className={event.certificate !== 'NONE' ? 'text-[var(--stamp-gold)]' : ''} /></IconTile>}
+                title={event.certificate !== 'NONE' ? (event.finalized ? 'Certificates issued' : 'Certificate available') : 'No certificate'}
+                sub={event.certificate !== 'NONE'
+                  ? (event.finalized ? 'To everyone whose attendance the organizer finalized' : 'Issued to attendees after the organizer finalizes attendance')
+                  : event.finalized ? 'Attendance still counted on profiles' : 'Attendance still counts on your profile once the organizer finalizes it'} />
+            ) : null}
+            {ext && !cancelled ? (
+              <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[14.5px]"><ExternalLink size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>This is a listing.</b> Registration and attendance {past ? 'were' : 'are'} handled on {ext}, not here. {BRAND_NAME} doesn&apos;t scan or verify attendance for this event.</span></m.p>
+            ) : null}
+  </>;
+
   return (
     <>
     <PageHero id="event-h" eyebrow={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[#F5A060]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></span>}
@@ -181,24 +200,8 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-6">
 
-          <div className="flex flex-col gap-4">
-            <Row icon={<DateTile value={event.startDate} tz={event.timezone} />} title={when.day} sub={when.time} />
-            <Row icon={<IconTile>{event.mode === 'VIRTUAL' ? <Globe size={20} /> : <MapPin size={20} />}</IconTile>} title={placeLabel(event)} sub={placeSub}>
-            </Row>
-            <VenueMap event={event} />
-            <Row icon={<IconTile><Ticket size={20} /></IconTile>} title={status} sub={statusSub} />
-            {/* External listings get no certificate row: we don't verify attendance for them. */}
-            {!cancelled && !ext ? (
-              <Row icon={<IconTile><Award size={20} className={event.certificate !== 'NONE' ? 'text-[var(--stamp-gold)]' : ''} /></IconTile>}
-                title={event.certificate !== 'NONE' ? (event.finalized ? 'Certificates issued' : 'Certificate available') : 'No certificate'}
-                sub={event.certificate !== 'NONE'
-                  ? (event.finalized ? 'To everyone whose attendance the organizer finalized' : 'Issued to attendees after the organizer finalizes attendance')
-                  : event.finalized ? 'Attendance still counted on profiles' : 'Attendance still counts on your profile once the organizer finalizes it'} />
-            ) : null}
-            {ext && !cancelled ? (
-              <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[14.5px]"><ExternalLink size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>This is a listing.</b> Registration and attendance {past ? 'were' : 'are'} handled on {ext}, not here. {BRAND_NAME} doesn&apos;t scan or verify attendance for this event.</span></m.p>
-            ) : null}
-          </div>
+          {/* Phones: the key details lead. Desktops have them in the right column. */}
+          <div className="flex flex-col gap-4 lg:hidden">{details}</div>
 
           {/* The guest list sits right after the key details. */}
           <m.div variants={rise}><GuestSection event={event} viewer={user} me={me} /></m.div>
@@ -274,10 +277,11 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} />
             {event.externalRegistration ? <p className="flex items-center gap-1.5 px-1 text-[13px] text-muted"><ExternalLink size={13} />People {past ? 'registered' : 'register'} on {event.externalRegistration.label}.</p> : null}
             {state === 'UPCOMING' && event.startDate ? <p className="flex items-center gap-1.5 px-1 text-[13px] text-muted"><CalendarClock size={13} />Attend and get scanned to earn this stamp.</p> : null}
+            <div className="mt-2 flex flex-col gap-4 border-2 border-line bg-surface p-5">{details}</div>
           </div>
         </aside>
       </div>

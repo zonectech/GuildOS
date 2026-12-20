@@ -1,6 +1,6 @@
 'use client';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
-import { PageHero, Rail } from '@/components/layout/page';
+import { Rail } from '@/components/layout/page';
 import { isNotFound } from '@/lib/api/client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
@@ -131,10 +131,27 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
 
   return (
     <>
-    <PageHero id="community-h" eyebrow={[c.school, c.category].filter(Boolean).join(' · ') || 'Community'}
-      title={<span className="flex items-center gap-4"><span className="shrink-0 border-2 border-night p-1" style={{ background: ACCENTS[c.accent] }}><span className="block bg-paper p-0.5"><CommunityLogo c={c} size={76} /></span></span><span className="min-w-0 break-words [overflow-wrap:anywhere]">{c.name}</span>{c.verified ? <VerifiedTick size={28} /> : null}</span>}
-      lead={c.summary || undefined}
-      actions={<div className="relative flex flex-wrap gap-2">
+    {/* The community's header: its cover as a full-width banner, the round logo over the banner's
+        bottom edge, then the name, where it is, and Join. */}
+    <section aria-labelledby="community-h" className="on-dark border-b-2 border-night bg-deep text-cream">
+      <div className="shell-w pt-5 md:pt-7">
+        <div className="border-2 border-night"><Cover c={c} /></div>
+      </div>
+      <div className="shell-w pb-[clamp(30px,4vw,48px)]">
+        <div className="flex flex-col gap-x-8 gap-y-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+            <span className="relative z-10 -mt-10 shrink-0 rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] sm:-mt-14">
+              <span className="block sm:hidden"><CommunityLogo c={c} size={76} /></span>
+              <span className="hidden sm:block"><CommunityLogo c={c} size={104} /></span>
+            </span>
+            <div className="min-w-0 pt-4">
+              <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{[c.school, c.category].filter(Boolean).join(' · ') || 'Community'}</p>
+              <h1 id="community-h" className="mt-2 break-words [overflow-wrap:anywhere] text-[clamp(2rem,4.4vw,3.4rem)] leading-[.94] font-extrabold tracking-[-.04em]">
+                {c.name}{c.verified ? <span className="ml-2 inline-block align-middle"><VerifiedTick size={26} /></span> : null}
+              </h1>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3.5 pr-1.5 pb-1.5 lg:pt-5"><div className="relative flex flex-wrap gap-2">
           <AnimatePresence>{dropped ? <m.span key={dropped} className="pointer-events-none absolute -top-16 left-2 z-20" initial={{ y: -60, scale: 1.8, rotate: -30, opacity: 0 }} animate={{ y: 0, scale: [1.8, 0.9, 1], rotate: -10, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.4, times: [0, 0.35, 0.5, 1] }}><Crest name={c.name} logo={c.logo} size={64} tilt={0} /></m.span> : null}</AnimatePresence>
           {canManage(ctx.viewerRole) ? <Btn kind="secondary" href={`/communities/${slug}/manage`}><Settings2 size={17} />Manage</Btn> : null}
           {!user ? <Btn href={`/login?next=${encodeURIComponent(`/communities/${slug}?join=1`)}`}>Join</Btn>
@@ -142,56 +159,66 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
             : ctx.viewerRequest === 'PENDING' ? <Btn kind="secondary" disabled><Clock size={17} />Requested</Btn>
             : <Btn onClick={() => void onJoin()} disabled={busy}>{busy ? 'Joining…' : approval ? 'Request to join' : 'Join'}</Btn>}
           <Btn kind="secondary" onClick={() => void share()} aria-label="Share"><Share2 size={17} /></Btn>
-      </div>}
-      aside={<div className="hidden w-[400px] border-2 border-night lg:block"><Cover c={c} /></div>} />
+          </div></div>
+        </div>
+        {c.summary ? <p className="mt-5 max-w-[62ch] text-[1.05rem] leading-[1.55] text-[#D9CFF2]">{c.summary}</p> : null}
+      </div>
+    </section>
     <Rail group="explore" active="/communities" />
-    <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="shell-w flex flex-col gap-6 pt-8 pb-16">
+    <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="shell-w grid items-start gap-x-10 gap-y-6 pt-8 pb-16 lg:grid-cols-[minmax(0,1fr)_340px]">
 
-      {c.chatLinks.length || c.socials.instagram || c.socials.x ? (
-        <m.div variants={rise} className="flex flex-wrap gap-2">
-          {c.chatLinks.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><ChatIcon platform={l.platform} url={l.url} size={18} />{l.label || chatLabel(l.platform, l.url)}<ExternalLink size={13} className="text-muted" /></a>)}
-          {([['instagram', 'Instagram'], ['x', 'X']] as const).map(([k, label]) => c.socials[k] ? <a key={k} href={c.socials[k]} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><AtSign size={16} style={{ color: ACCENTS[c.accent] }} />{label}<ExternalLink size={13} className="text-muted" /></a> : null)}
-        </m.div>
-      ) : null}
-
+      {/* Wide screens: the facts sit in a sticky column on the right; phones get them first. */}
       {(() => {
-        const membersCard = (
-          <div className="col-span-2 flex flex-col gap-2 rounded-2xl border-2 border-line bg-surface p-4 sm:col-span-1">
-            <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[30px] font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="text-[13px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
-              <button type="button" onClick={() => setTab('members')} className="text-[13.5px] font-semibold text-green-text hover:underline">See all</button></div>
-            {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} members`} blurred={!user} /> : null}
-          </div>
-        );
-        // A brand-new community: an invitation instead of small numbers.
-        if (events !== null && c.memberCount < 10 && eventCount < 3 && !member && !canManage(ctx.viewerRole)) {
-          return (
-            <m.div variants={rise} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_260px]">
-              <div className="flex flex-col justify-center gap-1.5 rounded-2xl border-2 border-dashed border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-5">
-                <span className="w-fit rounded-none bg-green px-2.5 py-0.5 text-[12px] font-bold text-white">New community</span>
+        const isNew = events !== null && c.memberCount < 10 && eventCount < 3 && !member && !canManage(ctx.viewerRole);
+        const showRating = Boolean(rating?.totalRatings) || canManage(ctx.viewerRole);
+        const links = [
+          ...c.chatLinks.map((l) => ({ key: l.url, href: l.url, icon: <ChatIcon platform={l.platform} url={l.url} size={18} />, label: l.label || chatLabel(l.platform, l.url) })),
+          ...([['instagram', 'Instagram'], ['x', 'X']] as const).flatMap(([k, label]) => c.socials[k] ? [{ key: k, href: c.socials[k], icon: <AtSign size={17} style={{ color: ACCENTS[c.accent] }} />, label }] : []),
+        ];
+        return (
+          <m.aside variants={rise} className="order-2 flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--nav-h)+24px)]">
+            {isNew ? (
+              <div className="flex flex-col gap-1.5 border-2 border-dashed border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-5">
+                <span className="w-fit bg-green px-2.5 py-0.5 text-[12px] font-bold text-white">New community</span>
                 <b className="text-[17px]">Be one of the first members</b>
                 <span className="text-[14px] text-muted">Join now and you&apos;ll hear about its first events before anyone else.</span>
               </div>
-              <dl className="grid">{membersCard}</dl>
-            </m.div>
-          );
-        }
-        const showRating = Boolean(rating?.totalRatings) || canManage(ctx.viewerRole);
-        return (
-          <m.dl variants={rise} className={`grid grid-cols-2 gap-3 ${showRating ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-            {membersCard}
-            {[['Events hosted', eventCount], ['Total check-ins', checkIns]].map(([k, v]) => (
-              <div key={k as string} className="rounded-2xl border-2 border-line bg-surface p-4"><dd className="font-display text-[30px] font-extrabold"><CountUp to={v as number} /></dd><dt className="text-[13px] text-muted">{k}</dt></div>
-            ))}
-            {showRating ? (
-              <div className="rounded-2xl border-2 border-line bg-surface p-4">
-                {rating?.totalRatings ? <><dd className="flex items-center gap-1.5 font-display text-[30px] font-extrabold"><Star size={22} className="fill-gold text-gold" />{rating.averageRating.toFixed(1)}</dd><dt className="text-[13px] text-muted">Average rating · {rating.totalRatings}</dt></>
-                  : <><dd className="pt-2 text-[16px] font-bold">No ratings yet</dd><dt className="text-[13px] text-muted">Attendees rate events after they end</dt></>}
+            ) : null}
+            <dl className="box flex flex-col gap-4 p-5">
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[30px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[13px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
+                  <button type="button" onClick={() => setTab('members')} className="text-[13.5px] font-semibold text-green-text hover:underline">See all</button></div>
+                {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} members`} blurred={!user} /> : null}
+              </div>
+              {!isNew ? (
+                <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
+                  {[['Events hosted', eventCount], ['Total check-ins', checkIns]].map(([k, v]) => (
+                    <div key={k as string}><dd className="font-display text-[26px] leading-none font-extrabold"><CountUp to={v as number} /></dd><dt className="mt-1 text-[13px] text-muted">{k}</dt></div>
+                  ))}
+                </div>
+              ) : null}
+              {!isNew && showRating ? (
+                <div className="border-t border-line pt-4">
+                  {rating?.totalRatings ? <><dd className="flex items-center gap-1.5 font-display text-[26px] leading-none font-extrabold"><Star size={20} className="fill-gold text-gold" />{rating.averageRating.toFixed(1)}</dd><dt className="mt-1 text-[13px] text-muted">Average rating · {rating.totalRatings}</dt></>
+                    : <><dd className="text-[15px] font-bold">No ratings yet</dd><dt className="text-[13px] text-muted">Attendees rate events after they end</dt></>}
+                </div>
+              ) : null}
+            </dl>
+            {links.length ? (
+              <div className="box flex flex-col p-2">
+                <p className="px-3 pt-2 pb-1 font-mono text-[11px] font-bold tracking-[.08em] text-muted uppercase">Find them on</p>
+                {links.map((l) => (
+                  <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 py-2.5 text-[14.5px] font-semibold hover:bg-mist">
+                    {l.icon}<span className="min-w-0 flex-1 truncate">{l.label}</span><ExternalLink size={14} className="text-muted" />
+                  </a>
+                ))}
               </div>
             ) : null}
-          </m.dl>
+          </m.aside>
         );
       })()}
 
+      <div className="order-1 flex min-w-0 flex-col gap-6">
       {user && mine.length ? <StampsRow stamps={mine} name={c.name} /> : null}
 
       <nav aria-label="Community" className="no-bar flex gap-7 overflow-x-auto border-b border-line">
@@ -214,6 +241,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
           </HideHostProvider>
         </m.div>
       </AnimatePresence>
+      </div>
       <ConfirmSheet open={askLeave} onClose={() => setAskLeave(false)} title={`Leave ${c.name}?`}
         body="You'll stop getting its announcements and updates. Your stamps and certificates from its events stay on your profile."
         confirmLabel="Leave community" cancelLabel="Stay" onConfirm={doLeave} />
@@ -227,7 +255,7 @@ function Cover({ c }: { c: CommunityPage['community'] }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 24]);
   return (
-    <div ref={ref} className="relative h-36 overflow-hidden rounded-none shadow-card sm:h-[180px]" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
+    <div ref={ref} className="relative h-36 overflow-hidden rounded-none sm:h-48 lg:h-60" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
       {c.cover ? <m.div style={{ y }} className="absolute inset-x-0 -top-6 bottom-0"><Image src={c.cover} alt="" fill sizes="(min-width: 1100px) 1060px, 100vw" className="object-cover" priority /></m.div> : <span className="absolute -right-6 -bottom-10 opacity-40"><Crest name={c.name} size={220} tilt={-12} /></span>}
     </div>
   );

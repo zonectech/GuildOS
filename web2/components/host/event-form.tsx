@@ -239,6 +239,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                     ))}
                   </div>
                   {draft.mode !== 'VIRTUAL' ? <input className={field} value={draft.venue} onChange={(e) => set('venue', e.target.value)} placeholder="Venue, e.g. LT 2, Faculty of Engineering" aria-label="Venue" /> : null}
+                  {draft.mode !== 'VIRTUAL' ? <label className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">How to find it <span className="font-normal text-muted">(optional)</span></span><textarea className={`${field} min-h-[84px] resize-y`} maxLength={400} value={draft.address} onChange={(e) => set('address', e.target.value)} placeholder="If the map can’t find the place: e.g. Enter by the main gate, walk past the library, it’s the blue building on your left, first floor." /></label> : null}
                   {draft.mode !== 'PHYSICAL' ? <input className={field} inputMode="url" value={draft.meetingLink} onChange={(e) => set('meetingLink', e.target.value)} placeholder="Online link (shared with registered students)" aria-label="Online link" /> : null}
                 </div>
               </div>
