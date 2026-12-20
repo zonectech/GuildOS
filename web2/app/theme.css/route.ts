@@ -20,8 +20,8 @@ const DARK = `
 
 export async function GET() {
   const theme = (await cookies()).get('otr-theme')?.value;
-  // Dark is the default: only an explicit Light or Automatic choice changes it.
-  const css = theme === 'light' ? LIGHT : theme === 'system' ? '' : DARK;
+  // Only pins an explicit choice. With none, the page starts dark from the class on <html>.
+  const css = theme === 'dark' ? DARK : theme === 'light' ? LIGHT : '';
   return new Response(css, {
     headers: {
       'Content-Type': 'text/css; charset=utf-8',

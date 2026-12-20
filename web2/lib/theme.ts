@@ -14,6 +14,15 @@ export function useTheme() {
     setTheme(next);
     try { localStorage.setItem(KEY, next); } catch { /* storage blocked */ }
     document.cookie = `${KEY}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    // /theme.css pins the saved choice with !important. React owns the <link> in <head> and puts it
+    // back if it is changed, so switch that one off and load the new choice in a link of our own.
+    document.querySelectorAll<HTMLLinkElement>('link[href^="/theme.css"]').forEach((l) => { if (l.id !== 'theme-pin') l.disabled = true; });
+    const pin = document.createElement('link');
+    pin.rel = 'stylesheet'; pin.href = `/theme.css?v=${Date.now()}`;
+    const old = document.getElementById('theme-pin');
+    pin.onload = () => old?.remove();
+    pin.id = 'theme-pin';
+    document.head.append(pin);
     const dark = next === 'dark' || (next === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.classList.toggle('light', !dark);
