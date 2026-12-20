@@ -11,21 +11,21 @@ export const inputCls = 'h-12 w-full rounded-2xl border-2 border-line bg-surface
 /** The shared frame for account pages: a stamp that drops in, a title, a line of copy. */
 /**
  * Every account screen (sign in, sign up, reset, verify, feedback): a deep-green panel that says
- * what this is, beside a plain paper form. On phones the panel is a band above the form.
+ * what this is, beside a plain paper form, both starting at the top. On phones the panel is a band above the form.
  */
 export function AuthCard({ stamp, title, lead, children, onSubmit }: { stamp: string; title: string; lead: React.ReactNode; children: React.ReactNode; onSubmit?: (e: React.FormEvent) => void }) {
   const Body = onSubmit ? m.form : m.div;
   return (
     <div className="grid min-h-[calc(100dvh-var(--nav-h))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section aria-labelledby="auth-h" className="on-dark relative flex flex-col justify-end overflow-hidden border-b-2 border-night bg-deep px-[clamp(20px,5vw,72px)] pt-10 pb-10 text-cream lg:border-r-2 lg:border-b-0 lg:pb-20">
-        <m.span aria-hidden className="pointer-events-none absolute top-8 right-6 hidden opacity-90 sm:block lg:top-16 lg:right-14" initial={{ scale: 1.8, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: -10, opacity: 1, transition: { ...spring.bouncy, delay: 0.1 } }}>
+      <section aria-labelledby="auth-h" className="on-dark relative flex flex-col justify-start overflow-hidden border-b-2 border-night bg-deep px-[clamp(20px,5vw,72px)] pt-10 pb-10 text-cream lg:border-r-2 lg:border-b-0 lg:pt-20">
+        <m.span aria-hidden className="pointer-events-none absolute top-8 right-6 hidden opacity-90 sm:block lg:top-auto lg:right-14 lg:bottom-16" initial={{ scale: 1.8, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: -10, opacity: 1, transition: { ...spring.bouncy, delay: 0.1 } }}>
           <Stamp label={stamp} size={120} tilt={0} />
         </m.span>
         <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#CFE0DB] uppercase md:text-[.78rem]">{stamp}</p>
         <h1 id="auth-h" className="mt-3.5 max-w-[12ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[.94] font-extrabold tracking-[-.04em]">{title}</h1>
         <p className="mt-4 max-w-[44ch] text-[1.05rem] leading-[1.55] text-[#CFE0DB]">{lead}</p>
       </section>
-      <div className="flex items-center justify-center bg-paper px-4 py-10 sm:px-8 lg:py-16">
+      <div className="flex items-start justify-center bg-paper px-4 py-10 sm:px-8 lg:pt-20 lg:pb-16">
         <Body onSubmit={onSubmit} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0, transition: spring.soft }} className="flex w-full max-w-[440px] flex-col gap-4">
           {children}
         </Body>

@@ -19,6 +19,7 @@ const GY = 34; // ground row
 export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title: React.ReactNode; lead: React.ReactNode; actions?: React.ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
   const chipRef = useRef<HTMLDivElement>(null);
   const startBtn = useRef<HTMLButtonElement>(null);
   const spotsRef = useRef(spots);
@@ -32,7 +33,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
   useEffect(() => { spotsRef.current = spots; control.current?.refresh(); }, [spots]);
 
   useEffect(() => {
-    const st = stage.current, cv = canvas.current, chip = chipRef.current;
+    const st = stage.current, cv = canvas.current, chip = chipRef.current, txt = copy.current;
     if (!st || !cv || !chip) return;
     const g = cv.getContext('2d');
     if (!g) return;
@@ -79,7 +80,10 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       if (!st || !cv) return;
       const w = st.clientWidth;
       dpr = Math.min(devicePixelRatio || 1, 3);
-      const css = w < 560 ? Math.max(4, w / 78) : w < 1000 ? w / 104 : Math.min(w / 128, 13);
+      const byWidth = w < 560 ? Math.max(4, w / 78) : w < 1000 ? w / 104 : Math.min(w / 128, 13);
+      // The whole hero (text and game) fits one screen: tiles shrink to the height left under the text.
+      const room = st.clientHeight - (txt?.offsetHeight ?? 0);
+      const css = room > 0 ? Math.max(3, Math.min(byWidth, room / V)) : byWidth;
       k = Math.max(3, Math.round(css * dpr)); gap = Math.max(1, Math.round(k * 0.14));
       cv.width = Math.round(w * dpr); cv.height = V * k; cv.style.height = `${(V * k) / dpr}px`; W = Math.ceil(cv.width / k);
       const tot = BUILDINGS.reduce((a, i) => a + PLANS[i][0].length, 0), sp = (W - tot) / 5;
@@ -194,9 +198,9 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
     addEventListener('keydown', onKey);
     const io = new IntersectionObserver((a) => { seen = a[a.length - 1].isIntersecting; if (seen) { lt = performance.now(); run(); } });
     io.observe(st);
-    let lw = 0;
-    const ro = new ResizeObserver(() => { if (st.clientWidth !== lw) { lw = st.clientWidth; size(); } });
-    lw = st.clientWidth; size(); x0 = Math.round(W * 0.2);
+    let lw = 0, lh = 0;
+    const ro = new ResizeObserver(() => { if (st.clientWidth !== lw || st.clientHeight !== lh) { lw = st.clientWidth; lh = st.clientHeight; size(); } });
+    lw = st.clientWidth; lh = st.clientHeight; size(); x0 = Math.round(W * 0.2);
     if (!motion) { x0 = px(); draw(); }
     ro.observe(st);
     lt = performance.now(); run();
@@ -205,8 +209,8 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
 
   const stamps = (n: number) => `${n} ${n === 1 ? 'stamp' : 'stamps'}`;
   return (
-    <div ref={stage} className="relative touch-manipulation overflow-hidden text-cream select-none">
-      <div className="relative min-h-[clamp(250px,30vw,300px)] px-[max(5vw,16px)] pt-[clamp(36px,5vw,64px)]">
+    <div ref={stage} className="relative flex h-[calc(100svh-var(--nav-h)-74px-env(safe-area-inset-bottom))] min-h-[460px] touch-manipulation flex-col justify-between overflow-hidden text-cream select-none lg:h-[calc(100svh-var(--nav-h)-4px)] lg:min-h-[560px]">
+      <div ref={copy} className="relative shrink-0 px-[max(5vw,16px)] pt-[clamp(24px,4vw,52px)] pb-2">
         <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
           <div>
             <h1 className="max-w-[13em] text-[clamp(2.6rem,5.4vw,4.5rem)] leading-[.94] font-extrabold tracking-[-.04em]">
@@ -225,12 +229,12 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
           </div>
         </div>
         {/* The game's score line, shown only while playing. */}
-        <div aria-live="polite" className={`pointer-events-none absolute inset-x-[max(5vw,16px)] top-[clamp(36px,5vw,64px)] mx-auto flex max-w-[1280px] flex-wrap justify-between gap-5 font-display text-[28px] leading-none font-extrabold transition-opacity duration-300 ${playing ? 'opacity-100' : 'opacity-0'}`}>
+        <div aria-live="polite" className={`pointer-events-none absolute inset-x-[max(5vw,16px)] top-[clamp(24px,4vw,52px)] mx-auto flex max-w-[1280px] flex-wrap justify-between gap-5 font-display text-[28px] leading-none font-extrabold transition-opacity duration-300 ${playing ? 'opacity-100' : 'opacity-0'}`}>
           <span>{playing ? `Stamps ${score}` : ''}</span><span>Best {best}</span>
           <span className={`basis-full text-center font-mono text-[13px] font-semibold transition-opacity duration-500 ${tip ? '' : 'opacity-0'}`}>Tap or press space to jump</span>
         </div>
       </div>
-      <div className="relative">
+      <div className="relative shrink-0">
         <canvas ref={canvas} className="block w-full" role="img"
           aria-label={`A campus skyline drawn in even squares. Each building stands for an upcoming event: ${spots.map((s) => s.title).join(', ') || 'none yet'}. Buildings light up for events you're going to.`} />
         <div ref={chipRef} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 max-w-[min(320px,80vw)] truncate border-2 border-night bg-cream px-2.5 py-1.5 font-mono text-[11.5px] leading-tight font-bold whitespace-nowrap text-night shadow-[3px_3px_0_#10201D] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.8,.2,1)] [&>span]:text-red ${playing ? 'opacity-0' : ''}`} />
