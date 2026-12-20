@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Stamp, type StampInk } from './stamp';
 
 /**
- * A community's crest: the OnTheRoll stamp with the community's logo in the middle, in its accent ink.
+ * A community's crest: the Kintriva stamp with the community's logo in the middle, in its accent ink.
  * Without a logo, its initials sit in the centre instead.
  */
 export function Crest({ name, logo, ink = 'green', size = 120, tilt = -8, className = '' }: { name: string; logo?: string; ink?: StampInk; size?: number; tilt?: number; className?: string }) {

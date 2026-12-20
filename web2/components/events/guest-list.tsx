@@ -54,12 +54,12 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
   // External listings have no guest list here: registration and attendance live on the other site.
   if (phase === 'CANCELLED' || event.external) return null;
   return (
-    <section aria-labelledby="guests-h" className="rounded-[24px] border border-line bg-surface p-5 shadow-card">
+    <section aria-labelledby="guests-h" className="rounded-none border-2 border-line bg-surface p-5 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <h2 id="guests-h" className="flex items-baseline gap-2 text-[22px] font-extrabold">
           {word}<span className="text-muted">·</span><Odometer value={count} className="text-green-text" />
         </h2>
-        {!list.listVisible ? <span className="inline-flex items-center gap-1 rounded-full bg-mist px-2.5 py-1 text-[11.5px] font-bold text-muted"><Info size={12} />Guest list hidden by the hosts</span> : null}
+        {!list.listVisible ? <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[11.5px] font-bold text-muted"><Info size={12} />Guest list hidden by the hosts</span> : null}
       </div>
 
       {viewer && count ? (
@@ -100,7 +100,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
 }
 
 const Highlight = ({ children }: { children: React.ReactNode }) => (
-  <m.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-full bg-tint px-3 py-1.5 text-[13px] font-bold text-green-text">
+  <m.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-tint px-3 py-1.5 text-[13px] font-bold text-green-text">
     <Users size={13} />{children}
   </m.span>
 );
@@ -162,7 +162,7 @@ function GuestSheet({ open, onClose, phase, listName, entries, viewer }: { open:
             </button>
           ))}
         </div>
-        <label className="flex h-11 items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 focus-within:border-green-text">
+        <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text">
           <Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name" aria-label="Search guests" className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
         </label>
         <div className="no-bar -mx-5 flex gap-2 overflow-x-auto px-5">
@@ -180,7 +180,7 @@ function GuestSheet({ open, onClose, phase, listName, entries, viewer }: { open:
                   className="flex items-center gap-3 rounded-2xl px-2 py-2.5">
                   <Avatar name={shownName(g)} src={g.avatar} size={44} checked={phase === 'LIVE' && g.checkedIn} stamped={g.attended} />
                   <span className="min-w-0 flex-1">
-                    <b className="flex items-center gap-1.5 text-[15px]"><span className="truncate">{g.name}</span>{g.visibility === 'HIDDEN' ? <span className="shrink-0 rounded-full bg-mist px-2 py-0.5 text-[11px] font-bold text-muted">Hidden from other students</span> : null}</b>
+                    <b className="flex items-center gap-1.5 text-[15px]"><span className="truncate">{g.name}</span>{g.visibility === 'HIDDEN' ? <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[11px] font-bold text-muted">Hidden from other students</span> : null}</b>
                     <small className="block truncate text-[13px] text-muted">{guestDetails(g)}</small>
                   </span>
                 </m.li>

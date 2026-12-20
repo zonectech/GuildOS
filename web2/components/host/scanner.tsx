@@ -158,7 +158,7 @@ export function Scanner({ eventId, mode, onScanned }: { eventId: string; mode: '
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId, mode]);
 
-  const tone = !shown ? '' : shown.kind === 'ok' ? 'bg-green text-white' : shown.kind === 'already' || shown.kind === 'unverified' ? 'bg-gold text-[#111714]' : 'bg-coral text-[#111714]';
+  const tone = !shown ? '' : shown.kind === 'ok' ? 'bg-green text-white' : shown.kind === 'already' || shown.kind === 'unverified' ? 'bg-gold text-[#10201D]' : 'bg-coral text-[#10201D]';
   const verb = mode === 'in' ? 'checked in' : 'checked out';
   return (
     <div className="flex flex-col gap-4">
@@ -172,15 +172,15 @@ export function Scanner({ eventId, mode, onScanned }: { eventId: string; mode: '
         {pending ? (
           <span className="flex items-center gap-2">
             <b className="tabular-nums">{pending} waiting to sync</b>
-            {online ? <button type="button" onClick={() => void sync()} disabled={syncing} className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12.5px] disabled:opacity-60">{syncing ? 'Syncing…' : 'Sync now'}</button> : null}
+            {online ? <button type="button" onClick={() => void sync()} disabled={syncing} className="rounded-lg border-2 border-line bg-surface px-2.5 py-1 text-[12.5px] disabled:opacity-60">{syncing ? 'Syncing…' : 'Sync now'}</button> : null}
           </span>
         ) : null}
       </div>
 
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[24px] bg-[#0d1210]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-none bg-[#0d1210]">
         <video ref={video} muted playsInline className={`size-full object-cover ${camera === 'on' ? '' : 'hidden'}`} />
         {camera !== 'on' ? <span className="absolute inset-0 grid place-items-center text-white/70">{camera === 'starting' ? 'Starting camera…' : <CameraOff size={40} />}</span> : null}
-        {camera === 'on' ? <span aria-hidden className="absolute inset-[18%] rounded-[22px] border-[3px] border-white/80 shadow-[0_0_0_999px_rgb(0_0_0/.35)]" /> : null}
+        {camera === 'on' ? <span aria-hidden className="absolute inset-[18%] rounded-none border-[3px] border-white/80 shadow-[0_0_0_999px_rgb(0_0_0/.35)]" /> : null}
         <AnimatePresence>
           {shown && shown.kind !== 'camera' ? (
             <m.div key={`${shown.kind}-${last.current.at}`} role="status" initial={{ y: 40, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={spring.bouncy}
@@ -195,14 +195,14 @@ export function Scanner({ eventId, mode, onScanned }: { eventId: string; mode: '
       </div>
       {shown?.kind === 'camera' ? <p className="flex items-start gap-2 rounded-2xl bg-mist p-3 text-[14px]"><CameraOff size={17} className="mt-0.5 shrink-0" />{shown.message}</p> : null}
       <form onSubmit={(e) => { e.preventDefault(); last.current = { value: '', at: 0 }; void submit(code); }} className="flex gap-2">
-        <label className="flex h-12 flex-1 items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 focus-within:border-green-text">
+        <label className="flex h-12 flex-1 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text">
           <Keyboard size={17} className="text-muted" /><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Type a pass code" aria-label="Pass code" autoCapitalize="characters" className="w-full bg-transparent text-[16px] font-semibold tracking-wider outline-none" />
         </label>
         <Btn type="submit" disabled={!code.trim()}>{mode === 'in' ? 'Check in' : 'Check out'}</Btn>
       </form>
       {shown && shown.kind !== 'ok' && shown.kind !== 'camera' ? <button type="button" onClick={() => setShown(null)} className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-muted"><RotateCcw size={14} />Clear</button> : null}
       {problems.length ? (
-        <div className="rounded-2xl border border-line p-3 text-[13.5px]">
+        <div className="rounded-2xl border-2 border-line p-3 text-[13.5px]">
           <b className="block">Scans that could not be recorded</b>
           <ul className="mt-1.5 flex flex-col gap-1">{problems.map((p, i) => <li key={i}><b>{p.name}</b>: {p.message}</li>)}</ul>
           <button type="button" onClick={() => setProblems([])} className="mt-2 text-[12.5px] font-semibold text-muted">Dismiss</button>

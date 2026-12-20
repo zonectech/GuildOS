@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Band, PageHero } from '@/components/layout/page';
 import { SUPPORT_EMAIL, type LegalSection } from '@/lib/legal';
 
 type LegalPageProps = { current: 'terms' | 'privacy' | 'support'; title: string; updated?: string; sections?: readonly LegalSection[] };
@@ -7,15 +8,19 @@ const tabs = [['terms', 'Terms'], ['privacy', 'Privacy'], ['support', 'Support']
 
 export function LegalPage({ current, title, updated, sections }: LegalPageProps) {
   return (
-    <article className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 lg:py-12">
-      <nav aria-label="Help pages" className="flex flex-wrap gap-2">
-        {tabs.map(([path, label]) => <Link key={path} href={'/' + path} aria-current={current === path ? 'page' : undefined} className={`rounded-full border px-4 py-2 text-[14px] font-semibold ${current === path ? 'border-ink bg-ink text-paper' : 'border-line bg-surface text-muted hover:text-ink'}`}>{label}</Link>)}
-      </nav>
-      <header className="flex flex-col gap-2"><h1 className="text-[34px] font-extrabold">{title}</h1>{updated ? <p className="text-[14px] text-muted">Last updated {updated}</p> : null}</header>
-      {sections?.map((section) => <section key={section.title} className="flex flex-col gap-2 border-b border-line pb-5"><h2 className="text-[19px] font-extrabold">{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph} className="text-[15px] leading-7 text-muted">{paragraph}</p>)}</section>)}
-      {current === 'support' ? <SupportFaq /> : null}
-      <p className="text-[14px] text-muted">Questions? Email <a className="font-semibold text-green-text hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
-    </article>
+    <>
+      <PageHero compact width="narrow" id="legal-h" eyebrow="Help" title={<>{title}<em>.</em></>} lead={updated ? `Last updated ${updated}` : 'Answers to the questions students and organizers ask most.'} />
+      <div className="light border-b-2 border-night bg-cream text-night">
+        <nav aria-label="Help pages" className="shell-w no-bar flex gap-6 overflow-x-auto">
+          {tabs.map(([path, label]) => <Link key={path} href={'/' + path} aria-current={current === path ? 'page' : undefined} className={`relative shrink-0 py-4 font-mono text-[12.5px] ${current === path ? 'font-bold text-night after:absolute after:inset-x-0 after:bottom-0 after:h-[4px] after:bg-red' : 'text-[#52635F] hover:text-night hover:underline hover:underline-offset-[6px]'}`}>{label}</Link>)}
+        </nav>
+      </div>
+      <Band width="narrow" tight inner="flex flex-col gap-6 pb-16">
+  {sections?.map((section) => <section key={section.title} className="flex flex-col gap-2 border-b border-line pb-5"><h2 className="text-[19px] font-extrabold">{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph} className="text-[15px] leading-7 text-muted">{paragraph}</p>)}</section>)}
+        {current === 'support' ? <SupportFaq /> : null}
+        <p className="text-[14px] text-muted">Questions? Email <a className="font-semibold text-green-text hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+      </Band>
+    </>
   );
 }
 

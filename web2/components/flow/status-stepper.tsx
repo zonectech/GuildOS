@@ -19,8 +19,8 @@ export function stagesFor(status: RequestStatus, submittedAt: string, decidedAt:
 }
 
 const DOT: Record<Stage['state'], string> = {
-  done: 'bg-green text-white', current: 'bg-ink text-paper', waiting: 'bg-mist text-muted border border-line',
-  approved: 'bg-green text-white', declined: 'bg-coral text-[#111714]', info: 'bg-gold text-[#111714]',
+  done: 'bg-green text-white', current: 'bg-ink text-paper', waiting: 'bg-mist text-muted border-2 border-line',
+  approved: 'bg-green text-white', declined: 'bg-coral text-[#10201D]', info: 'bg-gold text-[#10201D]',
 };
 
 /** Horizontal on wide screens, vertical on phones. The step in progress pulses softly. */

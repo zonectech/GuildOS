@@ -1,5 +1,6 @@
 'use client';
 import { ErrorState } from '@/components/ui/error-state';
+import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -10,7 +11,7 @@ import { useLoginGate, useSession } from '@/lib/session';
 import { reviewQueue, type CommunityVerificationRequest, type RequestStatus } from '@/lib/api/review';
 import { spring } from '@/lib/motion';
 import { Crest } from '@/components/brand/crest';
-import { SkeletonCard } from '@/components/ui/bits';
+import { Btn, SkeletonCard } from '@/components/ui/bits';
 import { SwipeRow } from '@/components/ui/swipe-row';
 import { DecisionSheet, type DecisionKind } from '@/components/review/decision-sheet';
 import { useToast } from '@/components/ui/toast';
@@ -38,12 +39,15 @@ export default function ReviewQueuePage() {
   const gate = useLoginGate('/review');
   useEffect(() => { if (user?.role === 'ADMIN') void load(); }, [user, load]);
   if (!user) return gate;
-  if (user.role !== 'ADMIN') return <div className="mx-auto max-w-lg px-6 py-24 text-center"><h1 className="text-[32px] font-extrabold">Reviewers only</h1><p className="mt-2 text-muted">This page is for platform reviewers.</p></div>;
+  if (user.role !== 'ADMIN') return <Notice eyebrow="Organize · Review" title="Reviewers only." body="This page is for platform reviewers." actions={<Btn href="/events">Back to events</Btn>} />;
 
   const shown = (list ?? []).filter(TABS[tab][1]);
   return (
-    <div className="mx-auto flex max-w-[900px] flex-col gap-6 px-4 pt-6 pb-16 sm:px-6 lg:pt-10">
-      <header><h1 className="text-[40px] font-extrabold">Community requests</h1><p className="mt-1 text-[15.5px] text-muted">Check who is asking and that they&apos;re allowed to run the community. Every decision is kept in the admin log.</p></header>
+    <>
+    <PageHero compact width="medium" id="review-h" eyebrow="Organize · Review" title={<>Community <em>requests.</em></>}
+      lead="Check who is asking and that they’re allowed to run the community. Every decision is kept in the admin log." />
+    <Rail width="medium" group="organize" />
+    <div className="mx-auto w-[min(calc(100%-30px),1040px)] md:w-[min(calc(100%-40px),1040px)] flex flex-col gap-6 pt-8 pb-16">
       <nav className="no-bar flex gap-6 overflow-x-auto border-b border-line" aria-label="Filter">
         {TABS.map(([label, f], i) => (
           <button key={label} type="button" onClick={() => setTab(i)} aria-pressed={tab === i} className={`relative whitespace-nowrap pb-3 text-[15px] font-semibold ${tab === i ? 'text-ink' : 'text-muted hover:text-ink'}`}>
@@ -59,14 +63,14 @@ export default function ReviewQueuePage() {
             {shown.map((r, i) => (
               <m.li key={r.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { ...spring.soft, delay: i * 0.04 } }} exit={{ opacity: 0, x: -40 }}>
                 <SwipeRow onApprove={() => setPending({ r, kind: 'APPROVE' })} onDecline={() => setPending({ r, kind: 'DECLINE' })}>
-                  <Link href={`/review/${r.id}`} className="flex items-center gap-4 rounded-[20px] border border-line bg-surface p-4 shadow-card hover:bg-mist">
+                  <Link href={`/review/${r.id}`} className="flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
                     <Crest name={r.name} logo={r.logo} size={58} tilt={-6} />
                     <span className="min-w-0 flex-1">
                       <b className="block truncate text-[16px]">{r.name}</b>
                       <small className="block truncate text-[13px] text-muted">{r.school} · {r.applicant?.fullName ?? 'Applicant'} · {ago(r.submittedAt)}</small>
                       <span className="mt-1.5 flex flex-wrap gap-1.5">
-                        <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-bold ${CHIP[r.status][1]}`}>{CHIP[r.status][0]}</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">
+                        <span className={`rounded-none px-2 py-0.5 text-[11.5px] font-bold ${CHIP[r.status][1]}`}>{CHIP[r.status][0]}</span>
+                        <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">
                           {r.method === 'SCHOOL_EMAIL' ? <><Mail size={11} />School email</> : <><FileText size={11} />Letter</>}
                           {r.applicant?.schoolEmailVerified ? <BadgeCheck size={12} className="text-green-text" /> : null}
                         </span>
@@ -84,5 +88,6 @@ export default function ReviewQueuePage() {
       <DecisionSheet request={pending?.r ?? null} kind={pending?.kind ?? null} onClose={() => setPending(null)}
         onDone={(k) => { toast(k === 'APPROVE' ? 'Approved' : k === 'DECLINE' ? 'Declined' : 'Question sent'); setPending(null); void load(); }} />
     </div>
+    </>
   );
 }

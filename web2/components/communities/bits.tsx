@@ -73,8 +73,8 @@ export function CommunityCard({ c, next, live }: { c: Community; next?: Event | 
   const { user } = useSession();
   const { ref, faces } = useMemberFaces(c.id);
   return (
-    <m.div ref={ref} whileHover={{ y: -4, rotate: -0.6 }} whileTap={{ scale: 0.97 }} transition={spring.soft} className={`group relative rounded-[22px] ${live ? 'live-card' : ''}`}>
-      <Link href={`/communities/${c.slug}`} className={`flex h-full flex-col overflow-hidden rounded-[22px] border bg-surface shadow-card transition-shadow hover:shadow-lift ${live ? 'border-coral/60' : 'border-line'}`}>
+    <m.div ref={ref} whileHover={{ y: -4, rotate: -0.6 }} whileTap={{ scale: 0.97 }} transition={spring.soft} className={`group relative rounded-none ${live ? 'live-card' : ''}`}>
+      <Link href={`/communities/${c.slug}`} className={`flex h-full flex-col overflow-hidden rounded-none border-2 bg-surface shadow-card transition-shadow hover:shadow-lift ${live ? 'border-coral/60' : 'border-line'}`}>
         <span className="relative h-24 overflow-hidden bg-[linear-gradient(135deg,var(--tint),var(--mist))]">
           {c.cover ? <Image src={c.cover} alt="" fill sizes="(min-width: 1024px) 30vw, 92vw" className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105" /> : null}
           {live ? <span className="absolute top-2.5 right-2.5"><LiveBadge /></span> : null}
@@ -83,7 +83,7 @@ export function CommunityCard({ c, next, live }: { c: Community; next?: Event | 
         <span className="flex flex-1 flex-col gap-1.5 px-4 pt-2 pb-4">
           <b className="flex items-center gap-1.5 font-display text-[18px] leading-tight tracking-tight"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick /> : null}</b>
           <span className="truncate text-[13px] text-muted">{c.school}</span>
-          {c.category ? <span className="w-fit rounded-full bg-mist px-2.5 py-0.5 text-[11.5px] font-bold text-muted">{categoryLabel(c.category)}</span> : null}
+          {c.category ? <span className="w-fit rounded-none bg-mist px-2.5 py-0.5 text-[11.5px] font-bold text-muted">{categoryLabel(c.category)}</span> : null}
           <span className="mt-auto flex items-center justify-between gap-2 pt-2 text-[13px]">
             <span className="flex items-center gap-2 font-semibold text-muted">
               {user && faces.length ? <AvatarStack people={faces.slice(0, 4)} total={0} max={4} size={24} cascade={false} label={`${c.memberCount} members`} /> : <Users size={14} />}

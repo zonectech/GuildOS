@@ -8,6 +8,7 @@ import { myMemberships } from '@/lib/api/communities';
 import { useLoginGate, useSession } from '@/lib/session';
 import { Passport, type PassportData } from '@/components/profile/passport';
 import { Btn } from '@/components/ui/bits';
+import { Band, PageHero, Rail } from '@/components/layout/page';
 
 /** Your own passport, with everything (privacy only applies to what others see). */
 export function MyPassport() {
@@ -34,16 +35,20 @@ export function MyPassport() {
   if (!user) return gate;
   if (error && !data) return <ErrorState error={error} title="Your passport didn’t load" onRetry={() => { setError(null); void load(); }} />;
   return (
-    <div className="mx-auto flex max-w-[1000px] flex-col gap-5 px-4 pt-6 pb-20 sm:px-6 lg:px-8 lg:pt-10">
-      <div className="flex flex-wrap justify-end gap-2">
-        {data?.profile.username ? <Btn kind="secondary" size="sm" href={`/u/${data.profile.username}?preview=1`}><Eye size={15} />See what others see</Btn> : null}
-        <Btn kind="secondary" size="sm" href="/me/edit"><Pencil size={15} />Edit profile and privacy</Btn>
-      </div>
+    <>
+    <PageHero width="medium" id="me-h" eyebrow="You · Passport" title={<>Your record, <em>stamp by stamp.</em></>} lead="Every event you check in to leaves a stamp here. This is what others see when you share your profile."
+      actions={<>
+        {data?.profile.username ? <Btn kind="secondary" href={`/u/${data.profile.username}?preview=1`}><Eye size={15} />See what others see</Btn> : null}
+        <Btn kind="secondary" href="/me/edit"><Pencil size={15} />Edit profile</Btn>
+      </>} />
+    <Rail width="medium" group="you" />
+    <Band width="medium" tight inner="flex flex-col gap-5 pb-12">
       {data ? <Passport data={data} mode="owner" onIssueSent={(stamp, message) => {
         // Show it straight away, then refresh from the server.
         setData((d) => (d ? { ...d, issues: [{ id: `new-${Date.now()}`, status: 'SENT', message, response: '', createdAt: new Date().toISOString(), reviewedAt: null, event: { title: stamp.eventTitle, slug: stamp.eventSlug } }, ...(d.issues ?? [])] } : d));
         void load();
-      }} /> : <div className="shimmer h-[520px] rounded-[28px]" />}
-    </div>
+      }} /> : <div className="shimmer h-[520px] rounded-none" />}
+    </Band>
+    </>
   );
 }

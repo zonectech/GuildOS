@@ -3,7 +3,7 @@
  * (the platform's existing community API). Role names map to the brief's roles:
  * Owner = FOUNDER, Admin = PRESIDENT / VICE_PRESIDENT, Helper = VOLUNTEER, everyone else is a Member.
  */
-import { api, enc, mediaUrl } from './client';
+import { API_BASE_URL, api, enc, mediaUrl } from './client';
 
 export type CommunityRole = 'OWNER' | 'ADMIN' | 'HELPER' | 'MEMBER';
 export const ROLE_LABEL: Record<CommunityRole, string> = { OWNER: 'Owner', ADMIN: 'Admin', HELPER: 'Helper', MEMBER: 'Member' };
@@ -114,9 +114,20 @@ export const setRole = (id: string, membershipId: string, role: Exclude<Communit
 export const removeMember = (membershipId: string) => api(`/api/memberships/${enc(membershipId)}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'REMOVED' }) });
 export const transferOwnership = (id: string, membershipId: string) => { forgetMemberships(); return api(`/api/communities/${enc(id)}/ownership`, { method: 'PATCH', body: JSON.stringify({ memberId: membershipId }) }); };
 
-export interface MemberAnalytics { totalMembers: number; newLast30Days: number; joinsByMonth: { month: string; count: number }[] }
+export interface MemberAnalytics {
+  totalMembers: number; departedMembers: number; newLast30Days: number; followerCount: number;
+  engagedLast60Days: number; dormantMembers: number;
+  roleBreakdown: { role: string; count: number }[];
+  joinsByMonth: { month: string; count: number }[];
+}
 export const analytics = (id: string) => api<{ analytics: MemberAnalytics }>(`/api/communities/${enc(id)}/member-analytics`).then((r) => r.analytics);
 export const ratings = (id: string) => api<{ averageRating: number; totalRatings: number }>(`/api/communities/${enc(id)}/feedback-insights`).catch(() => null);
+export const inviteMembersByEmail = (id: string, emails: string[]) =>
+  api<{ sent: number; skippedMembers: number; failed: string[] }>(`/api/communities/${enc(id)}/invite-emails`, { method: 'POST', body: JSON.stringify({ emails }) });
+export const createInviteLink = (id: string) =>
+  api<{ inviteLink: string }>(`/api/communities/${enc(id)}/invite-link`, { method: 'POST', body: '{}' });
+export const communityCalendarUrl = (slug: string) =>
+  `${API_BASE_URL}/api/communities/calendar/${enc(slug)}/events.ics`;
 
 /** Preset team titles; the Owner can also type a custom one. */
 export const TEAM_TITLES = ['President', 'Vice President', 'General Secretary', 'Publicity Secretary', 'Event Coordinator', 'Treasurer'];

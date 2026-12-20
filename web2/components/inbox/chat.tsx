@@ -26,6 +26,7 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
   const toast = useToast();
   const [chat, setChat] = useState<ChatDetail | null>(null);
   const [draft, setDraft] = useState('');
+  const draftKey = `kintriva:chat-draft:${chatId}`;
   const [sending, setSending] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const load = useCallback(async () => {
@@ -37,6 +38,14 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
     return changed;
   }, [chatId]);
   useEffect(() => { setChat(null); void load().then(() => onChanged?.()).catch(() => toast('Unable to open this conversation')); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    try { const saved = window.localStorage.getItem(draftKey); if (saved) setDraft(saved); }
+    catch { /* Draft persistence is optional. */ }
+  }, [draftKey]);
+  useEffect(() => {
+    try { if (draft) window.localStorage.setItem(draftKey, draft); else window.localStorage.removeItem(draftKey); }
+    catch { /* Draft persistence is optional. */ }
+  }, [draft, draftKey]);
   usePoll(load, 10_000, Boolean(chat));
   // Team side: tell the others this chat is open (every 8 s while visible), and show who else is looking.
   const [others, setOthers] = useState<string[]>([]);
@@ -96,10 +105,10 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
           const own = mine(msg);
           return (
             <div key={msg.id} className="flex flex-col">
-              {showDay ? <span className="my-2 self-center rounded-full bg-mist px-3 py-0.5 text-[11.5px] font-semibold text-muted">{d}</span> : null}
+              {showDay ? <span className="my-2 self-center rounded-none bg-mist px-3 py-0.5 text-[11.5px] font-semibold text-muted">{d}</span> : null}
               <m.div layout initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={spring.bouncy} className={`group flex max-w-[82%] flex-col ${own ? 'items-end self-end' : 'items-start self-start'}`}>
                 {msg.fromTeam && !msg.pending && chat.community ? <TeamSignature community={chat.community} name={msg.senderName} pronouns={msg.senderPronouns} title={msg.senderTitle} former={msg.former} align={own ? 'end' : 'start'} /> : null}
-                <span className={`rounded-[20px] px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap ${own ? 'rounded-br-md bg-green text-white' : 'rounded-bl-md border border-line bg-surface'}`}>{msg.content}</span>
+                <span className={`rounded-none px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap ${own ? 'rounded-br-md bg-green text-white' : 'rounded-bl-md border border-line bg-surface'}`}>{msg.content}</span>
                 <span className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-muted">{time(msg.createdAt)}
                   {own ? (msg.pending ? <span className="size-3 animate-pulse rounded-full bg-line" aria-label="Sending" /> : <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring.bouncy} aria-label="Sent"><Check size={12} className="text-green-text" /></m.span>) : null}
                   {!own && !team && !msg.pending ? <button type="button" onClick={() => void report(msg)} className="ml-1 hidden items-center gap-0.5 hover:text-coral-text group-hover:inline-flex"><Flag size={11} />Report</button> : null}
@@ -114,17 +123,17 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
       {team && others.length ? <p role="status" className="flex items-center gap-2 border-t border-line bg-[color-mix(in_srgb,var(--gold)_18%,var(--surface))] px-4 py-2 text-[13px] font-semibold"><span className="size-2 animate-pulse rounded-full bg-[var(--stamp-gold)]" />{others.join(', ')} {others.length === 1 ? 'is' : 'are'} viewing. Check before replying.</p> : null}
       {chat.blocked ? <p className="border-t border-line px-4 py-3 text-[14px] text-muted">{team ? 'This student has paused messages from your community.' : 'You paused messages from this community. Unblock it from Announcements to reply.'}</p> : (
         <div className="border-t border-line p-3">
-          {team ? <div className="no-bar -mx-3 mb-2 flex gap-2 overflow-x-auto px-3">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => void send(q)} className="shrink-0 rounded-full border border-line px-3 py-1 text-[13px] font-semibold hover:bg-mist">{q}</button>)}</div> : null}
+          {team ? <div className="mb-2"><p className="mb-1.5 px-1 text-[11.5px] font-semibold text-muted">Quick reply templates · tap to review before sending</p><div className="no-bar -mx-3 flex gap-2 overflow-x-auto px-3">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => setDraft(q)} className="shrink-0 rounded-none border-2 border-line px-3 py-1 text-[13px] font-semibold hover:bg-mist">{q}</button>)}</div></div> : null}
           <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2">
             <textarea value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} rows={1} maxLength={2000} placeholder={team ? 'Reply as the community' : `Message ${chat.community?.name ?? 'the community'}`} aria-label="Message"
-              className="max-h-32 min-h-[46px] flex-1 resize-none rounded-[22px] border border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" />
+              className="max-h-32 min-h-[46px] flex-1 resize-none rounded-none border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" />
             <m.button type="submit" whileTap={{ scale: 0.88 }} disabled={sending || !draft.trim()} aria-label="Send" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-green text-white disabled:opacity-40"><SendHorizontal size={19} /></m.button>
           </form>
         </div>
       )}
 
       <ConfirmSheet open={Boolean(reporting)} onClose={() => setReporting(null)} title="Report this message"
-        body="It goes to the OnTheRoll moderators, not to the community." danger={false}
+        body="It goes to the Kintriva moderators, not to the community." danger={false}
         field={{ label: 'What is wrong with it?', placeholder: 'For example: rude, spam, asks for money', required: true, multiline: true, maxLength: 500 }}
         confirmLabel="Send report" cancelLabel="Cancel" onConfirm={sendReport} />
     </div>

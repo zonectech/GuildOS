@@ -93,11 +93,11 @@ export function Pwa() {
   }
   if (!offer) return null;
   return (
-    <div role="dialog" aria-label="Install OnTheRoll" className={`${place} flex flex-col gap-3 rounded-2xl border border-line bg-raised p-4 shadow-lift`}>
+    <div role="dialog" aria-label="Install Kintriva" className={`${place} flex flex-col gap-3 rounded-2xl border-2 border-line bg-raised p-4 shadow-lift`}>
       <div className="flex items-start gap-3">
         <img src="/icons/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <b className="block text-[15.5px]">Add OnTheRoll to your home screen</b>
+          <b className="block text-[15.5px]">Add Kintriva to your home screen</b>
           <span className="text-[14px] text-muted">
             {offer === 'ios'
               ? <>Your pass then opens even with no signal. Tap <Share size={14} className="inline align-[-2px]" aria-label="Share" /> Share, then <b>Add to Home Screen</b>.</>

@@ -12,8 +12,8 @@ export function DateTile({ value, tz, size = 'md', className = '' }: { value: st
   if (!d) return null;
   const s = { sm: ['w-10', 'text-[9px]', 'text-[17px]'], md: ['w-12', 'text-[10px]', 'text-[21px]'], lg: ['w-14', 'text-[11px]', 'text-[25px]'] }[size];
   return (
-    <span aria-label={`${d.day} ${d.month}`} className={`inline-flex ${s[0]} shrink-0 flex-col overflow-hidden rounded-xl border border-line bg-surface text-center shadow-card ${className}`}>
-      <i className={`bg-coral py-[3px] font-bold not-italic uppercase tracking-[.12em] text-[#111714] ${s[1]}`}>{d.month}</i>
+    <span aria-label={`${d.day} ${d.month}`} className={`inline-flex ${s[0]} shrink-0 flex-col overflow-hidden border-2 border-night bg-cream text-center text-night shadow-[3px_3px_0_#10201D] ${className}`}>
+      <i className={`border-b-2 border-night bg-night py-[3px] font-mono font-bold not-italic uppercase tracking-[.08em] text-gold ${s[1]}`}>{d.month}</i>
       <b className={`font-display font-extrabold leading-[1.15] tracking-tight tabular-nums ${s[2]} py-0.5`}>{d.day}</b>
     </span>
   );
@@ -66,14 +66,15 @@ export function CountUp({ to, className = '' }: { to: number; className?: string
 }
 
 type BtnKind = 'primary' | 'secondary' | 'ghost' | 'gold';
+// Lime with an ink shadow for the main action, paper with an ink shadow for the rest.
 const KIND: Record<BtnKind, string> = {
-  primary: 'bg-green text-white shadow-[0_6px_18px_-6px_rgb(10_122_80/.55)] hover:shadow-[0_10px_24px_-8px_rgb(10_122_80/.6)] dark:shadow-[0_0_24px_-4px_var(--glow)]',
-  secondary: 'bg-surface text-ink border border-line hover:border-[color-mix(in_srgb,var(--ink)_25%,var(--line))]',
-  ghost: 'text-ink hover:bg-mist',
-  gold: 'bg-gold text-[#111714] shadow-[0_6px_18px_-6px_rgb(255_194_51/.6)]',
+  primary: 'press border-2 border-night bg-coral text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] dark:shadow-[5px_5px_0_#10201D] dark:hover:shadow-[3px_3px_0_#10201D]',
+  secondary: 'press border-2 border-night bg-surface text-ink shadow-[5px_5px_0_#10201D] hover:shadow-[3px_3px_0_#10201D] hover:bg-mist',
+  ghost: 'text-ink underline-offset-4 hover:bg-mist hover:underline',
+  gold: 'press border-2 border-night bg-gold text-night shadow-[5px_5px_0_#10201D] hover:shadow-[3px_3px_0_#10201D]',
 };
-const base = 'inline-flex select-none items-center justify-center gap-2 rounded-2xl font-bold transition-[box-shadow,border-color,background-color] disabled:opacity-50 disabled:pointer-events-none';
-const SIZE = { sm: 'h-9 px-3.5 text-[14px] rounded-xl', md: 'h-11 px-5 text-[15px]', lg: 'h-14 px-6 text-[16px]' };
+const base = 'inline-flex select-none items-center justify-center gap-2 font-mono font-[650] tracking-[.01em] whitespace-nowrap transition-[transform,box-shadow,background-color] disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none';
+const SIZE = { sm: 'h-9 px-3.5 text-[12px]', md: 'h-11 px-5 text-[13px]', lg: 'h-14 px-6 text-[14px]' };
 
 /** Buttons squish on press (scale .96). */
 export function Btn({ kind = 'primary', size = 'md', wide, href, className = '', children, ...rest }: {
@@ -94,7 +95,7 @@ export function Btn({ kind = 'primary', size = 'md', wide, href, className = '',
 /** Placeholder card while content loads: a shimmer sweep, never a spinner. */
 export function SkeletonCard() {
   return (
-    <div className="overflow-hidden rounded-[22px] border border-line bg-surface">
+    <div className="overflow-hidden border-2 border-night bg-surface">
       <div className="shimmer aspect-[16/10]" />
       <div className="space-y-2.5 p-4"><div className="shimmer h-4 w-3/4 rounded" /><div className="shimmer h-3 w-1/2 rounded" /><div className="shimmer h-7 w-28 rounded-full" /></div>
     </div>
@@ -104,7 +105,7 @@ export function SkeletonCard() {
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <m.button type="button" aria-pressed={on} onClick={onClick} whileTap={{ scale: 0.92 }} animate={{ scale: on ? [1, 1.08, 1] : 1 }} transition={{ duration: 0.28, ease: "easeOut" }}
-      className={`h-9 shrink-0 rounded-full border px-3.5 text-[14px] font-semibold transition-colors ${on ? 'border-transparent bg-ink text-paper' : 'border-line bg-surface text-muted hover:text-ink'}`}>
+      className={`h-9 shrink-0 border-2 border-night px-3.5 font-mono text-[11.5px] font-bold transition-colors ${on ? 'bg-night text-cream shadow-[3px_3px_0_var(--maroon)]' : 'bg-surface text-ink hover:bg-mist'}`}>
       {children}
     </m.button>
   );

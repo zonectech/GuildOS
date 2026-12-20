@@ -16,6 +16,7 @@ import { Btn } from '@/components/ui/bits';
 import { Stamp } from '@/components/brand/stamp';
 import { useToast } from '@/components/ui/toast';
 import { attendanceState, WAITING_BODY, WAITING_TITLE, waitingBy } from '@/lib/attendance';
+import { fmtWhen } from '@/lib/format';
 
 // Holding a place. On a multi-day event a student can reach COMPLETED (enough days) or PARTIAL before
 // it is over; they still hold their pass for the remaining days, so those count as holding a place too.
@@ -24,11 +25,11 @@ const ACTIVE: Registration['status'][] = ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OU
 /** The QR pass, printed in: it flips down from the top edge like a ticket coming out of a machine. */
 export function Pass({ reg, title, name }: { reg: Registration; title: string; name: string }) {
   const [qr, setQr] = useState('');
-  useEffect(() => { void import('qrcode').then((Q) => Q.toDataURL(reg.qrToken, { margin: 1, width: 360, color: { dark: '#111714', light: '#FFFFFF' } }).then(setQr)); }, [reg.qrToken]);
+  useEffect(() => { void import('qrcode').then((Q) => Q.toDataURL(reg.qrToken, { margin: 1, width: 360, color: { dark: '#10201D', light: '#FFFFFF' } }).then(setQr)); }, [reg.qrToken]);
   return (
     <m.div key="pass" initial={{ rotateX: -92, opacity: 0, y: -8 }} animate={{ rotateX: 0, opacity: 1, y: 0, transition: { ...spring.bouncy, delay: 0.05 } }} exit={{ opacity: 0, scale: 0.96 }}
       style={{ transformOrigin: 'top center', transformPerspective: 900 }}
-      className="relative overflow-hidden rounded-[22px] border border-line bg-white text-[#111714] shadow-lift">
+      className="relative overflow-hidden rounded-none border-2 border-line bg-white text-[#10201D] shadow-lift">
       <div className="flex items-center justify-between bg-green px-4 py-2.5 text-white"><span className="flex items-center gap-2 text-[13px] font-bold"><Ticket size={15} />Your pass</span><span className="text-[12px] font-semibold opacity-85">Show at the door</span></div>
       <div className="flex flex-col items-center gap-2 px-5 pt-4 pb-5">
         {qr ? <img src={qr} alt={`QR pass for ${title}`} width={200} height={200} className="size-[200px]" /> : <div className="shimmer size-[200px] rounded-xl" />}
@@ -72,6 +73,8 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
   const { event } = detail;
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [inviteToken, setInviteToken] = useState('');
+  useEffect(() => setInviteToken(new URLSearchParams(window.location.search).get('invite') ?? ''), []);
   const phase = phaseOf(event);
   // Stamp, "attended" and the certificate button all hang off this one state.
   const state = attendanceState(event, detail.viewerAttended);
@@ -99,7 +102,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     if (ext) window.open(ext.url, '_blank', 'noopener');
     setBusy(true);
     try {
-      const r = await register(event.id, answers);
+      const r = await register(event.id, answers, inviteToken);
       setRegistrationForm(null);
       if (ext) await partnerOpened(event.id).catch(() => undefined);
       const fresh = await getEvent(event.slug).catch(() => null);
@@ -185,7 +188,8 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
           </div>
         ) : (
           <m.div key="ask" exit={{ scaleY: 0.2, opacity: 0, transition: { duration: 0.18 } }} style={{ transformOrigin: 'bottom' }} className="flex flex-col gap-2">
-            {!viewer ? <Btn wide size="lg" href={`/login?next=${encodeURIComponent(`/events/${event.slug}`)}`}>Sign in to register</Btn>
+            {event.registrationPolicy === 'INVITE' && !inviteToken ? <p className="rounded-2xl bg-mist px-4 py-3 text-center text-[14.5px]">This event is invite-only. Open the private invitation link shared by the organizer.</p>
+              : !viewer ? <Btn wide size="lg" href={`/login?next=${encodeURIComponent(`/events/${event.slug}${inviteToken ? `?invite=${inviteToken}` : ''}`)}`}>Sign in to register</Btn>
               : registrationOpen(event) && (spots !== 0 || (!event.external && event.waitlistEnabled)) ? <Btn wide size="lg" onClick={() => ext ? void go() : setRegistrationForm('register')} disabled={busy}>{busy ? 'Registering…' : ext ? <>Register on {ext.label}<ExternalLink size={17} /></> : event.registrationPolicy === 'APPROVAL' ? 'Request a place' : spots === 0 && event.waitlistEnabled ? 'Join waitlist' : 'Register'}</Btn>
               : <p className="rounded-2xl bg-mist px-4 py-3 text-center text-[14.5px] font-semibold">{spots === 0 ? 'All spots are taken.' : 'Registration is not open right now.'}</p>}
           </m.div>
@@ -202,12 +206,16 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     </div>
   ) : null;
   return (
-    <div className={`flex flex-col gap-3 ${compact ? '' : 'rounded-[24px] border border-line bg-surface p-5 shadow-card'}`}>
+    <div className={`flex flex-col gap-3 ${compact ? '' : 'overflow-hidden border-2 border-night bg-surface p-5 shadow-lift'}`}>
       {helperDoor}
-      {!compact && phase === 'BEFORE' && spots !== null && !active ? (
-        <div className="flex items-center justify-between text-[14px]"><span className="font-semibold">{spots ? `${spots} spot${spots === 1 ? '' : 's'} left` : 'Full'}</span><span className="text-muted">of {event.capacity}</span></div>
+      {!compact && phase === 'BEFORE' && !active ? (
+        <div className="-mx-5 -mt-5 mb-1 flex items-start justify-between gap-3 border-b border-line bg-tint px-5 py-4">
+          <span><b className="block text-[15px]">Registration</b><small className="mt-0.5 block text-[12.5px] text-muted">{event.registrationDeadline ? `Closes ${fmtWhen(event.registrationDeadline, event.timezone)}` : 'Registration is open now'}</small></span>
+          {spots !== null ? <span className="rounded-none bg-surface px-2.5 py-1 text-[12.5px] font-bold">{spots ? `${spots} left` : 'Full'}</span> : <span className="rounded-none bg-surface px-2.5 py-1 text-[12.5px] font-bold">Open</span>}
+        </div>
       ) : null}
       {body}
+      {!active && phase === 'BEFORE' && event.certificate !== 'NONE' ? <p className="flex items-center justify-center gap-1.5 text-center text-[12.5px] text-muted"><Ticket size={14} />Verified attendance unlocks your event stamp and certificate.</p> : null}
       {canEditAnswers ? <Btn wide kind="secondary" onClick={() => setRegistrationForm('edit')} disabled={busy}>Edit registration answers</Btn> : null}
       <Sheet open={Boolean(registrationForm)} onClose={closeRegistration} title={registrationForm === 'edit' ? 'Edit registration answers' : 'Register for this event'}>
         {viewer ? <RegistrationForm questions={detail.registrationQuestions} viewer={viewer} busy={busy} onSubmit={registrationForm === 'edit' ? saveAnswers : go} editing={registrationForm === 'edit'} submitLabel={event.registrationPolicy === 'APPROVAL' ? 'Send request' : spots === 0 && event.waitlistEnabled ? 'Join waitlist' : 'Confirm registration'} initialAnswers={registrationForm === 'edit' ? reg?.answers : undefined} /> : null}

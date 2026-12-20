@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
-import { ChevronLeft, ChevronRight, Radio, Sparkles, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
 import { dayKey, phaseOf, shortWhen } from '@/lib/events';
 import { spring } from '@/lib/motion';
@@ -21,18 +21,19 @@ export function Ticker({ events }: { events: Event[] }) {
   const todays = events.filter((e) => phaseOf(e) === 'BEFORE' && e.startDate && dayKey(new Date(e.startDate)) === today);
   const busiest = [...events].filter((e) => phaseOf(e) === 'BEFORE' && !e.external).sort((a, b) => b.goingCount - a.goingCount)[0];
   const items: { icon: React.ReactNode; text: React.ReactNode; href?: string }[] = [
-    ...live.map((e) => ({ icon: <Radio size={14} className="text-coral-text" />, text: <><b>{e.community.name}</b> is live now: {e.title}</>, href: `/events/${e.slug}` })),
-    ...(todays.length ? [{ icon: <Sparkles size={14} className="text-[var(--stamp-gold)]" />, text: <><b>{todays.length}</b> event{todays.length === 1 ? '' : 's'} starting later today</> }] : []),
-    ...(busiest && busiest.goingCount ? [{ icon: <Users size={14} className="text-green-text" />, text: <>Busiest this week: <b>{busiest.title}</b>, {busiest.goingCount} going</>, href: `/events/${busiest.slug}` }] : []),
+    ...live.map((e) => ({ icon: <span className="font-mono text-[11px] font-bold tracking-[.06em] text-gold uppercase">Live</span>, text: <><b>{e.community.name}</b> is live now: {e.title}</>, href: `/events/${e.slug}` })),
+    ...(todays.length ? [{ icon: <span className="font-mono text-[11px] font-bold tracking-[.06em] text-gold uppercase">Today</span>, text: <><b>{todays.length}</b> event{todays.length === 1 ? '' : 's'} starting later today</> }] : []),
+    ...(busiest && busiest.goingCount ? [{ icon: <span className="font-mono text-[11px] font-bold tracking-[.06em] text-gold uppercase">Busiest</span>, text: <>Busiest this week: <b>{busiest.title}</b>, {busiest.goingCount} going</>, href: `/events/${busiest.slug}` }] : []),
   ];
   if (!items.length) return null;
   const row = [...items, ...items, ...items];
   return (
-    <div className="ticker relative overflow-hidden rounded-full border border-line bg-surface py-2" aria-label="What's happening">
-      <div className="ticker-track flex w-max gap-8 pl-8 text-[13.5px] text-muted motion-reduce:animate-none">
+    <div className="ticker relative flex items-center overflow-hidden border-b-2 border-[#2E4742] bg-night text-cream" aria-label="What's happening">
+      <span className="relative z-[2] flex shrink-0 items-center gap-3 self-stretch border-r-2 border-[#2E4742] bg-night px-4 font-mono text-[11px] font-bold tracking-[.04em] whitespace-nowrap"><span className="size-2.5 animate-[ring_2.4s_ease-in-out_infinite] rounded-full bg-red shadow-[0_0_0_4px_rgb(229_57_39/.3)]" />On now</span>
+      <div className="ticker-track flex w-max gap-10 py-3 pl-8 text-[14px] motion-reduce:animate-none">
         {[...row, ...row].map((it, i) => (
           <span key={i} aria-hidden={i >= items.length ? true : undefined} className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-            {it.icon}{it.href ? <Link href={it.href} onClick={rememberList} tabIndex={i >= items.length ? -1 : 0} className="hover:text-ink">{it.text}</Link> : it.text}
+            {it.icon}{it.href ? <Link href={it.href} onClick={rememberList} tabIndex={i >= items.length ? -1 : 0} className="underline-offset-4 hover:underline">{it.text}</Link> : it.text}
           </span>
         ))}
       </div>
@@ -96,34 +97,35 @@ export function HappeningNow({ events, attended, live = true }: { events: Event[
   return (
     <section aria-labelledby="now-h" className="flex flex-col gap-3">
       <div className="flex items-end justify-between">
-        <h2 id="now-h" className="flex items-center gap-2.5 text-[26px] font-extrabold">
-          {live ? <><span className="live-ring size-2.5 rounded-full bg-coral" />Happening now</> : 'Coming up next'}
-        </h2>
+        <div>
+          <p className="eyebrow flex items-center gap-2.5">{live ? <><span className="live-ring size-2.5 rounded-full bg-red" />Live right now</> : 'Next on the calendar'}</p>
+          <h2 id="now-h" className="band-heading mt-3">{live ? <>Happening <em>now.</em></> : <>Coming up <em>next.</em></>}</h2>
+        </div>
         {can.prev || can.next ? (
           <div className="hidden gap-1.5 sm:flex">
-            <button type="button" aria-label="Previous" disabled={!can.prev} onClick={() => nudge(-1)} className="grid size-9 place-items-center rounded-full border border-line bg-surface transition-opacity hover:bg-mist disabled:pointer-events-none disabled:opacity-35"><ChevronLeft size={18} /></button>
-            <button type="button" aria-label="Next" disabled={!can.next} onClick={() => nudge(1)} className="grid size-9 place-items-center rounded-full border border-line bg-surface transition-opacity hover:bg-mist disabled:pointer-events-none disabled:opacity-35"><ChevronRight size={18} /></button>
+            <button type="button" aria-label="Previous" disabled={!can.prev} onClick={() => nudge(-1)} className="press grid size-11 place-items-center border-2 border-night bg-surface shadow-[4px_4px_0_#10201D] hover:shadow-[2px_2px_0_#10201D] disabled:pointer-events-none disabled:opacity-35"><ChevronLeft size={18} /></button>
+            <button type="button" aria-label="Next" disabled={!can.next} onClick={() => nudge(1)} className="press grid size-11 place-items-center border-2 border-night bg-surface shadow-[4px_4px_0_#10201D] hover:shadow-[2px_2px_0_#10201D] disabled:pointer-events-none disabled:opacity-35"><ChevronRight size={18} /></button>
           </div>
         ) : null}
       </div>
       {/* Side padding and faded edges, so a card's text is never clipped at the row's ends. */}
-      <div ref={box} className="no-bar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-px-6 px-6 py-2 [mask-image:linear-gradient(90deg,transparent,black_20px,black_calc(100%-20px),transparent)] sm:-mx-2 sm:px-4 sm:scroll-px-4"
+      <div ref={box} className="no-bar -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 pt-2 pb-4 sm:-mx-2 sm:px-4 sm:scroll-px-4"
         onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)} onTouchStart={() => setPaused(true)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
         {events.map((e) => {
           const phase = phaseOf(e);
           const live = phase === 'LIVE';
           return (
-            <div key={e.id} className={`relative w-[min(78vw,330px)] shrink-0 snap-start rounded-[24px] ${live ? 'live-card' : ''}`}>
+            <div key={e.id} className={`relative w-[min(78vw,330px)] shrink-0 snap-start rounded-none ${live ? 'live-card' : ''}`}>
               <Link href={`/events/${e.slug}`} onClick={rememberList}
-                className={`group flex h-full flex-col overflow-hidden rounded-[24px] border bg-surface shadow-card transition-shadow duration-300 hover:shadow-lift ${live ? 'border-coral/60' : 'border-line'}`}>
-                <div className="relative aspect-[16/10] overflow-hidden">
+                className="pop group flex h-full flex-col overflow-hidden border-2 border-night bg-surface">
+                <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-night">
                   <div className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105"><EventCover src={e.cover} title={e.title} type={e.type} sizes="330px" /></div>
-                  <span className="absolute top-3 left-3">{live ? <LiveBadge /> : <span className="inline-flex rounded-full bg-white/95 px-2.5 py-1 text-[12px] font-extrabold text-[#111714] shadow-card">{startsIn(e)}</span>}</span>
+                  <span className="absolute top-3 left-3">{live ? <LiveBadge /> : <span className="inline-flex border-2 border-night bg-cream px-2 py-[3px] font-mono text-[10.5px] font-bold text-night">{startsIn(e)}</span>}</span>
                   {attended?.has(e.id) ? <AttendedSeal event={e} /> : null}
                 </div>
                 <div className="flex flex-1 flex-col gap-1.5 p-4">
-                  <b className="line-clamp-2 font-display text-[19px] leading-[1.15] tracking-tight">{e.title}</b>
-                  <span className="truncate text-[13.5px] text-muted">{shortWhen(e)} · {e.mode === 'VIRTUAL' ? 'Online' : e.venue || e.state || 'Venue to be announced'}</span>
+                  <b className="line-clamp-2 font-display text-[24px] leading-[1.02] font-extrabold tracking-[-.02em]">{e.title}</b>
+                  <span className="truncate font-mono text-[11.5px] text-muted">{shortWhen(e)} · {e.mode === 'VIRTUAL' ? 'Online' : e.venue || e.state || 'Venue to be announced'}</span>
                   <span className="truncate text-[13px] text-muted">by <b className="font-semibold text-ink">{e.community.name}</b></span>
                   <span className="mt-auto pt-1"><GoingLine event={e} phase={phase} /></span>
                 </div>

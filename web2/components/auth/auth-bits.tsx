@@ -6,23 +6,30 @@ import { spring } from '@/lib/motion';
 import { Stamp } from '@/components/brand/stamp';
 import { Req } from '@/components/ui/req';
 
-export const inputCls = 'h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[16px] outline-none focus:border-green-text';
+export const inputCls = 'h-12 w-full rounded-2xl border-2 border-line bg-surface px-4 text-[16px] outline-none focus:border-green-text';
 
 /** The shared frame for account pages: a stamp that drops in, a title, a line of copy. */
+/**
+ * Every account screen (sign in, sign up, reset, verify, feedback): a deep-green panel that says
+ * what this is, beside a plain paper form. On phones the panel is a band above the form.
+ */
 export function AuthCard({ stamp, title, lead, children, onSubmit }: { stamp: string; title: string; lead: React.ReactNode; children: React.ReactNode; onSubmit?: (e: React.FormEvent) => void }) {
   const Body = onSubmit ? m.form : m.div;
   return (
-    <div className="mesh grid min-h-[80dvh] place-items-center px-4 py-10">
-      <Body onSubmit={onSubmit} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0, transition: spring.soft }} className="flex w-full max-w-[440px] flex-col gap-4">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <m.span initial={{ scale: 1.8, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: -10, opacity: 1, transition: { ...spring.bouncy, delay: 0.1 } }}>
-            <Stamp label={stamp} size={92} tilt={0} />
-          </m.span>
-          <h1 className="text-[38px] font-extrabold">{title}</h1>
-          <p className="text-[15px] text-muted">{lead}</p>
-        </div>
-        {children}
-      </Body>
+    <div className="grid min-h-[calc(100dvh-var(--nav-h))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section aria-labelledby="auth-h" className="on-dark relative flex flex-col justify-end overflow-hidden border-b-2 border-night bg-deep px-[clamp(20px,5vw,72px)] pt-10 pb-10 text-cream lg:border-r-2 lg:border-b-0 lg:pb-20">
+        <m.span aria-hidden className="pointer-events-none absolute top-8 right-6 hidden opacity-90 sm:block lg:top-16 lg:right-14" initial={{ scale: 1.8, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: -10, opacity: 1, transition: { ...spring.bouncy, delay: 0.1 } }}>
+          <Stamp label={stamp} size={120} tilt={0} />
+        </m.span>
+        <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#CFE0DB] uppercase md:text-[.78rem]">{stamp}</p>
+        <h1 id="auth-h" className="mt-3.5 max-w-[12ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[.94] font-extrabold tracking-[-.04em]">{title}</h1>
+        <p className="mt-4 max-w-[44ch] text-[1.05rem] leading-[1.55] text-[#CFE0DB]">{lead}</p>
+      </section>
+      <div className="flex items-center justify-center bg-paper px-4 py-10 sm:px-8 lg:py-16">
+        <Body onSubmit={onSubmit} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0, transition: spring.soft }} className="flex w-full max-w-[440px] flex-col gap-4">
+          {children}
+        </Body>
+      </div>
     </div>
   );
 }

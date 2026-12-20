@@ -35,7 +35,7 @@ export function DecisionSheet({ request, kind, onClose, onDone }: { request: Com
       <div className="flex flex-col gap-4 px-5 pb-6">
         <p className="text-[15px]"><b>{request?.name}</b> · {request?.school}</p>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">{c.label}</span>
-          <textarea className="min-h-[110px] w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text" maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea className="min-h-[110px] w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text" maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />
           <small className="text-[12.5px] text-muted">{c.hint}</small>
         </label>
         {error ? <p role="alert" className="text-[14px] font-semibold text-coral-text">{error}</p> : null}

@@ -53,6 +53,11 @@ export interface Announcement {
   /** Who posted it: name (hidden with Title only), pronouns, title as it was then, former. */
   sender: { name: string; pronouns: string; avatar: string; title: string; former: boolean } | null;
 }
+export interface ScheduledAnnouncement {
+  _id: string; scheduledAt: string; status: 'SCHEDULED' | 'SENDING' | 'FAILED';
+  attempts: number; lastError: string;
+  payload: { text: string; image: string; audience: { kind: Audience['kind']; eventId: string } };
+}
 type RawAnn = Omit<Announcement, 'event'> & { event: { id: string; title: string; slug: string; startDate: string | null; venue: string; bannerImage?: string; type: string } | null };
 const toAnn = (a: RawAnn): Announcement => ({ ...a, sender: a.sender ? { ...a.sender, avatar: mediaUrl(a.sender.avatar) } : null, image: mediaUrl(a.image), community: a.community ? { ...a.community, logo: mediaUrl(a.community.logo) } : null, event: a.event ? { ...a.event, cover: mediaUrl(a.event.bannerImage) } : null });
 export const announcements = (before?: string) => api<{ announcements: RawAnn[]; seenAt: string; next: string | null }>(`/api/inbox/announcements${before ? `?before=${enc(before)}` : ''}`)
@@ -65,6 +70,14 @@ export type Audience = { kind: 'ALL' } | { kind: 'REGISTERED' | 'ATTENDED'; even
 export const audienceCount = (communityId: string, a: Audience) => api<{ count: number }>(`/api/inbox/community/${enc(communityId)}/audience`, { method: 'POST', body: JSON.stringify(a) }).then((r) => r.count);
 export const postAnnouncement = (communityId: string, input: { text: string; image?: string; eventId?: string; audience: Audience }) =>
   api<{ announcement: { id: string; deliveredCount: number } }>(`/api/inbox/community/${enc(communityId)}/announcements`, { method: 'POST', body: JSON.stringify(input) }).then((r) => r.announcement);
+export const scheduledAnnouncements = (communityId: string) =>
+  api<{ scheduled: ScheduledAnnouncement[] }>(`/api/inbox/community/${enc(communityId)}/announcements/scheduled`).then((r) => r.scheduled);
+export const scheduleAnnouncement = (communityId: string, input: { text: string; image?: string; eventId?: string; audience: Audience; scheduledAt: string }) =>
+  api<{ scheduled: ScheduledAnnouncement }>(`/api/inbox/community/${enc(communityId)}/announcements/schedule`, { method: 'POST', body: JSON.stringify(input) }).then((r) => r.scheduled);
+export const cancelScheduledAnnouncement = (communityId: string, id: string) =>
+  api(`/api/inbox/community/${enc(communityId)}/announcements/scheduled/${enc(id)}`, { method: 'DELETE' });
+export const messageAttendee = (communityId: string, eventId: string, userId: string, message: string) =>
+  api<{ chat: { _id: string } }>(`/api/inbox/community/${enc(communityId)}/attendees/message`, { method: 'POST', body: JSON.stringify({ eventId, userId, message }) }).then((r) => r.chat._id);
 
 /** Blocking a community's messages and announcements (you can undo it). */
 export const blockCommunity = (communityId: string) => api(`/api/inbox/blocks/${enc(communityId)}`, { method: 'POST' });
@@ -80,3 +93,111 @@ export async function eventUpdates(): Promise<Notice[]> {
 
 /** Quick replies for the team inbox. */
 export const QUICK_REPLIES = ['Yes, bring your laptop.', 'Registration is free; just tap Register on the event page.', 'Your certificate comes after we finalize attendance.', 'Thanks! We’ve fixed it.', 'See you there!'];
+
+export interface GroupRoom {
+  _id: string;
+  id: string;
+  kind: 'COMMUNITY' | 'EVENT';
+  communityId: string;
+  eventId: string | null;
+  title: string;
+  lastMessageAt: string;
+  canManage: boolean;
+  canPin: boolean;
+  iconImage?: string;
+  iconKind?: 'COMMUNITY' | 'EVENT';
+}
+
+export interface GroupMessage {
+  id: string;
+  content: string;
+  role: string;
+  title: string;
+  createdAt: string;
+  user: { id: string; name: string; avatar: string; username?: string };
+  replyTo: { id: string; content: string; userName: string } | null;
+  reactions: { emoji: string; count: number; mine: boolean }[];
+}
+
+export interface OpenGroupRoom {
+  room: GroupRoom;
+  messages: GroupMessage[];
+  pinned: GroupMessage | null;
+  pinnedMessages: GroupMessage[];
+  nextCursor: string | null;
+}
+
+const toGroupRoom = (room: GroupRoom): GroupRoom => ({
+  ...room,
+  id: room.id || room._id,
+  iconImage: mediaUrl(room.iconImage),
+});
+
+const toGroupMessage = (message: GroupMessage): GroupMessage => ({
+  ...message,
+  user: {
+    ...message.user,
+    avatar: mediaUrl(message.user.avatar),
+  },
+});
+
+const toOpenGroupRoom = (payload: OpenGroupRoom): OpenGroupRoom => {
+  const messages = Array.isArray(payload?.messages) ? payload.messages : [];
+  const pinnedMessages = Array.isArray(payload?.pinnedMessages) ? payload.pinnedMessages : [];
+  const pinned = payload?.pinned ?? null;
+  return {
+    ...payload,
+    room: payload?.room ? toGroupRoom(payload.room) : ({
+      _id: '',
+      id: '',
+      kind: 'COMMUNITY',
+      communityId: '',
+      eventId: null,
+      title: 'Group chat',
+      lastMessageAt: new Date(0).toISOString(),
+      canManage: false,
+      canPin: false,
+      iconImage: '',
+      iconKind: 'COMMUNITY',
+    }),
+    messages: messages.map(toGroupMessage),
+    pinned: pinned ? toGroupMessage(pinned) : null,
+    pinnedMessages: pinnedMessages.map(toGroupMessage),
+    nextCursor: payload?.nextCursor ?? null,
+  };
+};
+
+export const groupRooms = (communityId: string) =>
+  api<{ rooms: GroupRoom[] }>(`/api/group-chat/communities/${enc(communityId)}/rooms`).then((r) => (Array.isArray(r?.rooms) ? r.rooms : []).map(toGroupRoom));
+
+export const openGroupRoom = (roomId: string, options?: { cursor?: string; limit?: number }) => {
+  const search = new URLSearchParams();
+  if (options?.cursor) search.set('cursor', options.cursor);
+  if (options?.limit) search.set('limit', String(options.limit));
+  const query = search.toString();
+  return api<OpenGroupRoom>(`/api/group-chat/rooms/${enc(roomId)}${query ? `?${query}` : ''}`).then(toOpenGroupRoom);
+};
+
+export const sendGroupMessage = (roomId: string, content: string, replyToMessageId?: string) =>
+  api<{ message: unknown }>(`/api/group-chat/rooms/${enc(roomId)}/messages`, {
+    method: 'POST',
+    body: JSON.stringify({ content, replyToMessageId }),
+  });
+
+export const reactGroupMessage = (roomId: string, messageId: string, emoji: string) =>
+  api<{ ok: boolean }>(`/api/group-chat/rooms/${enc(roomId)}/messages/${enc(messageId)}/react`, {
+    method: 'POST',
+    body: JSON.stringify({ emoji }),
+  });
+
+export const pinGroupMessage = (roomId: string, messageId: string) =>
+  api<{ pinnedMessageIds: string[] }>(`/api/group-chat/rooms/${enc(roomId)}/pin`, {
+    method: 'POST',
+    body: JSON.stringify({ messageId }),
+  });
+
+export const unpinGroupMessage = (roomId: string, messageId?: string) =>
+  api<{ unpinned?: boolean; pinnedMessageIds: string[] }>(`/api/group-chat/rooms/${enc(roomId)}/pin`, {
+    method: 'DELETE',
+    body: JSON.stringify(messageId ? { messageId } : {}),
+  });

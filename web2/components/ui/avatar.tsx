@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { Check } from 'lucide-react';
 
 // Generated avatars use the brand palette, with a text colour that keeps AA contrast on each.
-const PALETTE: [string, string][] = [['#0A7A50', '#FFFFFF'], ['#FFC233', '#111714'], ['#F2603A', '#111714'], ['#C9A2FF', '#111714'], ['#9ED8FF', '#111714'], ['#163A2D', '#FAFAF7']];
+const PALETTE: [string, string][] = [['#0A7A50', '#FFFFFF'], ['#FFC233', '#10201D'], ['#F2603A', '#10201D'], ['#C9A2FF', '#10201D'], ['#9ED8FF', '#10201D'], ['#163A2D', '#FAFAF7']];
 const pick = (seed: string) => { let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) | 0; return PALETTE[Math.abs(h) % PALETTE.length]; };
 const initials = (name: string) => name.replace(/^A student from /, '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '·';
 

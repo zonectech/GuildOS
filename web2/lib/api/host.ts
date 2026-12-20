@@ -33,7 +33,9 @@ export interface EventDraft {
   whatToBring: string;
   capacity: number;
   registrationDeadline: string | null;
+  registrationClosed: boolean;
   audience: 'EVERYONE' | 'SCHOOL';
+  registrationPolicy: 'OPEN' | 'APPROVAL' | 'INVITE';
   guestListVisible: boolean;
   qrEnabled: boolean;
   checkOutRequired: boolean;
@@ -53,7 +55,7 @@ export const emptyDraft = (): EventDraft => {
     registrationQuestions: [], waitlistEnabled: false, whatToBring: '',
     title: '', type: 'WORKSHOP', typeLabel: '', shortDescription: '', description: '', bannerImage: '', startDate: start.toISOString(), endDate: end.toISOString(), timezone: 'Africa/Lagos',
     mode: 'PHYSICAL', venue: '', meetingLink: '', attendanceSource: 'GUILDOS', partnerRegistrationUrl: '', partnerRegistrationLabel: '', capacity: 0, registrationDeadline: null,
-    audience: 'EVERYONE', guestListVisible: true, qrEnabled: true, checkOutRequired: true, certificateEnabled: false,
+    audience: 'EVERYONE', registrationPolicy: 'OPEN', registrationClosed: false, guestListVisible: true, qrEnabled: true, checkOutRequired: true, certificateEnabled: false,
     visibility: 'PUBLIC',
   };
 };
@@ -73,7 +75,7 @@ const toHostEvent = (e: RawHostEvent): HostEvent => {
       title: e.title ?? '', type: (EVENT_TYPES as readonly string[]).includes(String(e.type)) ? (e.type as HostEventType) : 'OTHER', typeLabel: e.typeLabel ?? '', shortDescription: pick('shortDescription'), description: pick('description'),
       bannerImage: e.bannerImage ?? '', startDate: e.startDate ?? d.startDate, endDate: e.endDate ?? d.endDate, timezone: pick('timezone'), mode: pick('mode'), venue: pick('venue'), meetingLink: pick('meetingLink'),
       attendanceSource: pick('attendanceSource'), partnerRegistrationUrl: pick('partnerRegistrationUrl'), partnerRegistrationLabel: pick('partnerRegistrationLabel'), capacity: pick('capacity'),
-      registrationDeadline: e.registrationDeadline ?? null, visibility: e.visibility === 'UNLISTED' ? 'UNLISTED' : 'PUBLIC', audience: pick('audience'), guestListVisible: pick('guestListVisible'), qrEnabled: pick('qrEnabled'), checkOutRequired: pick('checkOutRequired'), certificateEnabled: pick('certificateEnabled'),
+      registrationDeadline: e.registrationDeadline ?? null, registrationClosed: pick('registrationClosed'), visibility: e.visibility === 'UNLISTED' ? 'UNLISTED' : 'PUBLIC', audience: pick('audience'), registrationPolicy: pick('registrationPolicy'), guestListVisible: pick('guestListVisible'), qrEnabled: pick('qrEnabled'), checkOutRequired: pick('checkOutRequired'), certificateEnabled: pick('certificateEnabled'),
     },
     registrationCount: e.registrationCount ?? 0, checkedInCount: e.checkedInCount ?? 0, completedCount: e.completedCount ?? 0, finalizedAt: e.attendanceFinalizedAt ?? null, finalizesAt: null, cancellationReason: e.cancellationReason ?? '',
   };
@@ -92,6 +94,7 @@ export const createDraft = (communityId: string, d: Partial<EventDraft>) =>
 export const saveDraft = (id: string, d: Partial<EventDraft>) =>
   api<{ event: RawHostEvent }>(`/api/events/${enc(id)}`, { method: 'PATCH', body: JSON.stringify(toBody(d)) }).then((r) => toHostEvent(r.event));
 export const publishEvent = (id: string) => api<{ event: RawHostEvent }>(`/api/events/${enc(id)}/publish`, { method: 'POST', body: '{}' }).then((r) => toHostEvent(r.event));
+export const cloneEvent = (id: string) => api<{ event: RawHostEvent }>(`/api/events/${enc(id)}/clone`, { method: 'POST', body: '{}' }).then((r) => toHostEvent(r.event));
 export const deleteDraft = (id: string) => api(`/api/events/${enc(id)}`, { method: 'DELETE' });
 export function uploadCover(file: File) {
   const form = new FormData(); form.append('banner', file);
@@ -106,6 +109,52 @@ export const cancelEvent = (id: string, reason: string) => api(`/api/events/${en
 export const sendUpdate = (id: string, subject: string, message: string) =>
   api<{ recipients: number; notified: number }>(`/api/events/${enc(id)}/message`, { method: 'POST', body: JSON.stringify({ subject, message }) });
 export const openAttendance = (id: string, status: 'CHECK_IN' | 'CHECK_OUT') => api(`/api/events/${enc(id)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
+export const setRegistrationClosed = (id: string, closed: boolean) =>
+  api<{ event: RawHostEvent }>(`/api/events/${enc(id)}/registration-closed`, { method: 'POST', body: JSON.stringify({ closed }) }).then((r) => toHostEvent(r.event));
+export const eventInviteLink = (id: string, regenerate = false) =>
+  api<{ inviteToken: string; slug: string }>(`/api/events/${enc(id)}/invite-link`, { method: 'POST', body: JSON.stringify({ regenerate }) });
+
+export interface EventAnalytics {
+  registrationCount: number; confirmedCount: number; pendingCount: number; waitlistCount: number; walkInCount: number;
+  checkedInCount: number; completedCount: number; certificatesIssued: number; checkInRate: number;
+  completionRate: number; attendanceRate: number; averageAttendanceDuration: number;
+}
+export const eventAnalytics = (id: string) =>
+  api<{ analytics: EventAnalytics }>(`/api/events/${enc(id)}/analytics`).then((r) => r.analytics);
+
+export interface PersonHostInvitation {
+  id: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+  person: { id: string; name: string; username: string; avatar: string } | null;
+}
+export interface EventPartnership {
+  _id: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+  createdAt: string;
+  community: { name: string; slug: string; logo: string } | null;
+}
+export const personHosts = (eventId: string) =>
+  api<{ invitations: PersonHostInvitation[] }>(`/api/events/${enc(eventId)}/person-hosts`).then((r) => r.invitations.map((i) => ({
+    ...i,
+    person: i.person ? { ...i.person, avatar: mediaUrl(i.person.avatar) } : null,
+  })));
+export const invitePersonHost = (eventId: string, username: string) =>
+  api<{ invitation: { id: string; status: string } }>(`/api/events/${enc(eventId)}/person-hosts`, { method: 'POST', body: JSON.stringify({ username }) });
+export const removePersonHost = (eventId: string, invitationId: string) =>
+  api(`/api/events/${enc(eventId)}/person-hosts/${enc(invitationId)}`, { method: 'DELETE' });
+export const partnerships = (eventId: string) =>
+  api<{ partnerships: EventPartnership[] }>(`/api/events/${enc(eventId)}/partnerships`).then((r) => r.partnerships.map((p) => ({
+    ...p,
+    community: p.community ? { ...p.community, logo: mediaUrl(p.community.logo) } : null,
+  })));
+export const inviteCommunityPartner = (eventId: string, communitySlug: string) =>
+  api(`/api/events/${enc(eventId)}/partnerships`, { method: 'POST', body: JSON.stringify({ communitySlug }) });
+export const removeCommunityPartner = (eventId: string, partnershipId: string) =>
+  api(`/api/events/${enc(eventId)}/partnerships/${enc(partnershipId)}`, { method: 'DELETE' });
+export const respondCommunityPartnership = (partnershipId: string, accept: boolean) =>
+  api(`/api/events/partnerships/${enc(partnershipId)}`, { method: 'PATCH', body: JSON.stringify({ action: accept ? 'ACCEPT' : 'DECLINE' }) });
+export const respondPersonHost = (eventId: string, invitationId: string, accept: boolean) =>
+  api(`/api/events/${enc(eventId)}/person-hosts/${enc(invitationId)}/respond`, { method: 'POST', body: JSON.stringify({ action: accept ? 'accept' : 'decline' }) });
 
 export type AttendeeStatus = 'PENDING_APPROVAL' | 'CONFIRMED' | 'WAITLISTED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'COMPLETED' | 'PARTIAL_ATTENDANCE' | 'CANCELLED' | 'REJECTED' | 'NO_SHOW';
 /** AttendanceRecord: one person's registration and door scans. */

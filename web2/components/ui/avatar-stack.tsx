@@ -28,7 +28,7 @@ export function AvatarStack({ people, total, max = 5, size = 32, label, blurred,
         </AnimatePresence>
       </span>
       {extra > 0 ? (
-        <span className="ml-1.5 inline-grid place-items-center rounded-full bg-mist px-2 font-bold text-muted tabular-nums" style={{ height: size, fontSize: Math.max(11, size * 0.36) }}>+{extra > 999 ? `${Math.floor(extra / 100) / 10}k` : extra}</span>
+        <span className="ml-1.5 inline-grid place-items-center rounded-none bg-mist px-2 font-bold text-muted tabular-nums" style={{ height: size, fontSize: Math.max(11, size * 0.36) }}>+{extra > 999 ? `${Math.floor(extra / 100) / 10}k` : extra}</span>
       ) : null}
     </span>
   );

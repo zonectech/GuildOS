@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { PageHero } from '@/components/layout/page';
 import { ArrowLeft, DoorOpen, ShieldCheck } from 'lucide-react';
 import { readDoor, refreshRoster } from '@/lib/door';
 import { fmtWhen } from '@/lib/format';
@@ -25,14 +26,11 @@ export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?
   const open = counts ? counts.open : ['CHECK_IN', 'CHECK_OUT'].includes(ev.status);
 
   return (
-    <div className="mx-auto flex max-w-[640px] flex-col gap-5 px-4 pt-6 pb-20 sm:px-6 lg:pt-10">
-      <a href={`/events/${ev.slug}`} className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-muted hover:text-ink"><ArrowLeft size={16} />Event page</a>
+    <>
+    <PageHero compact width="narrow" id="door-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><a href={`/events/${ev.slug}`} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={15} />Event page</a><span className="inline-flex items-center gap-1.5 text-[#F4A261]"><ShieldCheck size={14} />Event Helper · door only</span></span>}
+      title={ev.draft.title} lead={fmtWhen(ev.draft.startDate, ev.draft.timezone)} />
+    <div className="mx-auto w-[min(calc(100%-30px),760px)] md:w-[min(calc(100%-40px),760px)] flex flex-col gap-5 pt-8 pb-20">
       {offline ? <p role="status" className="rounded-2xl bg-mist px-4 py-3 text-[14px]"><b>You&apos;re offline.</b> The door opened from the attendee list saved on this device. Scans are kept here and sent when you&apos;re back online.</p> : null}
-      <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-[12.5px] font-bold text-green-text"><ShieldCheck size={14} />Event Helper · door only</span>
-        <h1 className="mt-2 text-[30px] font-extrabold">{ev.draft.title}</h1>
-        <p className="text-[14.5px] text-muted">{fmtWhen(ev.draft.startDate, ev.draft.timezone)}</p>
-      </div>
 
       {counts ? (
         <div className="grid grid-cols-3 gap-2 text-center">
@@ -45,7 +43,7 @@ export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?
       {counts?.finalized ? (
         <p className="rounded-2xl bg-mist px-4 py-3 text-[14.5px]">Attendance for this event is finalized. The door is closed.</p>
       ) : !open ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-line p-4">
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-line p-4">
           <p className="flex items-start gap-2 text-[14.5px]"><DoorOpen size={18} className="mt-0.5 shrink-0 text-muted" />Check-in isn&apos;t open yet. An organizer opens it from their workspace when the doors open.</p>
           <p className="text-[13.5px] text-muted">{counts ? `The attendee list is saved on this device (${counts.total} ${counts.total === 1 ? 'person' : 'people'}), so the door works even if the connection drops.` : 'Open this page once before the event while you have a connection, so the attendee list is saved on this device.'}</p>
           <Btn kind="secondary" className="self-start" onClick={() => void refreshRoster(ev.id).then(read)}>Check again</Btn>
@@ -60,5 +58,6 @@ export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?
         </>
       )}
     </div>
+    </>
   );
 }

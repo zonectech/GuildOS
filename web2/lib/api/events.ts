@@ -1,4 +1,4 @@
-import { api, enc, mediaUrl } from './client';
+import { API_BASE_URL, api, enc, mediaUrl } from './client';
 import type { Community, Event, EventDetail, Registration } from './types';
 
 /* ── What the backend sends (only the fields we use) ── */
@@ -16,7 +16,7 @@ type RawEvent = {
 type RawRegistration = { _id: string; status: Registration['status']; qrToken: string; passCode?: string; checkInAt: string | null; checkOutAt: string | null; answers?: Registration['answers'] };
 type RawDetail = {
   event: RawEvent;
-  community: { id: string; name: string; slug: string; logo: string; verificationStatus: string } | null;
+  community: { id: string; name: string; slug: string; logo: string; verificationStatus: string; shortDescription?: string; category?: string; university?: string; memberCount?: number; eventCount?: number } | null;
   viewerRegistration: RawRegistration | null;
   viewerCertificateSerial?: string | null;
   attendance?: { finalized: boolean; viewerAttended: boolean; finalizesAt?: string | null };
@@ -24,6 +24,10 @@ type RawDetail = {
   canManage: boolean;
   canScan?: boolean;
   viewerIsHelper?: boolean;
+  organizer?: { id: string; name: string; username: string; avatar?: string } | null;
+  personCoHosts?: { id: string; name: string; username: string; avatar?: string }[];
+  viewerPersonHostInvite?: { id: string } | null;
+  viewerPartnershipInvite?: { partnershipId: string; communityName: string } | null;
   certificateOffer: Event['certificate'];
   viewerBookmarked?: boolean;
   speakers?: { _id: string; fullName: string; title: string; organization: string; photo: string }[];
@@ -36,8 +40,12 @@ function toEvent(e: RawEvent, community?: RawDetail['community']): Event {
     name: community?.name ?? e.communityName ?? 'Community',
     slug: community?.slug ?? e.communitySlug ?? '',
     logo: mediaUrl(community?.logo ?? e.communityLogo),
-    school: e.communityUniversity,
+    school: community?.university ?? e.communityUniversity,
     verified: (community?.verificationStatus ?? 'VERIFIED') === 'VERIFIED',
+    bio: community?.shortDescription,
+    category: community?.category,
+    memberCount: community?.memberCount,
+    eventCount: community?.eventCount,
   };
   const external = e.attendanceSource === 'EXTERNAL' && e.partnerRegistrationUrl;
   return {
@@ -78,6 +86,10 @@ export async function getEvent(slug: string): Promise<EventDetail> {
     canManage: r.canManage,
     canScan: Boolean(r.canScan),
     viewerIsHelper: Boolean(r.viewerIsHelper),
+    organizer: r.organizer ? { ...r.organizer, avatar: mediaUrl(r.organizer.avatar) } : null,
+    personCoHosts: (r.personCoHosts ?? []).map((p) => ({ ...p, avatar: mediaUrl(p.avatar) })),
+    viewerPersonHostInvite: r.viewerPersonHostInvite ?? null,
+    viewerPartnershipInvite: r.viewerPartnershipInvite ?? null,
     saved: Boolean(r.viewerBookmarked),
     speakers: (r.speakers ?? []).map((s) => ({ id: s._id, name: s.fullName, title: s.title, organization: s.organization, photo: mediaUrl(s.photo) })),
     coHosts: (r.coHosts ?? []).map((c) => ({ id: c.partnershipId, name: c.name, slug: c.slug, logo: mediaUrl(c.logo), verified: true })),
@@ -91,8 +103,13 @@ export async function hostedEvents(): Promise<Event[]> {
   return r.events.map((e) => toEvent(e));
 }
 
-export async function register(eventId: string, answers: Record<string, string> = {}): Promise<Registration> {
-  const r = await api<{ registration: RawRegistration }>(`/api/events/${enc(eventId)}/register`, { method: 'POST', body: JSON.stringify({ answers }) });
+export async function calendarFeedUrl(): Promise<string> {
+  const r = await api<{ path: string }>('/api/events/calendar-feed');
+  return `${API_BASE_URL}${r.path}`;
+}
+
+export async function register(eventId: string, answers: Record<string, string> = {}, inviteToken?: string): Promise<Registration> {
+  const r = await api<{ registration: RawRegistration }>(`/api/events/${enc(eventId)}/register`, { method: 'POST', body: JSON.stringify({ answers, ...(inviteToken ? { inviteToken } : {}) }) });
   return toRegistration(r.registration) as Registration;
 }
 export const cancelPlace = (eventId: string) => api(`/api/events/${enc(eventId)}/register`, { method: 'DELETE' });

@@ -6,7 +6,8 @@ import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import { Bookmark, CalendarPlus, CloudOff, Settings2, Ticket } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
-import { goingEvents, hostedEvents, savedEvents, toggleSaved, type GoingRow } from '@/lib/api/events';
+import { calendarFeedUrl, goingEvents, hostedEvents, savedEvents, toggleSaved, type GoingRow } from '@/lib/api/events';
+import { cloneEvent } from '@/lib/api/host';
 import { isOffline, saveGoing, savedGoing } from '@/lib/offline';
 import { Pass } from '@/components/events/register-card';
 import { Sheet } from '@/components/ui/sheet';
@@ -15,28 +16,28 @@ import { attendanceState } from '@/lib/attendance';
 import { fmtWhen } from '@/lib/format';
 import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
-import { Tabs } from '@/app/events/discover';
+import { Band, PageHero, Rail, type Group } from '@/components/layout/page';
 import { EventTicket } from '@/components/events/views';
 import { Stamp } from '@/components/brand/stamp';
 import { Btn, Chip } from '@/components/ui/bits';
 import { ErrorState } from '@/components/ui/error-state';
 import { useToast } from '@/components/ui/toast';
 
-/** Page frame shared by Going, Saved and Hosting: the Events title and tabs, signed-in only. */
-function Frame({ next, title = 'Events', children }: { next: string; title?: string; children: React.ReactNode }) {
-  const router = useRouter();
-  const { user, loading } = useSession();
+/** Page frame shared by Going, Saved and Hosting: a hero, its group's rail, then the list on paper. Signed-in only. */
+function Frame({ next, group, eyebrow, title, lead, actions, children }: { next: string; group: Group; eyebrow: string; title: React.ReactNode; lead: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode }) {
+  const { user } = useSession();
   const gate = useLoginGate(next);
   return (
-    <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 pt-6 pb-20 sm:px-6 lg:px-10 lg:pt-10">
-      <header className="flex flex-col gap-5"><h1 className="text-[44px] font-extrabold sm:text-[56px]">{title}</h1><Tabs /></header>
-      {user ? children : gate}
-    </div>
+    <>
+      <PageHero width="medium" eyebrow={eyebrow} title={title} lead={lead} actions={user ? actions : undefined} />
+      <Rail width="medium" group={group} />
+      <Band width="medium" tight inner="flex flex-col gap-6 pb-10">{user ? children : gate}</Band>
+    </>
   );
 }
-const Loading = () => <div className="flex flex-col gap-3">{[0, 1, 2].map((i) => <div key={i} className="shimmer h-[120px] rounded-[22px]" />)}</div>;
+const Loading = () => <div className="flex flex-col gap-3">{[0, 1, 2].map((i) => <div key={i} className="shimmer h-[120px] rounded-none" />)}</div>;
 function Empty({ title, body, action }: { title: string; body: string; action: React.ReactNode }) {
-  return <div className="flex flex-col items-center gap-3 rounded-[28px] border border-dashed border-line px-6 py-14 text-center"><Stamp state="empty" size={110} tilt={-6} /><b className="text-[19px]">{title}</b><p className="max-w-sm text-muted">{body}</p>{action}</div>;
+  return <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center"><Stamp state="empty" size={110} tilt={-6} /><b className="text-[19px]">{title}</b><p className="max-w-sm text-muted">{body}</p>{action}</div>;
 }
 const List = ({ items }: { items: { key: string; node: React.ReactNode }[] }) => (
   <div className="flex flex-col gap-3">
@@ -63,6 +64,7 @@ function howItWent(r: { event: Event; status: string; attended: boolean }): [str
   return HOW[r.status] ?? [r.status, 'bg-mist text-muted'];
 }
 export function GoingView() {
+  const toast = useToast();
   const [rows, setRows] = useState<GoingRow[] | null>(null);
   // Set when the list shown is the copy saved on this device (no connection): when it was saved.
   const [offlineAt, setOfflineAt] = useState<string | null>(null);
@@ -95,17 +97,31 @@ export function GoingView() {
     return { UPCOMING: up, PAST: past };
   }, [rows]);
   const list = split[when];
+  const [syncBusy, setSyncBusy] = useState(false);
+  async function syncCalendar() {
+    setSyncBusy(true);
+    try {
+      const url = await calendarFeedUrl();
+      await navigator.clipboard.writeText(url);
+      toast('Calendar subscription link copied. Paste it into Google, Apple or Outlook calendar.');
+    } catch (e) { toast(e instanceof Error ? e.message : 'Unable to create a calendar link'); }
+    finally { setSyncBusy(false); }
+  }
   return (
-    <Frame next="/events/going">
-      <div className="flex gap-2">{(['UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={when === k} onClick={() => setWhen(k)}>{k === 'UPCOMING' ? 'Upcoming' : 'Past'} {rows ? split[k].length : ''}</Chip>)}</div>
+    <Frame next="/events/going" group="you" eyebrow="You · My events" title={<>Events you&apos;re <em>going to.</em></>}
+      lead="Your registrations and passes. Show the pass at the door, get scanned in and out, and the stamp is yours."
+      actions={<Btn kind="secondary" onClick={() => void syncCalendar()} disabled={syncBusy}><CalendarPlus size={16} />{syncBusy ? 'Creating link…' : 'Sync my calendar'}</Btn>}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2">{(['UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={when === k} onClick={() => setWhen(k)}>{k === 'UPCOMING' ? 'Upcoming' : 'Past'} {rows ? split[k].length : ''}</Chip>)}</div>
+      </div>
       {offlineAt ? <p role="status" className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[14px]"><CloudOff size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>You&apos;re offline.</b> This is your list as saved on this device {fmtWhen(offlineAt)}. Your passes still work at the door.</span></p> : null}
       {failed && rows === null ? <ErrorState compact error={failed} onRetry={load} /> : rows === null ? <Loading /> : list.length ? (
         <List items={list.map((r) => ({ key: r.event.id, node: (
           <div className="flex flex-col gap-1.5">
             <EventTicket event={r.event} attended={attendanceState(r.event, r.attended) === 'ATTENDED'} />
             <span className="flex flex-wrap items-center gap-2">
-              <span className={`ml-1 w-fit rounded-full px-2.5 py-0.5 text-[12px] font-bold ${howItWent(r)[1]}`}>{howItWent(r)[0]}</span>
-              {r.pass && when === 'UPCOMING' ? <button type="button" onClick={() => setShowing(r)} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[13px] font-semibold hover:bg-mist"><Ticket size={14} />Show pass</button> : null}
+              <span className={`ml-1 w-fit rounded-none px-2.5 py-0.5 text-[12px] font-bold ${howItWent(r)[1]}`}>{howItWent(r)[0]}</span>
+              {r.pass && when === 'UPCOMING' ? <button type="button" onClick={() => setShowing(r)} className="inline-flex items-center gap-1.5 rounded-none border-2 border-line bg-surface px-3 py-1 text-[13px] font-semibold hover:bg-mist"><Ticket size={14} />Show pass</button> : null}
             </span>
           </div>
         ) }))} />
@@ -138,7 +154,7 @@ export function SavedView() {
     try { await toggleSaved(e.id); toast('Removed from saved'); } catch { setList((l) => (l ? [...l, e] : l)); toast('Unable to remove'); }
   }
   return (
-    <Frame next="/events/saved">
+    <Frame next="/events/saved" group="you" eyebrow="You · My events" title={<>Saved for <em>later.</em></>} lead="Events you bookmarked. Register before they fill up." actions={<Btn kind="secondary" href="/events">Find more</Btn>}>
       {failed && list === null ? <ErrorState compact error={failed} onRetry={load} /> : list === null ? <Loading /> : list.length ? (
         <List items={list.map((e) => ({ key: e.id, node: (
           <div className="relative">
@@ -153,6 +169,8 @@ export function SavedView() {
 
 /* ── Hosting ── */
 export function HostingView() {
+  const router = useRouter();
+  const toast = useToast();
   const { user } = useSession();
   const [list, setList] = useState<Event[] | null>(null);
   const [sub, setSub] = useState<'DRAFTS' | 'UPCOMING' | 'PAST'>('UPCOMING');
@@ -168,12 +186,20 @@ export function HostingView() {
     };
   }, [list]);
   const shown = groups[sub];
+  const urgent = groups.PAST.filter((e) => phaseOf(e) === 'AFTER' && !e.finalized && e.status !== 'ARCHIVED').length;
+  const [cloning, setCloning] = useState('');
+  async function runAgain(id: string) {
+    setCloning(id);
+    try { const draft = await cloneEvent(id); router.push(`/events/${draft.slug}/edit`); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Unable to create a draft'); setCloning(''); }
+  }
   return (
-    <Frame next="/events/hosting" title="Manage events">
-      <div><h2 className="text-[24px] font-extrabold">Manage your events</h2><p className="mt-1 text-[14px] text-muted">Edit event details, set up registration questions and manage attendees across your communities.</p></div>
+    <Frame next="/events/hosting" group="organize" eyebrow="Organize" title={<>Events you <em>run.</em></>}
+      lead="Edit details, set registration questions, run the door and finalize attendance, across all your communities."
+      actions={<Btn href="/events/new"><CalendarPlus size={16} />New event</Btn>}>
+      {(urgent || groups.DRAFTS.length) ? <section className="grid gap-3 rounded-none border-2 border-line bg-tint p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"><div><b className="text-[16px]">{urgent ? `${urgent} event${urgent === 1 ? '' : 's'} need attendance review` : `${groups.DRAFTS.length} draft${groups.DRAFTS.length === 1 ? '' : 's'} ready to finish`}</b><p className="mt-1 text-[13.5px] text-muted">{urgent ? 'Finalize the records so stamps, certificates and wrap-up messages can continue automatically.' : 'Finish and publish before sharing the event.'}</p></div><Btn size="sm" onClick={() => setSub(urgent ? 'PAST' : 'DRAFTS')}>{urgent ? 'Review events' : 'Open drafts'}</Btn></section> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">{(['DRAFTS', 'UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={sub === k} onClick={() => setSub(k)}>{k === 'DRAFTS' ? 'Drafts' : k === 'UPCOMING' ? 'Upcoming' : 'Past'} {list ? groups[k].length : ''}</Chip>)}</div>
-        <Btn href="/events/new"><CalendarPlus size={16} />New event</Btn>
       </div>
       {failed && list === null ? <ErrorState compact error={failed} onRetry={load} /> : list === null ? <Loading /> : shown.length ? (
         <List items={shown.map((e) => ({ key: e.id, node: (
@@ -182,6 +208,7 @@ export function HostingView() {
             <span className="flex flex-wrap gap-3 pl-1 text-[13.5px]">
               {e.status === 'DRAFT' ? <Link href={`/events/${e.slug}/edit`} className="font-semibold text-green-text hover:underline">Finish draft</Link> : <Link href={`/events/${e.slug}/manage`} className="inline-flex items-center gap-1 font-semibold text-green-text hover:underline"><Settings2 size={13} />Manage event</Link>}
               {e.status !== 'DRAFT' ? <Link href={`/events/${e.slug}`} className="font-semibold text-muted hover:text-ink hover:underline">View event page</Link> : null}
+              {e.status !== 'DRAFT' ? <button type="button" onClick={() => void runAgain(e.id)} disabled={Boolean(cloning)} className="font-semibold text-muted hover:text-ink hover:underline disabled:opacity-50">{cloning === e.id ? 'Creating draft…' : 'Run again'}</button> : null}
               <span className="text-muted">{e.community.name}</span>
             </span>
           </div>

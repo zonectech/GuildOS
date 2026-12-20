@@ -1,19 +1,18 @@
 'use client';
 import { ErrorState } from '@/components/ui/error-state';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
-import { ArrowLeft } from 'lucide-react';
 import { emailPrefs, setEmailPrefs, setRecommendationEmailPrefs } from '@/lib/api/session';
 import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
 import { readAlertPrefs, saveAlertPrefs, type AlertPrefs } from '@/components/shell/live';
 import { useToast } from '@/components/ui/toast';
+import { Band, PageHero, Rail } from '@/components/layout/page';
 
 function Switch({ on, onChange, title, body }: { on: boolean; onChange: (v: boolean) => void; title: string; body: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 rounded-2xl border border-line p-4 text-left hover:bg-mist">
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-line p-4 text-left hover:bg-mist">
       <span><b className="block text-[15px]">{title}</b><small className="text-[13px] text-muted">{body}</small></span>
       <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-green' : 'bg-line'}`}><m.span layout transition={spring.snap} className={`absolute top-1 size-5 rounded-full bg-white shadow ${on ? 'right-1' : 'left-1'}`} /></span>
     </button>
@@ -36,11 +35,12 @@ export default function NotificationSettings() {
   const setAlert = (k: keyof AlertPrefs, v: boolean) => setAlerts((a) => { const next = { ...(a ?? readAlertPrefs()), [k]: v }; saveAlertPrefs(next); return next; });
   if (!user && gate) return gate;
   if (failed && email === null) return <ErrorState error={failed} title="Your settings didn’t load" onRetry={() => setAttempt((n) => n + 1)} />;
-  if (!user || email === null || !alerts) return <div className="mx-auto max-w-[640px] px-4 pt-10"><div className="shimmer h-[320px] rounded-[24px]" /></div>;
+  if (!user || email === null || !alerts) return <div className="mx-auto max-w-[640px] px-4 pt-10"><div className="shimmer h-[320px] rounded-none" /></div>;
   return (
-    <div className="mx-auto flex max-w-[640px] flex-col gap-6 px-4 pt-6 pb-24 sm:px-6 lg:pt-10">
-      <Link href="/notifications" className="inline-flex w-fit items-center gap-1.5 text-[14.5px] font-semibold text-muted hover:text-ink"><ArrowLeft size={17} />Notifications</Link>
-      <h1 className="text-[34px] font-extrabold">Notification settings</h1>
+    <>
+    <PageHero compact width="medium" id="alert-settings-h" eyebrow="Inbox · Settings" title={<>Alert <em>settings.</em></>} lead="Choose what reaches your email and what pops up on this device." />
+    <Rail width="medium" group="inbox" />
+    <Band width="medium" tight inner="flex flex-col gap-6 pb-24">
       <section className="flex flex-col gap-3">
         <h2 className="text-[18px] font-extrabold">Email</h2>
         <Switch on={email} onChange={(v) => { setEmail(v); void setEmailPrefs(v).then(() => toast('Email preference saved')).catch(() => { setEmail(!v); toast('Unable to save'); }); }} title="New events from my communities" body="An email when a community you're in publishes an event." />
@@ -54,6 +54,7 @@ export default function NotificationSettings() {
         <Switch on={alerts.stamps} onChange={(v) => setAlert('stamps', v)} title="Stamps and certificates" body="When a stamp lands on your passport or a certificate is ready." />
         <p className="text-[13px] text-muted">Everything still shows in your Inbox and Notifications; these only control the pop-ups.</p>
       </section>
-    </div>
+    </Band>
+    </>
   );
 }

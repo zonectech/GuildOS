@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DoorOpen } from 'lucide-react';
+import { Notice } from '@/components/layout/page';
 import { Btn } from '@/components/ui/bits';
 
 export const metadata: Metadata = { title: 'Door scanner' };
@@ -10,17 +10,8 @@ export const metadata: Metadata = { title: 'Door scanner' };
  */
 export default function OldScanLink() {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-6 py-20 text-center">
-      <span className="grid size-16 place-items-center rounded-2xl bg-tint text-green-text"><DoorOpen size={30} /></span>
-      <h1 className="text-[28px] font-extrabold">Ask the organizer to add you as an Event Helper</h1>
-      <p className="text-[15.5px] text-muted">
-        Door links like this one no longer work. To scan passes at the door, sign in, then ask the event&apos;s
-        organizer to add you as an Event Helper in the event&apos;s workspace. You&apos;ll find the scanner on the event&apos;s page.
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">
-        <Btn href="/login?next=/events">Sign in</Btn>
-        <Btn kind="secondary" href="/events">Browse events</Btn>
-      </div>
-    </div>
+    <Notice eyebrow="Door scanner" title={<>Ask the organizer to add you as an <em>Event Helper.</em></>}
+      body="Door links like this one no longer work. To scan passes at the door, sign in, then ask the event’s organizer to add you as an Event Helper in the event’s workspace. You’ll find the scanner on the event’s page."
+      actions={<><Btn href="/login?next=/events">Sign in</Btn><Btn kind="secondary" href="/events">Browse events</Btn></>} />
   );
 }

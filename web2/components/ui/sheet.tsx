@@ -41,13 +41,13 @@ export function Sheet({ open, onClose, title, children, side = 'right', width = 
         <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={title}>
           <m.div className="absolute inset-0 bg-[rgb(10_13_11/.45)] backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           {desk ? (
-            <m.div ref={panel} tabIndex={-1} className={`absolute inset-y-3 ${side === 'right' ? 'right-3' : 'left-3'} flex flex-col overflow-hidden rounded-[26px] border border-line bg-raised shadow-lift outline-none`}
+            <m.div ref={panel} tabIndex={-1} className={`absolute inset-y-3 ${side === 'right' ? 'right-3' : 'left-3'} flex flex-col overflow-hidden rounded-none border-2 border-line bg-raised shadow-lift outline-none`}
               style={{ width }} initial={{ x: side === 'right' ? width + 40 : -width - 40 }} animate={{ x: 0, transition: spring.sheet }} exit={{ x: side === 'right' ? width + 40 : -width - 40, transition: { duration: 0.22 } }}>
               <Head title={title} onClose={onClose} />
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent>{children}</div>
             </m.div>
           ) : (
-            <m.div ref={panel} tabIndex={-1} className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-line bg-raised shadow-lift outline-none"
+            <m.div ref={panel} tabIndex={-1} className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-none border-t border-line bg-raised shadow-lift outline-none"
               initial={{ y: '100%' }} animate={{ y: 0, transition: spring.sheet }} exit={{ y: '100%', transition: { duration: 0.22 } }}
               drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) onClose(); }}>
               <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true"><span className="h-1.5 w-11 rounded-full bg-line" /></div>

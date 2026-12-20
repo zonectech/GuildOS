@@ -1,7 +1,7 @@
 import { getCommunity } from '@/lib/api/communities';
 import { brandCard, OG_SIZE, OG_TYPE, shareCard } from '@/lib/og';
 
-export const alt = 'Community on OnTheRoll';
+export const alt = 'Community on Kintriva';
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

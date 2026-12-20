@@ -1,10 +1,9 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
-import { Award, BellRing, CalendarClock, CheckCheck, ClipboardCheck, Settings, Ticket, Users } from 'lucide-react';
+import { Award, BellRing, CalendarClock, CheckCheck, ClipboardCheck, Ticket, Users } from 'lucide-react';
 import { linkHere, markAllRead, markRead, notifications, type Notice } from '@/lib/api/session';
 import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
@@ -14,6 +13,7 @@ import { Stamp } from '@/components/brand/stamp';
 import { Btn } from '@/components/ui/bits';
 import { ErrorState } from '@/components/ui/error-state';
 import { fmtAgo } from '@/lib/format';
+import { Band, PageHero, Rail } from '@/components/layout/page';
 
 /** A notification, or several related ones merged (attendance finalized + certificate ready = one item). */
 type Item = { when: string; key: string; ids: string[]; title: string; body: string; link: string; read: boolean; createdAt: string; kind: Notice['category']; actions: { label: string; href: string }[] };
@@ -103,20 +103,17 @@ export default function NotificationsPage() {
   }
   if (!user) return gate;
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-6 px-4 pt-6 pb-24 sm:px-6 lg:pt-10">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-3 text-[40px] font-extrabold">Notifications{unread ? <m.span key={unread} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring.bouncy} className="rounded-full bg-coral px-2.5 py-0.5 text-[16px] text-[#111714] tabular-nums">{unread > 9 ? '9+' : unread}</m.span> : null}</h1>
-        <span className="flex items-center gap-2">
-          {unread ? <Btn kind="secondary" size="sm" onClick={() => void readAll()}><CheckCheck size={16} />Mark all as read</Btn> : null}
-          <Link href="/notifications/settings" aria-label="Notification settings" className="grid size-10 place-items-center rounded-full border border-line hover:bg-mist"><Settings size={18} /></Link>
-        </span>
-      </header>
+    <>
+    <PageHero compact width="medium" id="alerts-h" eyebrow="Inbox · Alerts" title={<>Alerts{unread ? <m.span key={unread} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring.bouncy} className="rounded-none bg-coral px-2.5 py-0.5 text-[16px] text-[#10201D] tabular-nums">{unread > 9 ? '9+' : unread}</m.span> : null}</>} lead="Reminders, stamps, certificates and community news."
+      actions={unread ? <Btn kind="secondary" onClick={() => void readAll()}><CheckCheck size={16} />Mark all as read</Btn> : null} />
+    <Rail width="medium" group="inbox" />
+    <Band width="medium" tight inner="flex flex-col gap-6 pb-24">
 
       {failed && raw === null ? <ErrorState compact error={failed} onRetry={() => void load()} title="Notifications didn’t load." /> : raw === null ? <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <div key={i} className="shimmer h-[76px] rounded-2xl" />)}</div>
         : items.length ? groups.map(([g, list]) => (
           <section key={g} className="flex flex-col gap-2" aria-label={g}>
-            <h2 className="text-[13px] font-bold tracking-[.08em] text-muted uppercase">{g}</h2>
-            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-[22px] border border-line bg-surface">
+            <h2 className="text-[13px] font-bold tracking-[.08em] text-muted font-mono uppercase">{g}</h2>
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-none border-2 border-line bg-surface">
               <AnimatePresence initial={false}>{list.map((it, i) => (
                 <m.li key={it.key} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.soft, delay: Math.min(i, 8) * 0.03 }}
                   className={`flex items-start gap-3 px-4 py-3.5 transition-colors ${it.read ? '' : 'bg-[color-mix(in_srgb,var(--tint)_55%,transparent)]'}`}>
@@ -136,13 +133,14 @@ export default function NotificationsPage() {
             </ul>
           </section>
         )) : (
-          <div className="flex flex-col items-center gap-3 rounded-[28px] border border-dashed border-line px-6 py-14 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center">
             <m.span animate={{ rotate: [-6, 4, -6], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
             <b className="text-[19px]">You&apos;re all caught up.</b>
             <p className="max-w-sm text-muted">Reminders, stamps, certificates and community news show up here. Chats and announcements are in your Inbox.</p>
           </div>
         )}
       {next ? <Btn kind="secondary" className="self-center" onClick={() => void notifications(next).then((r) => { setRaw((l) => [...(l ?? []), ...r.items]); setNext(r.next); })}>Load older</Btn> : null}
-    </div>
+    </Band>
+    </>
   );
 }

@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
-import { useMotionValue, useSpring, useTransform } from 'motion/react';
 import { Award, MapPin } from 'lucide-react';
 import type { Event, EventPhase } from '@/lib/api/types';
 import { emptyGuestList, fetchGuestList, type LoadedGuestList } from '@/lib/api/guests';
@@ -19,27 +18,11 @@ import { DateTile } from '@/components/ui/bits';
 import { Stamp } from '@/components/brand/stamp';
 import { EventCover } from './cover';
 
-/** Lift and tilt toward the cursor, on devices with a mouse only (max 6°). */
-function useTilt() {
-  const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0); const y = useMotionValue(0);
-  const rx = useSpring(useTransform(y, [-0.5, 0.5], [6, -6]), spring.soft);
-  const ry = useSpring(useTransform(x, [-0.5, 0.5], [-6, 6]), spring.soft);
-  const fine = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const onMove = (e: React.PointerEvent) => {
-    if (!fine() || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - r.left) / r.width - 0.5); y.set((e.clientY - r.top) / r.height - 0.5);
-  };
-  const onLeave = () => { x.set(0); y.set(0); };
-  return { ref, rx, ry, onMove, onLeave };
-}
-
-/** The coral LIVE badge, the same on every card and page. */
+/** The LIVE tag, the same on every card and page: ink, with a pulsing red dot. */
 export function LiveBadge({ className = '' }: { className?: string }) {
   return (
-    <span className={`live-ring inline-flex items-center gap-1.5 rounded-full bg-coral px-2.5 py-1 text-[12px] font-extrabold uppercase tracking-wide text-[#111714] ${className}`}>
-      <span className="live-dot size-1.5 rounded-full bg-[#111714]" />Live
+    <span className={`inline-flex items-center gap-2 border-2 border-night bg-night px-2 py-[3px] font-mono text-[10.5px] font-bold tracking-[.08em] text-cream uppercase ${className}`}>
+      <span className="live-ring size-2 rounded-full bg-red shadow-[0_0_0_3px_rgb(229_57_39/.3)]" />Live
     </span>
   );
 }
@@ -92,43 +75,41 @@ export function AttendedSeal({ event, size = 64 }: { event: Event; size?: number
   );
 }
 
+/** The event card: a paper box ruled in ink, with the reference's hard maroon shadow. */
 export function EventCard({ event, priority, attended }: { event: Event; priority?: boolean; attended?: boolean }) {
-  const tilt = useTilt();
   const phase = phaseOf(event);
   const live = phase === 'LIVE';
   const st = typeStyle(event.type);
   const past = phase === 'AFTER' || phase === 'CANCELLED';
 
   return (
-    <m.article variants={rise} style={{ perspective: 900 }} className={`relative rounded-[22px] ${live ? 'live-card' : ''}`}>
-      <m.div ref={tilt.ref} onPointerMove={tilt.onMove} onPointerLeave={tilt.onLeave} style={{ rotateX: tilt.rx, rotateY: tilt.ry, transformStyle: 'preserve-3d' }}
-        whileHover={{ y: -4 }} transition={spring.soft}
-        className={`group relative overflow-hidden rounded-[22px] border bg-surface shadow-card transition-shadow duration-300 hover:shadow-lift ${live ? 'border-coral/60' : 'border-line'}`}>
+    <m.article variants={rise} className={`relative ${live ? 'live-card' : ''}`}>
+      <div className="group relative flex h-full flex-col overflow-hidden border-2 border-night bg-surface shadow-lift transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_var(--maroon)] dark:hover:shadow-[9px_9px_0_#10201D] motion-reduce:transition-none">
         <Link href={`/events/${event.slug}`} onClick={rememberList} className="absolute inset-0 z-10" aria-label={`${event.title}, ${shortWhen(event)}`} />
-        <div className="relative aspect-[16/10] overflow-hidden">
-          <div className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-[1.05]">
+        <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-night bg-tint">
+          <div className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]">
             <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 92vw" priority={priority} className={past ? 'opacity-90 saturate-[.55]' : ''} />
           </div>
           <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
             <DateTile value={event.startDate} tz={event.timezone} size="sm" />
             {live ? <LiveBadge />
-              : phase === 'CANCELLED' ? <span className="rounded-full bg-ink px-2.5 py-1 text-[12px] font-bold text-paper">Cancelled</span>
-              : phase === 'AFTER' ? <span className="rounded-full bg-[rgb(17_23_20/.7)] px-2.5 py-1 text-[12px] font-bold text-white backdrop-blur">Past event</span> : null}
+              : phase === 'CANCELLED' ? <span className="border-2 border-night bg-night px-2 py-[3px] font-mono text-[10.5px] font-bold tracking-[.08em] text-cream uppercase">Cancelled</span>
+              : phase === 'AFTER' ? <span className="border-2 border-night bg-cream px-2 py-[3px] font-mono text-[10.5px] font-bold tracking-[.08em] text-night uppercase">Past event</span> : null}
           </div>
           {attended ? <AttendedSeal event={event} /> : null}
         </div>
-        <div className="flex flex-col gap-2 p-4 pt-3.5">
-          <span className="text-[12px] font-bold uppercase tracking-[.1em] text-green-text">{st.label}</span>
-          <h3 className="line-clamp-2 text-[19px] font-extrabold leading-[1.15]">{event.title}</h3>
-          <p className="text-[14px] text-muted">{shortWhen(event)}</p>
-          <p className="flex items-center gap-1.5 truncate text-[14px] text-muted"><MapPin size={14} className="shrink-0" />{placeLabel(event)}</p>
-          <div className="mt-1 flex items-center justify-between gap-2">
+        <div className="flex flex-1 flex-col gap-2.5 p-5">
+          <span className="font-mono text-[11px] font-bold tracking-[.08em] text-red uppercase dark:text-gold">{st.label}</span>
+          <h3 className="line-clamp-2 text-[26px] leading-[1.02] font-extrabold tracking-[-.02em]">{event.title}</h3>
+          <p className="font-mono text-[12px] font-semibold text-ink">{shortWhen(event)}</p>
+          <p className="flex items-center gap-1.5 truncate text-[14.5px] text-muted"><MapPin size={14} className="shrink-0" />{placeLabel(event)}</p>
+          <div className="mt-auto flex items-center justify-between gap-2 border-t-2 border-dashed border-[color-mix(in_srgb,var(--ink)_22%,transparent)] pt-3">
             <GoingLine event={event} phase={phase} />
-            {event.certificate !== 'NONE' && phase !== 'CANCELLED' && !event.external ? <span title="Certificate for attendees, issued after the organizer finalizes attendance" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-tint px-2 py-1 text-[12px] font-bold text-green-text"><Award size={13} />Cert</span> : null}
+            {event.certificate !== 'NONE' && phase !== 'CANCELLED' && !event.external ? <span title="Certificate for attendees, issued after the organizer finalizes attendance" className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-night uppercase"><Award size={12} />Cert</span> : null}
           </div>
           <span className="truncate text-[13px] text-muted">by <b className="font-semibold text-ink">{event.community.name}</b></span>
         </div>
-      </m.div>
+      </div>
     </m.article>
   );
 }

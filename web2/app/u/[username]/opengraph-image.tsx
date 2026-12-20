@@ -1,7 +1,7 @@
 import { publicProfile } from '@/lib/api/profile';
 import { brandCard, OG_SIZE, OG_TYPE, shareCard } from '@/lib/og';
 
-export const alt = 'Profile on OnTheRoll';
+export const alt = 'Profile on Kintriva';
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

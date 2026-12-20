@@ -15,9 +15,9 @@ export function SwipeRow({ onApprove, onDecline, children }: { onApprove: () => 
   const [touch] = useState(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
   if (!touch) return <>{children}</>;
   return (
-    <div className="relative overflow-hidden rounded-[20px]">
+    <div className="relative overflow-hidden rounded-none">
       <m.div aria-hidden="true" style={{ opacity: approveOpacity }} className="absolute inset-0 flex items-center gap-2 bg-green pl-5 font-bold text-white"><Check size={20} />Approve</m.div>
-      <m.div aria-hidden="true" style={{ opacity: declineOpacity }} className="absolute inset-0 flex items-center justify-end gap-2 bg-coral pr-5 font-bold text-[#111714]">Decline<X size={20} /></m.div>
+      <m.div aria-hidden="true" style={{ opacity: declineOpacity }} className="absolute inset-0 flex items-center justify-end gap-2 bg-coral pr-5 font-bold text-[#10201D]">Decline<X size={20} /></m.div>
       <m.div drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.6} style={{ x }} className="relative"
         onDragEnd={(_, i) => { if (i.offset.x > 110) onApprove(); else if (i.offset.x < -110) onDecline(); }}>
         {children}

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
-import { Award, BadgeCheck, ChevronLeft, ChevronRight, Download, Flag, Flame, Lock, MapPin, Share2, Sparkles } from 'lucide-react';
+import { Award, BadgeCheck, BriefcaseBusiness, ChevronLeft, ChevronRight, Download, Flag, Flame, Lock, MapPin, Share2, Sparkles, Users } from 'lucide-react';
 import type { Stamp as StampT } from '@/lib/api/types';
 import { BADGES, coverPatternOf, genderLabel, regulars, reportIssue, streak, type AttendanceIssue, type MyCertificate, type MyRegistration, type Profile } from '@/lib/api/profile';
 import type { MyMembership } from '@/lib/api/communities';
@@ -58,13 +58,13 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="relative overflow-hidden rounded-[28px] border border-line bg-surface shadow-card">
+      <header className="relative overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
         <div className={`h-28 sm:h-36 ${coverPatternOf(p.cover) === 'confetti' ? 'cover-confetti' : ''}`} style={COVER_STYLE[coverPatternOf(p.cover)]} aria-hidden />
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-start sm:justify-between sm:px-7">
-          <div className="flex items-start gap-4">
+          <div className="flex min-w-0 items-start gap-3 sm:gap-4">
             <span className="-mt-14 shrink-0 rounded-full bg-surface p-1.5 shadow-lift"><Avatar name={p.fullName} src={p.avatar} size={104} /></span>
             <div className="min-w-0 pt-2">
-              <h1 className="text-[28px] font-extrabold sm:text-[34px]">{p.fullName}{p.pronouns ? <span className="ml-2 align-middle text-[15px] font-semibold text-muted">({p.pronouns})</span> : null}</h1>
+              <h2 className="break-words text-[26px] font-extrabold [overflow-wrap:anywhere] sm:text-[34px]">{p.fullName}{p.pronouns ? <span className="ml-2 align-middle whitespace-nowrap text-[15px] font-semibold text-muted">({p.pronouns})</span> : null}</h2>
               {details ? <p className="text-[15px] font-semibold">{details}</p> : null}
               <p className="text-[13.5px] text-muted">{[p.username ? `@${p.username}` : '', genderLabel(p.gender)].filter(Boolean).join(' · ')}</p>
             </div>
@@ -74,22 +74,29 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
               <div className="flex items-center gap-3 rounded-2xl bg-tint px-4 py-2.5">
                 <span className="grid size-12 -rotate-12 place-items-center rounded-full border-2 border-green-text font-display text-[20px] font-extrabold text-green-text"><Odometer value={attended.length} /></span>
                 <span><b className="block text-[15px]">{attended.length === 1 ? 'stamp' : 'stamps'}</b><small className="block text-[12.5px] text-muted">{communities ? plural(communities.length, 'community', 'communities') + ' joined' : ' '}</small>
-                  {st.thisMonth >= 2 ? <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--coral)_16%,var(--surface))] px-2 py-0.5 text-[12px] font-bold"><Flame size={12} className="text-coral-text" />{st.thisMonth} events this month</span>
-                    : st.thisMonth === 1 ? <span className="mt-1 inline-block rounded-full bg-surface px-2 py-0.5 text-[12px] font-bold text-green-text">Great start!</span> : null}</span>
+                  {st.thisMonth >= 2 ? <span className="mt-1 inline-flex items-center gap-1 rounded-none bg-[color-mix(in_srgb,var(--coral)_16%,var(--surface))] px-2 py-0.5 text-[12px] font-bold"><Flame size={12} className="text-coral-text" />{st.thisMonth} events this month</span>
+                    : st.thisMonth === 1 ? <span className="mt-1 inline-block rounded-none bg-surface px-2 py-0.5 text-[12px] font-bold text-green-text">Great start!</span> : null}</span>
               </div>
             </div>
           ) : null}
         </div>
         {p.bio ? <p className="px-5 pb-5 text-[15.5px] sm:px-7">{p.bio}</p> : null}
-        {p.interests.length ? <div className="flex flex-wrap gap-1.5 px-5 pb-5 sm:px-7">{p.interests.map((i) => <span key={i} className="rounded-full bg-mist px-3 py-1 text-[13px] font-semibold">{i}</span>)}</div> : null}
+        {p.interests.length || p.skills.length ? <div className="flex flex-wrap gap-1.5 px-5 pb-5 sm:px-7">{[...new Set([...p.interests, ...p.skills])].map((i) => <span key={i} className="rounded-none bg-mist px-3 py-1 text-[13px] font-semibold">{i}</span>)}</div> : null}
       </header>
+
+      <section aria-label="Profile at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <ProfileFact icon={<BadgeCheck size={17} />} label="Attendance" value={showHistory ? `${attended.length} verified event${attended.length === 1 ? '' : 's'}` : 'Private'} />
+        <ProfileFact icon={<Award size={17} />} label="Credentials" value={showCerts ? `${certificates?.length ?? 0} certificate${certificates?.length === 1 ? '' : 's'}` : 'Private'} />
+        <ProfileFact icon={<Users size={17} />} label="Community" value={owner && communities ? `${communities.length} joined` : 'Private'} />
+        <ProfileFact icon={<BriefcaseBusiness size={17} />} label="Focus" value={p.skills[0] || p.interests[0] || p.department || 'Student member'} />
+      </section>
 
       {showHistory ? (
         <>
           <Badges count={attended.length} regular={regular} monthsInARow={st.monthsInARow} />
           <section aria-labelledby="passport-h" className="flex flex-col gap-3">
             <h2 id="passport-h" className="text-[22px] font-extrabold">Passport</h2>
-            {stamps === null ? <div className="shimmer h-[360px] rounded-[28px]" /> : stamps.length ? <Book stamps={stamps} onOpen={setOpen} /> : <Sleepy owner={owner} />}
+            {stamps === null ? <div className="shimmer h-[360px] rounded-none" /> : stamps.length ? <Book stamps={stamps} onOpen={setOpen} /> : <Sleepy owner={owner} />}
           </section>
         </>
       ) : <p className="flex items-center gap-2 rounded-2xl bg-mist p-4 text-[14.5px]"><Lock size={16} />{p.fullName.split(' ')[0]} keeps their event history private.</p>}
@@ -97,10 +104,10 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
       <div className="grid gap-6 lg:grid-cols-2">
         {showCerts ? <Certificates list={certificates} /> : null}
         {owner || communities !== null ? (
-          <section aria-labelledby="com-h" className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5">
+          <section aria-labelledby="com-h" className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
             <h2 id="com-h" className="text-[20px] font-extrabold">Communities</h2>
             {communities === null ? <div className="shimmer h-20 rounded-xl" /> : communities.length ? (
-              <div className="flex flex-wrap gap-2">{communities.map((c) => <Link key={c.communityId} href={`/communities/${c.slug}`} className="flex items-center gap-2 rounded-full border border-line py-1 pr-3.5 pl-1 text-[14px] font-semibold hover:bg-mist"><CommunityLogo c={c} size={28} />{c.name}</Link>)}</div>
+              <div className="flex flex-wrap gap-2">{communities.map((c) => <Link key={c.communityId} href={`/communities/${c.slug}`} className="flex items-center gap-2 rounded-full border-2 border-line py-1 pr-3.5 pl-1 text-[14px] font-semibold hover:bg-mist"><CommunityLogo c={c} size={28} />{c.name}</Link>)}</div>
             ) : <p className="text-[14.5px] text-muted">{owner ? <>Not in any yet. <Link href="/communities" className="font-semibold text-green-text hover:underline">Find a community</Link></> : 'No communities to show.'}</p>}
           </section>
         ) : null}
@@ -115,6 +122,10 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
   );
 }
 
+function ProfileFact({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return <div className="min-w-0 rounded-none border-2 border-line bg-surface p-4 shadow-card"><span className="mb-2 grid size-8 place-items-center rounded-full bg-tint text-green-text">{icon}</span><b className="block truncate text-[13px]">{label}</b><span className="mt-0.5 block break-words text-[12.5px] leading-snug text-muted">{value}</span></div>;
+}
+
 function Certificates({ list }: { list: MyCertificate[] | null }) {
   const toast = useToast();
   async function share(c: MyCertificate) {
@@ -122,13 +133,13 @@ function Certificates({ list }: { list: MyCertificate[] | null }) {
     try { if (navigator.share) await navigator.share({ url, title: c.eventTitle }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ }
   }
   return (
-    <section aria-labelledby="cert-h" className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5">
+    <section aria-labelledby="cert-h" className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
       <h2 id="cert-h" className="flex items-center gap-2 text-[20px] font-extrabold"><Award size={19} className="text-[var(--stamp-gold)]" />Certificates</h2>
       {list === null ? <div className="shimmer h-20 rounded-xl" /> : list.length ? (
         <ul className="flex flex-col divide-y divide-line">{list.map((c) => (
           <li key={c.serial} className="flex items-center gap-3 py-2.5">
             <Link href={`/certificates/${c.serial}`} className="min-w-0 flex-1 hover:text-green-text">
-              <b className="flex items-center gap-1.5 text-[15px]"><span className="truncate">{c.eventTitle}</span>{c.status === 'VERIFIED' ? <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-tint px-1.5 py-px text-[11px] font-bold text-green-text"><BadgeCheck size={12} />Verified</span> : null}</b>
+              <b className="flex items-center gap-1.5 text-[15px]"><span className="truncate">{c.eventTitle}</span>{c.status === 'VERIFIED' ? <span className="inline-flex shrink-0 items-center gap-0.5 rounded-none bg-tint px-1.5 py-px text-[11px] font-bold text-green-text"><BadgeCheck size={12} />Verified</span> : null}</b>
               <small className="block text-[12.5px] text-muted">{c.communityName}{c.eventDate ? ` · ${fmtDate(c.eventDate, null, { year: true })}` : ''}</small>
               {c.eventDate && !sameDay(c.eventDate, c.issuedAt) ? <small className="block text-[12px] text-muted">Issued {fmtDate(c.issuedAt, null, { year: true })}</small> : null}
             </Link>
@@ -170,7 +181,7 @@ function Badges({ count, regular, monthsInARow }: { count: number; regular: { na
 function Page({ stamps, number, side, onOpen, firstEmpty }: { stamps: StampT[]; number: number; side: 'left' | 'right' | 'single'; onOpen: (s: StampT) => void; firstEmpty: number }) {
   const slots = Array.from({ length: PER_PAGE }, (_, i) => stamps[i] ?? null);
   return (
-    <div className={`relative grid flex-1 grid-cols-2 content-start gap-x-2 gap-y-4 px-4 pt-6 pb-9 sm:px-6 ${side === 'left' ? 'rounded-l-[20px]' : side === 'right' ? 'rounded-r-[20px]' : 'rounded-[20px]'}`}>
+    <div className={`relative grid flex-1 grid-cols-2 content-start gap-x-2 gap-y-4 px-4 pt-6 pb-9 sm:px-6 ${side === 'left' ? 'rounded-l-none' : side === 'right' ? 'rounded-r-none' : 'rounded-none'}`}>
       {slots.map((s, i) => s ? (
         <m.button key={s.eventId + s.role} type="button" onClick={() => onOpen(s)} initial={{ scale: 1.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.1 + i * 0.05 }}
           className="flex flex-col items-center gap-1.5 rounded-2xl p-1 text-center hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)]" aria-label={`${s.eventTitle}, ${fmtDate(s.date, null, { year: true })}`}>
@@ -212,8 +223,8 @@ function Book({ stamps, onOpen }: { stamps: StampT[]; onOpen: (s: StampT) => voi
     <div className="flex flex-col items-center gap-3">
       <div className="relative w-full [perspective:1600px]">
         {/* Page edges: the stacked pages peeking out under the open book. */}
-        <span aria-hidden className="absolute inset-x-2 -bottom-1.5 h-full rounded-[22px] border border-line bg-surface" />
-        <span aria-hidden className="absolute inset-x-4 -bottom-3 h-full rounded-[22px] border border-line bg-surface opacity-70" />
+        <span aria-hidden className="absolute inset-x-2 -bottom-1.5 h-full rounded-none border-2 border-line bg-surface" />
+        <span aria-hidden className="absolute inset-x-4 -bottom-3 h-full rounded-none border-2 border-line bg-surface opacity-70" />
         <AnimatePresence mode="popLayout" initial={false} custom={dir}>
           <m.div key={view} custom={dir}
             variants={reduce
@@ -221,7 +232,7 @@ function Book({ stamps, onOpen }: { stamps: StampT[]; onOpen: (s: StampT) => voi
               : { enter: (d: number) => ({ rotateY: d * 70, opacity: 0, transformOrigin: d > 0 ? 'left center' : 'right center' }), center: { rotateY: 0, opacity: 1 }, exit: (d: number) => ({ rotateY: d * -70, opacity: 0, transformOrigin: d > 0 ? 'left center' : 'right center' }) }}
             initial="enter" animate="center" exit="exit" transition={{ type: 'spring', stiffness: 160, damping: 22 }}
             drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.25} onDragEnd={(_, i) => { if (i.offset.x < -60) go(1); else if (i.offset.x > 60) go(-1); }}
-            className={`relative flex min-h-[340px] cursor-grab touch-pan-y rounded-[20px] border border-line shadow-card active:cursor-grabbing ${paper}`}>
+            className={`relative flex min-h-[340px] cursor-grab touch-pan-y rounded-none border-2 border-line shadow-card active:cursor-grabbing ${paper}`}>
             {desktop ? (
               <>
                 <Page stamps={pages[first] ?? []} number={first + 1} side="left" onOpen={onOpen} firstEmpty={stamps.length} />
@@ -235,9 +246,9 @@ function Book({ stamps, onOpen }: { stamps: StampT[]; onOpen: (s: StampT) => voi
       </div>
       {views > 1 ? (
         <div className="mt-2 flex items-center gap-3">
-          <button type="button" onClick={() => go(-1)} disabled={view === 0} aria-label="Previous pages" className="grid size-10 place-items-center rounded-full border border-line disabled:opacity-30"><ChevronLeft size={18} /></button>
+          <button type="button" onClick={() => go(-1)} disabled={view === 0} aria-label="Previous pages" className="grid size-10 place-items-center rounded-full border-2 border-line disabled:opacity-30"><ChevronLeft size={18} /></button>
           <span className="text-[13.5px] font-semibold text-muted tabular-nums">{desktop ? `Pages ${first + 1}–${first + 2}` : `Page ${first + 1}`} of {pages.length}</span>
-          <button type="button" onClick={() => go(1)} disabled={view === views - 1} aria-label="Next pages" className="grid size-10 place-items-center rounded-full border border-line disabled:opacity-30"><ChevronRight size={18} /></button>
+          <button type="button" onClick={() => go(1)} disabled={view === views - 1} aria-label="Next pages" className="grid size-10 place-items-center rounded-full border-2 border-line disabled:opacity-30"><ChevronRight size={18} /></button>
         </div>
       ) : null}
     </div>
@@ -247,7 +258,7 @@ function Book({ stamps, onOpen }: { stamps: StampT[]; onOpen: (s: StampT) => voi
 /** The sleepy stamp: an empty passport. */
 function Sleepy({ owner }: { owner: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[28px] border border-dashed border-line px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-12 text-center">
       <m.span animate={{ rotate: [-6, 4, -6], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }} className="relative">
         <Stamp state="empty" size={120} tilt={0} center={<SealText>{"– –"}</SealText>} />
         <span aria-hidden className="absolute -top-2 -right-3 font-display text-[22px] font-extrabold text-muted">z<span className="text-[16px]">z</span></span>
@@ -292,9 +303,9 @@ function StampRecord({ stamp, onClose, owner, registration, reported, onIssueSen
           {owner && stamp.role === 'ATTENDED' ? (
             reported ? <p className="text-[13.5px] text-muted">You reported an issue for this event. Status: <b>Sent</b>.</p>
             : writing ? (
-              <div className="flex flex-col gap-2 rounded-2xl border border-line p-4">
+              <div className="flex flex-col gap-2 rounded-2xl border-2 border-line p-4">
                 <b className="text-[15px]">Report an attendance issue</b>
-                <textarea value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={600} className="min-h-[90px] rounded-xl border border-line bg-surface px-3 py-2 text-[15px] outline-none focus:border-green-text" placeholder="e.g. I stayed to the end but wasn't scanned out." aria-label="What happened" />
+                <textarea value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={600} className="min-h-[90px] rounded-xl border-2 border-line bg-surface px-3 py-2 text-[15px] outline-none focus:border-green-text" placeholder="e.g. I stayed to the end but wasn't scanned out." aria-label="What happened" />
                 <Btn onClick={() => void send()} disabled={busy || msg.trim().length < 10}>{busy ? 'Sending…' : 'Send to the organizers'}</Btn>
               </div>
             ) : <button type="button" onClick={() => setWriting(true)} className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-muted hover:text-ink"><Flag size={14} />Report an attendance issue</button>
@@ -315,7 +326,7 @@ function Recap({ stamps }: { stamps: StampT[] }) {
   const term = stamps.filter((s) => s.date && new Date(s.date) >= from);
   const top = [...term.reduce((m0, s) => m0.set(s.communityName, (m0.get(s.communityName) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0];
   return (
-    <section className="flex flex-wrap items-center gap-5 rounded-[24px] bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-6">
+    <section className="flex flex-wrap items-center gap-5 rounded-none bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-6">
       <Sparkles size={28} className="text-green-text" />
       <div className="min-w-0 flex-1"><b className="block font-display text-[20px]">This semester so far</b>
         <p className="text-[15px] text-muted">{term.length ? <>{plural(term.length, 'event')} attended{top?.[0] ? <>, most with <b className="text-ink">{top[0]}</b></> : null}.</> : 'Nothing yet this semester.'}</p>
@@ -342,12 +353,12 @@ function Recap({ stamps }: { stamps: StampT[] }) {
 
 function Issues({ issues }: { issues: AttendanceIssue[] }) {
   return (
-    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5">
+    <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
       <h2 className="text-[18px] font-extrabold">Your attendance reports</h2>
       <ul className="flex flex-col gap-3">{issues.map((i) => (
         <li key={i.id} className="flex flex-col gap-1.5 rounded-2xl bg-mist p-3 text-[14px]">
           <span className="flex items-center justify-between gap-2"><b className="truncate">{i.event?.title ?? 'Event'}</b>
-            <span className="flex items-center gap-1 text-[12px] font-bold">{(['SENT', 'REVIEWED'] as const).map((s, k) => <span key={s} className={`rounded-full px-2 py-0.5 ${i.status === s || (k === 0) ? 'bg-green text-white' : 'bg-surface text-muted'}`}>{s === 'SENT' ? 'Sent' : 'Reviewed'}</span>)}</span></span>
+            <span className="flex items-center gap-1 text-[12px] font-bold">{(['SENT', 'REVIEWED'] as const).map((s, k) => <span key={s} className={`rounded-none px-2 py-0.5 ${i.status === s || (k === 0) ? 'bg-green text-white' : 'bg-surface text-muted'}`}>{s === 'SENT' ? 'Sent' : 'Reviewed'}</span>)}</span></span>
           <span className="text-muted">“{i.message}”</span>
           {i.response ? <span><b>Organizers:</b> {i.response}</span> : null}
           <small className="text-[12px] text-muted">Sent {fmtDate(i.createdAt)}{i.reviewedAt ? ` · reviewed ${fmtDate(i.reviewedAt)}` : ''}</small>

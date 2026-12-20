@@ -1,4 +1,5 @@
 import { Stamp } from '@/components/brand/stamp';
+import { Band, PageHero } from '@/components/layout/page';
 import { Btn } from '@/components/ui/bits';
 
 /**
@@ -9,14 +10,16 @@ export function NotFoundPanel({ title = 'This page doesn’t exist', body = 'The
   title?: string; body?: string; href?: string; label?: string; secondary?: { href: string; label: string };
 }) {
   return (
-    <div className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-      <Stamp state="empty" label="Nothing here" size={120} tilt={-8} title="Nothing here" />
-      <h1 className="text-[30px] font-extrabold">{title}</h1>
-      <p className="text-[15.5px] text-muted">{body}</p>
-      <div className="flex flex-wrap justify-center gap-2">
-        <Btn href={href}>{label}</Btn>
-        {secondary ? <Btn kind="secondary" href={secondary.href}>{secondary.label}</Btn> : null}
-      </div>
-    </div>
+    <>
+      <PageHero id="nf-h" eyebrow="404 · Nothing here" title={title} lead={body}
+        actions={<><Btn href={href}>{label}</Btn>{secondary ? <Btn kind="secondary" href={secondary.href}>{secondary.label}</Btn> : null}</>}
+        aside={<Stamp state="empty" label="Nothing here" size={150} tilt={-8} title="Nothing here" />} />
+      <Band tone="sand" tight>
+        <p className="eyebrow">Or try</p>
+        <ul className="mt-4 flex flex-wrap gap-3">
+          {[['/', 'Home'], ['/events', 'Events'], ['/communities', 'Communities'], ['/support', 'Support']].map(([h, l]) => <li key={h}><Btn kind="secondary" href={h}>{l}</Btn></li>)}
+        </ul>
+      </Band>
+    </>
   );
 }

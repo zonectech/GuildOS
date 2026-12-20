@@ -1,8 +1,6 @@
 'use client';
 import { friendlyError } from '@/lib/api/client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import { FlaskConical, PanelRightClose, Search, SlidersHorizontal, X } from 'lucide-react';
@@ -17,7 +15,8 @@ import { useSession } from '@/lib/session';
 import { EventAgendaRow, EventCompactCard, EventTicket, ViewSkeleton, ViewSwitch, dayHeading, useEventView, type EventView } from '@/components/events/views';
 import { LayoutGroup } from 'motion/react';
 import { CheckGroup, CheckRow, HappeningNow, MiniCalendar, RadioGroup, Ticker } from '@/components/events/discover-bits';
-import { Btn, Chip, SkeletonCard } from '@/components/ui/bits';
+import { Btn, Chip } from '@/components/ui/bits';
+import { HeroStats, PageHero, Rail } from '@/components/layout/page';
 import { Sheet, useIsDesktop } from '@/components/ui/sheet';
 import { Stamp } from '@/components/brand/stamp';
 import { jumpTo, takeRestore } from '@/lib/back';
@@ -31,21 +30,6 @@ const kept = { collection: 'all' as DiscoveryCollection, search: '', day: '', wh
 const WHEN = [{ value: 'NOW', label: 'Upcoming & live' }, { value: 'ENDED', label: 'Ended' }, { value: 'CANCELLED', label: 'Cancelled' }, { value: 'ALL', label: 'Any time' }];
 const DEMO_OFF = 'otr-demo-banner-off';
 
-export function Tabs() {
-  const path = usePathname();
-  const { user } = useSession();
-  const tabs = [{ href: '/events', label: 'Discover', local: true }, ...(user ? [{ href: '/events/going', label: 'Going', local: true }, { href: '/events/saved', label: 'Saved', local: true }, { href: '/events/hosting', label: 'Manage events', local: true }] : [])];
-  return (
-    <nav aria-label="Events" className="no-bar flex gap-7 overflow-x-auto border-b border-line">
-      {tabs.map((t) => {
-        const on = Boolean(t.local && path === t.href);
-        const cls = `relative whitespace-nowrap pt-1 pb-3 text-[15px] font-semibold transition-colors ${on ? 'text-ink' : 'text-muted hover:text-ink'}`;
-        const bar = on ? <m.span layoutId="tab-on" className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-ink" transition={spring.snap} /> : null;
-        return t.local ? <Link key={t.label} href={t.href} aria-current={on ? 'page' : undefined} className={cls}>{t.label}{bar}</Link> : <a key={t.label} href={t.href} className={cls}>{t.label}</a>;
-      })}
-    </nav>
-  );
-}
 
 /**
  * A section of events in the chosen view. Each event keeps one layoutId, so switching views moves it
@@ -73,9 +57,9 @@ function Grid({ list, label, attended, view, action, appear, moving }: { list: E
       <div className="flex flex-col">
         {days.map(({ day, events }) => (
           <div key={day} className="flex flex-col">
-            <h3 className="glass sticky top-[58px] z-10 -mx-1 rounded-xl px-1 py-2 text-[13px] font-extrabold tracking-[.08em] text-muted uppercase lg:top-0">{day}</h3>
+            <h3 className="sticky top-[var(--nav-h)] z-10 -mx-1 border-b-2 border-night bg-paper px-1 py-2.5 font-mono text-[12px] font-bold tracking-[.08em] text-ink uppercase">{day}</h3>
             <div className="relative flex flex-col">
-              <span aria-hidden="true" className="absolute top-0 bottom-0 left-[10px] w-px bg-line" />
+              <span aria-hidden="true" className="absolute top-0 bottom-0 left-[10px] w-[2px] bg-night" />
               {events.map((e) => item(e, n++, <EventAgendaRow event={e} attended={attended.has(e.id)} />))}
             </div>
           </div>
@@ -84,8 +68,8 @@ function Grid({ list, label, attended, view, action, appear, moving }: { list: E
     );
   }
   return (
-    <section className="flex flex-col gap-3">
-      {label || action ? <div className="flex flex-wrap items-center justify-between gap-3">{label ? <h2 className="text-[22px] font-extrabold">{label}</h2> : <span />}{action}</div> : null}
+    <section className="flex flex-col gap-5">
+      {label || action ? <div className="flex flex-wrap items-center justify-between gap-3">{label ? <h2 className="text-[clamp(2rem,3.4vw,2.75rem)] leading-[.94] font-extrabold tracking-[-.04em]">{label}</h2> : <span />}{action}</div> : null}
       {body}
     </section>
   );
@@ -101,10 +85,12 @@ function DemoBanner({ show }: { show: boolean }) {
     <AnimatePresence initial={false}>
       {show && !off ? (
         <m.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} role="status"
-          className="flex items-center gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--gold)_55%,var(--line))] bg-[color-mix(in_srgb,var(--gold)_14%,var(--surface))] px-4 py-2.5 text-[14px]">
-          <FlaskConical size={18} className="shrink-0 text-[var(--stamp-gold)]" />
-          <span className="flex-1"><b>Demo data.</b> Some events here are samples for testing (the AI Builders Club ones).</span>
-          <button type="button" onClick={dismiss} aria-label="Dismiss" className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-mist"><X size={16} /></button>
+          className="border-b-2 border-[#2E4742] bg-night text-cream">
+          <div className="shell-w flex min-h-[44px] items-center gap-3 text-[14px]">
+          <FlaskConical size={16} className="shrink-0 text-gold" />
+          <span className="flex-1"><b className="mr-2 font-mono text-[11px] tracking-[.06em] text-gold uppercase">Demo data</b>Some events here are samples for testing (the AI Builders Club ones).</span>
+          <button type="button" onClick={dismiss} aria-label="Dismiss" className="grid size-9 shrink-0 place-items-center hover:bg-[rgb(247_247_242/.14)]"><X size={16} /></button>
+          </div>
         </m.div>
       ) : null}
     </AnimatePresence>
@@ -202,100 +188,118 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   );
   const filterButton = (
     <button type="button" onClick={() => (wide ? setPanel(!panel) : setSheet(true))} aria-expanded={wide ? panel : sheet}
-      className="relative hidden h-12 shrink-0 items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-[15px] font-semibold shadow-card hover:bg-mist lg:inline-flex">
+      className="press relative hidden h-14 shrink-0 items-center gap-2 border-2 border-night bg-coral px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] lg:inline-flex">
       {showPanel ? <PanelRightClose size={17} /> : <SlidersHorizontal size={17} />}{showPanel ? 'Hide filters' : 'Filters'}
-      {filtering && !showPanel ? <span className="absolute -top-1 -right-1 size-3 rounded-full bg-green-text ring-2 ring-paper" aria-label="Filters on" /> : null}
+      {filtering && !showPanel ? <span className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}
     </button>
   );
 
+  // The hero's numbers, as on the reference: one big ochre figure, then the rest.
+  const upcoming = all.filter((e) => { const ph = phaseOf(e); return ph === 'LIVE' || ph === 'BEFORE'; });
+  const stats = [
+    { value: upcoming.length, label: 'Upcoming events' },
+    { value: liveNow.length, label: 'Live right now' },
+    { value: new Set(all.map((e) => e.community.id)).size, label: 'Communities' },
+    { value: new Set(all.map((e) => (e.community.school ?? '').trim()).filter(Boolean)).size, label: 'Campuses' },
+    { value: upcoming.filter((e) => e.certificate !== 'NONE' && !e.external).length, label: 'With certificates' },
+  ];
+
+  // On wider screens the view switch sits in the rail; on phones, above the list.
+  const phoneSwitch = <span className="sm:hidden"><ViewSwitch value={view} onChange={setView} /></span>;
+
   return (
-    <div className={`mx-auto grid max-w-[1400px] gap-8 px-4 pt-6 sm:px-6 lg:gap-10 lg:px-10 lg:pt-10 ${showPanel ? 'grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
-      <div className="mesh flex min-w-0 flex-col gap-7">
-        <DemoBanner show={demo} />
-        <header className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <m.h1 initial={false} animate={{ opacity: 1, y: 0 }} className="text-[44px] font-extrabold sm:text-[56px]">Events</m.h1>
-              <m.p initial={false} animate={{ opacity: 1, y: 0 }} className="mt-1 text-[16px] text-muted">Every event you attend counts. Go collect your stamps.</m.p>
-            </div>
-            <div className="flex w-full gap-2 sm:w-auto">
-              <label className="flex h-12 w-full items-center gap-2.5 rounded-2xl border border-line bg-surface px-4 shadow-card focus-within:border-green-text sm:w-[320px]">
-                <Search size={18} className="text-muted" />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search events, clubs, schools" aria-label="Search events" className="h-full w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
-              </label>
-              {filterButton}
-            </div>
+    <>
+      <DemoBanner show={demo} />
+      {events && !filtering ? <Ticker events={all} /> : null}
+
+      <PageHero center eyebrow={<><span className="block md:inline">{school || 'Campus events'}</span><span className="block md:inline md:before:content-['_·_']">In person and online</span></>}
+        title={<>Find your people. <em className="block sm:inline">Every event counts.</em></>} id="discover-h">
+        <div className="flex flex-col items-center gap-9">
+          <HeroStats items={stats.map((s) => ({ value: events ? s.value.toLocaleString() : '—', label: s.label }))} />
+          <div className="flex w-full max-w-[640px] gap-3">
+            <label className="flex h-14 w-full items-center gap-3 border-2 border-night bg-cream px-4 text-night shadow-[5px_5px_0_#10201D] focus-within:shadow-[5px_5px_0_var(--coral)]">
+              <Search size={19} />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search events, clubs, schools" aria-label="Search events" className="h-full w-full bg-transparent text-[16px] outline-none placeholder:text-[#52635F]" />
+            </label>
+            {filterButton}
           </div>
-          <Tabs />
-        </header>
-
-        {events && !filtering ? <Ticker events={all} /> : events === null && !error ? <div aria-hidden="true" className="shimmer h-[38px] rounded-full" /> : null}
-
-        {/* Phones: quick chips and the Filters button. */}
-        <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 lg:hidden">
-          <button type="button" onClick={() => setSheet(true)} className="relative inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[14px] font-semibold">
-            <SlidersHorizontal size={15} />Filters{filtering ? <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-green-text ring-2 ring-paper" aria-label="Filters on" /> : null}
-          </button>
-          {placeOptions.some((p) => p.value === 'ONLINE') ? <Chip on={place === 'ONLINE'} onClick={() => setPlace(place === 'ONLINE' ? '' : 'ONLINE')}>Online</Chip> : null}
-          <Chip on={certOnly} onClick={() => setCertOnly(!certOnly)}>With certificate</Chip>
-          {typeList.slice(0, 4).map((t) => <Chip key={t} on={types.includes(t)} onClick={() => setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t])}>{typeStyle(t).label}</Chip>)}
         </div>
+      </PageHero>
+      <Rail group="explore" aside={events ? <ViewSwitch value={view} onChange={setView} /> : null} />
 
-        {error ? (
-          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[14px] font-semibold text-coral-text">
-            <span>{events ? 'We couldn’t refresh the list. You’re seeing the last one we loaded.' : friendlyError(error)}</span>
-            <Btn size="sm" kind="secondary" onClick={load}>Try again</Btn>
-          </div>
-        ) : null}
-
-        {events === null ? (
-          // Placeholders the size of what replaces them (Happening now, then the list), so nothing jumps.
-          error ? null : <div aria-busy="true" aria-label="Loading events" className="flex flex-col gap-7"><div className="shimmer h-[395px] rounded-[24px] sm:h-[418px]" /><ViewSkeleton view={view} /></div>
-        ) : (
-          <>
-            <DiscoveryCollections collections={collections} value={activeCollection} school={school} signedIn={Boolean(user)} onChange={(value) => { setCollection(value); setWhen('NOW'); setDay(''); }} />
-            {!filtering ? <HappeningNow events={now} attended={attended} live={liveNow.length > 0} /> : null}
-            <LayoutGroup>
-            {day ? <h2 className="text-[22px] font-extrabold">On {pickedDay}</h2> : null}
-            {atSchool.length ? <Grid list={atSchool} label="At your school" attended={attended} view={view} appear={appear} moving={moving} action={<ViewSwitch value={view} onChange={setView} />} /> : null}
-            {rest.length ? <Grid list={rest} label={activeCollection !== 'all' ? COLLECTION_LABELS[activeCollection] : atSchool.length ? 'Everywhere else' : filtering ? 'Results' : 'Coming up'} attended={attended} view={view} appear={appear} moving={moving} action={atSchool.length ? undefined : <ViewSwitch value={view} onChange={setView} />} /> : null}
-            {recent.length ? (
-              <>
-                <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-[15px] text-muted">Nothing is coming up right now. Here&apos;s what happened recently.</p>
-                <Grid list={recent} label="Recently ended" attended={attended} view={view} appear={appear} moving={moving} action={atSchool.length || rest.length ? undefined : <ViewSwitch value={view} onChange={setView} />} />
-              </>
-            ) : null}
-            </LayoutGroup>
-            {!shown.length && !recent.length ? (
-              <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 py-16 text-center">
-                <m.span animate={{ rotate: [-10, -4, -10], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
-                <p className="max-w-xs text-[16px] text-muted">{day ? `Nothing on ${pickedDay}.` : activeCollection !== 'all' ? 'No events match this collection and your filters right now.' : filtering ? 'No events match those filters.' : 'No events yet. Check back soon.'}</p>
-                {filtering ? <Btn kind="secondary" size="sm" onClick={reset}>Clear filters</Btn> : null}
-              </m.div>
-            ) : null}
-          </>
-        )}
-        {!search.trim() && !day && when === 'NOW' && !place && !types.length && !certOnly ? <DiscoveryCommunities userId={user?.id} school={school} /> : null}
-      </div>
-
-      {/* 1440px and wider: the filter panel on the right, which can be folded away. */}
-      {showPanel ? (
-        <m.aside initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={spring.soft}>
-          <div className="sticky top-8 flex flex-col gap-3">
-            <div className="rounded-[22px] border border-line bg-surface p-5 shadow-card">{filters}</div>
-            {filtering ? <button type="button" onClick={reset} className="text-[14px] font-semibold text-green-text hover:underline">Clear all filters</button> : null}
-          </div>
-        </m.aside>
+      {events && !filtering && now.length ? (
+        <section className="border-b-2 border-night bg-mist py-[clamp(56px,7vw,96px)]">
+          <div className="shell-w"><HappeningNow events={now} attended={attended} live={liveNow.length > 0} /></div>
+        </section>
       ) : null}
 
-      {/* Narrower screens: the filters open as a drawer (bottom sheet on phones). */}
-      <Sheet open={sheet && !showPanel} onClose={() => setSheet(false)} title="Filters" width={380}>
-        <div className="px-5 pb-4">{filters}</div>
-        <div className="glass sticky bottom-0 flex gap-2 border-t border-line px-5 py-3">
-          {filtering ? <Btn kind="secondary" onClick={reset}>Clear</Btn> : null}
-          <Btn wide onClick={() => setSheet(false)}>Show {shown.length} event{shown.length === 1 ? '' : 's'}</Btn>
+      <div className={`shell-w grid gap-8 pt-[clamp(48px,6vw,80px)] pb-16 lg:gap-10 ${showPanel ? 'grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
+        <div className="mesh flex min-w-0 flex-col gap-9">
+          {/* Phones: quick chips and the Filters button. */}
+          <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
+            <button type="button" onClick={() => setSheet(true)} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[11.5px] font-bold text-night">
+              <SlidersHorizontal size={15} />Filters{filtering ? <span className="absolute -top-1.5 -right-1.5 size-3 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}
+            </button>
+            {placeOptions.some((p) => p.value === 'ONLINE') ? <Chip on={place === 'ONLINE'} onClick={() => setPlace(place === 'ONLINE' ? '' : 'ONLINE')}>Online</Chip> : null}
+            <Chip on={certOnly} onClick={() => setCertOnly(!certOnly)}>With certificate</Chip>
+            {typeList.slice(0, 4).map((t) => <Chip key={t} on={types.includes(t)} onClick={() => setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t])}>{typeStyle(t).label}</Chip>)}
+          </div>
+
+          {error ? (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-2 border-night bg-coral px-4 py-3 text-[14px] font-semibold text-night">
+              <span>{events ? 'We couldn’t refresh the list. You’re seeing the last one we loaded.' : friendlyError(error)}</span>
+              <Btn size="sm" kind="secondary" onClick={load}>Try again</Btn>
+            </div>
+          ) : null}
+
+          {events === null ? (
+            // Placeholders the size of what replaces them, so nothing jumps.
+            error ? null : <div aria-busy="true" aria-label="Loading events" className="flex flex-col gap-7"><ViewSkeleton view={view} /></div>
+          ) : (
+            <>
+              <DiscoveryCollections collections={collections} value={activeCollection} school={school} signedIn={Boolean(user)} onChange={(value) => { setCollection(value); setWhen('NOW'); setDay(''); }} />
+              <LayoutGroup>
+              {day ? <h2 className="band-heading">On <em>{pickedDay}</em></h2> : null}
+              {atSchool.length ? <Grid list={atSchool} label="At your school" attended={attended} view={view} appear={appear} moving={moving} action={phoneSwitch} /> : null}
+              {rest.length ? <Grid list={rest} label={activeCollection !== 'all' ? COLLECTION_LABELS[activeCollection] : atSchool.length ? 'Everywhere else' : filtering ? 'Results' : 'Coming up'} attended={attended} view={view} appear={appear} moving={moving} action={atSchool.length ? undefined : phoneSwitch} /> : null}
+              {recent.length ? (
+                <>
+                  <p className="border-2 border-dashed border-night px-4 py-3 text-[15px] text-muted">Nothing is coming up right now. Here&apos;s what happened recently.</p>
+                  <Grid list={recent} label="Recently ended" attended={attended} view={view} appear={appear} moving={moving} action={atSchool.length || rest.length ? undefined : phoneSwitch} />
+                </>
+              ) : null}
+              </LayoutGroup>
+              {!shown.length && !recent.length ? (
+                <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 border-2 border-night bg-surface px-6 py-16 text-center shadow-lift">
+                  <m.span animate={{ rotate: [-10, -4, -10], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
+                  <p className="max-w-xs text-[16px] text-muted">{day ? `Nothing on ${pickedDay}.` : activeCollection !== 'all' ? 'No events match this collection and your filters right now.' : filtering ? 'No events match those filters.' : 'No events yet. Check back soon.'}</p>
+                  {filtering ? <Btn kind="secondary" size="sm" onClick={reset}>Clear filters</Btn> : null}
+                </m.div>
+              ) : null}
+            </>
+          )}
+          {!search.trim() && !day && when === 'NOW' && !place && !types.length && !certOnly ? <DiscoveryCommunities userId={user?.id} school={school} /> : null}
         </div>
-      </Sheet>
-    </div>
+
+        {/* 1440px and wider: the filter panel on the right, which can be folded away. */}
+        {showPanel ? (
+          <m.aside initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={spring.soft}>
+            <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3">
+              <div className="box p-5"><p className="eyebrow mb-4">Filter events</p>{filters}</div>
+              {filtering ? <button type="button" onClick={reset} className="self-start font-mono text-[12px] font-bold underline underline-offset-4 hover:decoration-2">Clear all filters</button> : null}
+            </div>
+          </m.aside>
+        ) : null}
+
+        {/* Narrower screens: the filters open as a drawer (bottom sheet on phones). */}
+        <Sheet open={sheet && !showPanel} onClose={() => setSheet(false)} title="Filters" width={380}>
+          <div className="px-5 pb-4">{filters}</div>
+          <div className="glass sticky bottom-0 flex gap-2 border-t-2 border-night px-5 py-3">
+            {filtering ? <Btn kind="secondary" onClick={reset}>Clear</Btn> : null}
+            <Btn wide onClick={() => setSheet(false)}>Show {shown.length} event{shown.length === 1 ? '' : 's'}</Btn>
+          </div>
+        </Sheet>
+      </div>
+    </>
   );
 }

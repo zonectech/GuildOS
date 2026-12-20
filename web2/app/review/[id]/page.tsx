@@ -1,5 +1,6 @@
 'use client';
 import { ErrorState } from '@/components/ui/error-state';
+import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -33,28 +34,31 @@ export default function ReviewRequestPage() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => { if (user?.role === 'ADMIN') { setFailed(null); reviewQueue().then((l) => setR(l.find((x) => x.id === id) ?? null)).catch(setFailed); } }, [user, id, attempt]);
   if (!user) return gate;
-  if (user.role !== 'ADMIN') return <div className="mx-auto max-w-lg px-6 py-24 text-center"><h1 className="text-[32px] font-extrabold">Reviewers only</h1></div>;
+  if (user.role !== 'ADMIN') return <Notice eyebrow="Organize · Review" title="Reviewers only." body="This page is for platform reviewers." />;
   if (failed && r === undefined) return <ErrorState error={failed} onRetry={() => setAttempt((n) => n + 1)} />;
   if (r === undefined) return <div className="mx-auto max-w-[900px] px-4 pt-10"><SkeletonCard /></div>;
-  if (r === null) return <div className="mx-auto max-w-lg px-6 py-24 text-center"><h1 className="text-[28px] font-extrabold">Already decided</h1><p className="mt-2 text-muted">This request is no longer in the queue.</p><Btn className="mt-6" href="/review">Back to the queue</Btn></div>;
+  if (r === null) return <Notice eyebrow="Organize · Review" title="Already decided." body="This request is no longer in the queue." actions={<Btn href="/review">Back to the queue</Btn>} />;
 
   const isImage = /\.(png|jpe?g|webp)$/i.test(r.letter);
   return (
-    <m.div variants={page} initial="hidden" animate="show" className="mx-auto flex max-w-[900px] flex-col gap-6 px-4 pt-6 pb-28 sm:px-6 lg:pt-10">
-      <Link href="/review" className="inline-flex w-fit items-center gap-1.5 text-[14.5px] font-semibold text-muted hover:text-ink"><ArrowLeft size={17} />Queue</Link>
+    <>
+    <PageHero compact width="medium" id="review-item-h" eyebrow={<Link href="/review" className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={15} />Review queue</Link>}
+      title={<>Review: <em>{r.name}</em></>} lead={`${r.school} · ${r.category}`} />
+    <Rail width="medium" group="organize" active="/review" />
+    <m.div variants={page} initial="hidden" animate="show" className="mx-auto w-[min(calc(100%-30px),1040px)] md:w-[min(calc(100%-40px),1040px)] flex flex-col gap-6 pt-8 pb-28">
 
-      <m.section variants={rise} className="overflow-hidden rounded-[24px] border border-line bg-surface shadow-card">
+      <m.section variants={rise} className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
         <div className="relative h-36 bg-mist">{r.cover ? <img src={r.cover} alt="" className="size-full object-cover" /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
         <div className="flex items-end gap-4 px-5 pb-4">
           <div className="-mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card"><Crest name={r.name} logo={r.logo} size={96} tilt={0} /></div>
-          <div className="min-w-0 pb-1"><h1 className="truncate text-[28px] font-extrabold">{r.name}</h1><p className="text-[14px] text-muted">{r.school} · {r.category}</p></div>
+          <div className="min-w-0 pb-1"><h2 className="truncate text-[28px] font-extrabold">{r.name}</h2><p className="text-[14px] text-muted">{r.school} · {r.category}</p></div>
         </div>
         <p className="border-t border-line px-5 py-4 text-[15.5px]">{r.summary}</p>
         {r.description ? <p className="border-t border-line px-5 py-4 text-[14.5px] whitespace-pre-line text-muted">{r.description}</p> : null}
       </m.section>
 
       {r.infoRequest ? (
-        <m.section variants={rise} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5">
+        <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
           <h2 className="flex items-center gap-2 text-[19px] font-extrabold"><MessageCircle size={18} />Question and answer</h2>
           <p className="text-[14.5px]"><b className="text-muted">You asked:</b> {r.infoRequest.message}</p>
           {r.infoRequest.response ? <p className="rounded-2xl bg-tint px-4 py-3 text-[14.5px]"><b>They answered:</b> {r.infoRequest.response}</p> : <p className="text-[14px] text-muted">No answer yet.</p>}
@@ -62,7 +66,7 @@ export default function ReviewRequestPage() {
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-2">
-        <m.section variants={rise} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5">
+        <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
           <h2 className="text-[19px] font-extrabold">Who is asking</h2>
           <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2">
             <Row k="Name">{r.applicant?.fullName ?? 'Unknown'}</Row>
@@ -72,11 +76,11 @@ export default function ReviewRequestPage() {
             <Row k="Their note">{r.note || <span className="text-muted">None</span>}</Row>
           </dl>
         </m.section>
-        <m.section variants={rise} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5">
+        <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
           <h2 className="text-[19px] font-extrabold">Evidence</h2>
           <p className="flex items-start gap-2 text-[13.5px] text-muted"><CircleAlert size={15} className="mt-0.5 shrink-0" />A school email shows identity, not authority. Check that they&apos;re allowed to run this community.</p>
           {r.letter ? (
-            <a href={r.letter} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-2 rounded-2xl border border-line p-3 hover:bg-mist">
+            <a href={r.letter} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-2 rounded-2xl border-2 border-line p-3 hover:bg-mist">
               {isImage ? <img src={r.letter} alt="Authorization letter" className="max-h-64 w-full rounded-xl object-contain" /> : null}
               <span className="flex items-center gap-2 text-[14.5px] font-semibold"><FileText size={17} className="text-green-text" />Open the authorization letter<ExternalLink size={14} className="text-muted" /></span>
             </a>
@@ -86,7 +90,7 @@ export default function ReviewRequestPage() {
       </div>
 
       {/* Decisions stay in reach while scrolling. */}
-      <div className="glass sticky bottom-[calc(92px+env(safe-area-inset-bottom))] z-10 flex flex-wrap gap-2 rounded-2xl border border-line p-3 shadow-lift lg:bottom-4">
+      <div className="glass sticky bottom-[calc(92px+env(safe-area-inset-bottom))] z-10 flex flex-wrap gap-2 rounded-2xl border-2 border-line p-3 shadow-lift lg:bottom-4">
         <Btn onClick={() => setKind('APPROVE')} className="flex-1">Approve</Btn>
         <Btn kind="gold" onClick={() => setKind('MORE_INFO')} className="flex-1">Request more info</Btn>
         <Btn kind="secondary" onClick={() => setKind('DECLINE')} className="flex-1">Decline</Btn>
@@ -95,5 +99,6 @@ export default function ReviewRequestPage() {
       <DecisionSheet request={r} kind={kind} onClose={() => setKind(null)}
         onDone={(k) => { toast(k === 'APPROVE' ? `${r.name} approved` : k === 'DECLINE' ? 'Declined' : 'Question sent to the applicant'); router.push('/review'); }} />
     </m.div>
+    </>
   );
 }

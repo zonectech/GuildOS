@@ -1,5 +1,6 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
+import { Band, PageHero } from '@/components/layout/page';
 import { useRouter, useSearchParams } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
@@ -70,43 +71,46 @@ function Onboarding() {
   }
   if (!user) return gate;
   return (
-    <div className="mesh grid min-h-[86dvh] place-items-start justify-center px-4 py-10">
-      <div className="flex w-full max-w-[560px] flex-col gap-6">
-        <div><h1 className="text-[36px] font-extrabold">Welcome, {user.fullName.split(' ')[0]}</h1><p className="text-[15.5px] text-muted">Three quick steps so the events you see are the ones you&apos;d go to.</p></div>
+    <>
+    <PageHero compact width="narrow" id="onboarding-h" eyebrow="Set up · 3 quick steps" title={<>Welcome, <em>{user.fullName.split(' ')[0]}.</em></>}
+      lead="Set up your profile so we can suggest the communities, events, and people who match your rhythm." />
+    <Band width="narrow" tight>
+      <div className="flex w-full flex-col gap-6 pb-10">
         <StepFlow steps={STEPS} current={step} direction={dir}>
           {step === 0 ? (
             <div className="flex flex-col gap-4">
+              <p className="text-[15px] text-muted">Tell us where you belong so Kintriva can surface your campus circles.</p>
               <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">School</span><input className={inputCls} value={school} onChange={(e) => setSchool(e.target.value)} placeholder="e.g. Ahmadu Bello University" autoComplete="organization" /></label>
               <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Department</span><input className={inputCls} value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="e.g. Computer Science" /></label>
               <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Level</span>
                 <div role="radiogroup" aria-label="Level" className="flex flex-wrap gap-2">{LEVELS.map((l) => (
-                  <button key={l} type="button" role="radio" aria-checked={!otherLevel && level === l} onClick={() => { setOtherLevel(false); setLevel(l); }} className={`h-10 rounded-full border-2 px-4 text-[14px] font-semibold ${!otherLevel && level === l ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>{l}</button>
+                  <button key={l} type="button" role="radio" aria-checked={!otherLevel && level === l} onClick={() => { setOtherLevel(false); setLevel(l); }} className={`h-10 rounded-none border-2 px-4 text-[14px] font-semibold ${!otherLevel && level === l ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>{l}</button>
                 ))}
-                  <button type="button" role="radio" aria-checked={otherLevel} onClick={() => { setOtherLevel(true); if (LEVELS.includes(level)) setLevel(''); }} className={`h-10 rounded-full border-2 px-4 text-[14px] font-semibold ${otherLevel ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>Other</button>
+                  <button type="button" role="radio" aria-checked={otherLevel} onClick={() => { setOtherLevel(true); if (LEVELS.includes(level)) setLevel(''); }} className={`h-10 rounded-none border-2 px-4 text-[14px] font-semibold ${otherLevel ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>Other</button>
                 </div>
                 {otherLevel ? <input autoFocus className={inputCls} value={level} maxLength={30} onChange={(e) => setLevel(e.target.value)} placeholder="Type your level, e.g. ND 2, HND 1, Pre-degree" aria-label="Your level" /> : null}
               </div>
               <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Gender <span className="font-normal text-muted">· hidden unless you choose to show it</span></span>
                 <div role="radiogroup" aria-label="Gender" className="flex flex-wrap gap-2">{GENDERS.map(([v, l]) => (
-                  <button key={v} type="button" role="radio" aria-checked={gender === v} onClick={() => setGenderValue(v)} className={`h-10 rounded-full border-2 px-4 text-[14px] font-semibold ${gender === v ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>{l}</button>
+                  <button key={v} type="button" role="radio" aria-checked={gender === v} onClick={() => setGenderValue(v)} className={`h-10 rounded-none border-2 px-4 text-[14px] font-semibold ${gender === v ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>{l}</button>
                 ))}</div>
               </div>
               <p className="text-[13px] text-muted">Classmates in your department can find you on guest lists. You choose who sees you in Profile → Privacy.</p>
             </div>
           ) : step === 1 ? (
             <div className="flex flex-col gap-3">
-              <p className="text-[15px]">Pick a few. We use them to suggest events and communities.</p>
+              <p className="text-[15px]">Pick a few things you care about. We use them to suggest events, communities, and people worth knowing.</p>
               <div className="flex flex-wrap gap-2">{INTERESTS.map((t, i) => {
                 const on = interests.includes(t);
                 return (
                   <m.button key={t} type="button" aria-pressed={on} onClick={() => setInterests((x) => (on ? x.filter((y) => y !== t) : [...x, t]))} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} whileTap={{ scale: 0.92 }} transition={{ ...spring.snap, delay: i * 0.02 }}
-                    className={`inline-flex h-10 items-center gap-1.5 rounded-full border-2 px-4 text-[14.5px] font-semibold ${on ? 'border-green-text bg-green text-white' : 'border-line bg-surface'}`}>
+                    className={`inline-flex h-10 items-center gap-1.5 rounded-none border-2 px-4 text-[14.5px] font-semibold ${on ? 'border-green-text bg-green text-white' : 'border-line bg-surface'}`}>
                     {on ? <Check size={15} strokeWidth={3} /> : null}{t}
                   </m.button>
                 );
               })}
                 {interests.filter((t) => !INTERESTS.includes(t)).map((t) => (
-                  <button key={t} type="button" aria-pressed onClick={() => setInterests((x) => x.filter((y) => y !== t))} className="inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-green-text bg-green px-4 text-[14.5px] font-semibold text-white"><Check size={15} strokeWidth={3} />{t}</button>
+                  <button key={t} type="button" aria-pressed onClick={() => setInterests((x) => x.filter((y) => y !== t))} className="inline-flex h-10 items-center gap-1.5 rounded-none border-2 border-green-text bg-green px-4 text-[14.5px] font-semibold text-white"><Check size={15} strokeWidth={3} />{t}</button>
                 ))}
               </div>
               <form onSubmit={(e) => { e.preventDefault(); const t = customInterest.trim(); if (t && !interests.includes(t)) setInterests((x) => [...x, t.slice(0, 40)]); setCustomInterest(''); }} className="flex gap-2">
@@ -116,12 +120,12 @@ function Onboarding() {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <p className="text-[15px]">Join a few to see their events first. You can leave any time.</p>
+              <p className="text-[15px]">Follow a few communities to get their events first and start building your circle.</p>
               {suggested === null ? <div className="shimmer h-40 rounded-2xl" /> : suggested.length ? (
                 <ul className="flex flex-col gap-2">{suggested.slice(0, 6).map((c) => {
                   const on = joined.includes(c.id);
                   return (
-                    <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
+                    <li key={c.id} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3">
                       <CommunityLogo c={c} size={44} />
                       <span className="min-w-0 flex-1"><b className="flex items-center gap-1 truncate text-[15px]">{c.name}{c.verified ? <VerifiedTick size={14} /> : null}</b><small className="block truncate text-[12.5px] text-muted">{c.reason || c.school}</small></span>
                       <Btn size="sm" kind={on ? 'secondary' : 'primary'} onClick={() => void toggleJoin(c)} disabled={on}>{on ? <><Check size={14} />{c.autoApprove && c.visibility === 'PUBLIC' ? 'Joined' : 'Requested'}</> : 'Join'}</Btn>
@@ -138,7 +142,8 @@ function Onboarding() {
             : <Btn size="lg" onClick={() => void finish()} disabled={busy}>{busy ? 'Finishing…' : 'Start exploring'}</Btn>}
         </div>
       </div>
-    </div>
+    </Band>
+    </>
   );
 }
 export default function OnboardingPage() { return <Suspense fallback={null}><Onboarding /></Suspense>; }

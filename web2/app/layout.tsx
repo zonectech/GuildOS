@@ -1,15 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Figtree } from 'next/font/google';
+import Script from 'next/script';
+import { Barlow_Semi_Condensed, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
 import { Shell } from '@/components/shell/shell';
 import { PreconnectApi } from '@/components/shell/preconnect';
 import { Pwa } from '@/components/shell/pwa';
-import { themeScript } from '@/lib/theme';
 import { BRAND, NOINDEX } from '@/lib/brand';
+import { themeScript } from '@/lib/theme';
 
-const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-bricolage', display: 'swap' });
-const body = Figtree({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-figtree', display: 'swap' });
+// The type of hacktoberfest.com: condensed display, Inter for reading, Martian Mono for labels.
+const display = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-barlow', display: 'swap' });
+const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+// Martian Mono is served from the app (variable, latin), so a slow font CDN never stops a build.
+const mono = localFont({ src: './fonts/martian-mono-latin.woff2', weight: '100 800', variable: '--font-martian', display: 'swap' });
 
 export const metadata: Metadata = {
   title: { default: `${BRAND}: every event you attend counts`, template: `%s · ${BRAND}` },
@@ -20,20 +25,23 @@ export const metadata: Metadata = {
   ...(NOINDEX ? { robots: { index: false, follow: false, nocache: true } } : {}),
 };
 export const viewport: Viewport = {
-  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FAFAF7' }, { media: '(prefers-color-scheme: dark)', color: '#0A0D0B' }],
+  themeColor: '#3D5F58',
   width: 'device-width', initialScale: 1, viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+    <html lang="en" className={`dark ${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <link rel="stylesheet" href="/theme.css" />
+        <Script id="theme-init" strategy="afterInteractive">{themeScript}</Script>
+      </head>
       <body className="min-h-dvh">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:rounded-xl focus:bg-ink focus:px-4 focus:py-2.5 focus:text-[14px] focus:font-bold focus:text-paper">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:border-2 focus:border-night focus:bg-coral focus:px-4 focus:py-2.5 focus:font-mono focus:text-[13px] focus:font-bold focus:text-night">Skip to content</a>
         <PreconnectApi />
         <Providers>
           <Shell>
-            <main id="main" tabIndex={-1} className="min-h-dvh outline-none pb-[calc(100px+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
+            <main id="main" tabIndex={-1} className="min-h-dvh outline-none pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
           </Shell>
           <Pwa />
         </Providers>

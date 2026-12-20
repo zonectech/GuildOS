@@ -1,9 +1,11 @@
 'use client';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
+import { PageHero, Rail } from '@/components/layout/page';
 import { isNotFound } from '@/lib/api/client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { Check, Clock, ExternalLink, MessageCircle, Search, Settings2, Share2, Star, AtSign } from 'lucide-react';
@@ -101,7 +103,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
   if (error) return isNotFound(error)
     ? <NotFoundPanel title="No community at this address" body="It may have been renamed or closed, or the link is mistyped." href="/communities" label="Browse communities" />
     : <ErrorState error={error} onRetry={() => void load()} />;
-  if (!ctx) return <div className="mx-auto max-w-[1100px] px-4 pt-6 sm:px-6 lg:px-8"><div className="shimmer h-56 rounded-[28px]" /><div className="mt-6"><SkeletonCard /></div></div>;
+  if (!ctx) return <div className="mx-auto max-w-[1100px] px-4 pt-6 sm:px-6 lg:px-8"><div className="shimmer h-56 rounded-none" /><div className="mt-6"><SkeletonCard /></div></div>;
   const c = ctx.community;
   const member = Boolean(ctx.viewerRole);
   const approval = c.visibility === 'PRIVATE' || !c.autoApprove;
@@ -128,17 +130,11 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
   const stack = member && user ? [{ id: 'me', name: user.fullName, avatar: user.avatar }, ...faces.filter((f) => f.id !== user.id)] : faces;
 
   return (
-    <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 pt-4 pb-16 sm:px-6 lg:px-8 lg:pt-6">
-      <Cover c={c} />
-      <div className="flex flex-col gap-4 px-1 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex items-end gap-4">
-          <span className="relative z-10 -mt-14 shrink-0 self-start rounded-full p-1.5 shadow-lift sm:-mt-16" style={{ background: ACCENTS[c.accent] }}><span className="block rounded-full bg-paper p-1"><CommunityLogo c={c} size={92} /></span></span>
-          <div className="min-w-0 pb-1">
-            <h1 className="flex items-center gap-2 text-[28px] leading-tight font-extrabold sm:text-[36px]"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick size={24} /> : null}</h1>
-            <p className="text-[14.5px] text-muted">{[c.school, c.category].filter(Boolean).join(' · ')}</p>
-          </div>
-        </div>
-        <div className="relative flex shrink-0 gap-2 pb-1">
+    <>
+    <PageHero id="community-h" eyebrow={[c.school, c.category].filter(Boolean).join(' · ') || 'Community'}
+      title={<span className="flex items-center gap-4"><span className="shrink-0 border-2 border-night p-1" style={{ background: ACCENTS[c.accent] }}><span className="block bg-paper p-0.5"><CommunityLogo c={c} size={76} /></span></span><span className="min-w-0 break-words [overflow-wrap:anywhere]">{c.name}</span>{c.verified ? <VerifiedTick size={28} /> : null}</span>}
+      lead={c.summary || undefined}
+      actions={<div className="relative flex flex-wrap gap-2">
           <AnimatePresence>{dropped ? <m.span key={dropped} className="pointer-events-none absolute -top-16 left-2 z-20" initial={{ y: -60, scale: 1.8, rotate: -30, opacity: 0 }} animate={{ y: 0, scale: [1.8, 0.9, 1], rotate: -10, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.4, times: [0, 0.35, 0.5, 1] }}><Crest name={c.name} logo={c.logo} size={64} tilt={0} /></m.span> : null}</AnimatePresence>
           {canManage(ctx.viewerRole) ? <Btn kind="secondary" href={`/communities/${slug}/manage`}><Settings2 size={17} />Manage</Btn> : null}
           {!user ? <Btn href={`/login?next=${encodeURIComponent(`/communities/${slug}?join=1`)}`}>Join</Btn>
@@ -146,20 +142,21 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
             : ctx.viewerRequest === 'PENDING' ? <Btn kind="secondary" disabled><Clock size={17} />Requested</Btn>
             : <Btn onClick={() => void onJoin()} disabled={busy}>{busy ? 'Joining…' : approval ? 'Request to join' : 'Join'}</Btn>}
           <Btn kind="secondary" onClick={() => void share()} aria-label="Share"><Share2 size={17} /></Btn>
-        </div>
-      </div>
+      </div>}
+      aside={<div className="hidden w-[400px] border-2 border-night lg:block"><Cover c={c} /></div>} />
+    <Rail group="explore" active="/communities" />
+    <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="shell-w flex flex-col gap-6 pt-8 pb-16">
 
-      {c.summary ? <m.p variants={rise} className="max-w-3xl text-[17px]">{c.summary}</m.p> : null}
       {c.chatLinks.length || c.socials.instagram || c.socials.x ? (
         <m.div variants={rise} className="flex flex-wrap gap-2">
-          {c.chatLinks.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><ChatIcon platform={l.platform} url={l.url} size={18} />{l.label || chatLabel(l.platform, l.url)}<ExternalLink size={13} className="text-muted" /></a>)}
-          {([['instagram', 'Instagram'], ['x', 'X']] as const).map(([k, label]) => c.socials[k] ? <a key={k} href={c.socials[k]} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><AtSign size={16} style={{ color: ACCENTS[c.accent] }} />{label}<ExternalLink size={13} className="text-muted" /></a> : null)}
+          {c.chatLinks.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><ChatIcon platform={l.platform} url={l.url} size={18} />{l.label || chatLabel(l.platform, l.url)}<ExternalLink size={13} className="text-muted" /></a>)}
+          {([['instagram', 'Instagram'], ['x', 'X']] as const).map(([k, label]) => c.socials[k] ? <a key={k} href={c.socials[k]} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><AtSign size={16} style={{ color: ACCENTS[c.accent] }} />{label}<ExternalLink size={13} className="text-muted" /></a> : null)}
         </m.div>
       ) : null}
 
       {(() => {
         const membersCard = (
-          <div className="col-span-2 flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 sm:col-span-1">
+          <div className="col-span-2 flex flex-col gap-2 rounded-2xl border-2 border-line bg-surface p-4 sm:col-span-1">
             <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[30px] font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="text-[13px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
               <button type="button" onClick={() => setTab('members')} className="text-[13.5px] font-semibold text-green-text hover:underline">See all</button></div>
             {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} members`} blurred={!user} /> : null}
@@ -169,8 +166,8 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         if (events !== null && c.memberCount < 10 && eventCount < 3 && !member && !canManage(ctx.viewerRole)) {
           return (
             <m.div variants={rise} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_260px]">
-              <div className="flex flex-col justify-center gap-1.5 rounded-2xl border border-dashed border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-5">
-                <span className="w-fit rounded-full bg-green px-2.5 py-0.5 text-[12px] font-bold text-white">New community</span>
+              <div className="flex flex-col justify-center gap-1.5 rounded-2xl border-2 border-dashed border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-5">
+                <span className="w-fit rounded-none bg-green px-2.5 py-0.5 text-[12px] font-bold text-white">New community</span>
                 <b className="text-[17px]">Be one of the first members</b>
                 <span className="text-[14px] text-muted">Join now and you&apos;ll hear about its first events before anyone else.</span>
               </div>
@@ -183,10 +180,10 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
           <m.dl variants={rise} className={`grid grid-cols-2 gap-3 ${showRating ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
             {membersCard}
             {[['Events hosted', eventCount], ['Total check-ins', checkIns]].map(([k, v]) => (
-              <div key={k as string} className="rounded-2xl border border-line bg-surface p-4"><dd className="font-display text-[30px] font-extrabold"><CountUp to={v as number} /></dd><dt className="text-[13px] text-muted">{k}</dt></div>
+              <div key={k as string} className="rounded-2xl border-2 border-line bg-surface p-4"><dd className="font-display text-[30px] font-extrabold"><CountUp to={v as number} /></dd><dt className="text-[13px] text-muted">{k}</dt></div>
             ))}
             {showRating ? (
-              <div className="rounded-2xl border border-line bg-surface p-4">
+              <div className="rounded-2xl border-2 border-line bg-surface p-4">
                 {rating?.totalRatings ? <><dd className="flex items-center gap-1.5 font-display text-[30px] font-extrabold"><Star size={22} className="fill-gold text-gold" />{rating.averageRating.toFixed(1)}</dd><dt className="text-[13px] text-muted">Average rating · {rating.totalRatings}</dt></>
                   : <><dd className="pt-2 text-[16px] font-bold">No ratings yet</dd><dt className="text-[13px] text-muted">Attendees rate events after they end</dt></>}
               </div>
@@ -221,6 +218,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         body="You'll stop getting its announcements and updates. Your stamps and certificates from its events stay on your profile."
         confirmLabel="Leave community" cancelLabel="Stay" onConfirm={doLeave} />
     </m.div>
+    </>
   );
 }
 
@@ -229,7 +227,7 @@ function Cover({ c }: { c: CommunityPage['community'] }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 24]);
   return (
-    <div ref={ref} className="relative h-36 overflow-hidden rounded-[28px] shadow-card sm:h-[180px]" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
+    <div ref={ref} className="relative h-36 overflow-hidden rounded-none shadow-card sm:h-[180px]" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
       {c.cover ? <m.div style={{ y }} className="absolute inset-x-0 -top-6 bottom-0"><Image src={c.cover} alt="" fill sizes="(min-width: 1100px) 1060px, 100vw" className="object-cover" priority /></m.div> : <span className="absolute -right-6 -bottom-10 opacity-40"><Crest name={c.name} size={220} tilt={-12} /></span>}
     </div>
   );
@@ -244,7 +242,7 @@ function JoinedButton({ onLeave, busy, owner }: { onLeave: () => void; busy: boo
         className="inline-flex h-11 items-center gap-2 rounded-2xl bg-tint px-5 text-[15px] font-bold text-green-text">
         <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring.bouncy, delay: 0.15 }}><Check size={18} strokeWidth={3} /></m.span>Joined
       </m.button>
-      {open ? <button type="button" disabled={busy} onClick={() => { setOpen(false); onLeave(); }} className="absolute top-[calc(100%+6px)] right-0 z-20 rounded-xl border border-line bg-raised px-4 py-2 text-[14px] font-semibold whitespace-nowrap shadow-lift hover:bg-mist">Leave community</button> : null}
+      {open ? <button type="button" disabled={busy} onClick={() => { setOpen(false); onLeave(); }} className="absolute top-[calc(100%+6px)] right-0 z-20 rounded-xl border-2 border-line bg-raised px-4 py-2 text-[14px] font-semibold whitespace-nowrap shadow-lift hover:bg-mist">Leave community</button> : null}
     </span>
   );
 }
@@ -254,11 +252,11 @@ function StampsRow({ stamps, name }: { stamps: StampT[]; name: string }) {
   const n = stamps.length;
   const regular = n >= 5;
   return (
-    <m.section variants={rise} className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
+    <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <b className="text-[16px]">You have {n} stamp{n === 1 ? '' : 's'} from {name}</b>
         {regular ? (
-          <m.span initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-[13px] font-extrabold text-[#111714]">★ Regular</m.span>
+          <m.span initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-gold px-3 py-1 text-[13px] font-extrabold text-[#10201D]">★ Regular</m.span>
         ) : <span className="text-[13px] text-muted">{5 - n} more to become a Regular</span>}
       </div>
       {!regular ? <div className="h-2 overflow-hidden rounded-full bg-mist"><m.div className="h-full origin-left rounded-full bg-gold" initial={{ scaleX: 0 }} animate={{ scaleX: n / 5 }} transition={spring.soft} /></div> : null}
@@ -301,7 +299,7 @@ function Empty({ member, onJoin }: { member: boolean; onJoin?: () => void }) {
     <div className="flex flex-col items-center gap-4 py-12 text-center">
       <m.span animate={{ rotate: [-10, -4, -10], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
       <p className="max-w-xs text-[16px] text-muted">No events yet. Check back soon!</p>
-      {member ? <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-3 py-1.5 text-[13.5px] font-semibold text-green-text"><Check size={15} />You&apos;ll be notified when they post one</span>
+      {member ? <span className="inline-flex items-center gap-1.5 rounded-none bg-tint px-3 py-1.5 text-[13.5px] font-semibold text-green-text"><Check size={15} />You&apos;ll be notified when they post one</span>
         : onJoin ? <Btn kind="secondary" onClick={onJoin}>Notify me (join)</Btn> : null}
     </div>
   );
@@ -315,14 +313,14 @@ function About({ ctx }: { ctx: CommunityPage }) {
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
       <div className="prose-ev">{c.description ? renderMarkdown(c.description) : <p>{c.summary}</p>}</div>
       <aside className="flex flex-col gap-4">
-        <dl className="grid grid-cols-[90px_1fr] gap-y-2 rounded-2xl border border-line bg-surface p-4 text-[14px]">
+        <dl className="grid grid-cols-[90px_1fr] gap-y-2 rounded-2xl border-2 border-line bg-surface p-4 text-[14px]">
           <dt className="text-muted">School</dt><dd>{c.school || '—'}</dd>
           <dt className="text-muted">Category</dt><dd>{c.category || '—'}</dd>
           {c.createdAt ? <><dt className="text-muted">Since</dt><dd>{new Date(c.createdAt).getFullYear()}</dd></> : null}
           <dt className="text-muted">Joining</dt><dd>{c.visibility === 'PRIVATE' || !c.autoApprove ? 'By approval' : 'Open to everyone'}</dd>
         </dl>
         {leaders.length ? (
-          <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
+          <div className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-surface p-4">
             <b className="text-[15px]">Leaders</b>
             {leaders.map((p) => <span key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} src={p.avatar} size={34} /><span className="min-w-0"><b className="block truncate text-[14px]">{p.name}</b><small className="text-[12px] text-muted">{ROLE_LABEL[p.role]}</small></span></span>)}
           </div>
@@ -336,6 +334,8 @@ function About({ ctx }: { ctx: CommunityPage }) {
 
 /** The public member list: search, 30 at a time, role labels. Signed out: the count only. */
 function Members({ id, signedIn, canSee }: { id: string; signedIn: boolean; canSee: boolean }) {
+  // The same on the server and in the browser, so the sign-in link never differs between them.
+  const path = usePathname();
   const [q, setQ] = useState('');
   const [list, setList] = useState<Person[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -345,11 +345,11 @@ function Members({ id, signedIn, canSee }: { id: string; signedIn: boolean; canS
     const t = setTimeout(() => people(id, { q }).then((r) => { setList(r.people); setCursor(r.nextCursor); setTotal(r.total); }).catch(() => setList([])), 250);
     return () => clearTimeout(t);
   }, [id, q, signedIn, canSee]);
-  if (!signedIn) return <p className="rounded-2xl bg-mist px-4 py-6 text-center text-[15px]">Sign in to see who&apos;s a member. <Link href={`/login?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/communities')}`} className="font-semibold text-green-text hover:underline">Sign in</Link></p>;
+  if (!signedIn) return <p className="rounded-2xl bg-mist px-4 py-6 text-center text-[15px]">Sign in to see who&apos;s a member. <Link href={`/login?next=${encodeURIComponent(path || '/communities')}`} className="font-semibold text-green-text hover:underline">Sign in</Link></p>;
   if (!canSee) return <p className="rounded-2xl bg-mist px-4 py-6 text-center text-[15px]">Only members can see who&apos;s in this community.</p>;
   return (
     <div className="flex flex-col gap-3">
-      <label className="flex h-11 items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm">
+      <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm">
         <Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
       </label>
       {list === null ? <SkeletonCard /> : (
@@ -360,7 +360,7 @@ function Members({ id, signedIn, canSee }: { id: string; signedIn: boolean; canS
                 className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-mist">
                 <Avatar name={p.name} src={p.avatar} size={42} />
                 <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{p.name}</b><small className="block truncate text-[12.5px] text-muted">{p.school || (p.username ? `@${p.username}` : '')}</small></span>
-                {p.role !== 'MEMBER' ? <span className="rounded-full bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text">{ROLE_LABEL[p.role]}</span> : null}
+                {p.role !== 'MEMBER' ? <span className="rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text">{ROLE_LABEL[p.role]}</span> : null}
               </m.li>
             ))}
           </ul>

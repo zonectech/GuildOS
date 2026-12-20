@@ -18,7 +18,7 @@ export async function crestPng(name: string): Promise<File> {
   try { await document.fonts.ready; } catch { /* fonts unavailable */ }
   ctx.fillStyle = '#0A7A50';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `800 ${initials.length > 1 ? 168 : 200}px ${getComputedStyle(document.body).getPropertyValue('--font-bricolage') || 'sans-serif'}, sans-serif`;
+  ctx.font = `800 ${initials.length > 1 ? 168 : 200}px ${getComputedStyle(document.body).getPropertyValue('--font-barlow') || 'sans-serif'}, sans-serif`;
   ctx.fillText(initials, mid, mid + 8);
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
   if (!blob) throw new Error('Unable to draw a logo');

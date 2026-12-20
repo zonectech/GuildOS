@@ -1,7 +1,7 @@
 'use client';
 import { ResendVerification } from '@/components/auth/verify-email';
+import { Band, Notice, PageHero, Rail } from '@/components/layout/page';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
@@ -26,7 +26,7 @@ const EMPTY: Draft = { name: '', school: '', category: '', otherCategory: '', su
 const categoryOf = (d: Draft) => (d.category === 'Other' ? d.otherCategory.trim() : d.category);
 const roleOf = (d: Draft) => (d.role === 'Other' ? d.otherRole.trim() : d.role);
 
-const field = 'h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[16px] outline-none transition-colors focus:border-green-text';
+const field = 'h-12 w-full rounded-2xl border-2 border-line bg-surface px-4 text-[16px] outline-none transition-colors focus:border-green-text';
 /** A field label; `required` adds a red asterisk (screen readers hear "required"). */
 const Label = ({ children, hint, required }: { children: React.ReactNode; hint?: string; required?: boolean }) => (
   <span className="flex flex-col gap-0.5"><span className="text-[14px] font-semibold">{children}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}</span>{hint ? <small className="text-[12.5px] text-muted">{hint}</small> : null}</span>
@@ -129,20 +129,16 @@ export function RequestFlow() {
   if (!user) return gate;
   // The server refuses community requests from unverified accounts; say so before the form, not after it.
   if (user.emailVerified === false) return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-6 py-20 text-center">
-      <h1 className="text-[28px] font-extrabold">Verify your email first</h1>
-      <p className="text-[15px] text-muted">Starting a community needs a verified email address. We sent a link to <b className="text-ink">{user.email}</b>.</p>
-      <p className="text-[15px]"><ResendVerification email={user.email} className="text-green-text" /></p>
-    </div>
+    <Notice eyebrow="Organize · Start a community" title={<>Verify your <em>email</em> first.</>}
+      body={<>Starting a community needs a verified email address. We sent a link to <b className="text-ink">{user.email}</b>.<span className="mt-3 block"><ResendVerification email={user.email} className="text-green-text" /></span></>} />
   );
   return (
-    <div className="mesh mx-auto flex max-w-[760px] flex-col gap-7 px-4 pt-6 pb-16 sm:px-6 lg:pt-10">
-      <header className="flex flex-col gap-2">
-        <Link href="/communities/request/status" className="text-[14px] font-semibold text-green-text hover:underline">Your requests</Link>
-        <h1 className="text-[40px] font-extrabold sm:text-[48px]">Start a community</h1>
-        <p className="max-w-xl text-[16px] text-muted">Tell us about your community and show you&apos;re allowed to run it. A reviewer checks every request once; after that you run events freely.</p>
-        <span className="text-[12.5px] text-muted" aria-live="polite">{saved ? 'Draft saved on this device' : ' '}</span>
-      </header>
+    <>
+    <PageHero compact width="narrow" id="request-h" eyebrow="Organize · Start a community" title={<>Start a <em>community.</em></>}
+      lead="Tell us about your community and show you’re allowed to run it. A reviewer checks every request once; after that you run events freely."
+      actions={<Btn kind="secondary" href="/communities/request/status">Your requests</Btn>} />
+    <Rail width="narrow" group="organize" aside={<span className="font-mono text-[12px] text-[#52635F]" aria-live="polite">{saved ? 'Draft saved on this device' : ' '}</span>} />
+    <Band width="narrow" tight inner="flex flex-col gap-7 pb-16">
 
       <p className="-mb-2 text-[13px] text-muted"><span aria-hidden className="text-coral-text">*</span> Required</p>
       <StepFlow steps={['Details', 'Evidence', 'Review']} current={step} direction={dir}>
@@ -179,7 +175,7 @@ export function RequestFlow() {
           </section>
         ) : step === 1 ? (
           <section className="flex flex-col gap-5">
-            <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-[14.5px]">
+            <p className="flex items-start gap-3 rounded-2xl border-2 border-line bg-surface p-4 text-[14.5px]">
               <Info size={18} className="mt-0.5 shrink-0 text-green-text" />
               <span>A school email shows you&apos;re a student there. It doesn&apos;t prove you lead this community, so reviewers check both <b>who you are</b> and <b>that you&apos;re allowed to run it</b>. Choose the evidence you have.</span>
             </p>
@@ -235,7 +231,7 @@ export function RequestFlow() {
           </section>
         ) : (
           <section className="flex flex-col gap-4">
-            <div className="overflow-hidden rounded-[24px] border border-line bg-surface shadow-card">
+            <div className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
               <div className="relative h-36 bg-mist">{coverUrl ? <img src={coverUrl} alt="" className="size-full object-cover" /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
               <div className="flex items-end gap-4 px-5 pb-5">
                 <div className="-mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card">
@@ -245,7 +241,7 @@ export function RequestFlow() {
               </div>
               <p className="border-t border-line px-5 py-4 text-[15px]">{d.summary}</p>
             </div>
-            <dl className="grid gap-2 rounded-2xl border border-line bg-surface p-4 text-[14.5px] sm:grid-cols-[150px_1fr]">
+            <dl className="grid gap-2 rounded-2xl border-2 border-line bg-surface p-4 text-[14.5px] sm:grid-cols-[150px_1fr]">
               <dt className="text-muted">Your role</dt><dd className="font-semibold">{roleOf(d)}</dd>
               <dt className="text-muted">Evidence</dt><dd className="font-semibold">{d.method === 'SCHOOL_EMAIL' ? `School email: ${proof?.email}` : `Letter: ${letter?.file.name}`}</dd>
               <dt className="text-muted">Group chat</dt><dd className="truncate font-semibold">{d.chatLink}</dd>
@@ -268,7 +264,8 @@ export function RequestFlow() {
         )
           : <Btn size="lg" onClick={() => void submit()} disabled={busy}>{busy ? 'Sending…' : 'Submit for review'}</Btn>}
       </div>
-    </div>
+    </Band>
+    </>
   );
 }
 
@@ -280,7 +277,7 @@ function useObjectUrl(file: File | null) {
 
 function ImagePick({ label, hint, url, onPick, round, required, optional }: { label: string; hint: string; url: string; onPick: (f: File | null) => void; round?: boolean; required?: boolean; optional?: boolean }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface p-3 hover:bg-mist">
+    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3 hover:bg-mist">
       <span className={`grid size-14 shrink-0 place-items-center overflow-hidden bg-mist text-muted ${round ? 'rounded-full' : 'rounded-xl'}`}>{url ? <img src={url} alt="" className="size-full object-cover" /> : <ImagePlus size={20} />}</span>
       <span className="min-w-0"><b className="block text-[14.5px]">{label}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}{optional ? <span className="ml-1 font-normal text-muted">(optional)</span> : null}</b><small className="text-[12.5px] text-muted">{hint}</small></span>
       <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />

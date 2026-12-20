@@ -1,7 +1,7 @@
 import { verifyCertificate } from '@/lib/api/public';
 import { brandCard, OG_SIZE, OG_TYPE, shareCard } from '@/lib/og';
 
-export const alt = 'Certificate on OnTheRoll';
+export const alt = 'Certificate on Kintriva';
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

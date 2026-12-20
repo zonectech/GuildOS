@@ -1,10 +1,9 @@
 'use client';
 import { ErrorState } from '@/components/ui/error-state';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
-import { ArrowLeft, Camera, X } from 'lucide-react';
+import { Camera, X } from 'lucide-react';
 import type { GuestVisibility } from '@/lib/api/types';
 import { COVER_STYLE } from '@/components/profile/cover';
 import { COVER_PATTERNS, coverPatternOf, GENDERS, guestVisibility, myProfile, privateDetails, setGender, setPronouns, setGuestVisibility, updatePrivacy, updateProfile, uploadAvatar, type Gender, type Profile } from '@/lib/api/profile';
@@ -14,15 +13,16 @@ import { Avatar } from '@/components/ui/avatar';
 import { Btn } from '@/components/ui/bits';
 import { useToast } from '@/components/ui/toast';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
+import { Band, PageHero, Rail } from '@/components/layout/page';
 
-const field = 'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
 const LEVELS = ['100', '200', '300', '400', '500', '600', 'Postgraduate'];
 /** A level that isn't on the list (ND, HND, pre-degree…): "Other" plus what they typed. */
 const OTHER = '__other';
 
 function Switch({ on, onChange, title, body }: { on: boolean; onChange: (v: boolean) => void; title: string; body: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 rounded-2xl border border-line p-4 text-left hover:bg-mist">
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-line p-4 text-left hover:bg-mist">
       <span><b className="block text-[15px]">{title}</b><small className="text-[13px] text-muted">{body}</small></span>
       <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-green' : 'bg-line'}`}><m.span layout transition={spring.snap} className={`absolute top-1 size-5 rounded-full bg-white shadow ${on ? 'right-1' : 'left-1'}`} /></span>
     </button>
@@ -57,9 +57,9 @@ export function EditProfile() {
   const [failed, setFailed] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => { if (user) { setFailed(null); myProfile().then((x) => setP((cur) => cur ?? x)).catch(setFailed); privateDetails().then((d) => { setGenderValue((cur) => cur ?? d.gender); setShowGender((cur) => cur || d.showGender); setPronounsValue((cur) => cur ?? d.pronouns); }).catch(() => undefined); guestVisibility().then((v) => setGuests((cur) => cur ?? v)).catch(() => setTimeout(() => void guestVisibility().then(setGuests).catch(() => undefined), 3000)); } }, [user?.id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!user) return gate ?? <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-[28px]" /></div>;
+  if (!user) return gate ?? <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   if (!p && failed) return <ErrorState error={failed} title="Your profile didn’t load" onRetry={() => setAttempt((n) => n + 1)} />;
-  if (!p) return <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-[28px]" /></div>;
+  if (!p) return <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => (x ? { ...x, [k]: v } : x));
 
   async function photo(f: File | null) {
@@ -85,12 +85,13 @@ export function EditProfile() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-6 pb-24 sm:px-6 lg:pt-10">
-      <Link href="/me" className="inline-flex w-fit items-center gap-1.5 text-[14.5px] font-semibold text-muted hover:text-ink"><ArrowLeft size={17} />Your passport</Link>
-      <h1 className="text-[32px] font-extrabold">Edit profile</h1>
-      <RequiredNote className="-mt-4" />
+    <>
+    <PageHero compact width="medium" id="edit-h" eyebrow="You · Settings" title={<>Edit your <em>profile.</em></>} lead="What people see on your passport, and who can see it." />
+    <Rail width="medium" group="you" />
+    <Band width="medium" tight inner="flex flex-col gap-6 pb-24">
+      <RequiredNote />
 
-      <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+      <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
         <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Cover</span>
           <div role="radiogroup" aria-label="Cover" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {COVER_PATTERNS.map((c) => (
@@ -111,7 +112,7 @@ export function EditProfile() {
         {gender !== null ? (
           <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Gender <span className="font-normal text-muted">· hidden unless you choose to show it</span></span>
             <div role="radiogroup" aria-label="Gender" className="flex flex-wrap gap-2">{GENDERS.map(([v, l]) => (
-              <button key={v} type="button" role="radio" aria-checked={gender === v} onClick={() => setGenderValue(v)} className={`h-10 rounded-full border-2 px-4 text-[14px] font-semibold ${gender === v ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>{l}</button>
+              <button key={v} type="button" role="radio" aria-checked={gender === v} onClick={() => setGenderValue(v)} className={`h-10 rounded-none border-2 px-4 text-[14px] font-semibold ${gender === v ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>{l}</button>
             ))}</div>
           </div>
         ) : null}
@@ -125,7 +126,7 @@ export function EditProfile() {
         <div className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Skills<Opt /></span><Tags value={p.skills} onChange={(v) => set('skills', v)} placeholder="Python, Public speaking…" label="Add a skill" /></div>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+      <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
         <h2 className="text-[20px] font-extrabold">Privacy</h2>
         <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">On event guest lists</span>
           {guests === null ? <div className="shimmer h-[74px] rounded-2xl" /> : <div role="radiogroup" aria-label="On event guest lists" className="grid gap-2 sm:grid-cols-3">
@@ -144,6 +145,7 @@ export function EditProfile() {
       <div className="sticky bottom-[calc(88px+env(safe-area-inset-bottom))] flex justify-end lg:bottom-6">
         <Btn size="lg" onClick={() => void save()} disabled={busy || p.fullName.trim().length < 2}>{busy ? 'Saving…' : 'Save'}</Btn>
       </div>
-    </div>
+    </Band>
+    </>
   );
 }

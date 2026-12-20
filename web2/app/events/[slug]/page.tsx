@@ -25,5 +25,5 @@ export default async function EventPage({ params }: Props) {
   // A missing event is a real 404 (the not-found page, with a 404 status).
   const detail = await load(slug);
   // Events always open as a full page, with a back arrow to the list.
-  return <div className="pt-1 lg:pt-4"><BackBar slug={slug} /><EventView slug={slug} initial={detail} /></div>;
+  return <div><BackBar slug={slug} /><EventView slug={slug} initial={detail} /></div>;
 }

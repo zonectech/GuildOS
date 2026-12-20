@@ -17,8 +17,8 @@ export function TeamSignature({ community, name, pronouns, title, former, align 
           {name ? <b className="font-semibold text-ink">{name}</b> : null}
           {name && pronouns ? <span>({pronouns})</span> : null}
           {name && title ? <span aria-hidden>·</span> : null}
-          {title ? <span className="rounded-full bg-tint px-1.5 py-px font-bold text-green-text">{title}</span> : null}
-          {former ? <span className="rounded-full bg-mist px-1.5 py-px font-bold" title="No longer holds this role">former</span> : null}
+          {title ? <span className="rounded-none bg-tint px-1.5 py-px font-bold text-green-text">{title}</span> : null}
+          {former ? <span className="rounded-none bg-mist px-1.5 py-px font-bold" title="No longer holds this role">former</span> : null}
         </span>
       ) : null}
     </span>

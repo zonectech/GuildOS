@@ -6,7 +6,7 @@ import type { RegistrationQuestion } from '@/lib/api/types';
 import { Btn } from '@/components/ui/bits';
 import { useToast } from '@/components/ui/toast';
 
-const field = 'w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2.5 text-[15px] outline-none focus:border-green-text';
+const field = 'w-full min-w-0 rounded-xl border-2 border-line bg-surface px-3 py-2.5 text-[15px] outline-none focus:border-green-text';
 const kinds = { TEXT: 'Short answer', PHONE: 'Phone number', SELECT: 'Choose one', YES_NO: 'Yes / No', LINK: 'Website or social link' };
 
 export function registrationQuestionError(questions: RegistrationQuestion[]) {
@@ -34,9 +34,9 @@ export function RegistrationSettings({ eventId, initial, external, locked, onSav
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to save the form'); }
     finally { setBusy(false); }
   }
-  if (external) return <section id="registration" className="scroll-mt-24 rounded-[22px] border border-line bg-surface p-5"><h2 className="text-[20px] font-extrabold">Registration</h2><p className="mt-2 text-muted">This event uses an external registration link. Manage questions and guest responses on the partner site. Kintriva only shows details shared here.</p></section>;
+  if (external) return <section id="registration" className="scroll-mt-24 rounded-none border-2 border-line bg-surface p-5"><h2 className="text-[20px] font-extrabold">Registration</h2><p className="mt-2 text-muted">This event uses an external registration link. Manage questions and guest responses on the partner site. Kintriva only shows details shared here.</p></section>;
   return (
-    <section id="registration" className="scroll-mt-24 flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+    <section id="registration" className="scroll-mt-24 flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
       <div><h2 className="text-[20px] font-extrabold">Registration form</h2><p className="mt-1 text-[14px] text-muted">Name and email come from the attendee’s account. School and department are included when available. Ask only for extra details you need for this event.</p></div>
       <div className="rounded-xl bg-mist p-3 text-[14px]"><b>Already included</b><p>Name · Email · School · Department</p></div>
       <p className="text-[13px] text-muted">Up to 8 extra questions. Changes apply to future registrations. Earlier answers stay with each attendee.</p>
@@ -51,7 +51,7 @@ export function RegistrationSettings({ eventId, initial, external, locked, onSav
 export function QuestionEditor({ questions, onChange, busy = false, locked = false }: { questions: RegistrationQuestion[]; onChange: (questions: RegistrationQuestion[]) => void; busy?: boolean; locked?: boolean }) {
   function patch(key: string, changes: Partial<RegistrationQuestion>) { onChange(questions.map((q) => q.key === key ? { ...q, ...changes } : q)); }
   return (      <fieldset disabled={busy || locked} className="flex min-w-0 flex-col gap-4">
-        {questions.map((q, i) => <div key={q.key} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line p-4">
+        {questions.map((q, i) => <div key={q.key} className="flex min-w-0 flex-col gap-3 rounded-2xl border-2 border-line p-4">
           <div className="flex items-center justify-between gap-2"><b className="text-[14px]">Question {i + 1}</b><button type="button" aria-label={`Remove question ${i + 1}`} onClick={() => onChange(questions.filter((x) => x.key !== q.key))} className="rounded-lg p-2 text-muted hover:bg-mist disabled:opacity-40"><Trash2 size={17} /></button></div>
           <label className="flex flex-col gap-1.5 text-[14px] font-semibold">Question<input className={field} value={q.label} maxLength={120} onChange={(e) => patch(q.key, { label: e.target.value })} placeholder="e.g. What would you like to learn?" /></label>
           <label className="flex flex-col gap-1.5 text-[14px] font-semibold">Answer type<select className={field} value={q.type} onChange={(e) => patch(q.key, { type: e.target.value as RegistrationQuestion['type'] })}>{Object.entries(kinds).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>

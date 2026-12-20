@@ -41,7 +41,8 @@ export interface Community {
   /** Filled in by the Communities stage. */
   cover?: string;
   bio?: string;
-  category?: CommunityCategory;
+  category?: CommunityCategory | string;
+  eventCount?: number;
   /** The organizer's crest colour, picked from brand-safe options. */
   accent?: 'green' | 'gold' | 'coral' | 'ink';
   memberCount?: number;
@@ -182,6 +183,10 @@ export interface EventDetail {
   canScan: boolean;
   /** This viewer is an Event Helper here (and not an organizer). */
   viewerIsHelper: boolean;
+  organizer: { id: string; name: string; username: string; avatar: string } | null;
+  personCoHosts: { id: string; name: string; username: string; avatar: string }[];
+  viewerPersonHostInvite: { id: string } | null;
+  viewerPartnershipInvite: { partnershipId: string; communityName: string } | null;
   saved: boolean;
   speakers: { id: string; name: string; title: string; organization: string; photo: string }[];
   coHosts: Community[];

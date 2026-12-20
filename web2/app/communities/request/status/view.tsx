@@ -1,5 +1,6 @@
 'use client';
 import { ErrorState } from '@/components/ui/error-state';
+import { PageHero, Rail } from '@/components/layout/page';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import * as m from 'motion/react-m';
@@ -52,14 +53,15 @@ export function RequestStatusView() {
   if (!user) return gate;
 
   return (
-    <div className="mx-auto flex max-w-[860px] flex-col gap-7 px-4 pt-6 pb-16 sm:px-6 lg:pt-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="text-[40px] font-extrabold">Your community requests</h1><p className="mt-1 text-[15.5px] text-muted">A reviewer checks each request once. You&apos;ll get a notification when there&apos;s news.</p></div>
-        <Btn kind="secondary" href="/communities/request"><Plus size={17} />New request</Btn>
-      </header>
+    <>
+    <PageHero compact width="medium" id="requests-h" eyebrow="Organize · Requests" title={<>Your community <em>requests.</em></>}
+      lead="A reviewer checks each request once. You’ll get a notification when there’s news."
+      actions={<Btn kind="secondary" href="/communities/request"><Plus size={17} />New request</Btn>} />
+    <Rail width="medium" group="organize" />
+    <div className="mx-auto w-[min(calc(100%-30px),1040px)] md:w-[min(calc(100%-40px),1040px)] flex flex-col gap-7 pt-8 pb-16">
 
       {failed && list === null ? <ErrorState compact error={failed} onRetry={retry} /> : list === null ? <div className="grid gap-4"><SkeletonCard /></div> : !list.length ? (
-        <div className="flex flex-col items-center gap-3 rounded-[24px] border border-dashed border-line px-6 py-14 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center">
           <Crest name="Your community" size={110} tilt={-6} />
           <p className="max-w-sm text-[15.5px] text-muted">You haven&apos;t asked to start a community yet.</p>
           <Btn href="/communities/request">Start a community</Btn>
@@ -78,12 +80,13 @@ export function RequestStatusView() {
         body={<>Your community is verified. You can run events, and every attendee&apos;s stamp carries your crest.</>}
         action={<Btn kind="gold" size="lg" onClick={closeCelebration}>Set up your community</Btn>} />
     </div>
+    </>
   );
 }
 
 function RequestCard({ r, onAnswer }: { r: CommunityVerificationRequest; onAnswer: () => void }) {
   return (
-    <m.article variants={rise} className="overflow-hidden rounded-[24px] border border-line bg-surface shadow-card">
+    <m.article variants={rise} className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
       <div className="flex items-center gap-4 border-b border-line p-5">
         <Crest name={r.name} logo={r.logo} size={64} tilt={-6} />
         <div className="min-w-0"><b className="block truncate font-display text-[20px]">{r.name}</b><small className="text-[13.5px] text-muted">{r.school} · {r.category} · {r.method === 'SCHOOL_EMAIL' ? 'School email' : 'Authorization letter'}</small></div>
@@ -93,7 +96,7 @@ function RequestCard({ r, onAnswer }: { r: CommunityVerificationRequest; onAnswe
       {r.status === 'MORE_INFO' ? (
         <div className="flex flex-col gap-3 border-t border-line bg-[color-mix(in_srgb,var(--gold)_12%,var(--surface))] p-5">
           <b className="flex items-center gap-2 text-[15px]"><MessageCircleQuestion size={18} />The reviewer needs a bit more</b>
-          <blockquote className="rounded-2xl border border-line bg-surface px-4 py-3 text-[15px]">{r.infoRequest?.message}</blockquote>
+          <blockquote className="rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15px]">{r.infoRequest?.message}</blockquote>
           <Btn onClick={onAnswer} className="self-start">Update your request</Btn>
         </div>
       ) : r.status === 'UPDATED' ? (
@@ -156,16 +159,16 @@ function AnswerSheet({ request, onClose, onDone }: { request: CommunityVerificat
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to send'); }
     finally { setBusy(false); }
   };
-  const field = 'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
   return (
     <Sheet open={Boolean(request)} onClose={onClose} title="Update your request">
       <div className="flex flex-col gap-4 px-5 pb-6">
-        {request?.infoRequest ? <blockquote className="rounded-2xl bg-mist px-4 py-3 text-[14.5px]"><b className="mb-1 block text-[12.5px] uppercase tracking-wide text-muted">Reviewer asked</b>{request.infoRequest.message}</blockquote> : null}
+        {request?.infoRequest ? <blockquote className="rounded-2xl bg-mist px-4 py-3 text-[14.5px]"><b className="mb-1 block text-[12.5px] font-mono uppercase tracking-wide text-muted">Reviewer asked</b>{request.infoRequest.message}</blockquote> : null}
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">What you changed or added<Req /></span>
           <textarea className={`${field} min-h-[100px]`} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="I uploaded a letter signed by our faculty adviser." /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">What your community does<Opt /></span>
           <textarea className={`${field} min-h-[80px]`} maxLength={160} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
-        <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-line p-3 hover:bg-mist">
+        <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-line p-3 hover:bg-mist">
           <FileText size={20} className="text-green-text" />
           <span className="text-[14.5px] font-semibold">{letter ? letter.name : 'Add a new letter (optional)'}</span>
           <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only"

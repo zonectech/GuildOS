@@ -6,7 +6,7 @@ export class ApiError extends Error {
 }
 
 /** Shown when a request never reached the server (offline, server down). `status` is 0 for these. */
-export const OFFLINE_MESSAGE = 'We couldn’t reach OnTheRoll. Check your connection and try again.';
+export const OFFLINE_MESSAGE = 'We couldn’t reach Kintriva. Check your connection and try again.';
 
 /**
  * How long the server keeps a public answer. On the server, calls carry no login (the cookies belong

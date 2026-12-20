@@ -5,7 +5,7 @@ import type { Registration, RegistrationQuestion, User } from '@/lib/api/types';
 import { Btn } from '@/components/ui/bits';
 
 type Details = { phoneNumber?: string; socialLinks?: string[]; university?: string; department?: string };
-const field = 'w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-3 text-[15px] outline-none focus:border-green-text';
+const field = 'w-full min-w-0 rounded-xl border-2 border-line bg-surface px-3 py-3 text-[15px] outline-none focus:border-green-text';
 const hosts: Record<string, string[]> = { LINKEDIN: ['linkedin.com'], GITHUB: ['github.com'], X: ['x.com', 'twitter.com'], INSTAGRAM: ['instagram.com'] };
 function savedLink(platform: string, links: string[]) {
   if (!hosts[platform]) return '';

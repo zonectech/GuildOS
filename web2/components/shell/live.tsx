@@ -112,7 +112,7 @@ export function useLive(on: boolean): LiveCounts {
   }, [on, tick]);
   usePoll(tick, 15_000, on);
 
-  // "(3) OnTheRoll" in the browser tab while something is unread.
+  // "(3) Kintriva" in the browser tab while something is unread.
   const total = counts.notifications + counts.chats + counts.team;
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\+?\)\s*/, '');

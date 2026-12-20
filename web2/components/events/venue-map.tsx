@@ -11,7 +11,7 @@ export function VenueMap({ event, compact = false }: { event: Event; compact?: b
   const venue = event.venue.trim();
   const location = event.state.trim() && !venue.toLowerCase().includes(event.state.trim().toLowerCase()) ? `${venue}, ${event.state.trim()}` : venue;
   const query = encodeURIComponent(location);
-  return <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+  return <div className="overflow-hidden rounded-2xl border-2 border-line bg-surface">
     <button type="button" onClick={() => { setOpen((value) => !value); setLoaded(false); }} aria-expanded={open} aria-controls={id} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[14px] font-semibold text-green-text hover:bg-mist">
       <MapPin size={17} /><span className="flex-1">{open ? 'Hide map' : 'View map'}</span><ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
     </button>

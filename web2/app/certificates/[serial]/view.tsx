@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Band, Notice, PageHero } from '@/components/layout/page';
 import * as m from 'motion/react-m';
-import { BadgeCheck, CircleAlert, Download, Share2 } from 'lucide-react';
+import { BadgeCheck, Download, Share2 } from 'lucide-react';
 import { api, ApiError, API_BASE_URL, enc } from '@/lib/api/client';
 import { spring } from '@/lib/motion';
 import { SealText, Stamp } from '@/components/brand/stamp';
@@ -21,27 +22,29 @@ export function CertificateView({ serial, initial = null }: { serial: string; in
   useEffect(() => { if (initial && attempt === 0) return; setError(null); api<{ certificate: Cert }>(`/api/certificates/verify/${enc(serial)}`).then((r) => setC(r.certificate)).catch((e: unknown) => setError({ missing: e instanceof ApiError && e.status === 404 })); }, [serial, attempt]); // eslint-disable-line react-hooks/exhaustive-deps -- `initial` only matters on the first load
   const share = async () => { const url = window.location.href; try { if (navigator.share) await navigator.share({ url, title: c?.eventTitle }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ } };
 
-  if (error?.missing) return <div className="flex flex-col items-center gap-3 px-6 py-24 text-center"><CircleAlert size={36} className="text-coral-text" /><h1 className="text-[26px] font-extrabold">No certificate with this number</h1><p className="text-muted">Check the serial: {serial}</p></div>;
+  if (error?.missing) return <Notice eyebrow="Certificate check" title="No certificate with this number." body={<>Check the serial: <span className="font-mono">{serial}</span></>} />;
   // Anything else (offline, server trouble) says nothing about the certificate itself.
-  if (error) return <div role="alert" className="flex flex-col items-center gap-3 px-6 py-24 text-center"><CircleAlert size={36} className="text-muted" /><h1 className="text-[26px] font-extrabold">We couldn&apos;t check this certificate right now</h1><p className="max-w-sm text-muted">This is a connection problem, not a problem with the certificate. Serial: {serial}</p><Btn onClick={() => setAttempt((n) => n + 1)}>Try again</Btn></div>;
-  if (!c) return <div className="mx-auto max-w-xl px-4 pt-12"><div className="shimmer h-[420px] rounded-[28px]" /></div>;
+  if (error) return <div role="alert"><Notice eyebrow="Certificate check" title="We couldn’t check this certificate right now." body={<>This is a connection problem, not a problem with the certificate. Serial: <span className="font-mono">{serial}</span></>} actions={<Btn onClick={() => setAttempt((n) => n + 1)}>Try again</Btn>} /></div>;
+  if (!c) return <div className="mx-auto max-w-xl px-4 pt-12"><div className="shimmer h-[420px] rounded-none" /></div>;
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 pt-10 pb-20 text-center">
-      <m.span initial={arrived ? { scale: 1.8, rotate: -30, opacity: 0 } : false} animate={{ scale: 1, rotate: -8, opacity: 1 }} transition={spring.bouncy}>
-        <Stamp label={c.communityName} ink={c.verified ? 'green' : 'ink'} state={c.verified ? 'stamped' : 'locked'} size={150} center={<SealText>{String(c.verified ? 'VALID' : c.status)}</SealText>} />
-      </m.span>
-      <div className="flex flex-col gap-2">
-        <span className={`mx-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-bold ${c.verified ? 'bg-tint text-green-text' : 'bg-mist text-muted'}`}>{c.verified ? <><BadgeCheck size={15} />Verified certificate</> : <>Not valid: {c.status.toLowerCase()}</>}</span>
-        <h1 className="text-[30px] font-extrabold">{c.attendeeName}</h1>
-        <p className="text-[16px]">{c.type === 'ATTENDANCE' ? 'Participation' : c.type.charAt(0) + c.type.slice(1).toLowerCase()} in <b>{c.eventTitle}</b></p>
-        <p className="text-[14.5px] text-muted">Issued by {c.communityName}{c.university ? ` · ${c.university}` : ''}{c.issuedAt ? ` · ${fmtDate(c.issuedAt, null, { year: true })}` : ''}</p>
-        <p className="font-mono text-[13px] text-muted">{c.serial}</p>
-      </div>
-      <p className="max-w-md text-[13.5px] text-muted">Issued only to attendees who were scanned in and out and whose attendance the organizers finalized.</p>
-      <div className="flex flex-wrap justify-center gap-2">
+    <>
+    <PageHero width="medium" id="cert-h"
+      eyebrow={c.verified ? <span className="inline-flex items-center gap-1.5 text-[#F4A261]"><BadgeCheck size={15} />Verified certificate</span> : <>Not valid: {c.status.toLowerCase()}</>}
+      title={<>{c.attendeeName}<em>.</em></>}
+      lead={<>{c.type === 'ATTENDANCE' ? 'Participation' : c.type.charAt(0) + c.type.slice(1).toLowerCase()} in <b className="text-cream">{c.eventTitle}</b>. Issued by {c.communityName}{c.university ? ` · ${c.university}` : ''}{c.issuedAt ? ` · ${fmtDate(c.issuedAt, null, { year: true })}` : ''}.</>}
+      actions={<>
         <Btn kind="secondary" href={`${API_BASE_URL}/api/certificates/${enc(c.serial)}/pdf`}><Download size={16} />Download PDF</Btn>
         <Btn kind="secondary" onClick={() => void share()}><Share2 size={16} />Share</Btn>
-      </div>
-    </div>
+      </>}
+      aside={<m.span className="block" initial={arrived ? { scale: 1.8, rotate: -30, opacity: 0 } : false} animate={{ scale: 1, rotate: -8, opacity: 1 }} transition={spring.bouncy}>
+        <Stamp label={c.communityName} ink={c.verified ? 'green' : 'ink'} state={c.verified ? 'stamped' : 'locked'} size={170} center={<SealText>{String(c.verified ? 'VALID' : c.status)}</SealText>} />
+      </m.span>} />
+    <Band width="medium" tight>
+      <dl className="grid gap-px border-2 border-line bg-line sm:grid-cols-2">
+        <div className="bg-surface p-5"><dt className="eyebrow">Serial</dt><dd className="mt-2 font-mono text-[14px] break-all">{c.serial}</dd></div>
+        <div className="bg-surface p-5"><dt className="eyebrow">How it was earned</dt><dd className="mt-2 text-[15px] text-muted">Issued only to attendees who were scanned in and out and whose attendance the organizers finalized.</dd></div>
+      </dl>
+    </Band>
+    </>
   );
 }

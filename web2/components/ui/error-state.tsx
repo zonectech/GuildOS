@@ -1,5 +1,6 @@
 'use client';
 import { CloudOff, RefreshCw } from 'lucide-react';
+import { PageHero } from '@/components/layout/page';
 import { ApiError, friendlyError } from '@/lib/api/client';
 import { Btn } from '@/components/ui/bits';
 
@@ -20,11 +21,10 @@ export function ErrorState({ error, onRetry, title, compact }: { error: unknown;
     );
   }
   return (
-    <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-3 px-6 py-20 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-mist text-muted">{offline ? <CloudOff size={26} /> : <RefreshCw size={24} />}</span>
-      <h1 className="text-[24px] font-extrabold">{title ?? (offline ? 'You seem to be offline' : 'This didn’t load')}</h1>
-      <p className="text-[15px] text-muted">{message}</p>
-      {onRetry ? <Btn onClick={onRetry} className="mt-2">Try again</Btn> : null}
+    <div role="alert">
+      <PageHero compact id="error-h" eyebrow={<span className="inline-flex items-center gap-2">{offline ? <CloudOff size={15} /> : <RefreshCw size={14} />}{offline ? 'Offline' : 'Didn’t load'}</span>}
+        title={title ?? (offline ? 'You seem to be offline.' : 'This didn’t load.')} lead={message}
+        actions={onRetry ? <Btn onClick={onRetry}>Try again</Btn> : null} />
     </div>
   );
 }

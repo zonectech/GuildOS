@@ -3,7 +3,7 @@ import { fmtWhen } from '@/lib/format';
 import { typeStyle } from '@/lib/events';
 import { brandCard, OG_SIZE, OG_TYPE, shareCard } from '@/lib/og';
 
-export const alt = 'Event on OnTheRoll';
+export const alt = 'Event on Kintriva';
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

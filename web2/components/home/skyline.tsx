@@ -1,0 +1,240 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import {
+  BOOKS, BUILDING_NAMES, BUILDINGS, COIN, GROUND, hue, ICON_COLOURS, OFF, PLANS, RUNNER_BODY, RUNNER_COLOURS, RUNNER_LEGS, SKY, TREE, TREE_COLOURS, type Building,
+} from './pixels';
+
+/** One building of the skyline: the event it stands for, and whether it is lit (you're going, or it's live). */
+export type Spot = { title: string; when: string; lit: boolean };
+
+const BEST = 'kin-runner-best';
+const V = 40; // rows of tiles in the scene
+const GY = 34; // ground row
+
+/**
+ * The home hero: a campus skyline drawn in even squares. Buildings stand for the next events and light up
+ * for the ones you're going to. "Press start" turns it into a small runner game (just for fun: it never
+ * touches your record).
+ */
+export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title: React.ReactNode; lead: React.ReactNode; actions?: React.ReactNode }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const chipRef = useRef<HTMLDivElement>(null);
+  const startBtn = useRef<HTMLButtonElement>(null);
+  const spotsRef = useRef(spots);
+  const control = useRef<{ start: () => void; refresh: () => void } | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [score, setScore] = useState(0);
+  const [best, setBest] = useState(0);
+  const [result, setResult] = useState<{ n: number; best: boolean } | null>(null);
+  const [tip, setTip] = useState(true);
+
+  useEffect(() => { spotsRef.current = spots; control.current?.refresh(); }, [spots]);
+
+  useEffect(() => {
+    const st = stage.current, cv = canvas.current, chip = chipRef.current;
+    if (!st || !cv || !chip) return;
+    const g = cv.getContext('2d');
+    if (!g) return;
+    let bestSoFar = 0;
+    try { bestSoFar = Number(localStorage.getItem(BEST)) || 0; } catch { /* storage blocked */ }
+    queueMicrotask(() => setBest(bestSoFar));
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    type B = { i: Building; x: number; w: number; h: number; a: number; lit: HTMLCanvasElement };
+    let W = 0, k = 1, dpr = 1, gap = 1, base: HTMLCanvasElement | null = null, blds: B[] = [];
+    let spot = 0, spotT = 0, mode: 'demo' | 'play' = 'demo', pan = 0, x0 = -12, y = 0, vy = 0, want = 0, dead = 0, sc = 0, t = 0, dist = 0, tipShown = true;
+    let obs: { x: number; h: number }[] = [], pick: { x: number; y: number; p: number }[] = [], bits: { x: number; y: number; l: number; u: number; v: number; c: string }[] = [];
+    let next = 0, lt = 0, seen = true, raf = 0, men: HTMLCanvasElement[] = [], bk: HTMLCanvasElement[] = [], coin: HTMLCanvasElement | null = null;
+    const isLit = (n: number) => Boolean(spotsRef.current[n]?.lit);
+
+    const sheet = (w: number, h: number, f: (p: (col: string, x: number, y: number) => void, q: CanvasRenderingContext2D) => void) => {
+      const c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
+      const q = c.getContext('2d') as CanvasRenderingContext2D;
+      f((col, x, yy) => { q.fillStyle = col; q.fillRect(x * k, yy * k, k - gap, k - gap); }, q);
+      return c;
+    };
+    // Sprites carry a solid backing, so the tiles behind never show through their gaps.
+    const sprite = (rows: readonly string[], pal: Record<string, string>) => sheet(rows[0].length + 1, rows.length + 1, (p, q) => {
+      q.fillStyle = SKY;
+      rows.forEach((r, j) => [...r].forEach((c, i) => { if (pal[c]) q.fillRect(i * k, j * k, k + gap, k + gap); }));
+      q.translate(gap, gap);
+      rows.forEach((r, j) => [...r].forEach((c, i) => { if (pal[c]) p(pal[c], i, j); }));
+    });
+    const put = (c: HTMLCanvasElement | null, x: number, yy: number) => { if (c) g.drawImage(c, Math.round(x * k), Math.round(yy * k)); };
+
+    function point(n: number, now?: boolean) {
+      spot = n;
+      const b = blds[n]; if (!b || !st || !chip) return;
+      const s = spotsRef.current[n];
+      chip.replaceChildren(s?.title || BUILDING_NAMES[b.i]);
+      if (s?.when) { const w = document.createElement('span'); w.textContent = ` ${s.when}`; chip.append(w); }
+      const z = k / dpr, w = chip.offsetWidth;
+      const X = Math.max(12, Math.min(st.clientWidth - w - 12, (b.x + b.w / 2) * z - w / 2)), Y = (GY - b.h) * z - chip.offsetHeight - 8;
+      if (now) chip.style.transition = 'none';
+      chip.style.transform = `translate(${X}px,${Y}px)`;
+      if (now) { void chip.offsetWidth; chip.style.transition = ''; }
+    }
+
+    function size() {
+      if (!st || !cv) return;
+      const w = st.clientWidth;
+      dpr = Math.min(devicePixelRatio || 1, 3);
+      const css = w < 560 ? Math.max(4, w / 78) : w < 1000 ? w / 104 : Math.min(w / 128, 13);
+      k = Math.max(3, Math.round(css * dpr)); gap = Math.max(1, Math.round(k * 0.14));
+      cv.width = Math.round(w * dpr); cv.height = V * k; cv.style.height = `${(V * k) / dpr}px`; W = Math.ceil(cv.width / k);
+      const tot = BUILDINGS.reduce((a, i) => a + PLANS[i][0].length, 0), sp = (W - tot) / 5;
+      blds = []; let x = sp / 2;
+      BUILDINGS.forEach((i, n) => {
+        const p = PLANS[i], X = Math.round(x);
+        blds.push({ i, x: X, w: p[0].length, h: p.length, a: isLit(n) ? 1 : 0, lit: sheet(p[0].length, p.length, (q) => p.forEach((r, j) => [...r].forEach((c, m) => { const z = hue(i, c); if (z) q(z, m, j); }))) });
+        x += p[0].length + sp;
+      });
+      base = sheet(W, V, (q) => {
+        blds.forEach((b) => {
+          PLANS[b.i].forEach((r, j) => [...r].forEach((c, m) => { if (OFF[c]) q(OFF[c], b.x + m, GY - b.h + j); }));
+          if (sp >= 9) { const X = Math.round(b.x + b.w + (sp - 5) / 2); if (X + 5 <= W) TREE.forEach((r, j) => [...r].forEach((c, m) => { if (c !== '.') q(TREE_COLOURS[c], X + m, GY - 6 + j); })); }
+        });
+        for (let n = 0; n < W; n++) { q(GROUND[0], n, GY); q(GROUND[1], n, GY + 1); }
+      });
+      men = RUNNER_LEGS.map((l) => sprite([...RUNNER_BODY, ...l], RUNNER_COLOURS));
+      bk = BOOKS.map((r) => sprite(r, ICON_COLOURS));
+      coin = sprite(COIN, ICON_COLOURS);
+      point(spot, true); draw();
+    }
+
+    function draw() {
+      g!.clearRect(0, 0, cv!.width, cv!.height);
+      const P = W * k, o = Math.round((((pan % W) + W) % W) * k);
+      for (const X of o ? [-o, P - o] : [0]) {
+        if (base) g!.drawImage(base, X, 0);
+        blds.forEach((b) => { if (b.a > 0.01) { g!.globalAlpha = b.a; g!.drawImage(b.lit, X + b.x * k, (GY - b.h) * k); g!.globalAlpha = 1; } });
+      }
+      if (mode === 'play' || dead > 0 || t) for (let x = -(dist % 8); x < W; x += 8) { g!.fillStyle = '#7FA399'; for (let n = 0; n < 3; n++) g!.fillRect(Math.round(x * k) + n * k, (GY + 3) * k, k - gap, k - gap); }
+      obs.forEach((q) => put(bk[q.h > 3 ? 1 : 0], q.x, GY - q.h));
+      pick.forEach((q) => put(coin, q.x, q.y + Math.sin(t * 4 + q.p) * 0.5));
+      bits.forEach((q) => { g!.globalAlpha = Math.min(1, q.l * 3.5); g!.fillStyle = q.c; g!.fillRect(Math.round(q.x * k), Math.round(q.y * k), k - gap, k - gap); });
+      g!.globalAlpha = 1;
+      put(men[y < 0 ? 0 : Math.floor(mode === 'play' ? dist / 3 : x0 / 2.2 + 99) % 4], x0, GY - 11 + y);
+    }
+
+    const px = () => Math.round(W * 0.13);
+    const jump = () => { want = 0.13; };
+    const ease = (a: number, b: number, r: number, dt: number) => a + (b - a) * (1 - Math.exp(-r * dt));
+    const run = () => { if (!raf && seen && (motion || mode === 'play')) raf = requestAnimationFrame(tick); };
+
+    function over() {
+      const isBest = sc > bestSoFar;
+      if (isBest) { bestSoFar = sc; try { localStorage.setItem(BEST, String(sc)); } catch { /* storage blocked */ } setBest(sc); }
+      mode = 'demo'; y = vy = 0; obs = []; pick = []; spotT = 0;
+      setResult({ n: sc, best: isBest }); setPlaying(false);
+      point(spot, true);
+      if (!motion) { pan = 0; x0 = px(); draw(); }
+      setTimeout(() => { if (mode === 'demo') startBtn.current?.focus({ preventScroll: true }); }, 320);
+    }
+
+    function tick(now: number) {
+      raf = 0;
+      const dt = Math.max(0, Math.min((now - lt) / 1000, 0.05)); lt = now;
+      if (dead > 0) { dead -= dt; if (dead <= 0) over(); run(); return; }
+      t += dt;
+      blds.forEach((b, n) => { const on = isLit(n), hot = n === spot && mode === 'demo'; b.a = ease(b.a, on ? (hot ? 1 : 0.85) : hot ? 0.45 : 0, 5, dt); });
+      if (mode === 'play') {
+        const v = Math.min(W * 0.42 + t * 0.7, W * 0.8);
+        dist += v * dt; pan += v * 0.22 * dt; x0 = ease(x0, px(), 8, dt);
+        want -= dt; if (want > 0 && y === 0) { vy = -58; want = 0; }
+        if (vy || y < 0) { y += vy * dt + 80 * dt * dt; vy += 160 * dt; if (y >= 0) { y = 0; vy = 0; } }
+        next -= v * dt;
+        if (next < 0) {
+          const h = Math.random() < 0.4 ? 5 : 3; obs.push({ x: W + 2, h });
+          const p = Math.random() * 6;
+          if (Math.random() < 0.8) pick.push({ x: W + 2, y: GY - 17, p });
+          pick.push({ x: W + 2 + v * 0.6, y: GY - 7, p: p + 1 });
+          next = v * (1.2 + Math.random() * 0.6);
+        }
+        obs.forEach((q) => { q.x -= v * dt; }); pick.forEach((q) => { q.x -= v * dt; }); obs = obs.filter((q) => q.x > -8);
+        pick = pick.filter((q) => {
+          if (q.x < x0 + 7 && q.x + 5 > x0 && q.y < GY + y && q.y + 5 > GY - 10 + y) {
+            for (let i = 0; i < 6; i++) bits.push({ x: q.x + 2, y: q.y + 2, l: 0.4, u: Math.cos(i) * 18, v: Math.sin(i) * 18, c: '#F4A261' });
+            sc++; setScore(sc); return false;
+          }
+          return q.x > -8;
+        });
+        if (t > 3.5 && tipShown) { tipShown = false; setTip(false); }
+        if (obs.some((q) => q.x + 1 < x0 + 6 && q.x + 4 > x0 + 2 && y > -(q.h - 0.8))) dead = 0.55;
+      } else {
+        const goal = Math.round(pan / W) * W; pan = Math.abs(goal - pan) < 0.02 ? goal : ease(pan, goal, 3, dt);
+        x0 += 9 * dt; if (x0 > W + 4) x0 = -10;
+        spotT += dt; if (spotT > 3) { spotT = 0; point((spot + 1) % 5); }
+      }
+      bits.forEach((q) => { q.l -= dt; q.x += q.u * dt; q.y += q.v * dt; }); bits = bits.filter((q) => q.l > 0);
+      draw(); run();
+    }
+
+    control.current = {
+      start() {
+        mode = 'play'; sc = 0; setScore(0); setResult(null); setPlaying(true); setTip(true); tipShown = true;
+        obs = []; pick = []; bits = []; y = vy = want = dead = 0; t = 0.001; next = W * 0.25;
+        if (x0 > W * 0.5) x0 = -10;
+        lt = performance.now();
+        const r = cv.getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy({ top: r.bottom - innerHeight + 8 });
+        run();
+      },
+      refresh() { if (!motion) blds.forEach((b, n) => { b.a = isLit(n) ? 1 : 0; }); point(spot, true); draw(); run(); },
+    };
+
+    const onPointer = (e: PointerEvent) => {
+      if (mode === 'play') { if (dead <= 0) jump(); return; }
+      const r = cv.getBoundingClientRect(), X = ((e.clientX - r.left) * dpr) / k;
+      if (e.clientY > r.top) { const n = blds.findIndex((b) => X >= b.x - 1 && X <= b.x + b.w + 1); if (n >= 0) { spotT = -2; point(n); if (!motion) draw(); } }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (mode === 'play' && (e.code === 'Space' || e.code === 'ArrowUp') && !(e.target as HTMLElement | null)?.closest?.('button,a,input,textarea')) { e.preventDefault(); if (!e.repeat) jump(); }
+    };
+    st.addEventListener('pointerdown', onPointer);
+    addEventListener('keydown', onKey);
+    const io = new IntersectionObserver((a) => { seen = a[a.length - 1].isIntersecting; if (seen) { lt = performance.now(); run(); } });
+    io.observe(st);
+    let lw = 0;
+    const ro = new ResizeObserver(() => { if (st.clientWidth !== lw) { lw = st.clientWidth; size(); } });
+    lw = st.clientWidth; size(); x0 = Math.round(W * 0.2);
+    if (!motion) { x0 = px(); draw(); }
+    ro.observe(st);
+    lt = performance.now(); run();
+    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); st.removeEventListener('pointerdown', onPointer); removeEventListener('keydown', onKey); control.current = null; };
+  }, []);
+
+  const stamps = (n: number) => `${n} ${n === 1 ? 'stamp' : 'stamps'}`;
+  return (
+    <div ref={stage} className="relative touch-manipulation overflow-hidden text-cream select-none">
+      <div className="relative min-h-[clamp(250px,30vw,300px)] px-[max(5vw,16px)] pt-[clamp(36px,5vw,64px)]">
+        <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
+          <div>
+            <h1 className="max-w-[13em] text-[clamp(2.6rem,5.4vw,4.5rem)] leading-[.94] font-extrabold tracking-[-.04em]">
+              {result ? (result.best ? <>New best: <em className="text-gold not-italic">{stamps(result.n)}</em></> : <>Game over with <em className="text-coral not-italic">{stamps(result.n)}</em></>) : title}
+            </h1>
+            <p className="mt-4 max-w-[46ch] text-[1.08rem] leading-[1.55] text-[#CFE0DB]">
+              {result ? 'The game is just for fun. Stamps on your profile only come from events you actually attend.' : lead}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3.5 pr-1.5 pb-1.5">
+            <button ref={startBtn} type="button" onClick={(e) => { e.stopPropagation(); e.currentTarget.blur(); control.current?.start(); }}
+              className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#10201D] hover:shadow-[3px_3px_0_#10201D]">
+              {result ? 'Play again' : 'Press start'}
+            </button>
+            {actions}
+          </div>
+        </div>
+        {/* The game's score line, shown only while playing. */}
+        <div aria-live="polite" className={`pointer-events-none absolute inset-x-[max(5vw,16px)] top-[clamp(36px,5vw,64px)] mx-auto flex max-w-[1280px] flex-wrap justify-between gap-5 font-display text-[28px] leading-none font-extrabold transition-opacity duration-300 ${playing ? 'opacity-100' : 'opacity-0'}`}>
+          <span>{playing ? `Stamps ${score}` : ''}</span><span>Best {best}</span>
+          <span className={`basis-full text-center font-mono text-[13px] font-semibold transition-opacity duration-500 ${tip ? '' : 'opacity-0'}`}>Tap or press space to jump</span>
+        </div>
+      </div>
+      <div className="relative">
+        <canvas ref={canvas} className="block w-full" role="img"
+          aria-label={`A campus skyline drawn in even squares. Each building stands for an upcoming event: ${spots.map((s) => s.title).join(', ') || 'none yet'}. Buildings light up for events you're going to.`} />
+        <div ref={chipRef} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 max-w-[min(320px,80vw)] truncate border-2 border-night bg-cream px-2.5 py-1.5 font-mono text-[11.5px] leading-tight font-bold whitespace-nowrap text-night shadow-[3px_3px_0_#10201D] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.8,.2,1)] [&>span]:text-red ${playing ? 'opacity-0' : ''}`} />
+      </div>
+    </div>
+  );
+}

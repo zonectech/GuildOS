@@ -37,7 +37,7 @@ export function ConfirmSheet({
     catch (e) { setError(e instanceof Error ? e.message : 'That didn’t work. Try again.'); }
     finally { setBusy(false); }
   }
-  const input = 'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text';
+  const input = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text';
   return (
     <Sheet open={open} onClose={close} title={title}>
       <div className="flex flex-col gap-4 px-5 pb-6">

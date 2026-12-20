@@ -1,13 +1,12 @@
 'use client';
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { Notice } from '@/components/layout/page';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CircleAlert } from 'lucide-react';
 import { api, friendlyError } from '@/lib/api/client';
 import { safeNext } from '@/lib/next-path';
 import { useSession } from '@/lib/session';
 import { GOOGLE_NEXT_KEY } from '@/components/auth/google';
 import { Btn } from '@/components/ui/bits';
-import { Stamp } from '@/components/brand/stamp';
 
 /**
  * Where Google sends people back. The API swaps Google's code for a session (cookies), then you go
@@ -40,26 +39,18 @@ function Finish() {
 
   if (error) {
     return (
-      <div role="alert" className="flex max-w-sm flex-col items-center gap-3 text-center">
-        <CircleAlert size={34} className="text-coral-text" />
-        <h1 className="text-[26px] font-extrabold">Couldn&apos;t sign you in with Google</h1>
-        <p className="text-[15px] text-muted">{error}</p>
-        <Btn href="/login">Back to sign in</Btn>
-      </div>
+      <div role="alert" className="w-full"><Notice eyebrow="Google sign-in" title="Couldn’t sign you in with Google." body={error} actions={<Btn href="/login">Back to sign in</Btn>} /></div>
     );
   }
   return (
-    <div className="flex flex-col items-center gap-3 text-center" aria-busy="true">
-      <Stamp label="Welcome" size={92} tilt={0} />
-      <p className="text-[16px] font-semibold">Signing you in…</p>
+    <div className="w-full" aria-busy="true">
+      <Notice eyebrow="Google sign-in" title="Signing you in…" body="One moment while we finish with Google." />
     </div>
   );
 }
 
 export default function GoogleCallbackPage() {
   return (
-    <div className="mesh grid min-h-[80dvh] place-items-center px-4 py-10">
-      <Suspense fallback={null}><Finish /></Suspense>
-    </div>
+    <Suspense fallback={null}><Finish /></Suspense>
   );
 }

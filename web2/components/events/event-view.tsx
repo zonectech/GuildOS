@@ -1,11 +1,13 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PageHero } from '@/components/layout/page';
 import Image from 'next/image';
 import * as m from 'motion/react-m';
 import { useScroll, useTransform } from 'motion/react';
-import { Award, BadgeCheck, CalendarClock, CloudOff, ExternalLink, Flag, Globe, Mail, MapPin, Phone, ShieldCheck, Ticket, Users } from 'lucide-react';
+import { ArrowRight, Award, BadgeCheck, CalendarClock, CloudOff, ExternalLink, Flag, Globe, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Ticket, Users } from 'lucide-react';
 import type { EventDetail } from '@/lib/api/types';
 import { getEvent } from '@/lib/api/events';
+import { respondCommunityPartnership, respondPersonHost } from '@/lib/api/host';
 import { isNotFound } from '@/lib/api/client';
 import { ErrorState } from '@/components/ui/error-state';
 import { NotFoundPanel } from '@/components/ui/not-found-panel';
@@ -30,6 +32,7 @@ import { attendanceState } from '@/lib/attendance';
 import { isOffline, savedPass } from '@/lib/offline';
 import type { GoingRow } from '@/lib/api/events';
 import { Pass } from './register-card';
+import { Btn } from '@/components/ui/bits';
 
 const Row = ({ icon, title, sub, children }: { icon: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) => (
   <m.div variants={rise} className="flex items-center gap-3.5">
@@ -38,7 +41,7 @@ const Row = ({ icon, title, sub, children }: { icon: React.ReactNode; title: Rea
     {children}
   </m.div>
 );
-const IconTile = ({ children }: { children: React.ReactNode }) => <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted shadow-card">{children}</span>;
+const IconTile = ({ children }: { children: React.ReactNode }) => <span className="grid size-12 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface text-muted shadow-card">{children}</span>;
 
 /**
  * One event, as a full page.
@@ -57,6 +60,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
   // No connection, and this page couldn't load: the pass saved on this device, shown on its own.
   const [offlineOnly, setOfflineOnly] = useState<GoingRow | null>(null);
   const [offline, setOffline] = useState(false);
+  const [inviteBusy, setInviteBusy] = useState(false);
   const lastToast = useRef(0);
 
   // Wait for the session (the answer depends on who asks), then load once. A visitor already has the
@@ -111,6 +115,17 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
   if (!detail) return <ViewSkeleton />;
 
   const { event } = detail;
+  async function answerInvite(kind: 'person' | 'community', accept: boolean) {
+    setInviteBusy(true);
+    try {
+      if (kind === 'person' && detail?.viewerPersonHostInvite) await respondPersonHost(event.id, detail.viewerPersonHostInvite.id, accept);
+      if (kind === 'community' && detail?.viewerPartnershipInvite) await respondCommunityPartnership(detail.viewerPartnershipInvite.partnershipId, accept);
+      const fresh = await getEvent(slug);
+      setDetail(fresh);
+      toast(accept ? kind === 'person' ? 'Host invitation accepted' : 'Community co-host invitation accepted' : 'Invitation declined');
+    } catch (e) { toast(e instanceof Error ? e.message : 'Unable to answer invitation'); }
+    finally { setInviteBusy(false); }
+  }
   // Once it is over (or called off), the page speaks in the past tense and the cover is muted.
   const ended = phase === 'AFTER';
   const cancelled = phase === 'CANCELLED';
@@ -141,26 +156,29 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
     : ended
       ? (event.mode === 'VIRTUAL' ? 'Held online' : event.mode === 'HYBRID' ? 'Held in person and online' : 'Held in person')
       : event.mode === 'HYBRID' ? 'In person and online' : event.mode === 'VIRTUAL' ? (ext ? `Join details are on ${ext}` : 'Join link unlocks when you check in') : undefined;
-  const pastChip = past ? <span className={`absolute top-4 left-4 rounded-full px-3 py-1.5 text-[13px] font-extrabold backdrop-blur ${cancelled ? 'bg-ink text-paper' : 'bg-[rgb(17_23_20/.72)] text-white'}`}>{cancelled ? 'Cancelled' : 'Past event'}</span> : null;
+  const pastChip = past ? <span className={`absolute top-4 left-4 rounded-none px-3 py-1.5 text-[13px] font-extrabold backdrop-blur ${cancelled ? 'bg-ink text-paper' : 'bg-[rgb(17_23_20/.72)] text-white'}`}>{cancelled ? 'Cancelled' : 'Past event'}</span> : null;
 
   return (
-    <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="mx-auto w-full max-w-[1080px] px-4 pt-4 pb-10 sm:px-6 lg:px-8">
+    <>
+    <PageHero id="event-h" eyebrow={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[#F4A261]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></span>}
+      title={event.title}
+      lead={<a href={event.community.slug ? `/communities/${event.community.slug}` : undefined} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></a>}
+      aside={<div className="w-full border-2 border-night lg:w-[460px]">
+        <ParallaxCover scroller={scroller} muted={past} badge={phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}>
+          <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} />
+        </ParallaxCover>
+      </div>} />
+    <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="shell-w pt-8 pb-10">
+      {detail.viewerPersonHostInvite || detail.viewerPartnershipInvite ? (
+        <section className="mb-4 flex flex-col gap-3 rounded-none border-2 border-line bg-tint p-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1"><b className="text-[16px]">{detail.viewerPersonHostInvite ? 'You have been invited to be a host' : 'Your community has a co-host invitation'}</b><p className="mt-1 text-[14px] text-muted">{detail.viewerPersonHostInvite ? 'Accept to appear publicly as a host on this event. This does not grant event-management access.' : `${detail.viewerPartnershipInvite?.communityName ?? 'Your community'} can accept to share management of this event.`}</p></div>
+          <div className="flex gap-2"><Btn kind="secondary" size="sm" onClick={() => void answerInvite(detail.viewerPersonHostInvite ? 'person' : 'community', false)} disabled={inviteBusy}>Decline</Btn><Btn size="sm" onClick={() => void answerInvite(detail.viewerPersonHostInvite ? 'person' : 'community', true)} disabled={inviteBusy}>{inviteBusy ? 'Saving…' : 'Accept'}</Btn></div>
+        </section>
+      ) : null}
       {offline ? <p role="status" className="mb-4 flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[14px]"><CloudOff size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>You&apos;re offline.</b> Your pass below is the one saved on this device; it works at the door.</span></p> : null}
-      {/* Cover with a gentle parallax (max 30px). */}
-      <ParallaxCover scroller={scroller} muted={past} badge={phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}>
-        <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} />
-      </ParallaxCover>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-6">
-          <m.a variants={rise} href={event.community.slug ? `/communities/${event.community.slug}` : undefined} className="flex w-fit items-center gap-3">
-            <CommunityLogo c={event.community} size={40} className="ring-2 ring-paper" />
-            <span className="text-[14.5px] text-muted">Hosted by <b className="inline-flex items-center gap-1 text-ink">{event.community.name}{event.community.verified ? <BadgeCheck size={16} className="text-green-text" aria-label="Verified community" /> : null}</b></span>
-          </m.a>
-          <m.div variants={rise}>
-            <span className="text-[12.5px] font-bold uppercase tracking-[.12em] text-green-text">{st.label}</span>
-            <h1 className="mt-1 text-[36px] font-extrabold sm:text-[48px]">{event.title}</h1>
-          </m.div>
 
           <div className="flex flex-col gap-4">
             <Row icon={<DateTile value={event.startDate} tz={event.timezone} />} title={when.day} sub={when.time} />
@@ -201,7 +219,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
               <h2 id="speakers-h" className="mb-3 text-[24px] font-extrabold">Speakers</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {detail.speakers.map((s) => (
-                  <div key={s.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
+                  <div key={s.id} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3">
                     <Avatar name={s.name} src={s.photo} size={48} />
                     <span className="min-w-0"><b className="block truncate">{s.name}</b><small className="block truncate text-[13px] text-muted">{[s.title, s.organization].filter(Boolean).join(', ')}</small></span>
                   </div>
@@ -211,21 +229,42 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           ) : null}
 
           <m.section variants={rise} aria-labelledby="hosts-h">
-            <h2 id="hosts-h" className="mb-3 text-[24px] font-extrabold">Hosts</h2>
-            <div className="flex flex-col gap-2">
+            <div className="mb-3 flex items-end justify-between gap-3"><div><span className="text-[12px] font-bold tracking-[.1em] text-green-text font-mono uppercase">Organized by</span><h2 id="hosts-h" className="text-[24px] font-extrabold">Meet the hosts</h2></div><span className="text-[13px] text-muted">{detail.coHosts.length + detail.personCoHosts.length + 1 + (detail.organizer ? 1 : 0)} people & communities</span></div>
+            <div className="grid gap-3">
               {[event.community, ...detail.coHosts].map((c) => (
-                <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 hover:bg-mist">
-                  {c.logo ? <Image src={c.logo} alt="" width={44} height={44} className="size-11 rounded-full object-cover" /> : <Avatar name={c.name} size={44} />}
-                  <b className="flex-1 truncate">{c.name}</b>
-                  {c.id !== event.community.id ? <span className="rounded-full bg-mist px-2 py-0.5 text-[12px] font-bold text-muted">Co-host</span> : null}
+                <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group flex min-w-0 items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card transition-colors hover:bg-mist sm:p-5">
+                  {c.logo ? <Image src={c.logo} alt="" width={64} height={64} className="size-14 shrink-0 rounded-full object-cover sm:size-16" /> : <Avatar name={c.name} size={64} />}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2"><b className="truncate text-[17px] sm:text-[19px]">{c.name}</b>{c.verified ? <span className="inline-flex items-center gap-1 rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text"><BadgeCheck size={12} />Verified</span> : null}{c.id !== event.community.id ? <span className="rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">Co-host</span> : null}</span>
+                    {c.bio || c.school || c.category ? <span className="mt-1 line-clamp-2 block text-[13.5px] text-muted">{c.bio || [c.category, c.school].filter(Boolean).join(' · ')}</span> : <span className="mt-1 block text-[13.5px] text-muted">Student community hosting this event</span>}
+                    {c.memberCount || c.eventCount ? <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] font-semibold">{c.eventCount ? <span>{c.eventCount} event{c.eventCount === 1 ? '' : 's'} hosted</span> : null}{c.memberCount ? <span>{c.memberCount} member{c.memberCount === 1 ? '' : 's'}</span> : null}</span> : null}
+                  </span>
+                  <span className="hidden shrink-0 items-center gap-1 text-[13px] font-bold text-green-text sm:flex">View community<ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
+                </a>
+              ))}
+              {detail.organizer ? (
+                <a href={`/u/${detail.organizer.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
+                  <Avatar name={detail.organizer.name} src={detail.organizer.avatar} size={56} />
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{detail.organizer.name}</b><small className="text-[13px] text-muted">@{detail.organizer.username}</small></span>
+                  <span className="rounded-none bg-tint px-2.5 py-1 text-[12px] font-bold text-green-text">Lead organizer</span>
+                </a>
+              ) : null}
+              {detail.personCoHosts.map((p) => (
+                <a key={p.id} href={`/u/${p.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
+                  <Avatar name={p.name} src={p.avatar} size={56} />
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{p.name}</b><small className="text-[13px] text-muted">@{p.username}</small></span>
+                  <span className="rounded-none bg-mist px-2 py-0.5 text-[12px] font-bold text-muted">Host</span>
                 </a>
               ))}
             </div>
             {!detail.canManage || contact ? (
               <div className="mt-3 flex flex-wrap gap-2">
+                {detail.viewerRegistration && ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'].includes(detail.viewerRegistration.status)
+                  ? <Btn kind="secondary" href={`/inbox?tab=groups&community=${event.community.id}&communitySlug=${event.community.slug}&event=${event.id}`}><MessageCircle size={16} />Event chat</Btn>
+                  : null}
                 {!detail.canManage ? <ContactButton communityId={event.community.id} communityName={event.community.name} eventId={event.id} eventTitle={event.title} /> : null}
-                {contact?.email ? <a href={`mailto:${contact.email}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><Mail size={16} />Email</a> : null}
-                {contact?.phone ? <a href={`tel:${contact.phone}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><Phone size={16} />Call</a> : null}
+                {contact?.email ? <a href={`mailto:${contact.email}`} className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><Mail size={16} />Email</a> : null}
+                {contact?.phone ? <a href={`tel:${contact.phone}`} className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-4 text-[14px] font-semibold hover:bg-mist"><Phone size={16} />Call</a> : null}
               </div>
             ) : null}
           </m.section>
@@ -234,7 +273,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-6 flex flex-col gap-3">
+          <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3">
             <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} />
             {event.externalRegistration ? <p className="flex items-center gap-1.5 px-1 text-[13px] text-muted"><ExternalLink size={13} />People {past ? 'registered' : 'register'} on {event.externalRegistration.label}.</p> : null}
             {state === 'UPCOMING' && event.startDate ? <p className="flex items-center gap-1.5 px-1 text-[13px] text-muted"><CalendarClock size={13} />Attend and get scanned to earn this stamp.</p> : null}
@@ -244,13 +283,14 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
       {/* Phones: a bar that stays in reach, with the going count and one tap to the register card. */}
       {!detail.canManage && !me && detail.viewerRegistration?.status !== 'REJECTED' && (phase === 'BEFORE' || phase === 'LIVE') && registrationOpen(event) ? (
-        <div className={`glass sticky z-10 mt-6 flex items-center justify-between gap-3 rounded-2xl border border-line p-2.5 pl-4 shadow-lift lg:hidden ${scroller ? 'bottom-3' : 'bottom-[calc(92px+env(safe-area-inset-bottom))]'}`}>
+        <div className={`glass sticky z-10 mt-6 flex items-center justify-between gap-3 rounded-2xl border-2 border-line p-2.5 pl-4 shadow-lift lg:hidden ${scroller ? 'bottom-3' : 'bottom-[calc(92px+env(safe-area-inset-bottom))]'}`}>
           {detail.viewerRegistration?.status === 'WAITLISTED' ? <span className="text-[14px] font-semibold">On the waitlist</span> : detail.viewerRegistration?.status === 'PENDING_APPROVAL' ? <span className="text-[14px] font-semibold">Awaiting approval</span> : ext ? <span className="min-w-0 truncate text-[14px] font-semibold">Registration on {ext}</span>
             : <span className="min-w-0 text-[14px]"><b className="tabular-nums">{event.goingCount}</b> going{event.capacity ? <span className="text-muted"> · {Math.max(0, event.capacity - event.goingCount)} spots left</span> : null}</span>}
           <button type="button" onClick={() => document.getElementById('register')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="h-11 shrink-0 rounded-xl bg-green px-5 text-[15px] font-bold text-white">{detail.viewerRegistration?.status === 'WAITLISTED' ? 'Waitlist status' : detail.viewerRegistration?.status === 'PENDING_APPROVAL' ? 'Request status' : event.capacity > 0 && event.goingCount >= event.capacity ? event.waitlistEnabled && !event.external ? 'Join waitlist' : 'View status' : 'Register'}</button>
         </div>
       ) : null}
     </m.div>
+    </>
   );
 }
 
@@ -265,7 +305,7 @@ function ParallaxCover({ scroller, badge, muted, children }: { scroller?: React.
   const { scrollYProgress } = useScroll({ target: cover, container: scroller, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 18]);
   return (
-    <div ref={cover} className="relative aspect-[16/9] overflow-hidden rounded-[28px] shadow-lift sm:aspect-[2/1]">
+    <div ref={cover} className="relative aspect-[16/9] overflow-hidden rounded-none shadow-lift sm:aspect-[2/1]">
       {/* Past events: the cover is quieter, so it reads as a memory, not an invitation. */}
       <m.div style={{ y }} className={`absolute inset-x-0 -top-[18px] bottom-0 ${muted ? 'opacity-90 saturate-[.55]' : ''}`}>{children}</m.div>
       {badge}
@@ -276,7 +316,7 @@ function ParallaxCover({ scroller, badge, muted, children }: { scroller?: React.
 function ViewSkeleton() {
   return (
     <div className="mx-auto w-full max-w-[1080px] px-4 pt-4 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading event">
-      <div className="shimmer aspect-[16/9] rounded-[28px] sm:aspect-[2.2/1]" />
+      <div className="shimmer aspect-[16/9] rounded-none sm:aspect-[2.2/1]" />
       <div className="mt-6 space-y-4"><div className="shimmer h-5 w-48 rounded" /><div className="shimmer h-11 w-3/4 rounded-lg" /><div className="shimmer h-14 w-72 rounded-xl" /><div className="shimmer h-14 w-64 rounded-xl" /><div className="shimmer h-36 rounded-3xl" /></div>
     </div>
   );

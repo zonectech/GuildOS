@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { Notice } from '@/components/layout/page';
 import { useParams, useRouter } from 'next/navigation';
 import { joinByInvite } from '@/lib/api/communities';
 import { useLoginGate, useSession } from '@/lib/session';
@@ -25,8 +25,7 @@ export default function JoinByInvitePage() {
 
   if (!user && unreachable) return gate;
   return (
-    <div className="mx-auto flex min-h-[55dvh] max-w-lg flex-col items-center justify-center gap-4 px-5 text-center">
-      {error ? <><h1 className="text-[26px] font-extrabold">Couldn’t join this community</h1><p role="alert" className="text-[15px] text-muted">{error}</p><div className="flex flex-wrap justify-center gap-2"><Btn href="/communities">Browse communities</Btn><Link href="/events" className="rounded-xl px-4 py-3 text-[14px] font-semibold text-muted hover:bg-mist">Back to events</Link></div></> : <><h1 className="text-[24px] font-extrabold">Joining community…</h1><p className="text-[15px] text-muted">We’re checking your invite.</p></>}
-    </div>
+    error ? <div role="alert"><Notice eyebrow="Community invite" title="Couldn’t join this community." body={error} actions={<><Btn href="/communities">Browse communities</Btn><Btn kind="secondary" href="/events">Back to events</Btn></>} /></div>
+      : <div aria-busy="true"><Notice eyebrow="Community invite" title="Joining community…" body="We’re checking your invite." /></div>
   );
 }

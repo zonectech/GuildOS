@@ -6,14 +6,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
+import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { AnimatePresence } from 'motion/react';
-import { ArrowLeft, Ban, Check, Copy, ExternalLink, FileUp, Megaphone, Pencil, QrCode, Search, Star, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, Ban, BellRing, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
-  approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, corrections, correctCheckOut, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, openAttendance,
-  previewReport, registrations, removeHelper, sendUpdate,
+  approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, openAttendance,
+  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
 import { members } from '@/lib/api/communities';
+import { messageAttendee } from '@/lib/api/inbox';
 import { usePoll } from '@/lib/poll';
 import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
@@ -24,6 +26,7 @@ import { AttendeeTools } from '@/components/host/attendee-tools';
 import { submissionProgress } from '@/lib/attendee-submissions';
 import { RegistrationSettings } from '@/components/host/registration-settings';
 import { DoorWorkspace } from '@/components/host/door-workspace';
+import { EventTeamTools } from '@/components/host/event-team-tools';
 import { doorBySlug } from '@/lib/door';
 import { isOffline } from '@/lib/offline';
 import { Avatar } from '@/components/ui/avatar';
@@ -74,52 +77,202 @@ export function Workspace({ slug }: { slug: string }) {
   if (!ev) return <div className="mx-auto max-w-[1100px] px-4 pt-10"><SkeletonCard /></div>;
   // Event Helpers get the door and nothing else.
   if (!ev.canManage && ev.canScan) return <DoorWorkspace ev={ev} />;
-  if (!ev.canManage) return <div className="mx-auto max-w-lg px-6 py-24 text-center"><h1 className="text-[28px] font-extrabold">Only the hosts can run this event</h1><Btn className="mt-6" href={`/events/${slug}`}>Back to the event</Btn></div>;
+  if (!ev.canManage) return <Notice eyebrow="Organize · Event workspace" title="Only the hosts can run this event." body="Helpers get the door scanner on event day. Everything else is for the hosting community’s team." actions={<Btn href={`/events/${slug}`}>Back to the event</Btn>} />;
 
   const phase = phaseOf(ev);
   const external = ev.draft.attendanceSource === 'EXTERNAL';
   return (
-    <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 pt-6 pb-20 sm:px-6 lg:px-8 lg:pt-10">
-      <Link href={ev.community ? `/communities/${ev.community.slug}/manage?tab=events` : '/events'} className="inline-flex w-fit items-center gap-1.5 text-[14.5px] font-semibold text-muted hover:text-ink"><ArrowLeft size={17} />{ev.community?.name ?? 'Back'}</Link>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12.5px] font-bold ${phase === 'LIVE' ? 'bg-coral text-[#111714]' : phase === 'CANCELLED' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}>
-            {phase === 'LIVE' ? <span className="size-1.5 animate-pulse rounded-full bg-[#111714]" /> : null}{PHASE_LABEL[phase]}{external ? ' · external listing' : ''}
-          </span>
-          <h1 className="mt-2 text-[30px] font-extrabold sm:text-[38px]">{ev.draft.title}</h1>
-          <p className="text-[14.5px] text-muted">{fmtWhen(ev.draft.startDate, ev.draft.timezone)} · {ev.draft.mode === 'VIRTUAL' ? 'Online' : ev.draft.venue}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Btn kind="secondary" size="sm" href={`/events/${ev.slug}`}><ExternalLink size={15} />View page</Btn>
-          {phase !== 'AFTER' && phase !== 'CANCELLED' ? <Btn kind="secondary" size="sm" href={`/events/${ev.slug}/edit`}><Pencil size={15} />Edit</Btn> : null}
+    <>
+    <PageHero compact id="workspace-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><Link href={ev.community ? `/communities/${ev.community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={17} />{ev.community?.name ?? 'Back'}</Link><span className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-0.5 text-[12.5px] font-bold ${phase === 'LIVE' ? 'bg-coral text-[#10201D]' : phase === 'CANCELLED' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}> {phase === 'LIVE' ? <span className="size-1.5 animate-pulse rounded-full bg-[#10201D]" /> : null}{PHASE_LABEL[phase]}{external ? ' · external listing' : ''} </span></span>}
+      title={ev.draft.title}
+      lead={<>{fmtWhen(ev.draft.startDate, ev.draft.timezone)} · {ev.draft.mode === 'VIRTUAL' ? 'Online' : ev.draft.venue}</>}
+      actions={<>
+          <Btn kind="secondary" href={`/events/${ev.slug}`}><ExternalLink size={15} />View page</Btn>
+          {phase !== 'AFTER' && phase !== 'CANCELLED' ? <Btn kind="secondary" href={`/events/${ev.slug}/edit`}><Pencil size={15} />Edit</Btn> : null}
+          <CloneButton eventId={ev.id} />
           <CopyLink slug={ev.slug} />
-        </div>
-      </header>
-
-      <nav aria-label="Event management" className="flex flex-wrap gap-2">
-        <Btn kind="secondary" size="sm" href="/events/hosting">All my events</Btn>
-        <a href="#overview" className="rounded-full border border-line px-4 py-2 text-[14px] font-semibold">Overview</a>
-        <a href="#registration" className="rounded-full border border-line px-4 py-2 text-[14px] font-semibold">Registration form</a>
-        {phase !== 'DRAFT' ? <a href="#attendees" className="rounded-full border border-line px-4 py-2 text-[14px] font-semibold">Attendees</a> : null}
+      </>} />
+    <Rail group="organize" active="/events/hosting" />
+    <div className="light sticky top-[var(--nav-h)] z-20 border-b-2 border-night bg-sand text-night">
+      <nav aria-label="Event workspace sections" className="shell-w no-bar flex gap-6 overflow-x-auto py-3 font-mono text-[12.5px]">
+        <span className="shrink-0 font-bold">Jump to</span>
+        <a href="#overview" className="shrink-0 hover:underline">Overview</a>
+        <a href="#registration" className="shrink-0 hover:underline">Registration form</a>
+        {phase !== 'DRAFT' ? <a href="#attendees" className="shrink-0 hover:underline">Attendees</a> : null}
       </nav>
+    </div>
+    <div className="shell-w flex flex-col gap-6 pt-8 pb-20">
       <div id="overview" className="scroll-mt-24" />
-      {phase === 'DRAFT' ? <div className="rounded-[22px] border border-dashed border-line p-8 text-center"><p className="text-[16px]">This is a draft. Only your team can see it.</p><Btn className="mt-4" href={`/events/${ev.slug}/edit`}>Finish and publish</Btn></div> : null}
-      {phase === 'CANCELLED' ? <div className="rounded-[22px] bg-mist p-6"><b>Cancelled.</b> Students see: “{ev.cancellationReason}”</div> : null}
+      {phase === 'DRAFT' ? <div className="rounded-none border-2 border-dashed border-line p-8 text-center"><p className="text-[16px]">This is a draft. Only your team can see it.</p><Btn className="mt-4" href={`/events/${ev.slug}/edit`}>Finish and publish</Btn></div> : null}
+      {phase === 'CANCELLED' ? <div className="rounded-none bg-mist p-6"><b>Cancelled.</b> Students see: “{ev.cancellationReason}”</div> : null}
+      {phase !== 'DRAFT' ? <EventInsights ev={ev} /> : null}
+      {phase !== 'DRAFT' && phase !== 'CANCELLED' ? <AutomationStatus ev={ev} phase={phase} /> : null}
+      {phase === 'BEFORE' && ev.draft.registrationPolicy === 'INVITE' ? <EventInvite ev={ev} /> : null}
       {phase === 'BEFORE' ? <Before ev={ev} people={people} reload={load} /> : null}
       {phase === 'LIVE' && !external ? <Live ev={ev} reloadPeople={loadPeople} reload={load} /> : null}
-      {phase === 'LIVE' && external ? <p className="rounded-[22px] bg-mist p-6">Happening now on {ev.draft.partnerRegistrationLabel || 'the partner site'}. Attendance is recorded there; after the event you can upload its report.</p> : null}
+      {phase === 'LIVE' && external ? <p className="rounded-none bg-mist p-6">Happening now on {ev.draft.partnerRegistrationLabel || 'the partner site'}. Attendance is recorded there; after the event you can upload its report.</p> : null}
       {phase === 'AFTER' ? (external ? <ExternalAfter ev={ev} reload={load} reloadPeople={loadPeople} /> : <After ev={ev} people={people} reload={load} reloadPeople={loadPeople} />) : null}
       {phase === 'AFTER' ? <StudentReports ev={ev} /> : null}
       {(phase === 'BEFORE' || phase === 'LIVE') && !external ? <Helpers ev={ev} /> : null}
+      {phase !== 'CANCELLED' ? <EventTeamTools eventId={ev.id} /> : null}
+      {phase !== 'DRAFT' ? <RegistrationManager ev={ev} people={people} phase={phase} reload={load} /> : null}
       <RegistrationSettings key={ev.id} eventId={ev.id} initial={ev.draft.registrationQuestions} external={external} locked={phase === 'AFTER' || phase === 'CANCELLED'} onSaved={(questions) => setEv((current) => current ? { ...current, draft: { ...current.draft, registrationQuestions: questions } } : current)} />
       {phase !== 'DRAFT' ? peopleError ? <div id="attendees"><ErrorState compact error={peopleError} onRetry={() => void loadPeople()} /></div> : <Attendees ev={ev} people={people} refresh={loadPeople} /> : null}
     </div>
+    </>
   );
 }
 
 function CopyLink({ slug }: { slug: string }) {
   const toast = useToast();
   return <Btn kind="secondary" size="sm" onClick={() => void navigator.clipboard.writeText(`${window.location.origin}/events/${slug}`).then(() => toast('Link copied'))}><Copy size={15} />Copy link</Btn>;
+}
+
+function CloneButton({ eventId }: { eventId: string }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  async function clone() {
+    setBusy(true);
+    try {
+      const next = await cloneEvent(eventId);
+      router.push(`/events/${next.slug}/edit`);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Unable to make a draft');
+      setBusy(false);
+    }
+  }
+  return <Btn kind="secondary" size="sm" onClick={() => void clone()} disabled={busy}><CopyPlus size={15} />{busy ? 'Creating…' : 'Run again'}</Btn>;
+}
+
+function EventInvite({ ev }: { ev: Loaded }) {
+  const toast = useToast();
+  const [link, setLink] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function copy() {
+    setBusy(true);
+    try {
+      const result = await eventInviteLink(ev.id);
+      const url = `${window.location.origin}/events/${result.slug}?invite=${result.inviteToken}`;
+      setLink(url);
+      await navigator.clipboard.writeText(url);
+      toast('Private invitation link copied');
+    } catch (e) { toast(e instanceof Error ? e.message : 'Unable to create the link'); }
+    finally { setBusy(false); }
+  }
+  return (
+    <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1"><h2 className="text-[18px] font-extrabold">Invite-only event</h2><p className="mt-1 text-[14px] text-muted">Only people with this private link can register. Share it directly or copy it again later.</p>{link ? <p className="mt-2 truncate font-mono text-[12px] text-muted">{link}</p> : null}</div>
+      <Btn kind="secondary" onClick={() => void copy()} disabled={busy}><Copy size={16} />{busy ? 'Creating…' : 'Copy invite link'}</Btn>
+    </section>
+  );
+}
+
+function EventInsights({ ev }: { ev: Loaded }) {
+  const [data, setData] = useState<Awaited<ReturnType<typeof eventAnalytics>> | null>(null);
+  useEffect(() => { eventAnalytics(ev.id).then(setData).catch(() => undefined); }, [ev.id]);
+  if (!data) return null;
+  const phase = phaseOf(ev);
+  const registrationRate = ev.draft.capacity ? Math.min(100, Math.round((data.registrationCount / ev.draft.capacity) * 100)) : null;
+  const attendanceValue = phase === 'BEFORE' ? 'Not started'
+    : phase === 'LIVE' && !data.averageAttendanceDuration ? 'Tracking'
+    : `${data.averageAttendanceDuration}m`;
+  const attendanceSub = phase === 'BEFORE'
+    ? data.waitlistCount ? `${data.waitlistCount} waitlisted` : 'Available after check-in begins'
+    : phase === 'LIVE'
+      ? `${data.checkedInCount} currently checked in`
+      : data.waitlistCount ? `${data.waitlistCount} were waitlisted` : `${data.completedCount} completed`;
+  return (
+    <section className="rounded-none border-2 border-line bg-surface p-5">
+      <div className="mb-4 flex items-center gap-2"><TrendingUp size={18} className="text-green-text" /><h2 className="text-[18px] font-extrabold">Event performance</h2></div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Insight label="Registrations" value={data.registrationCount} sub={registrationRate === null ? 'No capacity limit' : `${registrationRate}% of capacity`} />
+        <Insight label="Check-in rate" value={`${data.checkInRate}%`} sub={`${data.checkedInCount} checked in`} />
+        <Insight label="Completion rate" value={`${data.completionRate}%`} sub={`${data.completedCount} completed`} />
+        <Insight label="Avg. attendance" value={attendanceValue} sub={attendanceSub} />
+      </div>
+    </section>
+  );
+}
+
+function AutomationStatus({ ev, phase }: { ev: Loaded; phase: Phase }) {
+  const steps = [
+    { icon: BellRing, title: 'Registration reminders', body: 'Saved-event and registered-attendee reminders run automatically.', state: phase === 'BEFORE' ? 'active' : 'done' },
+    { icon: Clock3, title: 'Last-call and doors open', body: 'Attendees receive a final reminder and online check-in prompt.', state: phase === 'BEFORE' ? 'next' : phase === 'LIVE' ? 'active' : 'done' },
+    { icon: FileCheck2, title: 'Attendance review', body: ev.finalizesAt ? `If untouched, attendance is finalized ${fmtWhen(ev.finalizesAt, ev.draft.timezone)}.` : 'External events wait for the attendance report.', state: phase === 'AFTER' && !ev.finalizedAt ? 'active' : phase === 'AFTER' ? 'done' : 'next' },
+    { icon: Sparkles, title: 'Attendee wrap-up', body: 'Stamps, certificates, thank-you messages and ratings unlock after finalization.', state: ev.finalizedAt ? 'done' : 'next' },
+  ] as const;
+  return (
+    <details className="group rounded-none border-2 border-line bg-surface open:p-5">
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4">
+        <span className="grid size-9 place-items-center rounded-full bg-tint text-green-text"><Sparkles size={17} /></span>
+        <span className="min-w-0 flex-1"><b className="block text-[16px]">Automations</b><small className="block text-[12.5px] text-muted">Reminder, check-in and wrap-up workflows are active</small></span>
+        <span className="rounded-none bg-tint px-2.5 py-1 text-[11.5px] font-bold text-green-text">Running</span>
+      </summary>
+      <ol className="mt-5 grid gap-2 sm:grid-cols-2">
+        {steps.map(({ icon: Icon, title, body, state }) => (
+          <li key={title} className="flex gap-3 rounded-2xl bg-mist p-3.5">
+            <span className={`grid size-9 shrink-0 place-items-center rounded-full ${state === 'active' ? 'bg-green text-white' : state === 'done' ? 'bg-tint text-green-text' : 'border border-line bg-surface text-muted'}`}>{state === 'done' ? <Check size={16} /> : <Icon size={16} />}</span>
+            <span className="min-w-0"><b className="block text-[14.5px]">{title}</b><small className="mt-0.5 block text-[12px] leading-snug text-muted">{body}</small></span>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function Insight({ label, value, sub }: { label: string; value: number | string; sub: string }) {
+  return <div className="min-w-0 rounded-2xl bg-mist p-3.5"><b className="block font-display text-[25px] tabular-nums">{value}</b><span className="block truncate text-[13px] font-semibold">{label}</span><small className="mt-1 block text-[11.5px] text-muted">{sub}</small></div>;
+}
+
+function RegistrationManager({ ev, people, phase, reload }: { ev: Loaded; people: AttendanceRecord[] | null; phase: Phase; reload: () => Promise<unknown> }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const external = ev.draft.attendanceSource === 'EXTERNAL';
+  const list = people ?? [];
+  const confirmed = list.filter((p) => ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'].includes(p.status)).length;
+  const pending = list.filter((p) => p.status === 'PENDING_APPROVAL').length;
+  const waitlisted = list.filter((p) => p.status === 'WAITLISTED').length;
+  const completedRequired = list.filter((p) => ev.draft.registrationQuestions.length ? submissionProgress(p, ev.draft.registrationQuestions).missingRequired === 0 : true).length;
+  const hasRequired = ev.draft.registrationQuestions.some((q) => q.required);
+  const answerRate = list.length ? Math.round((completedRequired / list.length) * 100) : 0;
+  const closed = ev.draft.registrationClosed;
+  async function toggle() {
+    setBusy(true);
+    try { await setRegistrationClosed(ev.id, !closed); toast(closed ? 'Registration reopened' : 'Registration closed'); await reload(); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Unable to change registration'); }
+    finally { setBusy(false); }
+  }
+  if (external) return null;
+  return (
+    <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 className="flex items-center gap-2 text-[20px] font-extrabold"><ClipboardCheck size={20} />Registration control</h2><p className="mt-1 text-[14px] text-muted">Manage access, queues and submitted answers from one place.</p></div>
+        {phase !== 'AFTER' && phase !== 'CANCELLED' ? (
+          <button type="button" role="switch" aria-checked={!closed} disabled={busy} onClick={() => void toggle()} className={`inline-flex h-11 items-center gap-2 rounded-2xl px-3.5 text-[14px] font-bold transition-colors disabled:opacity-50 ${closed ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}>
+            <span className={`relative h-6 w-10 rounded-full ${closed ? 'bg-line' : 'bg-green'}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${closed ? 'left-1' : 'left-5'}`} /></span>{busy ? 'Saving…' : closed ? 'Registration closed' : 'Registration open'}
+          </button>
+        ) : null}
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Insight label="Confirmed" value={confirmed} sub={ev.draft.capacity ? `${Math.max(0, ev.draft.capacity - confirmed)} places remaining` : 'No capacity limit'} />
+        <Insight label="Needs approval" value={pending} sub={pending ? 'Review in attendee queue' : 'Queue is clear'} />
+        <Insight label="Waitlisted" value={waitlisted} sub={ev.draft.waitlistEnabled ? 'Waitlist is enabled' : 'Waitlist is disabled'} />
+        <Insight label="Required answers" value={hasRequired ? `${answerRate}%` : '—'} sub={hasRequired ? `${completedRequired} complete of ${list.length}` : 'No required questions'} />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Btn kind="secondary" size="sm" href="#attendees"><Users size={15} />Review registrations</Btn>
+        {pending ? <Btn kind="secondary" size="sm" href="#attendees"><UserCheck size={15} />Approve requests ({pending})</Btn> : null}
+        <Btn kind="secondary" size="sm" href="#registration"><ClipboardCheck size={15} />Edit registration form</Btn>
+        <Btn kind="secondary" size="sm" href={`/events/${ev.slug}/edit`}><Pencil size={15} />Edit capacity & access</Btn>
+      </div>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-3 text-[12.5px] text-muted">
+        <span className="inline-flex items-center gap-1.5"><LockKeyhole size={14} />{ev.draft.registrationPolicy === 'INVITE' ? 'Invite only' : ev.draft.registrationPolicy === 'APPROVAL' ? 'Approval required' : 'Open registration'}</span>
+        <span className="inline-flex items-center gap-1.5"><Clock3 size={14} />{ev.draft.registrationDeadline ? `Closes ${fmtWhen(ev.draft.registrationDeadline, ev.draft.timezone)}` : 'No registration deadline'}</span>
+        <span>{ev.draft.registrationQuestions.length} custom question{ev.draft.registrationQuestions.length === 1 ? '' : 's'}</span>
+      </div>
+    </section>
+  );
 }
 
 /** A progress ring that fills with a spring. */
@@ -154,12 +307,18 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
     try { await cancelEvent(ev.id, reason.trim()); toast('Event cancelled. Registered students were told why'); setSheet(null); await reload(); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to cancel'); } finally { setBusy(false); }
   }
-  const field = 'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+  const updateTemplates = [
+    ['Reminder', `Reminder: ${ev.draft.title}`, 'A reminder that the event is coming up. Please arrive on time and bring what you need.'],
+    ['Venue update', `Venue update: ${ev.draft.title}`, 'The event venue has changed. Check the event page for the latest location before you travel.'],
+    ['Registration closing', `Last call: ${ev.draft.title}`, 'Registration is closing soon. If you already confirmed your place, no action is needed.'],
+  ] as const;
   return (
-    <section className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-5 sm:flex-row sm:items-center">
+    <section className="flex flex-col gap-5 rounded-none border-2 border-line bg-surface p-5 sm:flex-row sm:items-center">
       {ev.draft.attendanceSource === 'GUILDOS' ? <Ring value={going} max={ev.draft.capacity} label={ev.draft.capacity ? `of ${ev.draft.capacity} places` : 'confirmed'} /> : null}
       <div className="flex flex-1 flex-col gap-3">
         <p className="text-[15px]">{ev.draft.attendanceSource === 'EXTERNAL' ? <>Students register on {ev.draft.partnerRegistrationLabel || 'the partner site'}. This page is a listing.</> : <>Registration is open{ev.draft.registrationDeadline ? ` until ${fmtWhen(ev.draft.registrationDeadline)}` : ''}. On the day, open the scanner here.</>}</p>
+        {ev.draft.attendanceSource === 'GUILDOS' ? <p className="text-[13px] text-muted">Automatic reminders are enabled for registered students. Saved-event reminders also run for people who have not registered yet.</p> : null}
         <div className="flex flex-wrap gap-2">
           {ev.draft.attendanceSource === 'GUILDOS' ? <Btn onClick={() => setSheet('update')}><Megaphone size={16} />Send update to registered students</Btn> : null}
           <Btn kind="secondary" onClick={() => setSheet('cancel')}><Ban size={16} />Cancel event</Btn>
@@ -168,8 +327,10 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
       <Sheet open={sheet === 'update'} onClose={() => setSheet(null)} title="Send an update">
         <div className="flex flex-col gap-3 px-5 pb-6">
           <p className="text-[14px] text-muted">Goes to everyone registered, as a notification and email. Use it for venue changes and reminders.</p>
+          <div><span className="mb-2 block text-[12.5px] font-bold text-muted">Start from a template</span><div className="flex flex-wrap gap-2">{updateTemplates.map(([label, nextSubject, nextMessage]) => <button key={label} type="button" onClick={() => { setSubject(nextSubject); setMessage(nextMessage); }} className="rounded-none border-2 border-line px-3 py-1.5 text-[13px] font-semibold hover:bg-mist">{label}</button>)}</div></div>
           <input className={field} value={subject} maxLength={120} onChange={(e) => setSubject(e.target.value)} placeholder="Subject, e.g. Venue moved to LT 3" aria-label="Subject" />
           <textarea className={`${field} min-h-[120px]`} value={message} maxLength={2000} onChange={(e) => setMessage(e.target.value)} placeholder="Your message" aria-label="Message" />
+          <p className="rounded-xl bg-mist px-3 py-2 text-[12.5px] text-muted">This sends to <b>{going}</b> confirmed registered student{going === 1 ? '' : 's'} by in-app notification and email.</p>
           <Btn wide size="lg" onClick={() => void send()} disabled={busy || subject.trim().length < 3 || message.trim().length < 5}>{busy ? 'Sending…' : 'Send update'}</Btn>
         </div>
       </Sheet>
@@ -207,18 +368,18 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
     <section className="flex flex-col gap-4">
       <div className="grid grid-cols-3 gap-3">
         {([['Checked in', counts?.checkedIn], ['Checked out', counts?.checkedOut], ['Not yet arrived', counts?.pendingArrivals]] as const).map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-line bg-surface p-4"><b className="font-display text-[30px] tabular-nums">{v === undefined ? '–' : <CountUp to={v} />}</b><span className="block text-[13px] text-muted">{k}</span></div>
+          <div key={k} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[30px] tabular-nums">{v === undefined ? '–' : <CountUp to={v} />}</b><span className="block text-[13px] text-muted">{k}</span></div>
         ))}
       </div>
       {notOpen ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-[22px] border border-line bg-surface p-5"><p className="flex-1 text-[15px]">Check-in isn&apos;t open yet. Open it when the doors open.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in</Btn></div>
+        <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[15px]">Check-in isn&apos;t open yet. Open it when the doors open.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in</Btn></div>
       ) : (
-        <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => setScanning(true)} className="flex items-center justify-center gap-3 rounded-[24px] bg-green py-6 text-[20px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
+        <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => setScanning(true)} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[20px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
       )}
       {ev.status === 'CHECK_IN' && ev.draft.checkOutRequired ? <button type="button" onClick={() => void open('CHECK_OUT')} className="w-fit text-[14px] font-semibold text-green-text hover:underline">Start check-out (people are leaving)</button> : null}
       <Sheet open={scanning} onClose={() => { setScanning(false); void reloadPeople(); }} title="Scanner" width={520}>
         <div className="flex flex-col gap-4 px-5 pb-6">
-          <div role="radiogroup" aria-label="Scan mode" className="flex rounded-full border border-line bg-surface p-1">
+          <div role="radiogroup" aria-label="Scan mode" className="flex rounded-full border-2 border-line bg-surface p-1">
             {(['in', 'out'] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={mode === v} onClick={() => setMode(v)} disabled={v === 'out' && ev.status !== 'CHECK_OUT'} className={`relative h-10 flex-1 rounded-full text-[14.5px] font-bold disabled:opacity-40 ${mode === v ? 'text-paper' : 'text-muted'}`}>
                 {mode === v ? <m.span layoutId="scan-mode" className="absolute inset-0 rounded-full bg-ink" transition={spring.snap} /> : null}<span className="relative">{v === 'in' ? 'Check-in' : 'Check-out'}</span>
@@ -274,14 +435,14 @@ function After({ ev, people, reload, reloadPeople }: { ev: Loaded; people: Atten
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to issue'); } finally { setBusy(false); }
   }
   return (
-    <section className="rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+    <section className="rounded-none border-2 border-line bg-surface p-5 sm:p-6">
       <h2 className="mb-5 text-[20px] font-extrabold">After the event</h2>
       <ol>
         <Step n={1} done={incomplete.length === 0} title="Review incomplete attendance">
           {incomplete.length ? (
             <>
               <p className="text-[14.5px] text-muted">{incomplete.length} {incomplete.length === 1 ? 'person' : 'people'} checked in but {incomplete.length === 1 ? 'was' : 'were'}n&apos;t scanned out. If you know when they left, correct it; every change is recorded with your reason.</p>
-              <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line">
+              <ul className="flex flex-col divide-y divide-line rounded-2xl border-2 border-line">
                 {incomplete.map((p) => <li key={p.id} className="flex items-center gap-3 px-3 py-2.5"><Avatar name={p.name} size={32} /><span className="min-w-0 flex-1"><b className="block truncate text-[14.5px]">{p.name}</b><small className="text-muted">In {time(p.checkInAt)} · no check-out</small></span><Btn size="sm" kind="secondary" onClick={() => setFixing(p)}>Correct</Btn></li>)}
               </ul>
             </>
@@ -338,7 +499,7 @@ function CorrectSheet({ ev, person, onClose, onDone }: { ev: Loaded; person: Att
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (person) { setAt(endLocal); setReason(''); } }, [person, endLocal]);
-  const field = 'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
   async function save() {
     if (!person) return;
     setBusy(true);
@@ -376,14 +537,14 @@ function ExternalAfter({ ev, reload, reloadPeople }: { ev: Loaded; reload: () =>
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to apply'); } finally { setBusy(false); }
   }
   return (
-    <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+    <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5 sm:p-6">
       <h2 className="text-[20px] font-extrabold">Attendance report (pilot)</h2>
       <p className="text-[14.5px] text-muted">Upload the attendance export from {ev.draft.partnerRegistrationLabel || 'the partner site'} (CSV with an email column). Only rows whose email matches a student&apos;s <b>verified</b> email are counted. Nobody is guessed; everything else stays unresolved.</p>
-      <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border border-line px-4 py-2.5 font-semibold hover:bg-mist"><FileUp size={18} className="text-green-text" />{busy ? 'Reading…' : 'Upload CSV'}<input type="file" accept=".csv,.tsv,text/csv" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} /></label>
+      <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-4 py-2.5 font-semibold hover:bg-mist"><FileUp size={18} className="text-green-text" />{busy ? 'Reading…' : 'Upload CSV'}<input type="file" accept=".csv,.tsv,text/csv" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} /></label>
       {report ? (
         <div className="flex flex-col gap-3">
           <p className="text-[15px]"><b className="text-green-text">{report.matched} matched</b> · <b>{report.needsReview} unresolved</b> · {report.filename}</p>
-          <ul className="max-h-[320px] divide-y divide-line overflow-auto rounded-2xl border border-line text-[14px]">
+          <ul className="max-h-[320px] divide-y divide-line overflow-auto rounded-2xl border-2 border-line text-[14px]">
             {report.rows.map((r, i) => <li key={i} className="flex items-center gap-3 px-3 py-2">{r.matched ? <Check size={16} className="text-green-text" /> : <X size={16} className="text-muted" />}<span className="min-w-0 flex-1 truncate">{r.email}</span>{r.reason ? <small className="text-muted">{r.reason}</small> : <small className="text-green-text">will be recorded</small>}</li>)}
           </ul>
           <div className="flex flex-wrap gap-2"><Btn onClick={() => void apply()} disabled={busy || !report.matched}>Apply {report.matched} match{report.matched === 1 ? '' : 'es'}</Btn><Btn kind="secondary" onClick={() => setReport(null)}>Leave it for now</Btn></div>
@@ -426,16 +587,16 @@ function StudentReports({ ev }: { ev: Loaded }) {
   if (!list.length) return null;
   const open = list.filter((i) => i.status === 'SENT').length;
   return (
-    <section className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
-      <h2 className="text-[18px] font-extrabold">Reports from students {open ? <span className="ml-1 rounded-full bg-coral px-2 py-0.5 text-[12px] text-[#111714]">{open} new</span> : null}</h2>
+    <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
+      <h2 className="text-[18px] font-extrabold">Reports from students {open ? <span className="ml-1 rounded-none bg-coral px-2 py-0.5 text-[12px] text-[#10201D]">{open} new</span> : null}</h2>
       <p className="text-[14px] text-muted">If a report is right, fix the record above (Correct), then reply. Students see your reply on their passport.</p>
       <ul className="flex flex-col gap-3">{list.map((i) => (
         <li key={i.id} className="flex flex-col gap-2 rounded-2xl bg-mist p-3 text-[14.5px]">
-          <span className="flex items-center justify-between gap-2"><b>{i.studentName}</b><span className={`rounded-full px-2 py-0.5 text-[12px] font-bold ${i.status === 'SENT' ? 'bg-coral text-[#111714]' : 'bg-tint text-green-text'}`}>{i.status === 'SENT' ? 'Sent' : 'Reviewed'}</span></span>
+          <span className="flex items-center justify-between gap-2"><b>{i.studentName}</b><span className={`rounded-none px-2 py-0.5 text-[12px] font-bold ${i.status === 'SENT' ? 'bg-coral text-[#10201D]' : 'bg-tint text-green-text'}`}>{i.status === 'SENT' ? 'Sent' : 'Reviewed'}</span></span>
           <span>“{i.message}”</span>
           {i.status === 'REVIEWED' ? <span className="text-muted"><b>Your reply:</b> {i.response}</span> : (
             <div className="flex gap-2">
-              <input value={replies[i.id] ?? ''} onChange={(e) => setReplies((r) => ({ ...r, [i.id]: e.target.value }))} placeholder="Reply, e.g. Fixed: we corrected your check-out" aria-label={`Reply to ${i.studentName}`} className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2 outline-none focus:border-green-text" />
+              <input value={replies[i.id] ?? ''} onChange={(e) => setReplies((r) => ({ ...r, [i.id]: e.target.value }))} placeholder="Reply, e.g. Fixed: we corrected your check-out" aria-label={`Reply to ${i.studentName}`} className="min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 py-2 outline-none focus:border-green-text" />
               <Btn size="sm" disabled={(replies[i.id] ?? '').trim().length < 5} onClick={() => void reviewIssue(ev.id, i.id, (replies[i.id] ?? '').trim()).then(() => { toast('Marked reviewed'); return load(); }).catch((e: Error) => toast(e.message))}>Mark reviewed</Btn>
             </div>
           )}
@@ -454,7 +615,7 @@ function Helpers({ ev }: { ev: Loaded }) {
   useEffect(() => { void load(); if (ev.community) members(ev.community.id, { role: 'VOLUNTEER' }).then((r) => setPool(r.people.map((p) => ({ userId: p.id, name: p.name })))).catch(() => undefined); }, [load, ev.community]);
   const free = pool.filter((p) => !list.some((h) => h.userId === p.userId));
   return (
-    <section className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
+    <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
       <h2 className="text-[18px] font-extrabold">Event Helpers</h2>
       <p className="text-[14px] text-muted">Helpers can scan passes for this event only. They can&apos;t edit it, finalize attendance or manage the community.</p>
       <div className="flex flex-wrap gap-2">
@@ -463,7 +624,7 @@ function Helpers({ ev }: { ev: Loaded }) {
       </div>
       {free.length ? (
         <div className="flex flex-wrap items-center gap-2"><UserPlus size={16} className="text-muted" />
-          {free.map((p) => <button key={p.userId} type="button" onClick={() => void addHelper(ev.id, p.userId).then(() => { toast(`${p.name} can scan this event`); return load(); }).catch((e: Error) => toast(e.message))} className="rounded-full border border-line px-3 py-1 text-[13.5px] font-semibold hover:bg-mist">+ {p.name}</button>)}
+          {free.map((p) => <button key={p.userId} type="button" onClick={() => void addHelper(ev.id, p.userId).then(() => { toast(`${p.name} can scan this event`); return load(); }).catch((e: Error) => toast(e.message))} className="rounded-none border-2 border-line px-3 py-1 text-[13.5px] font-semibold hover:bg-mist">+ {p.name}</button>)}
         </div>
       ) : <p className="text-[13px] text-muted">{pool.length ? 'All your Helpers are on this event.' : 'Give someone the Helper role in your community’s Members tab first.'}</p>}
     </section>
@@ -482,9 +643,12 @@ const FILTERS: { v: string; label: string; match: (s: AttendeeStatus) => boolean
   { v: 'FIN', label: 'Finalized', match: (s) => s === 'COMPLETED' },
 ];
 function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceRecord[] | null; refresh: () => Promise<void> }) {
+  const router = useRouter();
   const [selected, setSelected] = useState<AttendanceRecord | null>(null);
   const [queueBusy, setQueueBusy] = useState(false);
   const [declining, setDeclining] = useState(false);
+  const [messageText, setMessageText] = useState('');
+  const [messageBusy, setMessageBusy] = useState(false);
   const toast = useToast();
   async function manageQueue(action: 'next' | 'approve' | 'decline') {
     setQueueBusy(true);
@@ -494,6 +658,15 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
       setDeclining(false); setSelected(null); await refresh(); toast(action === 'decline' ? 'Request declined. The attendee will be notified.' : 'Queue updated. Confirmed attendees will be notified.');
     } catch (e) { toast(e instanceof Error ? e.message : 'Unable to update the queue'); }
     finally { setQueueBusy(false); }
+  }
+  async function sendPrivateMessage() {
+    if (!selected || !ev.community || messageText.trim().length < 2) return;
+    setMessageBusy(true);
+    try {
+      const chatId = await messageAttendee(ev.community.id, ev.id, selected.userId, messageText.trim());
+      router.push(`/inbox/team/${ev.community.slug}?chat=${chatId}`);
+    } catch (e) { toast(e instanceof Error ? e.message : 'Unable to send message'); }
+    finally { setMessageBusy(false); }
   }
   const waitlisted = (people ?? []).filter((p) => p.status === 'WAITLISTED');
   const [q, setQ] = useState('');
@@ -506,11 +679,11 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
         <h2 id="att-h" className="text-[20px] font-extrabold">Attendees <span className="text-muted tabular-nums">{(people ?? []).filter((p) => FILTERS[0].match(p.status)).length}</span></h2>
         {people !== null ? <AttendeeTools people={people} filteredPeople={shown} questions={ev.draft.registrationQuestions} slug={ev.slug} external={ev.draft.attendanceSource === 'EXTERNAL'} onRefresh={refresh} /> : null}
       </div>
-      {waitlisted.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-tint p-4"><div><b>{waitlisted.length} on the waitlist</b><p className="mt-1 text-[13px] text-muted">Places go to the oldest eligible attendee when registration is open. Capacity and section limits still apply.</p></div><Btn size="sm" onClick={() => void manageQueue('next')} disabled={queueBusy || !ev.draft.waitlistEnabled || ['AFTER', 'CANCELLED'].includes(phaseOf(ev))}>{queueBusy ? 'Updating…' : !ev.draft.waitlistEnabled ? 'Waitlist paused' : ['AFTER', 'CANCELLED'].includes(phaseOf(ev)) ? 'Queue closed' : 'Confirm next eligible'}</Btn></div> : null}
-      <label className="flex h-11 items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm"><Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or code" aria-label="Search attendees" className="w-full bg-transparent text-[15px] outline-none" /></label>
+      {waitlisted.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-tint p-4"><div><b>{waitlisted.length} on the waitlist</b><p className="mt-1 text-[13px] text-muted">Places go to the oldest eligible attendee when registration is open. Capacity and section limits still apply.</p></div><Btn size="sm" onClick={() => void manageQueue('next')} disabled={queueBusy || !ev.draft.waitlistEnabled || ['AFTER', 'CANCELLED'].includes(phaseOf(ev))}>{queueBusy ? 'Updating…' : !ev.draft.waitlistEnabled ? 'Waitlist paused' : ['AFTER', 'CANCELLED'].includes(phaseOf(ev)) ? 'Queue closed' : 'Confirm next eligible'}</Btn></div> : null}
+      <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm"><Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or code" aria-label="Search attendees" className="w-full bg-transparent text-[15px] outline-none" /></label>
       <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">{FILTERS.map((x) => <Chip key={x.v} on={f === x.v} onClick={() => setF(x.v)}>{x.label}</Chip>)}</div>
       {people === null ? <SkeletonCard /> : (
-        <ul className="flex flex-col divide-y divide-line rounded-[22px] border border-line bg-surface">
+        <ul className="flex flex-col divide-y divide-line rounded-none border-2 border-line bg-surface">
           {shown.slice(0, 200).map((p) => {
             const progress = submissionProgress(p, ev.draft.registrationQuestions);
             const [chip, cls] = STATUS_CHIP[p.status] ?? [p.status, 'bg-mist text-muted'];
@@ -518,7 +691,7 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
               <li key={p.id}><button type="button" onClick={() => setSelected(p)} aria-label={`View details for ${p.name}`} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-mist focus-visible:outline-green-text">
                 <Avatar name={p.name} size={38} />
                 <span className="min-w-0 flex-1"><b className="block truncate">{p.name}</b><small className="block truncate text-[12.5px] text-muted">{p.code ? <span className="font-mono">{p.code}</span> : null}{p.department ? ` · ${p.department}` : ''}{p.checkInAt ? ` · in ${time(p.checkInAt)}` : ''}{p.checkOutAt ? ` · out ${time(p.checkOutAt)}` : ''}</small>{progress.total ? <small className="mt-1 block text-[12px] text-muted">{progress.answered}/{progress.total} current questions answered{progress.earlier ? ` · ${progress.earlier} earlier answer${progress.earlier === 1 ? '' : 's'}` : ''}</small> : null}</span>
-                <m.span layout key={p.status} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.snap} className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-bold ${cls}`}>{chip}</m.span>
+                <m.span layout key={p.status} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.snap} className={`shrink-0 rounded-none px-2.5 py-0.5 text-[12px] font-bold ${cls}`}>{chip}</m.span>
               </button></li>
             );
           })}
@@ -539,6 +712,7 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
           ].map(([label, value]) => <div key={label} className="border-b border-line pb-2"><dt className="text-muted">{label}</dt><dd className="mt-1 break-words font-semibold">{value}</dd></div>)}</dl>
           <div className="rounded-xl bg-mist p-3 text-[13px]"><b>Submission summary</b><p className="mt-1">{submissionProgress(selected, ev.draft.registrationQuestions).answered} of {ev.draft.registrationQuestions.length} current questions answered · {selected.answers.filter((a) => a.value.trim()).length} total saved answers</p>{submissionProgress(selected, ev.draft.registrationQuestions).missingRequired ? <p className="mt-2 text-muted">{submissionProgress(selected, ev.draft.registrationQuestions).missingRequired} current required answer(s) not recorded. These questions may have been added after this person registered; their registration status stays the same.</p> : null}</div>
           <div><h4 className="font-bold">Registration answers</h4>{selected.answers.length ? <dl className="mt-3 flex flex-col gap-3">{selected.answers.map((a) => <div key={a.key}><dt className="text-[14px] text-muted">{a.label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-[15px]">{a.value}</dd></div>)}</dl> : <p className="mt-2 text-[14px] text-muted">No extra answers were submitted with this registration.</p>}</div>
+          {ev.community ? <div className="flex flex-col gap-2 rounded-2xl border-2 border-line p-3"><h4 className="font-bold">Private message</h4><p className="text-[12.5px] text-muted">Starts a support conversation in the community inbox. The student can reply there.</p><textarea value={messageText} onChange={(e) => setMessageText(e.target.value)} maxLength={2000} placeholder={`Message ${selected.name}…`} aria-label={`Message ${selected.name}`} className="min-h-[90px] rounded-xl border-2 border-line bg-surface px-3 py-2 text-[14px] outline-none focus:border-green-text" /><Btn size="sm" className="self-start" onClick={() => void sendPrivateMessage()} disabled={messageBusy || messageText.trim().length < 2}>{messageBusy ? 'Sending…' : 'Send private message'}</Btn></div> : null}
         </div> : null}
       </Sheet>
       <ConfirmSheet open={declining} onClose={() => setDeclining(false)} title="Decline this request?" body={<>This removes <b>{selected?.name}</b> from the queue for this event. They will be notified, and cannot rejoin this registration themselves.</>} confirmLabel="Decline request" onConfirm={() => manageQueue('decline')} />

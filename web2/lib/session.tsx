@@ -21,7 +21,7 @@ const Ctx = createContext<Session>({ user: null, loading: true, unreachable: nul
  * Who is signed in. Uses the same login cookies as the current site.
  *
  * Only the server saying "not signed in" (401) signs you out here. If it can't be reached, you stay
- * as you were (still signed in, if you were), and pages say they can't reach OnTheRoll instead of
+ * as you were (still signed in, if you were), and pages say they can't reach Kintriva instead of
  * sending you to the sign-in page.
  */
 export function SessionProvider({ children }: { children: React.ReactNode }) {
@@ -53,7 +53,7 @@ export const useSession = () => useContext(Ctx);
 /**
  * For pages that need a signed-in person. Sends you to sign in only when the server says you are
  * signed out. Returns what to show while there is no user: nothing while checking, or "can't reach
- * OnTheRoll · Try again" when the server could not be reached.
+ * Kintriva · Try again" when the server could not be reached.
  */
 export function useLoginGate(next: string): React.ReactNode {
   const { user, loading, unreachable, reload } = useSession();
@@ -62,5 +62,5 @@ export function useLoginGate(next: string): React.ReactNode {
     if (!loading && !user && !unreachable) router.replace(`/login?next=${encodeURIComponent(next)}`);
   }, [loading, user, unreachable, router, next]);
   if (user || loading || !unreachable) return null;
-  return <ErrorState error={unreachable} title="We can’t reach OnTheRoll" onRetry={() => void reload()} />;
+  return <ErrorState error={unreachable} title="We can’t reach Kintriva" onRetry={() => void reload()} />;
 }
