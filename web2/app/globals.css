@@ -210,3 +210,6 @@ body::after { content: ''; position: fixed; z-index: 1000; inset: 0; pointer-eve
 @keyframes cover-float { 0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; } 100% { background-position: 40px -60px, -30px -80px, 20px -50px, -40px -70px, 30px -90px, 0 0; } }
 .cover-confetti { animation: cover-float 18s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .cover-confetti { animation: none; } }
+
+/* Every dropdown is square, like the rest of the site (phones round native selects unless told). */
+select { border-radius: 0; }

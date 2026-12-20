@@ -122,7 +122,7 @@ export function Leaderboard({ rows }: { rows: { c: Community; checkIns: number }
                 <m.span className={`block h-full origin-left rounded-full ${i === 0 ? 'bg-gold' : 'bg-green-text'}`} initial={{ scaleX: 0 }} whileInView={{ scaleX: Math.max(0.04, checkIns / max) }} viewport={{ once: true }} transition={{ ...spring.soft, delay: 0.15 + i * 0.08 }} />
               </span>
             </span>
-            <span className="w-20 shrink-0 text-right text-[13px] font-semibold text-muted tabular-nums">{checkIns} check-in{checkIns === 1 ? '' : 's'}</span>
+            <span className="shrink-0 text-right text-[13px] font-semibold whitespace-nowrap text-muted tabular-nums">{checkIns} check-in{checkIns === 1 ? '' : 's'}</span>
           </Link>
         </m.li>
       ))}

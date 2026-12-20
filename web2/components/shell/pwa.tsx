@@ -36,7 +36,10 @@ export function Pwa() {
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
     let reg: ServiceWorkerRegistration | undefined;
     const watch = (r: ServiceWorkerRegistration) => {
-      if (r.waiting && navigator.serviceWorker.controller) setWaiting(r.waiting);
+      // A worker already waiting when this page loads: the page itself came fresh from the network
+      // (pages are network-first), so it is already the new version. Let the worker take over quietly
+      // instead of asking for a refresh that would bring the same page back.
+      if (r.waiting && navigator.serviceWorker.controller) r.waiting.postMessage({ type: 'SKIP_WAITING' });
       r.addEventListener('updatefound', () => {
         const next = r.installing;
         next?.addEventListener('statechange', () => { if (next.state === 'installed' && navigator.serviceWorker.controller) setWaiting(next); });
@@ -87,7 +90,10 @@ export function Pwa() {
     return (
       <div role="status" className={`${place} flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-paper shadow-lift`}>
         <span className="flex items-center gap-2 text-[14.5px] font-semibold"><RefreshCw size={16} />New version available</span>
-        <button type="button" onClick={refresh} className="rounded-xl bg-paper px-3.5 py-1.5 text-[14px] font-bold text-ink">Refresh</button>
+        <span className="flex items-center gap-1">
+          <button type="button" onClick={refresh} className="bg-paper px-3.5 py-1.5 text-[14px] font-bold text-ink">Refresh</button>
+          <button type="button" onClick={() => setWaiting(null)} aria-label="Later" className="grid size-8 place-items-center hover:bg-white/10"><X size={16} /></button>
+        </span>
       </div>
     );
   }

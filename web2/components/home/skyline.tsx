@@ -113,7 +113,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
         if (base) g!.drawImage(base, X, 0);
         blds.forEach((b) => { if (b.a > 0.01) { g!.globalAlpha = b.a; g!.drawImage(b.lit, X + b.x * k, (GY - b.h) * k); g!.globalAlpha = 1; } });
       }
-      if (mode === 'play' || dead > 0 || t) for (let x = -(dist % 8); x < W; x += 8) { g!.fillStyle = '#7FA399'; for (let n = 0; n < 3; n++) g!.fillRect(Math.round(x * k) + n * k, (GY + 3) * k, k - gap, k - gap); }
+      if (mode === 'play' || dead > 0 || t) for (let x = -(dist % 8); x < W; x += 8) { g!.fillStyle = '#A58BE0'; for (let n = 0; n < 3; n++) g!.fillRect(Math.round(x * k) + n * k, (GY + 3) * k, k - gap, k - gap); }
       obs.forEach((q) => put(bk[q.h > 3 ? 1 : 0], q.x, GY - q.h));
       pick.forEach((q) => put(coin, q.x, q.y + Math.sin(t * 4 + q.p) * 0.5));
       bits.forEach((q) => { g!.globalAlpha = Math.min(1, q.l * 3.5); g!.fillStyle = q.c; g!.fillRect(Math.round(q.x * k), Math.round(q.y * k), k - gap, k - gap); });

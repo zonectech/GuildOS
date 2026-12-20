@@ -196,13 +196,14 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
 
   // The hero's numbers, as on the reference: one big ochre figure, then the rest.
   const upcoming = all.filter((e) => { const ph = phaseOf(e); return ph === 'LIVE' || ph === 'BEFORE'; });
+  // Only figures above zero: a quiet week shows what has happened, never a row of zeros.
   const stats = [
-    { value: upcoming.length, label: 'Upcoming events' },
+    upcoming.length ? { value: upcoming.length, label: 'Upcoming events' } : { value: all.length, label: 'Events so far' },
     { value: liveNow.length, label: 'Live right now' },
     { value: new Set(all.map((e) => e.community.id)).size, label: 'Communities' },
     { value: new Set(all.map((e) => (e.community.school ?? '').trim()).filter(Boolean)).size, label: 'Campuses' },
     { value: upcoming.filter((e) => e.certificate !== 'NONE' && !e.external).length, label: 'With certificates' },
-  ];
+  ].filter((s) => s.value > 0);
 
   // On wider screens the view switch sits in the rail; on phones, above the list.
   const phoneSwitch = <span className="sm:hidden"><ViewSwitch value={view} onChange={setView} /></span>;
@@ -215,7 +216,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
       <PageHero center eyebrow={<><span className="block md:inline">{school || 'Campus events'}</span><span className="block md:inline md:before:content-['_·_']">In person and online</span></>}
         title={<>Find your people. <em className="block sm:inline">Every event counts.</em></>} id="discover-h">
         <div className="flex flex-col items-center gap-9">
-          <HeroStats items={stats.map((s) => ({ value: events ? s.value.toLocaleString() : '—', label: s.label }))} />
+          {stats.length ? <HeroStats items={stats.map((s) => ({ value: s.value.toLocaleString(), label: s.label }))} /> : null}
           <div className="flex w-full max-w-[640px] gap-3">
             <label className="flex h-14 w-full items-center gap-3 border-2 border-night bg-cream px-4 text-night shadow-[5px_5px_0_#190A38] focus-within:shadow-[5px_5px_0_var(--coral)]">
               <Search size={19} />

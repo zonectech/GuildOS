@@ -1,6 +1,6 @@
 /**
  * Pixel art for the home page: the campus skyline, the runner, and the small stamp icons.
- * Every mark is one square on one grid. Colours are the site's palette (forest, ink, paper, ochre, pink, sky).
+ * Every mark is one square on one grid. Colours are the site's palette (purple, ink, paper, orange, lime, lavender).
  */
 
 export const BUILDINGS = ['farm', 'code', 'mic', 'ball', 'book'] as const;
@@ -25,8 +25,8 @@ export const FLOOR_AT: Record<Building, number> = { farm: 6, code: 4, mic: 13, b
 export const tower = (i: Building, floors: number) => { const p = [...PLANS[i]]; p.splice(FLOOR_AT[i], 0, ...Array.from({ length: Math.max(0, floors - 1) }, () => FLOOR[i]).flat()); return p; };
 
 export const SKY = '#3D1D7D';
-/** Unlit: forest tones on the deep-green sky. */
-export const OFF: Record<string, string> = { B: '#2D1566', L: '#2A1260', P: '#5A3BA0', S: '#4A2A8C', N: '#6A4DB0' };
+/** Unlit: lighter purples, so the campus reads on the sky before anything lights up. */
+export const OFF: Record<string, string> = { B: '#5B37A3', L: '#2D1566', P: '#7457BB', S: '#4F2E96', N: '#8468C8' };
 const LIT: Record<Building, string> = { farm: '#D9CFF2', code: '#C5B3F5', mic: '#CFE86A', ball: '#F5A060', book: '#F8F7F0' };
 // The library lights up in its own terracotta and cream.
 const LIBRARY: Record<string, string> = { B: '#C45A3A', S: '#E8855C', P: '#EDC3A6', N: '#F8F7F0', L: '#C5B3F5' };

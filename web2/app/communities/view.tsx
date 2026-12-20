@@ -68,7 +68,7 @@ export function CommunitiesView() {
     sort === 'members' ? b.memberCount - a.memberCount : sort === 'new' ? b.createdAt.localeCompare(a.createdAt) : sort === 'az' ? a.name.localeCompare(b.name) : score(b) - score(a));
   const filtering = Boolean(s || cats.length || schoolPick || withEvents || verifiedOnly);
   const clear = () => { setQ(''); setCats([]); setSchoolPick(''); setWithEvents(false); setVerifiedOnly(false); };
-  const select = 'h-10 rounded-full border-2 border-line bg-surface pr-8 pl-3.5 text-[13.5px] font-semibold outline-none focus:border-green-text';
+  const select = 'h-10 border-2 border-line bg-surface pr-8 pl-3.5 text-[13.5px] font-semibold outline-none focus:border-green-text';
   const yours = list.filter((c) => mine.includes(c.id));
   const board = list.map((c) => ({ c, checkIns: checkIns.get(c.id) ?? 0 })).filter((r) => r.checkIns > 0).sort((a, b) => b.checkIns - a.checkIns).slice(0, 5);
   const filters = <div className="flex flex-col gap-4">
@@ -90,16 +90,16 @@ export function CommunitiesView() {
     <>
     <PageHero id="communities-h" eyebrow="Explore · Communities" title={<>The clubs behind <em>every event.</em></>} lead="Societies, departments and student groups. Join the ones you care about and their events come to you.">
       <div className="flex flex-col gap-3">
-        <div className="flex w-full max-w-[560px] gap-2"><label className="flex h-12 w-full min-w-0 items-center gap-2.5 rounded-2xl border-2 border-line bg-surface px-4 shadow-card focus-within:border-green-text ">
+        <div className="flex w-full max-w-[560px] gap-2"><label className="flex h-12 w-full min-w-0 items-center gap-2.5 rounded-2xl border-2 border-line bg-surface px-4 text-ink shadow-card focus-within:border-green-text ">
             <Search size={18} className="text-muted" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clubs, schools, topics" aria-label="Search communities" className="h-full w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
           </label>
-          <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={showPanel} aria-controls="community-filter-panel" className="relative hidden h-12 shrink-0 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 text-[15px] font-semibold shadow-card hover:bg-mist lg:inline-flex">
+          <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={showPanel} aria-controls="community-filter-panel" className="relative hidden h-12 shrink-0 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 text-[15px] font-semibold text-ink shadow-card hover:bg-mist lg:inline-flex">
             {showPanel ? <PanelRightClose size={17} /> : <SlidersHorizontal size={17} />}{showPanel ? 'Hide filters' : 'Filters'}
             {filtering && !showPanel ? <span className="absolute -top-1 -right-1 size-3 rounded-full bg-green-text ring-2 ring-paper" aria-label="Filters on" /> : null}
           </button></div>
       <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 lg:hidden">
-        <button type="button" onClick={() => setSheet(true)} aria-expanded={sheet} className="relative inline-flex h-9 shrink-0 items-center gap-2 rounded-none border-2 border-line bg-surface px-3.5 text-[14px] font-semibold"><SlidersHorizontal size={15} />Filters{filtering ? <span className="size-2 rounded-full bg-green-text" aria-label="Filters on" /> : null}</button>
+        <button type="button" onClick={() => setSheet(true)} aria-expanded={sheet} className="relative inline-flex h-9 shrink-0 items-center gap-2 rounded-none border-2 border-line bg-surface px-3.5 text-[14px] font-semibold text-ink"><SlidersHorizontal size={15} />Filters{filtering ? <span className="size-2 rounded-full bg-green-text" aria-label="Filters on" /> : null}</button>
         {school ? <Chip on={schoolPick === MINE} onClick={() => setSchoolPick((v) => v === MINE ? '' : MINE)}>My school</Chip> : null}
         <Chip on={withEvents} onClick={() => setWithEvents((v) => !v)}>Has events coming up</Chip>
       </div>
@@ -143,7 +143,7 @@ export function CommunitiesView() {
             </section>
           ) : null}
           {board.length ? (
-            <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5 shadow-card" aria-labelledby="board-h">
+            <section className="flex min-w-0 flex-col gap-3 rounded-none border-2 border-line bg-surface p-5 shadow-card" aria-labelledby="board-h">
               <h2 id="board-h" className="text-[20px] font-extrabold">Most active this month</h2>
               <Leaderboard rows={board} />
             </section>
