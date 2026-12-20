@@ -210,7 +210,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       </section>
 
       {/* Your skyline. */}
-      <section className="light border-b-2 border-night bg-sky py-[clamp(56px,7vw,96px)] text-night">
+      <section className="light border-b-2 border-night bg-sky py-[clamp(28px,3.5vw,48px)] text-night">
         <div className="shell-w">{loading ? <div className="aspect-[2/1]" /> : <MySkyline key={user?.id ?? 'guest'} record={record} name={user?.fullName ?? ''} signedIn={Boolean(user)} />}</div>
       </section>
 

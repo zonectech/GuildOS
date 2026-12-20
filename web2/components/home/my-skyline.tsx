@@ -84,7 +84,7 @@ export function MySkyline({ record, name, signedIn }: { record: SkylineRecord; n
   }, 'image/png');
 
   return (
-    <div className="grid items-center gap-x-16 gap-y-9 min-[820px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid items-center gap-x-12 gap-y-8 min-[820px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div>
         <p className="eyebrow">Your record, drawn</p>
         <h2 className="band-heading mt-3">Your own <em className="text-night">campus skyline.</em></h2>
@@ -107,7 +107,7 @@ export function MySkyline({ record, name, signedIn }: { record: SkylineRecord; n
         ) : null}
       </div>
       <canvas ref={ref} width={1080} height={1080} role="img" aria-label={`Campus skyline for ${label}: ${line}`}
-        className="block w-[calc(100%-6px)] max-w-[400px] justify-self-center border-2 border-night shadow-[6px_6px_0_#10201D] min-[820px]:justify-self-end" />
+        className="block w-[calc(100%-6px)] max-w-[560px] justify-self-center border-2 border-night shadow-[6px_6px_0_#10201D] min-[820px]:justify-self-end" />
     </div>
   );
 }
