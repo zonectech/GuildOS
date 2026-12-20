@@ -40,4 +40,4 @@ export function shareCard({ kicker, title, lines = [], stamp = 'ATTEND', accent 
 }
 
 /** The plain brand card, for the home page and when a page's data can't be loaded. */
-export const brandCard = () => shareCard({ kicker: 'Campus events', title: 'Find events, get scanned in, collect a stamp for every one you attend.', stamp: 'ATTEND' });
+export const brandCard = () => shareCard({ kicker: 'FUTMINNA events', title: 'Find events, get scanned in, collect a stamp for every one you attend.', stamp: 'ATTEND' });

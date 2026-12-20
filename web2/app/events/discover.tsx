@@ -25,7 +25,10 @@ import { fmtDate } from '@/lib/format';
 // Kept between visits, so coming back from an event shows the list at once, at the same spot.
 let cached: Event[] | null = null;
 // The filters too, so the list comes back exactly as it was left.
-const kept = { collection: 'all' as DiscoveryCollection, search: '', day: '', when: 'NOW', place: '', types: [] as string[], certOnly: false, panel: true };
+const kept = { collection: 'all' as DiscoveryCollection, search: '', day: '', when: 'NOW', place: '', schoolPick: '', types: [] as string[], certOnly: false, panel: true };
+/** The School filter value for "the signed-in person's own school". */
+const MY_SCHOOL = '__mine__';
+const norm = (v?: string | null) => (v ?? '').trim().toLowerCase();
 
 const WHEN = [{ value: 'NOW', label: 'Upcoming & live' }, { value: 'ENDED', label: 'Ended' }, { value: 'CANCELLED', label: 'Cancelled' }, { value: 'ALL', label: 'Any time' }];
 const DEMO_OFF = 'otr-demo-banner-off';
@@ -108,6 +111,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const [day, setDay] = useState(kept.day);
   const [when, setWhen] = useState(kept.when);
   const [place, setPlace] = useState(kept.place);
+  const [schoolPick, setSchoolPick] = useState(kept.schoolPick);
   const [types, setTypes] = useState<string[]>(kept.types);
   const [certOnly, setCertOnly] = useState(kept.certOnly);
   const [panel, setPanel] = useState(kept.panel);
@@ -117,10 +121,10 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   // Turns on the cards' layout animation the first time the view or a filter changes.
   const [moving, setMoving] = useState(false);
   const firstFilters = useRef(true);
-  useEffect(() => { if (firstFilters.current) { firstFilters.current = false; return; } setMoving(true); }, [view, search, day, when, place, types, certOnly, collection]);
+  useEffect(() => { if (firstFilters.current) { firstFilters.current = false; return; } setMoving(true); }, [view, search, day, when, place, schoolPick, types, certOnly, collection]);
   // At 1440px and wider the filters can sit on the right; narrower, they open as a drawer.
   const wide = useIsDesktop('(min-width: 1440px)');
-  useEffect(() => { Object.assign(kept, { search, day, when, place, types, certOnly, panel, collection }); }, [search, day, when, place, types, certOnly, panel, collection]);
+  useEffect(() => { Object.assign(kept, { search, day, when, place, schoolPick, types, certOnly, panel, collection }); }, [search, day, when, place, schoolPick, types, certOnly, panel, collection]);
 
   const load = useCallback(() => { setError(null); listEvents().then((list) => { cached = list; setEvents(list); }).catch(setError); }, []);
   // The list came with the page: nothing to fetch. Otherwise load it (and refresh a list kept from before).
@@ -148,6 +152,9 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const collectionIds = new Set(collections[activeCollection].map((e) => e.id));
   const states = useMemo(() => [...new Set(all.filter((e) => e.mode !== 'VIRTUAL' && e.state).map((e) => e.state.trim()))].sort(), [all]);
   const typeList = useMemo(() => [...new Set(all.map((e) => e.type).filter(Boolean))].sort(), [all]);
+  // Every school that has events, once each (spellings that differ only in case or spaces count as one).
+  const schools = useMemo(() => { const m = new Map<string, string>(); for (const e of all) { const v = (e.community.school ?? '').trim(); if (v && !m.has(norm(v))) m.set(norm(v), v); } return [...m.values()].sort((a, b) => a.localeCompare(b)); }, [all]);
+  const pickedSchool = schoolPick === MY_SCHOOL ? school : schoolPick;
   const placeOptions = [{ value: '', label: 'All locations' }, ...(all.some((e) => e.mode !== 'PHYSICAL') ? [{ value: 'ONLINE', label: 'Online' }] : []), ...states.map((s) => ({ value: s, label: s }))];
 
   const matches = (e: Event, withWhen: boolean) => {
@@ -155,13 +162,14 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
     if (withWhen && when !== 'ALL' && !(when === 'NOW' ? ph === 'LIVE' || ph === 'BEFORE' : when === 'ENDED' ? ph === 'AFTER' : ph === 'CANCELLED')) return false;
     if (types.length && !types.includes(e.type)) return false;
     if (certOnly && e.certificate === 'NONE') return false;
+    if (pickedSchool && norm(e.community.school) !== norm(pickedSchool)) return false;
     if (place && !(place === 'ONLINE' ? e.mode !== 'PHYSICAL' : e.state.trim() === place)) return false;
     const q = search.trim().toLowerCase();
     return !q || [e.title, e.summary, e.venue, e.type, e.community.name, e.community.school, e.state].some((v) => (v ?? '').toLowerCase().includes(q));
   };
-  const marked = useMemo(() => new Set(all.filter((e) => matches(e, false)).flatMap(daysOf)), [all, types, certOnly, place, search]); // eslint-disable-line react-hooks/exhaustive-deps
+  const marked = useMemo(() => new Set(all.filter((e) => matches(e, false)).flatMap(daysOf)), [all, types, certOnly, place, pickedSchool, search]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = sortEvents(all, school).filter((e) => (activeCollection === 'all' || collectionIds.has(e.id)) && (day ? matches(e, false) && daysOf(e).includes(day) : matches(e, true)));
-  const filtering = Boolean(search.trim() || day || types.length || place || certOnly) || when !== 'NOW' || activeCollection !== 'all';
+  const filtering = Boolean(search.trim() || day || types.length || place || pickedSchool || certOnly) || when !== 'NOW' || activeCollection !== 'all';
 
   // Only events that are live right now; with none live, the next 3 coming up.
   const liveNow = sortEvents(all.filter((e) => phaseOf(e) === 'LIVE'), school).slice(0, 8);
@@ -170,7 +178,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const rest = shown.filter((e) => !atSchool.includes(e));
   // When nothing is coming up, show what just happened instead of an empty page.
   const recent = !filtering && !shown.length ? sortEvents(all.filter((e) => phaseOf(e) === 'AFTER'), school).slice(0, 6) : [];
-  const reset = () => { setCollection('all'); setSearch(''); setDay(''); setWhen('NOW'); setPlace(''); setTypes([]); setCertOnly(false); };
+  const reset = () => { setCollection('all'); setSearch(''); setDay(''); setWhen('NOW'); setPlace(''); setSchoolPick(''); setTypes([]); setCertOnly(false); };
   const pickedDay = day ? fmtDate(`${day}T12:00:00`) : '';
   const showPanel = wide && panel;
   const demo = all.some((e) => e.slug.startsWith('demo-'));
@@ -179,6 +187,12 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
     <div className="flex flex-col gap-4">
       <MiniCalendar value={day} onChange={(value) => { setCollection('all'); setDay(value); }} marked={marked} />
       {!day ? <RadioGroup title="When" name="when" options={WHEN} value={when} onChange={(value) => { setWhen(value); if (value !== 'NOW') setCollection('all'); }} /> : null}
+      <label className="flex flex-col gap-2"><span className="font-display text-[16px] font-bold">School</span>
+        <select aria-label="School" value={schoolPick} onChange={(e) => setSchoolPick(e.target.value)} className="h-10 w-full min-w-0 border-2 border-line bg-surface pr-8 pl-3.5 text-[13.5px] font-semibold text-ink outline-none focus:border-green-text">
+          <option value="">All schools</option>{school ? <option value={MY_SCHOOL}>My school ({school})</option> : null}
+          {schools.filter((v) => norm(v) !== norm(school)).map((v) => <option key={v} value={v}>{v}</option>)}
+        </select>
+      </label>
       <RadioGroup title="Location" name="place" options={placeOptions} value={place} onChange={setPlace} />
       <CheckGroup title="Type" all="All types" options={typeList.map((t) => ({ value: t, label: typeStyle(t).label }))} value={types} onChange={setTypes} />
       <fieldset className="flex flex-col gap-0.5 border-t border-line pt-4"><legend className="float-left mb-2 w-full font-display text-[16px] font-bold">Certificate</legend>
@@ -213,7 +227,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
       <DemoBanner show={demo} />
       {events && !filtering ? <Ticker events={all} /> : null}
 
-      <PageHero center eyebrow={<><span className="block md:inline">{school || 'Campus events'}</span><span className="block md:inline md:before:content-['_·_']">In person and online</span></>}
+      <PageHero center eyebrow={<><span className="block md:inline">{school || 'FUTMINNA'}</span><span className="block md:inline md:before:content-['_·_']">In person and online</span></>}
         title={<>Find your people. <em className="block sm:inline">Every event counts.</em></>} id="discover-h">
         <div className="flex flex-col items-center gap-9">
           {stats.length ? <HeroStats items={stats.map((s) => ({ value: s.value.toLocaleString(), label: s.label }))} /> : null}
@@ -241,6 +255,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
             <button type="button" onClick={() => setSheet(true)} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[11.5px] font-bold text-night">
               <SlidersHorizontal size={15} />Filters{filtering ? <span className="absolute -top-1.5 -right-1.5 size-3 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}
             </button>
+            {school ? <Chip on={schoolPick === MY_SCHOOL} onClick={() => setSchoolPick(schoolPick === MY_SCHOOL ? '' : MY_SCHOOL)}>My school</Chip> : null}
             {placeOptions.some((p) => p.value === 'ONLINE') ? <Chip on={place === 'ONLINE'} onClick={() => setPlace(place === 'ONLINE' ? '' : 'ONLINE')}>Online</Chip> : null}
             <Chip on={certOnly} onClick={() => setCertOnly(!certOnly)}>With certificate</Chip>
             {typeList.slice(0, 4).map((t) => <Chip key={t} on={types.includes(t)} onClick={() => setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t])}>{typeStyle(t).label}</Chip>)}

@@ -143,17 +143,20 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       t += dt;
       blds.forEach((b, n) => { const on = isLit(n), hot = n === spot && mode === 'demo'; b.a = ease(b.a, on ? (hot ? 1 : 0.85) : hot ? 0.45 : 0, 5, dt); });
       if (mode === 'play') {
-        const v = Math.min(W * 0.42 + t * 0.7, W * 0.8);
+        // Harder the longer you run: faster (to a high ceiling), and over the first 90s the stacks come
+        // closer and more of them are tall. Gaps never drop below ~0.95s, so a jump (~0.73s) always fits.
+        const v = Math.min(W * 0.42 + t * 0.9, W * 1.15);
+        const level = Math.min(1, t / 90);
         dist += v * dt; pan += v * 0.22 * dt; x0 = ease(x0, px(), 8, dt);
         want -= dt; if (want > 0 && y === 0) { vy = -58; want = 0; }
         if (vy || y < 0) { y += vy * dt + 80 * dt * dt; vy += 160 * dt; if (y >= 0) { y = 0; vy = 0; } }
         next -= v * dt;
         if (next < 0) {
-          const h = Math.random() < 0.4 ? 5 : 3; obs.push({ x: W + 2, h });
+          const h = Math.random() < 0.4 + 0.3 * level ? 5 : 3; obs.push({ x: W + 2, h });
           const p = Math.random() * 6;
           if (Math.random() < 0.8) pick.push({ x: W + 2, y: GY - 17, p });
           pick.push({ x: W + 2 + v * 0.6, y: GY - 7, p: p + 1 });
-          next = v * (1.2 + Math.random() * 0.6);
+          next = v * (1.2 - 0.25 * level + Math.random() * (0.6 - 0.3 * level));
         }
         obs.forEach((q) => { q.x -= v * dt; }); pick.forEach((q) => { q.x -= v * dt; }); obs = obs.filter((q) => q.x > -8);
         pick = pick.filter((q) => {

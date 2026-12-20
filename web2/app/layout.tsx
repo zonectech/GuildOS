@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Archivo, Inter } from 'next/font/google';
+import { Archivo, Barlow_Semi_Condensed, Inter } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
@@ -12,6 +12,8 @@ import { themeScript } from '@/lib/theme';
 
 // The type of hacktoberfest.com: condensed display, Inter for reading, Martian Mono for labels.
 const display = Archivo({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-archivo', display: 'swap' });
+// The narrow face of the small verified-community note (its look before the purple palette).
+const note = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['600'], variable: '--font-barlow', display: 'swap', preload: false });
 const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 // Martian Mono is served from the app (variable, latin), so a slow font CDN never stops a build.
 const mono = localFont({ src: './fonts/martian-mono-latin.woff2', weight: '100 800', variable: '--font-martian', display: 'swap' });
@@ -31,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark ${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`dark ${display.variable} ${note.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <link rel="stylesheet" href="/theme.css" />
         <Script id="theme-init" strategy="afterInteractive">{themeScript}</Script>

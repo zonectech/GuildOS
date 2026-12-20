@@ -220,3 +220,8 @@ select { border-radius: 0; }
 @keyframes pixel-cursor { 50% { opacity: 0; } }
 .pixel-cursor { animation: pixel-cursor 1s steps(1, end) infinite; }
 @media (prefers-reduced-motion: reduce) { .pixel-build { animation: none; opacity: 1; } .pixel-cursor { animation: none; } }
+
+/* The verified seal: green with a white tick, as before the purple palette; brighter on dark and purple backgrounds. */
+.verified-seal { color: #1F7A4C; --paper: #FFFFFF; }
+.dark .verified-seal, .on-dark .verified-seal { color: #2FBF7F; }
+.dark .light .verified-seal { color: #1F7A4C; }

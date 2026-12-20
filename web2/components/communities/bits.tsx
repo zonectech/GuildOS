@@ -25,14 +25,15 @@ export function VerifiedTick({ size = 18 }: { size?: number }) {
   };
   return (
     <span className="group/tick relative inline-grid shrink-0 place-items-center" tabIndex={0} aria-label="Verified community" onMouseEnter={place} onFocus={place}>
-      <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="text-green-text">
+      {/* The verified seal keeps its own green (not the theme's purple), so it reads on every background. */}
+      <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="verified-seal">
         <m.circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={spring.soft} style={{ originX: '50%', originY: '50%' }} />
         <circle cx="12" cy="12" r="7" fill="currentColor" />
         <m.path d="M8.6 12.2l2.3 2.3 4.6-4.9" fill="none" stroke="var(--paper)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, delay: 0.15 }} />
       </svg>
       {/* Its own type: inside a headline it would otherwise inherit the display font's tight spacing. */}
-      <span role="tooltip" style={{ marginLeft: shift, fontFamily: 'var(--font-sans)', letterSpacing: 'normal', textTransform: 'none', textWrap: 'wrap' }}
-        className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-30 w-56 -translate-x-1/2 border-2 border-night bg-night px-3 py-2.5 text-left text-[13px] leading-[1.45] font-medium whitespace-normal text-cream opacity-0 shadow-[3px_3px_0_var(--maroon)] transition-opacity group-hover/tick:opacity-100 group-focus/tick:opacity-100">
+      <span role="tooltip" style={{ marginLeft: shift, fontFamily: "var(--font-barlow), 'Arial Narrow', sans-serif", fontWeight: 600, fontSize: 14, lineHeight: 1.3, letterSpacing: '0', textTransform: 'none', textWrap: 'wrap' }}
+        className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-30 w-56 -translate-x-1/2 bg-ink px-3 py-2 text-left whitespace-normal text-paper shadow-lift opacity-0 transition-opacity group-hover/tick:opacity-100 group-focus/tick:opacity-100">
         Verified: a platform reviewer checked who runs this community and that they&apos;re allowed to.
       </span>
     </span>
