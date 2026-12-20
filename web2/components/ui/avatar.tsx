@@ -13,10 +13,11 @@ export function Avatar({ name, src, size = 40, ring = true, checked, stamped, cl
   const [bg, fg] = pick(name);
   const box = checked ? '0 0 0 2px var(--paper), 0 0 0 4px var(--green-text)' : ring ? '0 0 0 2px var(--paper)' : undefined;
   return (
-    <span className={`relative inline-grid shrink-0 place-items-center rounded-full ${className}`} style={{ width: size, height: size, boxShadow: box }}>
+    <span className={`relative inline-grid shrink-0 place-items-center rounded-full ${className}`} style={{ width: size, height: size, minWidth: size, minHeight: size, boxShadow: box }}>
       {src ? (
-        // Avatars come in two sizes only (48 and 96), to keep downloads light.
-        <Image src={src} alt="" width={size <= 48 ? 48 : 96} height={size <= 48 ? 48 : 96} sizes={`${size}px`} className="size-full rounded-full object-cover" />
+        // Avatars come in two sizes only (48 and 96), to keep downloads light. Pinned to the circle so a
+        // photo that isn't square is cropped, never stretched into an oval.
+        <Image src={src} alt="" width={size <= 48 ? 48 : 96} height={size <= 48 ? 48 : 96} sizes={`${size}px`} className="absolute inset-0 size-full rounded-full object-cover" />
       ) : (
         <span aria-hidden="true" className="grid size-full place-items-center rounded-full font-display font-extrabold" style={{ background: bg, color: fg, fontSize: Math.max(10, Math.round(size * 0.38)), letterSpacing: '-.02em' }}>{initials(name)}</span>
       )}

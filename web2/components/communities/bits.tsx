@@ -16,14 +16,23 @@ import { LiveBadge } from '@/components/events/event-card';
 
 /** Verified communities get a small tick seal that draws itself in, with a plain explanation on hover/focus. */
 export function VerifiedTick({ size = 18 }: { size?: number }) {
+  // The note is 224px wide and centred on the tick; near a screen edge it slides over to stay fully visible.
+  const [shift, setShift] = useState(0);
+  const place = (e: React.SyntheticEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const half = 112, pad = 12, mid = r.left + r.width / 2;
+    setShift(Math.min(0, window.innerWidth - pad - (mid + half)) + Math.max(0, pad - (mid - half)));
+  };
   return (
-    <span className="group/tick relative inline-grid shrink-0 place-items-center" tabIndex={0} aria-label="Verified community">
+    <span className="group/tick relative inline-grid shrink-0 place-items-center" tabIndex={0} aria-label="Verified community" onMouseEnter={place} onFocus={place}>
       <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="text-green-text">
         <m.circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={spring.soft} style={{ originX: '50%', originY: '50%' }} />
         <circle cx="12" cy="12" r="7" fill="currentColor" />
         <m.path d="M8.6 12.2l2.3 2.3 4.6-4.9" fill="none" stroke="var(--paper)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, delay: 0.15 }} />
       </svg>
-      <span role="tooltip" className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-30 w-56 -translate-x-1/2 rounded-xl bg-ink px-3 py-2 text-[12.5px] font-medium leading-snug text-paper opacity-0 shadow-lift transition-opacity group-hover/tick:opacity-100 group-focus/tick:opacity-100">
+      {/* Its own type: inside a headline it would otherwise inherit the display font's tight spacing. */}
+      <span role="tooltip" style={{ marginLeft: shift, fontFamily: 'var(--font-sans)', letterSpacing: 'normal', textTransform: 'none', textWrap: 'wrap' }}
+        className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-30 w-56 -translate-x-1/2 border-2 border-night bg-night px-3 py-2.5 text-left text-[13px] leading-[1.45] font-medium whitespace-normal text-cream opacity-0 shadow-[3px_3px_0_var(--maroon)] transition-opacity group-hover/tick:opacity-100 group-focus/tick:opacity-100">
         Verified: a platform reviewer checked who runs this community and that they&apos;re allowed to.
       </span>
     </span>

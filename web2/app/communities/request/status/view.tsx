@@ -1,5 +1,6 @@
 'use client';
 import { ErrorState } from '@/components/ui/error-state';
+import Link from 'next/link';
 import { PageHero, Rail } from '@/components/layout/page';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -131,15 +132,15 @@ function SetupChecklist({ r }: { r: CommunityVerificationRequest }) {
       <ul className="grid gap-1.5 sm:grid-cols-2">
         {items.map((i, n) => (
           <li key={i.label}>
-            <a href={i.href} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-mist">
+            <Link href={i.href} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-mist">
               <m.span initial={false} animate={{ scale: i.done ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.3, delay: n * 0.05 }}
                 className={`grid size-6 shrink-0 place-items-center rounded-full border-2 ${i.done ? 'border-green bg-green text-white' : 'border-line'}`}>{i.done ? <Check size={13} strokeWidth={3.5} /> : null}</m.span>
               <span className={`text-[14.5px] ${i.done ? 'text-muted line-through' : 'font-semibold'}`}>{i.label}</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
-      <a href={`/communities/${r.slug}`} className="self-start text-[14px] font-semibold text-green-text hover:underline">Open your community page</a>
+      <Link href={`/communities/${r.slug}`} className="self-start text-[14px] font-semibold text-green-text hover:underline">Open your community page</Link>
     </div>
   );
 }

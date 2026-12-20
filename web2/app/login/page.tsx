@@ -1,5 +1,6 @@
 'use client';
 import { Suspense, useState } from 'react';
+import Link from 'next/link';
 import { AuthCard } from '@/components/auth/auth-bits';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
@@ -48,9 +49,9 @@ function LoginForm() {
       {error ? <p role="alert" className="rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[14px] font-semibold text-coral-text">{error}</p> : null}
       <Btn size="lg" wide type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Btn>
       <p className="text-center text-[14px] text-muted">
-        New here? <a href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-green-text hover:underline">Create an account</a>
+        New here? <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-green-text hover:underline">Create an account</Link>
         <span className="mx-2">·</span>
-        <a href="/forgot-password" className="font-semibold text-green-text hover:underline">Forgot password</a>
+        <Link href="/forgot-password" className="font-semibold text-green-text hover:underline">Forgot password</Link>
       </p>
     </AuthCard>
   );

@@ -213,3 +213,10 @@ body::after { content: ''; position: fixed; z-index: 1000; inset: 0; pointer-eve
 
 /* Every dropdown is square, like the rest of the site (phones round native selects unless told). */
 select { border-radius: 0; }
+
+/* The pixel loading tower: each square lights up in turn, holds, then the tower starts again. */
+@keyframes pixel-build { 0% { opacity: .14; } 6% { opacity: 1; } 72% { opacity: 1; } 80%, 100% { opacity: .14; } }
+.pixel-build { opacity: .14; animation: pixel-build 2.4s steps(1, end) infinite; }
+@keyframes pixel-cursor { 50% { opacity: 0; } }
+.pixel-cursor { animation: pixel-cursor 1s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) { .pixel-build { animation: none; opacity: 1; } .pixel-cursor { animation: none; } }

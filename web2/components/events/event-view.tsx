@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { PageHero } from '@/components/layout/page';
 import Image from 'next/image';
 import * as m from 'motion/react-m';
@@ -162,7 +163,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
     <>
     <PageHero id="event-h" eyebrow={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[#F5A060]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></span>}
       title={event.title}
-      lead={<a href={event.community.slug ? `/communities/${event.community.slug}` : undefined} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></a>}
+      lead={<Link href={event.community.slug ? `/communities/${event.community.slug}` : '/communities'} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></Link>}
       aside={<div className="w-full border-2 border-night lg:w-[460px]">
         <ParallaxCover scroller={scroller} muted={past} badge={phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}>
           <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} />
@@ -243,18 +244,18 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
                 </a>
               ))}
               {detail.organizer ? (
-                <a href={`/u/${detail.organizer.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
+                <Link href={`/u/${detail.organizer.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
                   <Avatar name={detail.organizer.name} src={detail.organizer.avatar} size={56} />
                   <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{detail.organizer.name}</b><small className="text-[13px] text-muted">@{detail.organizer.username}</small></span>
                   <span className="rounded-none bg-tint px-2.5 py-1 text-[12px] font-bold text-green-text">Lead organizer</span>
-                </a>
+                </Link>
               ) : null}
               {detail.personCoHosts.map((p) => (
-                <a key={p.id} href={`/u/${p.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
+                <Link key={p.id} href={`/u/${p.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
                   <Avatar name={p.name} src={p.avatar} size={56} />
                   <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{p.name}</b><small className="text-[13px] text-muted">@{p.username}</small></span>
                   <span className="rounded-none bg-mist px-2 py-0.5 text-[12px] font-bold text-muted">Host</span>
-                </a>
+                </Link>
               ))}
             </div>
             {!detail.canManage || contact ? (
@@ -269,7 +270,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             ) : null}
           </m.section>
 
-          <a href={`/feedback?from=${encodeURIComponent(`/events/${event.slug}`)}`} className="inline-flex w-fit items-center gap-1.5 text-[13px] text-muted hover:text-ink"><Flag size={13} />Report event</a>
+          <Link href={`/feedback?from=${encodeURIComponent(`/events/${event.slug}`)}`} className="inline-flex w-fit items-center gap-1.5 text-[13px] text-muted hover:text-ink"><Flag size={13} />Report event</Link>
         </div>
 
         <aside className="hidden lg:block">

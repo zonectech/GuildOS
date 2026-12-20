@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiError } from './api/client';
 import { currentUser } from './api/session';
@@ -42,6 +42,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       else { setUnreachable(e); setUser(known.current ?? rememberedUser()); }
     } finally { setLoading(false); }
   }, [set, signedOut]);
+  // Before the first paint, show whoever last signed in on this device (the top bar then appears
+  // complete at once, instead of an empty gap while the server answers); the check below corrects it.
+  useLayoutEffect(() => { const r = rememberedUser(); if (r && !known.current) { known.current = r; setUser(r); } }, []);
   useEffect(() => { void reload(); }, [reload]);
   // When the connection comes back, check again.
   useEffect(() => { const again = () => void reload(); window.addEventListener('online', again); return () => window.removeEventListener('online', again); }, [reload]);

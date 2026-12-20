@@ -114,7 +114,7 @@ function AccountMenu({ up, compact }: { up?: boolean; compact?: boolean }) {
   return (
     <div className="relative" ref={box}>
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label="Your account" onClick={() => setOpen(!open)}
-        className={compact ? 'rounded-full p-0.5 transition-shadow hover:shadow-[0_0_0_2px_var(--gold)]' : 'flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-mist'}>
+        className={compact ? 'grid place-items-center rounded-full p-0.5 transition-shadow hover:shadow-[0_0_0_2px_var(--gold)]' : 'flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-mist'}>
         <Avatar name={user.fullName} src={user.avatar} size={compact ? 34 : 36} />
         {compact ? null : <span className="min-w-0 flex-1"><b className="block truncate text-[14px]">{user.fullName}</b><small className="block truncate text-[12px] text-muted">{user.email}</small></span>}
       </button>
@@ -149,14 +149,14 @@ function RecordChip() {
   const count = record?.count ?? 0;
   const label = count ? `${count} stamp${count === 1 ? '' : 's'}${record?.latest ? `, latest: ${record.latest}` : ''}` : 'No stamps yet: attend an event to earn your first';
   return (
-    <a href="/me" title={label} aria-label={`Your record: ${label}`} className="group hidden items-center gap-2 xl:inline-flex">
+    <Link href="/me" title={label} aria-label={`Your record: ${label}`} className="group hidden items-center gap-2 xl:inline-flex">
       <span className="relative grid size-[38px] place-items-center drop-shadow-[-2px_3px_0_rgb(16_32_29/.35)] transition-transform duration-200 group-hover:-rotate-6">
         <span aria-hidden="true" className="hex absolute inset-0 bg-night" />
         <span aria-hidden="true" className="hex absolute inset-[2px] bg-gold" />
         <span className="relative font-display text-[17px] leading-none font-extrabold text-night"><Odometer value={count} /></span>
       </span>
       <span className="font-mono text-[11px] font-bold tracking-[.06em] text-cream uppercase group-hover:underline group-hover:underline-offset-4">Stamps</span>
-    </a>
+    </Link>
   );
 }
 
@@ -207,7 +207,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </div>
-          {loading ? <span className="h-10 w-24" /> : user ? (
+          {loading && !user ? <span className="h-10 w-24" /> : user ? (
             <div className="flex shrink-0 items-center gap-3 lg:gap-4">
               <Link href="/notifications" aria-label={unread ? `Alerts, ${unread} unread` : 'Alerts'} aria-current={here('/notifications') ? 'page' : undefined}
                 className={`relative grid size-9 place-items-center hover:bg-[rgb(247_247_242/.14)] ${here('/notifications') ? 'text-coral' : ''}`}><span className="relative"><Bell size={19} /><Badge /></span></Link>
@@ -243,10 +243,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {user ? (
           <>
             {/* Create: the pink square that presses in. */}
-            <m.a href="/events/new" aria-label="Create" whileTap={{ x: 2, y: 2, boxShadow: '1px 1px 0 #190A38' }} transition={spring.snap}
-              className="my-2 grid size-[50px] shrink-0 place-items-center self-center border-2 border-night bg-coral text-night shadow-[4px_4px_0_var(--maroon)]">
+            <Link href="/events/new" aria-label="Create"
+              className="my-2 grid size-[50px] shrink-0 place-items-center self-center border-2 border-night bg-coral text-night shadow-[4px_4px_0_var(--maroon)] transition-[transform,box-shadow] duration-100 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--maroon)]">
               <Plus size={24} strokeWidth={2.6} />
-            </m.a>
+            </Link>
             <TabLink on={area === 'inbox'} href="/inbox" label="Inbox" aria={inboxCount + unread ? `Inbox, ${inboxCount + unread} unread` : 'Inbox'}><span className="relative"><MessageCircle size={21} /><CountBadge n={inboxCount + unread} dot={live.announcements > 0} /></span></TabLink>
             <TabLink on={area === 'you' || area === 'organize'} href="/me" label="You" aria="You: your events, profile and the events you organize"><Avatar name={user.fullName} src={user.avatar} size={24} ring={false} /></TabLink>
           </>
