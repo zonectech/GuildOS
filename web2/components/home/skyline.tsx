@@ -1,13 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   BOOKS, BUILDING_NAMES, BUILDINGS, COIN, GROUND, hue, ICON_COLOURS, OFF, PLANS, RUNNER_BODY, RUNNER_COLOURS, RUNNER_LEGS, SKY, TREE, TREE_COLOURS, type Building,
 } from './pixels';
+import { runnerDifficulty } from './runner-difficulty';
 
 /** One building of the skyline: the event it stands for, and whether it is lit (you're going, or it's live). */
-export type Spot = { title: string; when: string; lit: boolean };
+export type Spot = { title: string; when: string; lit: boolean; slug: string };
 
-const BEST = 'kin-runner-best';
 const V = 40; // rows of tiles in the scene
 const GY = 34; // ground row
 
@@ -27,6 +28,10 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
   const [playing, setPlaying] = useState(false);
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(0);
+  const [level, setLevel] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const [levelUp, setLevelUp] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
   const [result, setResult] = useState<{ n: number; best: boolean } | null>(null);
   const [tip, setTip] = useState(true);
 
@@ -38,14 +43,12 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
     const g = cv.getContext('2d');
     if (!g) return;
     let bestSoFar = 0;
-    try { bestSoFar = Number(localStorage.getItem(BEST)) || 0; } catch { /* storage blocked */ }
-    queueMicrotask(() => setBest(bestSoFar));
     const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     type B = { i: Building; x: number; w: number; h: number; a: number; lit: HTMLCanvasElement };
     let W = 0, k = 1, dpr = 1, gap = 1, base: HTMLCanvasElement | null = null, blds: B[] = [];
     let spot = 0, spotT = 0, mode: 'demo' | 'play' = 'demo', pan = 0, x0 = -12, y = 0, vy = 0, want = 0, dead = 0, sc = 0, t = 0, dist = 0, tipShown = true;
     let obs: { x: number; h: number }[] = [], pick: { x: number; y: number; p: number }[] = [], bits: { x: number; y: number; l: number; u: number; v: number; c: string }[] = [];
-    let next = 0, lt = 0, seen = true, raf = 0, men: HTMLCanvasElement[] = [], bk: HTMLCanvasElement[] = [], coin: HTMLCanvasElement | null = null;
+    let next = 0, lt = 0, seen = true, isPaused = false, raf = 0, shownLevel = 1, levelTimer = 0, focusTimer = 0, men: HTMLCanvasElement[] = [], bk: HTMLCanvasElement[] = [], coin: HTMLCanvasElement | null = null;
     const isLit = (n: number) => Boolean(spotsRef.current[n]?.lit);
 
     const sheet = (w: number, h: number, f: (p: (col: string, x: number, y: number) => void, q: CanvasRenderingContext2D) => void) => {
@@ -124,39 +127,55 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
     const px = () => Math.round(W * 0.13);
     const jump = () => { want = 0.13; };
     const ease = (a: number, b: number, r: number, dt: number) => a + (b - a) * (1 - Math.exp(-r * dt));
-    const run = () => { if (!raf && seen && (motion || mode === 'play')) raf = requestAnimationFrame(tick); };
+    const run = () => { if (!raf && seen && !document.hidden && !isPaused && (motion || mode === 'play')) raf = requestAnimationFrame(tick); };
+
+    function pause() {
+      if (mode !== 'play' || isPaused) return;
+      isPaused = true; want = 0; setPaused(true); setAnnouncement('Campus run paused. Tap the scene or press Space to resume.');
+      cancelAnimationFrame(raf); raf = 0;
+    }
+
+    function resume() {
+      if (mode !== 'play' || !isPaused || !seen || document.hidden) return;
+      isPaused = false; setPaused(false); setAnnouncement('Campus run resumed.'); lt = performance.now(); run();
+    }
 
     function over() {
       const isBest = sc > bestSoFar;
-      if (isBest) { bestSoFar = sc; try { localStorage.setItem(BEST, String(sc)); } catch { /* storage blocked */ } setBest(sc); }
+      if (isBest) { bestSoFar = sc; setBest(sc); }
       mode = 'demo'; y = vy = 0; obs = []; pick = []; spotT = 0;
-      setResult({ n: sc, best: isBest }); setPlaying(false);
+      isPaused = false; setPaused(false); setLevelUp(false); clearTimeout(levelTimer);
+      setResult({ n: sc, best: isBest }); setPlaying(false); setAnnouncement(`Run ended with ${sc} game tickets.`);
       point(spot, true);
       if (!motion) { pan = 0; x0 = px(); draw(); }
-      setTimeout(() => { if (mode === 'demo') startBtn.current?.focus({ preventScroll: true }); }, 320);
+      focusTimer = window.setTimeout(() => { if (mode === 'demo') startBtn.current?.focus({ preventScroll: true }); }, 320);
     }
 
     function tick(now: number) {
       raf = 0;
+      if (isPaused || !seen || document.hidden) return;
       const dt = Math.max(0, Math.min((now - lt) / 1000, 0.05)); lt = now;
       if (dead > 0) { dead -= dt; if (dead <= 0) over(); run(); return; }
       t += dt;
       blds.forEach((b, n) => { const on = isLit(n), hot = n === spot && mode === 'demo'; b.a = ease(b.a, on ? (hot ? 1 : 0.85) : hot ? 0.45 : 0, 5, dt); });
       if (mode === 'play') {
-        // Harder the longer you run: faster (to a high ceiling), and over the first 90s the stacks come
-        // closer and more of them are tall. Gaps never drop below ~0.95s, so a jump (~0.73s) always fits.
-        const v = Math.min(W * 0.42 + t * 0.9, W * 1.15);
-        const level = Math.min(1, t / 90);
+        // Every stage speeds up the campus run and introduces taller, closer stacks, with a fair cap.
+        const difficulty = runnerDifficulty(t, W);
+        const v = difficulty.speed;
+        if (difficulty.stage !== shownLevel) {
+          shownLevel = difficulty.stage; setLevel(shownLevel); setLevelUp(true); setAnnouncement(`Level ${shownLevel}. The run is getting faster.`);
+          clearTimeout(levelTimer); levelTimer = window.setTimeout(() => setLevelUp(false), 2500);
+        }
         dist += v * dt; pan += v * 0.22 * dt; x0 = ease(x0, px(), 8, dt);
         want -= dt; if (want > 0 && y === 0) { vy = -58; want = 0; }
         if (vy || y < 0) { y += vy * dt + 80 * dt * dt; vy += 160 * dt; if (y >= 0) { y = 0; vy = 0; } }
-        next -= v * dt;
+        next -= dt;
         if (next < 0) {
-          const h = Math.random() < 0.4 + 0.3 * level ? 5 : 3; obs.push({ x: W + 2, h });
+          const h = Math.random() < difficulty.tallChance ? 5 : 3; obs.push({ x: W + 2, h });
           const p = Math.random() * 6;
           if (Math.random() < 0.8) pick.push({ x: W + 2, y: GY - 17, p });
           pick.push({ x: W + 2 + v * 0.6, y: GY - 7, p: p + 1 });
-          next = v * (1.2 - 0.25 * level + Math.random() * (0.6 - 0.3 * level));
+          next = difficulty.minGapSeconds + Math.random() * difficulty.gapVariationSeconds;
         }
         obs.forEach((q) => { q.x -= v * dt; }); pick.forEach((q) => { q.x -= v * dt; }); obs = obs.filter((q) => q.x > -8);
         pick = pick.filter((q) => {
@@ -179,8 +198,10 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
 
     control.current = {
       start() {
-        mode = 'play'; sc = 0; setScore(0); setResult(null); setPlaying(true); setTip(true); tipShown = true;
-        obs = []; pick = []; bits = []; y = vy = want = dead = 0; t = 0.001; next = W * 0.25;
+        clearTimeout(focusTimer); clearTimeout(levelTimer); isPaused = false; setPaused(false); setLevelUp(false);
+        mode = 'play'; sc = 0; setScore(0); shownLevel = 1; setLevel(1); setResult(null); setPlaying(true); setTip(true); tipShown = true;
+        setAnnouncement('Campus run started. Tap the scene or press Space or Up Arrow to jump. Press Escape to end.');
+        obs = []; pick = []; bits = []; y = vy = want = dead = 0; t = 0.001; next = 0.7;
         if (x0 > W * 0.5) x0 = -10;
         lt = performance.now();
         const r = cv.getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy({ top: r.bottom - innerHeight + 8 });
@@ -190,56 +211,68 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
     };
 
     const onPointer = (e: PointerEvent) => {
-      if (mode === 'play') { if (dead <= 0) jump(); return; }
+      if ((e.target as HTMLElement | null)?.closest?.('button,a,input,textarea')) return;
+      if (mode === 'play') { if (isPaused) resume(); else if (dead <= 0) jump(); return; }
       const r = cv.getBoundingClientRect(), X = ((e.clientX - r.left) * dpr) / k;
       if (e.clientY > r.top) { const n = blds.findIndex((b) => X >= b.x - 1 && X <= b.x + b.w + 1); if (n >= 0) { spotT = -2; point(n); if (!motion) draw(); } }
     };
     const onKey = (e: KeyboardEvent) => {
+      if (mode === 'play' && e.code === 'Escape') { e.preventDefault(); over(); return; }
+      if (mode === 'play' && isPaused && (e.code === 'Space' || e.code === 'ArrowUp') && !(e.target as HTMLElement | null)?.closest?.('button,a,input,textarea')) { e.preventDefault(); if (!e.repeat) resume(); return; }
+      if (isPaused) return;
+      if (mode === 'play' && (e.code === 'Space' || e.code === 'ArrowUp') && document.activeElement === document.body) { e.preventDefault(); if (!e.repeat) jump(); return; }
       if (mode === 'play' && (e.code === 'Space' || e.code === 'ArrowUp') && !(e.target as HTMLElement | null)?.closest?.('button,a,input,textarea')) { e.preventDefault(); if (!e.repeat) jump(); }
     };
     st.addEventListener('pointerdown', onPointer);
     addEventListener('keydown', onKey);
-    const io = new IntersectionObserver((a) => { seen = a[a.length - 1].isIntersecting; if (seen) { lt = performance.now(); run(); } });
+    const io = new IntersectionObserver((a) => { seen = a[a.length - 1].isIntersecting; if (!seen) pause(); else { lt = performance.now(); run(); } });
     io.observe(st);
+    const visibility = () => { if (document.hidden) pause(); else { lt = performance.now(); run(); } };
+    document.addEventListener('visibilitychange', visibility);
     let lw = 0, lh = 0;
     const ro = new ResizeObserver(() => { if (st.clientWidth !== lw || st.clientHeight !== lh) { lw = st.clientWidth; lh = st.clientHeight; size(); } });
     lw = st.clientWidth; lh = st.clientHeight; size(); x0 = Math.round(W * 0.2);
     if (!motion) { x0 = px(); draw(); }
     ro.observe(st);
     lt = performance.now(); run();
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); st.removeEventListener('pointerdown', onPointer); removeEventListener('keydown', onKey); control.current = null; };
+    return () => { cancelAnimationFrame(raf); clearTimeout(levelTimer); clearTimeout(focusTimer); io.disconnect(); ro.disconnect(); st.removeEventListener('pointerdown', onPointer); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', visibility); control.current = null; };
   }, []);
 
-  const stamps = (n: number) => `${n} ${n === 1 ? 'stamp' : 'stamps'}`;
+  const tickets = (n: number) => `${n} ${n === 1 ? 'ticket' : 'tickets'}`;
   return (
     <div ref={stage} className="relative flex h-[calc(100svh-var(--nav-h)-74px-env(safe-area-inset-bottom))] min-h-[460px] touch-manipulation flex-col justify-between overflow-hidden text-cream select-none lg:h-[calc(100svh-var(--nav-h)-4px)] lg:min-h-[560px]">
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
       <div ref={copy} className="relative shrink-0 px-[max(5vw,16px)] pt-[clamp(24px,4vw,52px)] pb-2">
         <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
           <div>
             <h1 className="max-w-[13em] text-[clamp(2.6rem,5.4vw,4.5rem)] leading-[.94] font-extrabold tracking-[-.04em]">
-              {result ? (result.best ? <>New best: <em className="not-italic">{stamps(result.n)}</em></> : <>Game over with <em className="not-italic">{stamps(result.n)}</em></>) : title}
+              {result ? (result.best ? <>New best: <em className="not-italic">{tickets(result.n)}</em></> : <>Campus run: <em className="not-italic">{tickets(result.n)}</em></>) : title}
             </h1>
             <p className="mt-4 max-w-[46ch] text-[1.08rem] leading-[1.55] text-[#D9CFF2]">
-              {result ? 'The game is just for fun. Stamps on your profile only come from events you actually attend.' : lead}
+              {result ? 'Nice run! Game tickets are just for fun. Attend real events to earn verified stamps on your profile.' : lead}
             </p>
+            {result && spots[0] ? <p className="mt-2 max-w-[46ch] text-[13px] text-[#D9CFF2]">Up next: <Link href={`/events/${encodeURIComponent(spots[0].slug)}`} className="font-bold text-cream underline underline-offset-4">{spots[0].title}</Link> · {spots[0].when}</p> : null}
           </div>
           <div className="flex flex-wrap gap-3.5 pr-1.5 pb-1.5">
             <button ref={startBtn} type="button" onClick={(e) => { e.stopPropagation(); e.currentTarget.blur(); control.current?.start(); }}
               className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
-              {result ? 'Play again' : 'Press start'}
+              {result ? 'Play again' : 'Play campus run'}
             </button>
             {actions}
           </div>
         </div>
         {/* The game's score line, shown only while playing. */}
-        <div aria-live="polite" className={`pointer-events-none absolute inset-x-[max(5vw,16px)] top-[clamp(24px,4vw,52px)] mx-auto flex max-w-[1280px] flex-wrap justify-between gap-5 font-display text-[28px] leading-none font-extrabold transition-opacity duration-300 ${playing ? 'opacity-100' : 'opacity-0'}`}>
-          <span>{playing ? `Stamps ${score}` : ''}</span><span>Best {best}</span>
-          <span className={`basis-full text-center font-mono text-[13px] font-semibold transition-opacity duration-500 ${tip ? '' : 'opacity-0'}`}>Tap or press space to jump</span>
-        </div>
+        {playing ? <div className="absolute inset-x-[max(5vw,16px)] top-[clamp(24px,4vw,52px)] mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 font-display text-[clamp(18px,3vw,28px)] leading-none font-extrabold">
+          <span>Tickets {score}</span><span>Level {level} / 8 {levelUp ? <span className="text-gold">· Level up!</span> : null}</span><span>Best this visit {best}</span>
+          <div className="flex basis-full flex-wrap items-center justify-between gap-3 font-mono text-[12px] font-semibold">
+            <span>{tip ? 'Tap the scene or press space to jump' : 'Collect tickets · dodge book stacks'}</span>
+          </div>
+          <p className="basis-full font-mono text-[11px] leading-snug text-[#D9CFF2]">{paused ? 'Paused · tap the scene or press Space to resume.' : 'Game tickets are for fun; real stamps come from attending events.'}</p>
+        </div> : null}
       </div>
       <div className="relative shrink-0">
         <canvas ref={canvas} className="block w-full" role="img"
-          aria-label={`A campus skyline drawn in even squares. Each building stands for an upcoming event: ${spots.map((s) => s.title).join(', ') || 'none yet'}. Buildings light up for events you're going to.`} />
+          aria-label={playing ? 'Campus run: a visual timing game. Jump over book stacks and collect game tickets. The run gets faster with each level.' : `A campus skyline drawn in even squares. Each building stands for an upcoming event: ${spots.map((s) => s.title).join(', ') || 'none yet'}. Buildings light up for events you're going to.`} />
         <div ref={chipRef} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 max-w-[min(320px,80vw)] truncate border-2 border-night bg-cream px-2.5 py-1.5 font-mono text-[11.5px] leading-tight font-bold whitespace-nowrap text-night shadow-[3px_3px_0_#190A38] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.8,.2,1)] [&>span]:text-red ${playing ? 'opacity-0' : ''}`} />
       </div>
     </div>

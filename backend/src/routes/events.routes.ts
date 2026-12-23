@@ -703,7 +703,9 @@ eventsRouter.get('/:id/door', requireAuth, async (req: AuthenticatedRequest, res
 // Who's going (or, once finalized, who attended), following the event's switch and each student's choice.
 eventsRouter.get('/:id/guests', optionalAuth, async (req: AuthenticatedRequest, res) => {
   try {
-    return res.json(await listEventGuests(req.params.id, req.userId ?? null));
+    const offset = Number(req.query.offset ?? 0);
+    const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);
+    return res.json(await listEventGuests(req.params.id, req.userId ?? null, { offset, limit }));
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to load the guest list';
     return res.status(statusFor(message)).json({ error: message });

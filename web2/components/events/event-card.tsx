@@ -6,8 +6,6 @@ import { Award, MapPin } from 'lucide-react';
 import type { Event, EventPhase } from '@/lib/api/types';
 import { emptyGuestList, fetchGuestList, type LoadedGuestList } from '@/lib/api/guests';
 
-/** Faces per event, kept for the visit so scrolling back doesn't refetch. */
-const FACES = new Map<string, LoadedGuestList>();
 import { dateTile, phaseOf, placeLabel, shortWhen, typeStyle } from '@/lib/events';
 import { countWord } from '@/lib/attendance';
 import { rise, spring } from '@/lib/motion';
@@ -33,20 +31,23 @@ export function LiveBadge({ className = '' }: { className?: string }) {
  */
 export function GoingLine({ event, phase }: { event: Event; phase: EventPhase }) {
   const { user } = useSession();
+  const cacheKey = user ? `${event.id}:${user.id}` : '';
   const ref = useRef<HTMLSpanElement>(null);
-  const [faces, setFaces] = useState<LoadedGuestList | null>(() => FACES.get(event.id) ?? null);
+  const [loaded, setLoaded] = useState<{ key: string; faces: LoadedGuestList } | null>(null);
+  const faces = loaded?.key === cacheKey ? loaded.faces : null;
   // Faces load only once the card is on screen (and only for signed-in students); counts are always real.
   useEffect(() => {
     const el = ref.current;
     if (!el || !user || faces || event.id === 'preview' || phase === 'CANCELLED' || event.external) return;
+    let active = true;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      fetchGuestList(event, user).then((l) => { FACES.set(event.id, l); setFaces(l); }).catch(() => undefined);
+      fetchGuestList(event, user).then((l) => { if (active) setLoaded({ key: cacheKey, faces: l }); }).catch(() => undefined);
     }, { rootMargin: '200px' });
     io.observe(el);
-    return () => io.disconnect();
-  }, [user, faces, event, phase]);
+    return () => { active = false; io.disconnect(); };
+  }, [user, cacheKey, faces, event, phase]);
   if (phase === 'CANCELLED') return <span className="text-[13px] font-semibold text-muted">Called off</span>;
   // External listings: no head count from us, just where registration happens.
   if (event.external) return <span className="truncate text-[13px] font-semibold text-muted">{event.externalRegistration ? `Registration on ${event.externalRegistration.label}` : 'Registration on another site'}</span>;

@@ -22,7 +22,7 @@ const cleanTitle = (t: string) => t.replace(/^\[(DEMO|TEST)\]\s*/i, '');
 const rowBtn = (tone: 'coral' | 'gold' | 'cream') => `press inline-flex h-11 min-w-[128px] items-center justify-center border-2 border-night px-4 font-mono text-[12.5px] font-[650] text-night shadow-[4px_4px_0_#190A38] hover:shadow-[2px_2px_0_#190A38] ${tone === 'coral' ? 'bg-coral' : tone === 'gold' ? 'bg-gold' : 'bg-cream'}`;
 
 /**
- * The home page: a campus skyline you can play with, then this week's events, communities, your stamp book
+ * The home page: a campus skyline you can play with, then upcoming events, communities, your stamp book
  * and your own skyline. Everything shown is real: the events and communities on the site, and your record.
  */
 /** The four areas of the site, in the same order as the top bar. */
@@ -53,7 +53,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
   const list = (upcoming.length ? upcoming : recent).slice(0, 5);
 
   // Each building stands for one of the next events; it lights up when you're going or it's live.
-  const spots: Spot[] = useMemo(() => upcoming.slice(0, 5).map((e) => ({ title: cleanTitle(e.title), when: shortWhen(e), lit: going.has(e.id) || phaseOf(e) === 'LIVE' })), [upcoming, going]);
+  const spots: Spot[] = useMemo(() => upcoming.slice(0, 5).map((e) => ({ title: cleanTitle(e.title), when: shortWhen(e), lit: going.has(e.id) || phaseOf(e) === 'LIVE', slug: e.slug })), [upcoming, going]);
 
   const attended = useMemo(() => (stamps ?? []).filter((s) => s.role === 'ATTENDED'), [stamps]);
   const record: SkylineRecord = useMemo(() => {
@@ -101,7 +101,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                   <span className="text-[14.5px] text-muted">{a.body}</span>
                 </Link>
                 <ul className="flex flex-col p-2 font-mono text-[12.5px]">
-                  {a.links.map(([href, label]) => <li key={href}><Link href={href} className="flex items-center justify-between px-3 py-2 hover:bg-mist hover:underline">{label}<span aria-hidden>→</span></Link></li>)}
+                  {a.links.map(([href, label]) => <li key={href}><Link href={user || !a.signedIn ? href : `/login?next=${encodeURIComponent(href)}`} className="flex items-center justify-between px-3 py-2 hover:bg-mist hover:underline">{label}<span aria-hidden>→</span></Link></li>)}
                 </ul>
               </li>
             ))}
@@ -109,13 +109,13 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         </div>
       </section>
 
-      {/* This week's events. */}
+      {/* Upcoming events. */}
       <section id="events" className="border-b-2 border-night bg-paper py-[clamp(56px,7vw,96px)]">
         <div className="shell-w">
           <div className="mb-10 flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="eyebrow text-red dark:text-gold">{upcoming.length ? 'Coming up' : 'Recently'}</p>
-              <h2 className="band-heading mt-3">{upcoming.length ? <>This week&apos;s <em>events.</em></> : <>What just <em>happened.</em></>}</h2>
+              <p className="eyebrow text-red dark:text-gold">{upcoming.length ? 'Explore events' : 'Recently'}</p>
+              <h2 className="band-heading mt-3">{upcoming.length ? <>Coming up <em>next.</em></> : <>What just <em>happened.</em></>}</h2>
             </div>
             <p className="max-w-[48ch] text-[1.05rem] leading-[1.55] text-muted">Register for free. Get scanned in at the door, and once the organizer finalizes attendance the stamp is yours.</p>
           </div>

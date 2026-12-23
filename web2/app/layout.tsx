@@ -19,6 +19,7 @@ const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swa
 const mono = localFont({ src: './fonts/martian-mono-latin.woff2', weight: '100 800', variable: '--font-martian', display: 'swap' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://ontheroll-web2.vercel.app'),
   title: { default: `${BRAND}: every event you attend counts`, template: `%s · ${BRAND}` },
   description: 'Find campus events, register, get scanned in, and collect a stamp for every event you attend.',
   // Added to an iPhone's home screen, it opens full screen like an app.

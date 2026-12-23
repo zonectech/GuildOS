@@ -80,7 +80,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
             </div>
           ) : null}
         </div>
-        {p.bio ? <p className="px-5 pb-5 text-[15.5px] sm:px-7">{p.bio}</p> : null}
+        {p.bio ? <p className="whitespace-pre-wrap break-words px-5 pb-5 text-[15.5px] sm:px-7">{p.bio}</p> : owner ? <p className="px-5 pb-5 text-[14px] text-muted sm:px-7">Tell people a little about yourself. <Link href="/me/edit" className="font-semibold text-green-text hover:underline">Add a profile description</Link></p> : null}
         {p.interests.length || p.skills.length ? <div className="flex flex-wrap gap-1.5 px-5 pb-5 sm:px-7">{[...new Set([...p.interests, ...p.skills])].map((i) => <span key={i} className="rounded-none bg-mist px-3 py-1 text-[13px] font-semibold">{i}</span>)}</div> : null}
       </header>
 

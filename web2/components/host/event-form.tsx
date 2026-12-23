@@ -11,6 +11,7 @@ import { createDraft, EVENT_TYPES, emptyDraft, importLink, publishEvent, saveDra
 import { canManage, myMemberships, type MyMembership } from '@/lib/api/communities';
 import { ApiError, mediaUrl } from '@/lib/api/client';
 import { typeStyle } from '@/lib/events';
+import { eventFormProblems } from '@/lib/event-form-validation';
 import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
 import { StepFlow } from '@/components/flow/step-flow';
@@ -94,7 +95,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
   }, []);
 
   const community = useMemo(() => led?.find((x) => x.communityId === communityId) ?? (existing?.community ? { communityId: existing.community.id, name: existing.community.name, slug: existing.community.slug, logo: existing.community.logo, role: '', membershipId: '' } : undefined), [led, communityId, existing]);
-  const set = <K extends keyof EventDraft>(k: K, v: EventDraft[K]) => { dirty.current = true; setDraft((d) => ({ ...d, [k]: v })); };
+  const set = <K extends keyof EventDraft>(k: K, v: EventDraft[K]) => { dirty.current = true; if (published0) setSave({ state: 'idle', at: Date.now() }); setDraft((d) => ({ ...d, [k]: v })); };
 
   /* Autosave: a draft is created once there is a title, then patched 1.2 s after the last change. */
   const persist = useCallback(async (d: EventDraft) => {
@@ -133,20 +134,11 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
   const preview = useMemo(() => previewEvent(draft, community, cover), [draft, community, cover]);
   const go = (n: number) => { setDir(n > step ? 1 : -1); setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const questionProblem = draft.attendanceSource === 'EXTERNAL' ? '' : registrationQuestionError(draft.registrationQuestions);
-  const problems = [
-    questionProblem,
-    draft.title.trim().length < 3 ? 'Add a title' : '',
-    draft.type === 'OTHER' && draft.typeLabel.trim().length < 2 ? 'Type what kind of event it is' : '',
-    draft.description.trim().length < 20 ? 'Write a description (a few sentences)' : '',
-    new Date(draft.endDate) <= new Date(draft.startDate) ? 'The end must be after the start' : '',
-    new Date(draft.startDate).getTime() < Date.now() ? 'Pick a start time in the future' : '',
-    draft.mode !== 'VIRTUAL' && !draft.venue.trim() ? 'Add the venue' : '',
-    draft.mode !== 'PHYSICAL' && !draft.meetingLink.trim() ? 'Add the online link' : '',
-    draft.attendanceSource === 'EXTERNAL' && !/^https:\/\//.test(draft.partnerRegistrationUrl) ? 'Add the official registration link (https://)' : '',
-  ].filter(Boolean);
+  const problems = eventFormProblems(draft, { questionError: questionProblem, originalStart: published0 ? existing?.draft.startDate : undefined });
 
   async function publish() {
-    if (questionProblem) { toast(questionProblem); return; }
+    const problem = eventFormProblems(draft, { questionError: questionProblem, originalStart: published0 ? existing?.draft.startDate : undefined })[0];
+    if (problem) { toast(problem.message); go(problem.step); return; }
     setBusy(true);
     try {
       dirty.current = false;
@@ -170,7 +162,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
     );
   }
 
-  const saveLabel = save.state === 'saving' ? 'Saving…' : save.state === 'error' ? `Not saved: ${save.message}` : save.state === 'saved' ? `Saved · ${now - save.at < 45000 ? 'just now' : `${Math.round((now - save.at) / 60000)} min ago`}` : draft.title.trim().length < 3 ? 'Add a title to save a draft' : '';
+  const saveLabel = published0 && draft !== existing?.draft ? 'Unsaved changes' : save.state === 'saving' ? 'Saving…' : save.state === 'error' ? `Not saved: ${save.message}` : save.state === 'saved' ? `Saved · ${now - save.at < 45000 ? 'just now' : `${Math.round((now - save.at) / 60000)} min ago`}` : draft.title.trim().length < 3 ? 'Add a title to save a draft' : '';
   function applyTemplate(id: string) {
     const template = templates.find((t) => t.id === id);
     if (!template) return;
@@ -198,7 +190,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
     <>
     <PageHero compact id="event-form-h" eyebrow={<Link href={ev && published0 ? `/events/${ev.slug}/manage` : community ? `/communities/${community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 font-mono text-[12.5px] text-[#F8F7F0]/80 hover:text-[#F8F7F0] hover:underline"><ArrowLeft size={17} />{published0 ? 'Event workspace' : 'Back'}</Link>}
       title={existing ? (published0 ? <>Edit <em>event.</em></> : <>Finish your <em>draft.</em></>) : <>Create an <em>event.</em></>}
-      lead="Drafts save as you type. Nothing goes live until you publish."
+      lead={published0 ? 'Review your changes, then save them on the final step.' : 'Drafts save as you type. Nothing goes live until you publish.'}
       actions={<>
         {templates.length ? <label className="flex h-10 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3 text-[13.5px] font-semibold"><LayoutTemplate size={15} className="text-green-text" /><select aria-label="Use an event template" defaultValue="" onChange={(e) => { applyTemplate(e.target.value); e.target.value = ''; }} className="max-w-[240px] bg-transparent outline-none"><option value="" disabled>Use a saved template</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label> : null}
         <Btn kind="secondary" size="sm" onClick={() => { setTemplateName(draft.title.trim() || 'Event template'); setTemplateSheet(true); }}><BookmarkPlus size={15} />Save as template</Btn>
@@ -255,8 +247,8 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                   <li>{draft.attendanceSource === 'EXTERNAL' ? <>Listing only: students register on <b>{draft.partnerRegistrationLabel || 'the partner site'}</b>. No Kintriva check-in or certificate.</> : <>Register on Kintriva · {draft.capacity ? `${draft.capacity} places` : 'no limit'} · {draft.audience === 'SCHOOL' ? 'my school only' : 'open to everyone'} · guest list {draft.guestListVisible ? 'visible' : 'hidden'} · {draft.qrEnabled ? `QR check-in${draft.checkOutRequired ? ' and check-out' : ''}` : 'no check-in'}</>}</li>
                   <li>{draft.certificateEnabled && draft.attendanceSource === 'GUILDOS' ? 'Platform participation certificate for eligible, finalized attendees' : 'No certificate'}</li>
                 </ul>
-                {problems.length && !published0 ? (
-                  <div className="rounded-2xl bg-[color-mix(in_srgb,var(--gold)_22%,var(--surface))] p-4 text-[14.5px]"><b>Before you publish</b><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
+                {problems.length ? (
+                  <div className="rounded-2xl bg-[color-mix(in_srgb,var(--gold)_22%,var(--surface))] p-4 text-[14.5px]"><b>{published0 ? 'Before you save' : 'Before you publish'}</b><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p.message}><button type="button" className="text-left underline underline-offset-2" onClick={() => go(p.step)}>{p.message}</button></li>)}</ul></div>
                 ) : null}
               </div>
             )}
@@ -264,7 +256,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
           <div className="mt-8 flex items-center justify-between gap-3">
             {step > 0 ? <Btn kind="secondary" onClick={() => go(step - 1)}><ArrowLeft size={17} />Back</Btn> : <span />}
             {step < STEPS.length - 1 ? <Btn onClick={() => go(step + 1)}>Next<ArrowRight size={17} /></Btn>
-              : <Btn size="lg" onClick={() => void publish()} disabled={busy || (!published0 && problems.length > 0)}>{busy ? 'Publishing…' : published0 ? 'Save changes' : 'Publish event'}</Btn>}
+              : <Btn size="lg" onClick={() => void publish()} disabled={busy}>{busy ? (published0 ? 'Saving…' : 'Publishing…') : published0 ? 'Save changes' : 'Publish event'}</Btn>}
           </div>
         </div>
 

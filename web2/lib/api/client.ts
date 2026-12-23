@@ -16,25 +16,10 @@ export const OFFLINE_MESSAGE = 'We couldn’t reach Kintriva. Check your connect
 const SERVER_REVALIDATE_S = 15;
 const onServer = typeof window === 'undefined';
 
-/**
- * In the browser, the same GET asked for twice within 2 seconds is one request: the shell and the
- * page often want the same thing as a page opens (unread counts, notifications, your stamps). Any
- * change (POST, PATCH, DELETE) clears this, so what you read after a change is always fresh.
- */
-const SHARE_MS = 2000;
-const shared = new Map<string, { at: number; answer: Promise<unknown> }>();
-
 export function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const method = (init?.method ?? 'GET').toUpperCase();
-  if (onServer) return request<T>(path, init);
-  if (method !== 'GET') { shared.clear(); return request<T>(path, init); }
-  const hit = shared.get(path);
-  if (hit && Date.now() - hit.at < SHARE_MS) return hit.answer as Promise<T>;
-  const answer = request<T>(path, init);
-  shared.set(path, { at: Date.now(), answer });
-  answer.catch(() => shared.delete(path));
-  if (shared.size > 100) for (const [k, v] of shared) if (Date.now() - v.at >= SHARE_MS) shared.delete(k);
-  return answer;
+  // Browser GETs may contain viewer-specific data and authentication is carried by shared cookies.
+  // Avoid sharing a response across a sign-in/account switch, even for a short deduplication window.
+  return request<T>(path, init);
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

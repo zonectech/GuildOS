@@ -20,20 +20,41 @@ export function useIsDesktop(query = '(min-width: 1024px)') {
  * A bottom sheet on phones (drag the handle down to close) and a side panel on desktop.
  * Escape and tapping the backdrop close it; the page behind does not scroll while it is open.
  */
-export function Sheet({ open, onClose, title, children, side = 'right', width = 440 }: {
-  open: boolean; onClose: () => void; title: string; children: React.ReactNode; side?: 'right' | 'left'; width?: number;
+export function Sheet({ open, onClose, title, children, side = 'right', width = 440, mobileMaxHeight = 88 }: {
+  open: boolean; onClose: () => void; title: string; children: React.ReactNode; side?: 'right' | 'left'; width?: number; mobileMaxHeight?: number;
 }) {
   const desk = useIsDesktop();
   const panel = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = 'hidden';
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return; }
+      if (e.key !== 'Tab' || !panel.current) return;
+      const focusable = [...panel.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )].filter((el) => el.getAttribute('aria-hidden') !== 'true');
+      if (!focusable.length) { e.preventDefault(); panel.current.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current || !panel.current.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !panel.current.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    };
     document.addEventListener('keydown', key);
     panel.current?.focus();
-    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', key); };
-  }, [open, onClose]);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', key);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [open]);
 
   return (
     <AnimatePresence>
@@ -47,7 +68,7 @@ export function Sheet({ open, onClose, title, children, side = 'right', width = 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent>{children}</div>
             </m.div>
           ) : (
-            <m.div ref={panel} tabIndex={-1} className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-none border-t border-line bg-raised shadow-lift outline-none"
+            <m.div ref={panel} tabIndex={-1} style={{ maxHeight: `${mobileMaxHeight}dvh` }} className="absolute inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-t-none border-t border-line bg-raised shadow-lift outline-none"
               initial={{ y: '100%' }} animate={{ y: 0, transition: spring.sheet }} exit={{ y: '100%', transition: { duration: 0.22 } }}
               drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) onClose(); }}>
               <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true"><span className="h-1.5 w-11 rounded-full bg-line" /></div>

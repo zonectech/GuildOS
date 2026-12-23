@@ -36,6 +36,19 @@ export function mergeOlderPage(current: OpenGroupRoom, older: OpenGroupRoom): Op
   };
 }
 
+/** Refresh the newest page without discarding history the reader already loaded. */
+export function mergeLatestPage(current: OpenGroupRoom, latest: OpenGroupRoom): OpenGroupRoom {
+  if (current.room.id !== latest.room.id) return latest;
+  const newest = new Map(latest.messages.map((message) => [message.id, message]));
+  const prior = current.messages.map((message) => newest.get(message.id) ?? message);
+  const seen = new Set(current.messages.map((message) => message.id));
+  return {
+    ...latest,
+    nextCursor: current.nextCursor,
+    messages: [...prior, ...latest.messages.filter((message) => !seen.has(message.id))],
+  };
+}
+
 export function normalizePinnedMessages(room: OpenGroupRoom | null) {
   if (!room) return [];
   const source = room.pinnedMessages?.length ? room.pinnedMessages : room.pinned ? [room.pinned] : [];

@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, LayoutGroup } from 'motion/react';
 import * as m from 'motion/react-m';
 import { ChevronRight, Info, Search, Users } from 'lucide-react';
@@ -29,9 +30,12 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
   const [list, setList] = useState<LoadedGuestList>(() => emptyGuestList(event));
   useEffect(() => {
     if (!viewer) { setList(emptyGuestList(event)); return; }
-    fetchGuestList(event, viewer).then(setList).catch(() => undefined);
+    let active = true;
+    setList(emptyGuestList(event));
+    fetchGuestList(event, viewer).then((next) => { if (active) setList(next); }).catch(() => undefined);
     // Only reload when something it shows can have changed: who is looking, their place, the head count.
     // (The event object itself is replaced on every 15-second check, even when nothing changed.)
+    return () => { active = false; };
   }, [event.id, event.goingCount, event.checkedInCount, event.finalized, viewer?.id, me]); // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false);
   const count = list.count;
@@ -62,7 +66,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
         {!list.listVisible ? <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[11.5px] font-bold text-muted"><Info size={12} />Guest list hidden by the hosts</span> : null}
       </div>
 
-      {viewer && count ? (
+      {viewer && count && list.more === 0 ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {list.highlights.department ? <Highlight>{list.highlights.department} from your department</Highlight> : null}
           {list.highlights.level ? <Highlight>{list.highlights.level} from your level</Highlight> : null}
@@ -73,11 +77,11 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
       {!viewer ? (
         count ? <div className="mt-4 p-1"><AvatarStack people={stack} total={count} max={5} size={44} label={label} blurred /></div>
           : <p className="mt-3 text-[15px] text-muted">{nobody}</p>
-      ) : list.entries.length > 0 || (list.listVisible && meFirst) ? (
+      ) : list.entries.length > 0 || (list.listVisible && (meFirst || list.nextOffset !== null)) ? (
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog"
           className="group mt-4 flex w-full items-center justify-between gap-3 rounded-2xl p-1 text-left hover:bg-mist">
           <AvatarStack people={stack} total={Math.max(count, meFirst ? 1 : 0)} max={8} size={44} label={label} />
-          {list.entries.length > 0 ? <span className="flex items-center gap-1 text-[14px] font-semibold text-green-text">See all<ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" /></span> : null}
+          {list.entries.length > 0 || list.nextOffset !== null ? <span className="flex items-center gap-1 text-[14px] font-semibold text-green-text">See all<ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" /></span> : null}
         </button>
       ) : !list.listVisible ? null : count > 0 && list.entries.length === 0 ? (
         <p className="mt-3 text-[15px] text-muted">The attendee total is available, but guest names aren&apos;t available yet.</p>
@@ -94,7 +98,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
 
       {phase === 'LIVE' && count ? <CheckedInBar done={event.checkedInCount} total={count} /> : null}
 
-      {viewer ? <GuestSheet open={open} onClose={() => setOpen(false)} phase={phase} listName={word} entries={list.entries} viewer={viewer} /> : null}
+      {viewer ? <GuestSheet key={`${event.id}:${viewer.id}`} open={open} onClose={() => setOpen(false)} phase={phase} listName={word} event={event} loaded={list} viewer={viewer} /> : null}
     </section>
   );
 }
@@ -122,7 +126,7 @@ type Tab = 'GOING' | 'CHECKED_IN';
 type Filter = 'SCHOOL' | 'DEPARTMENT' | 'LEVEL';
 
 /** The full list: a bottom sheet on phones, a side panel on desktop. */
-function GuestSheet({ open, onClose, phase, listName, entries, viewer }: { open: boolean; onClose: () => void; phase: EventPhase; listName: string; entries: GuestListEntry[]; viewer: User }) {
+function GuestSheet({ open, onClose, phase, listName, event, loaded, viewer }: { open: boolean; onClose: () => void; phase: EventPhase; listName: string; event: Event; loaded: LoadedGuestList; viewer: User }) {
   const tabs: { value: Tab; label: string }[] = phase === 'AFTER' ? [{ value: 'GOING', label: listName }]
     : phase === 'LIVE' ? [{ value: 'GOING', label: 'Going' }, { value: 'CHECKED_IN', label: 'Checked in' }]
     : [{ value: 'GOING', label: 'Going' }];
@@ -130,7 +134,16 @@ function GuestSheet({ open, onClose, phase, listName, entries, viewer }: { open:
   const [filters, setFilters] = useState<Filter[]>([]);
   const [q, setQ] = useState('');
   const [pages, setPages] = useState(1);
+  const [entries, setEntries] = useState(loaded.entries);
+  const [nextOffset, setNextOffset] = useState(loaded.nextOffset);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setEntries(loaded.entries);
+    setNextOffset(loaded.nextOffset);
+  }, [loaded]);
 
   const flip = (f: Filter) => setFilters((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]));
   const base = tab === 'CHECKED_IN' ? entries.filter((g) => g.checkedIn) : entries;
@@ -142,13 +155,35 @@ function GuestSheet({ open, onClose, phase, listName, entries, viewer }: { open:
   });
   const visible = list.slice(0, pages * GUEST_PAGE);
 
+  const loadMore = useCallback(async () => {
+    if (nextOffset === null || loadingMore) return;
+    setLoadingMore(true);
+    setLoadError(false);
+    try {
+      const page = await fetchGuestList(event, viewer, nextOffset);
+      setEntries((current) => {
+        const known = new Set(current.map((g) => g.id));
+        return [...current, ...page.entries.filter((g) => !known.has(g.id))];
+      });
+      setNextOffset(page.nextOffset);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [event, loadingMore, nextOffset, viewer]);
+
   // Load the next page of 30 as the end of the list scrolls into view.
   useEffect(() => {
-    const el = end.current; if (!el || visible.length >= list.length) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setPages((p) => p + 1); }, { rootMargin: '200px' });
+    const el = end.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      if (visible.length < list.length) setPages((p) => p + 1);
+      else if (nextOffset !== null && !loadError) void loadMore();
+    }, { rootMargin: '200px' });
     io.observe(el);
     return () => io.disconnect();
-  }, [visible.length, list.length]);
+  }, [visible.length, list.length, loadMore, loadError, nextOffset]);
   useEffect(() => setPages(1), [tab, filters, q]);
 
   return (
@@ -177,20 +212,34 @@ function GuestSheet({ open, onClose, phase, listName, entries, viewer }: { open:
             <AnimatePresence initial={false}>
               {visible.map((g) => (
                 <m.li key={g.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={spring.soft}
-                  className="flex items-center gap-3 rounded-2xl px-2 py-2.5">
-                  <Avatar name={shownName(g)} src={g.avatar} size={44} checked={phase === 'LIVE' && g.checkedIn} stamped={g.attended} />
-                  <span className="min-w-0 flex-1">
-                    <b className="flex items-center gap-1.5 text-[15px]"><span className="truncate">{g.name}</span>{g.visibility === 'HIDDEN' ? <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[11px] font-bold text-muted">Hidden from other students</span> : null}</b>
-                    <small className="block truncate text-[13px] text-muted">{guestDetails(g)}</small>
-                  </span>
+                  className="rounded-2xl">
+                  {g.profileAccessible && g.username ? (
+                    <Link href={g.id === viewer.id ? '/me' : `/u/${encodeURIComponent(g.username)}`} onClick={onClose} aria-label={`View ${g.name}'s profile`}
+                      className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-text">
+                      <GuestRow guest={g} phase={phase} /><ChevronRight size={17} className="shrink-0 text-muted" aria-hidden="true" />
+                    </Link>
+                  ) : <div className="flex items-center gap-3 px-2 py-2.5"><GuestRow guest={g} phase={phase} /></div>}
                 </m.li>
               ))}
             </AnimatePresence>
           </ul>
         </LayoutGroup>
-        {!list.length ? <p className="py-8 text-center text-[15px] text-muted">Nobody matches.</p> : null}
+        {!list.length && nextOffset === null ? <p className="py-8 text-center text-[15px] text-muted">Nobody matches.</p> : null}
+        {loaded.more > 0 && loaded.nextOffset === null ? <p className="py-3 text-center text-[13px] text-muted">This guest list is incomplete. More guests are not available from this server yet.</p> : null}
+        {loadingMore ? <p className="py-3 text-center text-[13px] text-muted" role="status">Loading more guests…</p> : null}
+        {loadError ? <button type="button" onClick={() => void loadMore()} className="py-3 text-center text-[13px] font-bold text-green-text">Couldn’t load more guests. Try again</button> : null}
         <div ref={end} />
       </div>
     </Sheet>
   );
+}
+
+function GuestRow({ guest: g, phase }: { guest: GuestListEntry; phase: EventPhase }) {
+  return <>
+    <Avatar name={shownName(g)} src={g.avatar} size={44} checked={phase === 'LIVE' && g.checkedIn} stamped={g.attended} />
+    <span className="min-w-0 flex-1">
+      <b className="flex items-center gap-1.5 text-[15px]"><span className="truncate">{g.name}</span>{g.visibility === 'HIDDEN' ? <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[11px] font-bold text-muted">Hidden from other students</span> : null}</b>
+      <small className="block truncate text-[13px] text-muted">{guestDetails(g)}</small>
+    </span>
+  </>;
 }

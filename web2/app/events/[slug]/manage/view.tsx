@@ -24,6 +24,7 @@ import { SealText, Stamp } from '@/components/brand/stamp';
 import { Scanner } from '@/components/host/scanner';
 import { AttendeeTools } from '@/components/host/attendee-tools';
 import { submissionProgress } from '@/lib/attendee-submissions';
+import { attendeePage } from '@/lib/attendee-pagination';
 import { RegistrationSettings } from '@/components/host/registration-settings';
 import { DoorWorkspace } from '@/components/host/door-workspace';
 import { EventTeamTools } from '@/components/host/event-team-tools';
@@ -671,8 +672,11 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
   const waitlisted = (people ?? []).filter((p) => p.status === 'WAITLISTED');
   const [q, setQ] = useState('');
   const [f, setF] = useState('');
+  const [page, setPage] = useState(0);
   const match = FILTERS.find((x) => x.v === f)!.match;
   const shown = useMemo(() => (people ?? []).filter((p) => match(p.status) && (!q.trim() || `${p.name} ${p.email} ${p.code}`.toLowerCase().includes(q.trim().toLowerCase()))), [people, q, match]);
+  const current = attendeePage(shown.length, page);
+  const visible = shown.slice(current.start, current.end);
   return (
     <section id="attendees" className="scroll-mt-24 flex flex-col gap-3" aria-labelledby="att-h">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -680,11 +684,11 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
         {people !== null ? <AttendeeTools people={people} filteredPeople={shown} questions={ev.draft.registrationQuestions} slug={ev.slug} external={ev.draft.attendanceSource === 'EXTERNAL'} onRefresh={refresh} /> : null}
       </div>
       {waitlisted.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-tint p-4"><div><b>{waitlisted.length} on the waitlist</b><p className="mt-1 text-[13px] text-muted">Places go to the oldest eligible attendee when registration is open. Capacity and section limits still apply.</p></div><Btn size="sm" onClick={() => void manageQueue('next')} disabled={queueBusy || !ev.draft.waitlistEnabled || ['AFTER', 'CANCELLED'].includes(phaseOf(ev))}>{queueBusy ? 'Updating…' : !ev.draft.waitlistEnabled ? 'Waitlist paused' : ['AFTER', 'CANCELLED'].includes(phaseOf(ev)) ? 'Queue closed' : 'Confirm next eligible'}</Btn></div> : null}
-      <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm"><Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or code" aria-label="Search attendees" className="w-full bg-transparent text-[15px] outline-none" /></label>
-      <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">{FILTERS.map((x) => <Chip key={x.v} on={f === x.v} onClick={() => setF(x.v)}>{x.label}</Chip>)}</div>
+      <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm"><Search size={17} className="text-muted" /><input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search name, email or code" aria-label="Search attendees" className="w-full bg-transparent text-[15px] outline-none" /></label>
+      <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">{FILTERS.map((x) => <Chip key={x.v} on={f === x.v} onClick={() => { setF(x.v); setPage(0); }}>{x.label}</Chip>)}</div>
       {people === null ? <SkeletonCard /> : (
         <ul className="flex flex-col divide-y divide-line rounded-none border-2 border-line bg-surface">
-          {shown.slice(0, 200).map((p) => {
+          {visible.map((p) => {
             const progress = submissionProgress(p, ev.draft.registrationQuestions);
             const [chip, cls] = STATUS_CHIP[p.status] ?? [p.status, 'bg-mist text-muted'];
             return (
@@ -698,6 +702,13 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
           {!shown.length ? <li className="px-4 py-8 text-center text-muted">{people.length ? 'Nobody matches.' : 'No registrations yet.'}</li> : null}
         </ul>
       )}
+      {people !== null && (current.hasPrevious || current.hasNext) ? <nav aria-label="Attendee pages" className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] text-muted" role="status">Showing {current.start + 1}–{current.end} of {shown.length} matching attendees</p>
+        <div className="flex gap-2">
+          <Btn kind="secondary" size="sm" disabled={!current.hasPrevious} onClick={() => setPage(current.page - 1)}>Previous</Btn>
+          <Btn kind="secondary" size="sm" disabled={!current.hasNext} onClick={() => setPage(current.page + 1)}>Next</Btn>
+        </div>
+      </nav> : null}
       <p className="text-[13px] text-muted">Select an attendee to see their contact details, registration answers and attendance record.</p>
       <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title="Attendee details">
         {selected ? <div className="flex flex-col gap-5 px-5 pb-6">
@@ -716,7 +727,6 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
         </div> : null}
       </Sheet>
       <ConfirmSheet open={declining} onClose={() => setDeclining(false)} title="Decline this request?" body={<>This removes <b>{selected?.name}</b> from the queue for this event. They will be notified, and cannot rejoin this registration themselves.</>} confirmLabel="Decline request" onConfirm={() => manageQueue('decline')} />
-      {shown.length > 200 ? <p className="text-[13px] text-muted">Showing the first 200. Search or download the CSV for everyone.</p> : null}
     </section>
   );
 }

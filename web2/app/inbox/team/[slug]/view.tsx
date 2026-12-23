@@ -93,7 +93,7 @@ function Team({ slug }: { slug: string }) {
               : <div className="grid flex-1 place-items-center p-8 text-center text-muted"><span className="flex flex-col items-center gap-2"><MessageCircle size={30} />Pick a conversation. Every admin sees the same inbox, and replies show who answered.</span></div>}
           </section>
         </div>
-      ) : tab === 'groups' ? <GroupChats communityId={c.id} communitySlug={slug} /> : <Announcements ctx={ctx} />}
+      ) : tab === 'groups' ? <div className="h-[min(72dvh,780px)] min-h-[480px]"><GroupChats communityId={c.id} communitySlug={slug} /></div> : <Announcements ctx={ctx} />}
     </div>
     </>
   );

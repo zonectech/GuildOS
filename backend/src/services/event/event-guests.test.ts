@@ -7,7 +7,18 @@ const lean = (v: () => unknown) => ({ select: () => ({ lean: async () => v(), so
 vi.mock('../../models/event.model', () => ({ EventModel: { findOne: vi.fn(() => lean(() => db.event)) } }));
 vi.mock('../../models/event-registration.model', () => ({ EventRegistrationModel: {
   countDocuments: vi.fn(async (q: any) => db.regs.filter((r) => q.status.$in.includes(r.status) && (!q.checkInAt || r.checkInAt)).length),
-  find: vi.fn(() => lean(() => db.regs)),
+  find: vi.fn(() => {
+    let offset = 0;
+    let limit = db.regs.length;
+    const query: any = {
+      select: () => query,
+      sort: () => query,
+      skip: (value: number) => { offset = value; return query; },
+      limit: (value: number) => { limit = value; return query; },
+      lean: async () => db.regs.slice(offset, offset + limit),
+    };
+    return query;
+  }),
 } }));
 vi.mock('../../models/user.model', () => ({ UserModel: { find: vi.fn(() => lean(() => db.users)), findById: vi.fn(() => lean(() => db.viewer)) } }));
 // A host is someone with a leadership membership in the event's community and event access.
@@ -68,6 +79,19 @@ describe('event guest list', () => {
     const r = await listEventGuests('e1', 'b');
     expect(r.guests.find((g) => g.id === 'b')?.isYou).toBe(true);
   });
+  it('only offers profile links for accessible profiles with usernames, or the viewer’s own profile', async () => {
+    db.hostIds = ['host'];
+    db.users.push(user('e', { profile: { username: 'e', profileVisibility: 'UNLISTED' } }));
+    db.users.push(user('f', { profile: { username: '', profileVisibility: 'PUBLIC' } }));
+    db.regs.push(...['e', 'f'].map((id) => ({ userId: id, status: 'CONFIRMED', checkInAt: null })));
+    const host = await listEventGuests('e1', 'host');
+    expect(host.guests.find((g) => g.id === 'a')?.profileAccessible).toBe(true);
+    expect(host.guests.find((g) => g.id === 'd')?.profileAccessible).toBe(false);
+    expect(host.guests.find((g) => g.id === 'e')?.profileAccessible).toBe(false);
+    expect(host.guests.find((g) => g.id === 'f')?.profileAccessible).toBe(false);
+    const own = await listEventGuests('e1', 'd');
+    expect(own.guests.find((g) => g.id === 'd')?.profileAccessible).toBe(true);
+  });
   it('the organizer can switch the list off: counts only', async () => {
     db.event.guestListVisible = false;
     const r = await listEventGuests('e1', 'a');
@@ -78,5 +102,26 @@ describe('event guest list', () => {
   it('external listings never show a guest list', async () => {
     db.event.attendanceSource = 'EXTERNAL';
     expect((await listEventGuests('e1', null)).listVisible).toBe(false);
+  });
+  it('returns guest pages and the next offset for larger lists', async () => {
+    db.hostIds = ['host'];
+    const first = await listEventGuests('e1', 'host', { limit: 2 });
+    expect(first.guests.map((g) => g.id)).toEqual(['a', 'b']);
+    expect(first.nextOffset).toBe(2);
+    expect(first.more).toBe(2);
+    const second = await listEventGuests('e1', 'host', { offset: first.nextOffset!, limit: 2 });
+    expect(second.guests.map((g) => g.id)).toEqual(['c', 'd']);
+    expect(second.nextOffset).toBeNull();
+    expect(second.more).toBe(0);
+
+    db.regs.push({ userId: 'e', status: 'CONFIRMED', checkInAt: null });
+    db.users.push(user('e'));
+    const exactFirst = await listEventGuests('e1', 'host', { limit: 2 });
+    const exactLast = await listEventGuests('e1', 'host', { offset: exactFirst.nextOffset!, limit: 2 });
+    expect(exactLast.guests.map((g) => g.id)).toEqual(['c', 'd']);
+    expect(exactLast.nextOffset).toBe(4);
+    const exactEnd = await listEventGuests('e1', 'host', { offset: exactLast.nextOffset!, limit: 2 });
+    expect(exactEnd.guests.map((g) => g.id)).toEqual(['e']);
+    expect(exactEnd.nextOffset).toBeNull();
   });
 });

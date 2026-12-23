@@ -28,24 +28,30 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
   const [draft, setDraft] = useState('');
   const draftKey = `kintriva:chat-draft:${chatId}`;
   const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
+  const activeChat = useRef(chatId);
+  activeChat.current = chatId;
+  const [loadedDraftKey, setLoadedDraftKey] = useState('');
   const end = useRef<HTMLDivElement>(null);
   const load = useCallback(async () => {
     const next = await openChat(chatId);
     let changed = false;
     // Compare by message ids, so a temporary (sending) message is always swapped for the saved one.
     const key = (c: ChatDetail) => `${c.status}|${c.messages.map((x) => x.id).join(',')}`;
-    setChat((cur) => { changed = !cur || key(cur) !== key(next); return changed ? next : cur; });
+    setChat((cur) => { if (activeChat.current !== chatId) return cur; changed = !cur || key(cur) !== key(next); return changed ? next : cur; });
     return changed;
   }, [chatId]);
   useEffect(() => { setChat(null); void load().then(() => onChanged?.()).catch(() => toast('Unable to open this conversation')); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    try { const saved = window.localStorage.getItem(draftKey); if (saved) setDraft(saved); }
-    catch { /* Draft persistence is optional. */ }
+    try { setDraft(window.localStorage.getItem(draftKey) ?? ''); }
+    catch { setDraft(''); }
+    setLoadedDraftKey(draftKey);
   }, [draftKey]);
   useEffect(() => {
+    if (loadedDraftKey !== draftKey) return;
     try { if (draft) window.localStorage.setItem(draftKey, draft); else window.localStorage.removeItem(draftKey); }
     catch { /* Draft persistence is optional. */ }
-  }, [draft, draftKey]);
+  }, [draft, draftKey, loadedDraftKey]);
   usePoll(load, 10_000, Boolean(chat));
   // Team side: tell the others this chat is open (every 8 s while visible), and show who else is looking.
   const [others, setOthers] = useState<string[]>([]);
@@ -67,13 +73,24 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
 
   async function send(text = draft) {
     const content = text.trim();
-    if (!content || !chat) return;
+    if (!content || !chat || sendingRef.current) return;
+    sendingRef.current = true;
     const temp: Message = { id: `tmp-${Date.now()}`, fromTeam: team, content, createdAt: new Date().toISOString(), senderName: 'You', senderAvatar: '', senderPronouns: '', senderTitle: '', former: false, pending: true };
     setChat((c) => (c ? { ...c, messages: [...c.messages, temp] } : c));
     setDraft(''); setSending(true);
-    try { await sendMessage(chat.id, content); await load(); onChanged?.(); }
-    catch (e) { setChat((c) => (c ? { ...c, messages: c.messages.filter((x) => x.id !== temp.id) } : c)); setDraft(content); toast(e instanceof Error ? e.message : 'Not sent'); }
-    finally { setSending(false); }
+    try {
+      await sendMessage(chat.id, content);
+      try { await load(); onChanged?.(); }
+      catch { if (activeChat.current === chatId) toast('Sent, but the conversation could not refresh yet.'); }
+    } catch (e) {
+      setChat((c) => (c?.id === chatId ? { ...c, messages: c.messages.filter((x) => x.id !== temp.id) } : c));
+      if (activeChat.current === chatId) setDraft((current) => current ? `${content}\n${current}` : content);
+      else try {
+        const saved = window.localStorage.getItem(draftKey);
+        window.localStorage.setItem(draftKey, saved ? `${content}\n${saved}` : content);
+      } catch { /* Storage unavailable; the error still tells the user the message wasn't sent. */ }
+      toast(e instanceof Error ? e.message : 'Not sent');
+    } finally { sendingRef.current = false; setSending(false); }
   }
   async function toggleResolved() {
     if (!chat) return;
@@ -125,7 +142,7 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
         <div className="border-t border-line p-3">
           {team ? <div className="mb-2"><p className="mb-1.5 px-1 text-[11.5px] font-semibold text-muted">Quick reply templates · tap to review before sending</p><div className="no-bar -mx-3 flex gap-2 overflow-x-auto px-3">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => setDraft(q)} className="shrink-0 rounded-none border-2 border-line px-3 py-1 text-[13px] font-semibold hover:bg-mist">{q}</button>)}</div></div> : null}
           <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2">
-            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} rows={1} maxLength={2000} placeholder={team ? 'Reply as the community' : `Message ${chat.community?.name ?? 'the community'}`} aria-label="Message"
+            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} rows={1} maxLength={2000} placeholder={team ? 'Reply as the community' : `Message ${chat.community?.name ?? 'the community'}`} aria-label="Message"
               className="max-h-32 min-h-[46px] flex-1 resize-none rounded-none border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" />
             <m.button type="submit" whileTap={{ scale: 0.88 }} disabled={sending || !draft.trim()} aria-label="Send" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-green text-white disabled:opacity-40"><SendHorizontal size={19} /></m.button>
           </form>

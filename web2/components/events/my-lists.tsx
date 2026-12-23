@@ -174,6 +174,7 @@ export function HostingView() {
   const { user } = useSession();
   const [list, setList] = useState<Event[] | null>(null);
   const [sub, setSub] = useState<'DRAFTS' | 'UPCOMING' | 'PAST'>('UPCOMING');
+  const [reviewOnly, setReviewOnly] = useState(false);
   const [failed, setFailed] = useState<unknown>(null);
   const load = useCallback(() => { setFailed(null); hostedEvents().then(setList).catch(setFailed); }, []);
   useEffect(() => { if (user) load(); }, [user, load]);
@@ -185,8 +186,9 @@ export function HostingView() {
       PAST: l.filter((e) => e.status !== 'DRAFT' && !['BEFORE', 'LIVE'].includes(phaseOf(e))).sort((a, b) => (b.startDate ?? '').localeCompare(a.startDate ?? '')),
     };
   }, [list]);
-  const shown = groups[sub];
-  const urgent = groups.PAST.filter((e) => phaseOf(e) === 'AFTER' && !e.finalized && e.status !== 'ARCHIVED').length;
+  const reviewEvents = groups.PAST.filter((e) => phaseOf(e) === 'AFTER' && !e.finalized && e.status !== 'ARCHIVED');
+  const shown = reviewOnly ? reviewEvents : groups[sub];
+  const urgent = reviewEvents.length;
   const [cloning, setCloning] = useState('');
   async function runAgain(id: string) {
     setCloning(id);
@@ -197,10 +199,11 @@ export function HostingView() {
     <Frame next="/events/hosting" group="organize" eyebrow="Organize" title={<>Events you <em>run.</em></>}
       lead="Edit details, set registration questions, run the door and finalize attendance, across all your communities."
       actions={<Btn href="/events/new"><CalendarPlus size={16} />New event</Btn>}>
-      {(urgent || groups.DRAFTS.length) ? <section className="grid gap-3 rounded-none border-2 border-line bg-tint p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"><div><b className="text-[16px]">{urgent ? `${urgent} event${urgent === 1 ? '' : 's'} need attendance review` : `${groups.DRAFTS.length} draft${groups.DRAFTS.length === 1 ? '' : 's'} ready to finish`}</b><p className="mt-1 text-[13.5px] text-muted">{urgent ? 'Finalize the records so stamps, certificates and wrap-up messages can continue automatically.' : 'Finish and publish before sharing the event.'}</p></div><Btn size="sm" onClick={() => setSub(urgent ? 'PAST' : 'DRAFTS')}>{urgent ? 'Review events' : 'Open drafts'}</Btn></section> : null}
+      {(urgent || groups.DRAFTS.length) ? <section className="grid gap-3 rounded-none border-2 border-line bg-tint p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"><div><b className="text-[16px]">{urgent ? `${urgent} event${urgent === 1 ? '' : 's'} need attendance review` : `${groups.DRAFTS.length} draft${groups.DRAFTS.length === 1 ? '' : 's'} ready to finish`}</b><p className="mt-1 text-[13.5px] text-muted">{urgent ? 'Finalize the records so stamps, certificates and wrap-up messages can continue automatically.' : 'Finish and publish before sharing the event.'}</p></div><Btn size="sm" onClick={() => { if (urgent) { setSub('PAST'); setReviewOnly(true); } else { setReviewOnly(false); setSub('DRAFTS'); } }}>{urgent ? 'Review events' : 'Open drafts'}</Btn></section> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2">{(['DRAFTS', 'UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={sub === k} onClick={() => setSub(k)}>{k === 'DRAFTS' ? 'Drafts' : k === 'UPCOMING' ? 'Upcoming' : 'Past'} {list ? groups[k].length : ''}</Chip>)}</div>
+        <div className="flex gap-2">{(['DRAFTS', 'UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={!reviewOnly && sub === k} onClick={() => { setReviewOnly(false); setSub(k); }}>{k === 'DRAFTS' ? 'Drafts' : k === 'UPCOMING' ? 'Upcoming' : 'Past'} {list ? groups[k].length : ''}</Chip>)}</div>
       </div>
+      {reviewOnly ? <div className="flex flex-wrap items-center justify-between gap-2 border-l-4 border-gold bg-tint px-4 py-3"><p className="text-[14px] font-semibold">Showing {shown.length} event{shown.length === 1 ? '' : 's'} awaiting attendance review.</p><button type="button" onClick={() => setReviewOnly(false)} className="text-[13px] font-bold text-green-text underline underline-offset-2">Show all past events</button></div> : null}
       {failed && list === null ? <ErrorState compact error={failed} onRetry={load} /> : list === null ? <Loading /> : shown.length ? (
         <List items={shown.map((e) => ({ key: e.id, node: (
           <div className="flex flex-col gap-1.5">
@@ -213,7 +216,7 @@ export function HostingView() {
             </span>
           </div>
         ) }))} />
-      ) : list.length === 0
+      ) : reviewOnly ? <Empty title="No events need review" body="All ended events are finalized. Their stamps and certificates are up to date." action={<button type="button" onClick={() => setReviewOnly(false)} className="text-[14px] font-bold text-green-text underline underline-offset-2">Show all past events</button>} /> : list.length === 0
         ? <Empty title="You're not hosting anything" body="Events you run with your communities show up here, drafts included." action={<Btn href="/events/new">Create an event</Btn>} />
         : <p className="py-10 text-center text-muted">Nothing here.</p>}
     </Frame>

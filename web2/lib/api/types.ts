@@ -122,6 +122,8 @@ export type GuestVisibility = 'VISIBLE' | 'DEPARTMENT_ONLY' | 'HIDDEN';
 export interface GuestListEntry {
   id: string;
   name: string;
+  username: string;
+  profileAccessible: boolean;
   avatar: string;
   school: string;
   department: string;

@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { Bell, House, CalendarDays, MessageCircle, CalendarPlus, Link2, LogOut, MessageSquare, Monitor, Moon, Plus, Settings, Sun, User as UserIcon, Users } from 'lucide-react';
+import { Bell, House, CalendarDays, ChevronDown, MessageCircle, CalendarPlus, Link2, LogOut, MessageSquare, Monitor, Moon, Plus, Settings, Sun, User as UserIcon, Users } from 'lucide-react';
 import { useSession } from '@/lib/session';
 import { signOut, stampsOf } from '@/lib/api/session';
 import { capCount, LiveContext, useLive } from '@/components/shell/live';
@@ -114,9 +114,10 @@ function AccountMenu({ up, compact }: { up?: boolean; compact?: boolean }) {
   return (
     <div className="relative" ref={box}>
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label="Your account" onClick={() => setOpen(!open)}
-        className={compact ? 'grid place-items-center rounded-full p-0.5 transition-shadow hover:shadow-[0_0_0_2px_var(--gold)]' : 'flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-mist'}>
+        className={compact ? 'flex min-h-11 items-center gap-1 rounded-full px-0.5 transition-shadow hover:shadow-[0_0_0_2px_var(--gold)]' : 'flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-mist'}>
         <Avatar name={user.fullName} src={user.avatar} size={compact ? 34 : 36} />
         {compact ? null : <span className="min-w-0 flex-1"><b className="block truncate text-[14px]">{user.fullName}</b><small className="block truncate text-[12px] text-muted">{user.email}</small></span>}
+        <ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>{open ? (
         <Pop className={`${up ? 'bottom-[calc(100%+8px)] left-0' : 'top-[calc(100%+8px)] right-0'} w-[270px]`}>
