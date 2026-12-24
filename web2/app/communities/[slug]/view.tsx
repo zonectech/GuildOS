@@ -155,7 +155,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
           <AnimatePresence>{dropped ? <m.span key={dropped} className="pointer-events-none absolute -top-16 left-2 z-20" initial={{ y: -60, scale: 1.8, rotate: -30, opacity: 0 }} animate={{ y: 0, scale: [1.8, 0.9, 1], rotate: -10, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.4, times: [0, 0.35, 0.5, 1] }}><Crest name={c.name} logo={c.logo} size={64} tilt={0} /></m.span> : null}</AnimatePresence>
           {canManage(ctx.viewerRole) ? <Btn kind="secondary" href={`/communities/${slug}/manage`}><Settings2 size={17} />Manage</Btn> : null}
           {!user ? <Btn href={`/login?next=${encodeURIComponent(`/communities/${slug}?join=1`)}`}>Join</Btn>
-            : member ? <JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} />
+            : member ? <><JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} /><Btn kind="secondary" href={`/inbox?tab=groups&community=${c.id}&communitySlug=${slug}`}><MessageCircle size={17} />Group chat</Btn></>
             : ctx.viewerRequest === 'PENDING' ? <Btn kind="secondary" disabled><Clock size={17} />Requested</Btn>
             : <Btn onClick={() => void onJoin()} disabled={busy}>{busy ? 'Joining…' : approval ? 'Request to join' : 'Join'}</Btn>}
           <Btn kind="secondary" onClick={() => void share()} aria-label="Share"><Share2 size={17} /></Btn>

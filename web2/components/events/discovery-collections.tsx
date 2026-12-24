@@ -21,7 +21,7 @@ export function DiscoveryCollections({ collections, value, onChange, school, sig
   ];
   return <section aria-labelledby="collections-title" className="flex flex-col gap-3">
     <div><p className="eyebrow text-red dark:text-gold">Start here</p><h2 id="collections-title" className="mt-3 text-[clamp(2rem,3.4vw,2.75rem)] leading-[.94] font-extrabold tracking-[-.04em]">Find a good place <em>to start.</em></h2><p className="mt-2 text-[15px] text-muted">A few ways to explore. Search and filters still work within your selection.</p></div>
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">{picks.map(({ id, title, description, Icon }) => {
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">{picks.filter(({ id }) => id === 'all' || id === 'school' || id === value || collections[id].length > 0).map(({ id, title, description, Icon }) => {
       const count = collections[id].length;
       const cls = `flex min-w-0 flex-col gap-2 rounded-none border-2 p-3.5 text-left transition-colors sm:p-4 ${value === id ? 'border-green-text bg-tint' : 'border-line bg-surface hover:bg-mist'}`;
       const body = <><div className="flex w-full items-center justify-between gap-2"><Icon size={19} className="text-green-text" />{id === 'school' && !school ? <ArrowRight size={16} className="text-muted" /> : <span className="rounded-none bg-mist px-2 py-0.5 text-[12px] font-bold tabular-nums">{count}</span>}</div><b className="text-[14px] leading-snug">{title}</b><span className="text-[12px] leading-snug text-muted">{description}</span></>;

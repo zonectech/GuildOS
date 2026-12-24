@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 
 /**
  * Minimal, safe markdown rendering shared across GuildOS (Knowledge Hub articles,
- * event About sections). Supports: # headings, **bold**, `code`, - / 1. lists,
+ * event About sections). Supports: # headings, **bold**, *italic* or _italic_, `code`, - / 1. lists,
  * [links](url), and bare http(s) URLs. Everything is rendered as React nodes —
  * no HTML injection.
  */
 export function renderMarkdown(md: string): ReactNode[] {
   const inline = (text: string, keyBase: string): ReactNode[] => {
     // Split on links, bold, italic, inline code, and bare URLs; all rendered as React nodes.
-    const parts = text.split(/(\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/[^\s)]*)\)|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|https?:\/\/[^\s<>"')\]]+)/g);
+    const parts = text.split(/(\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/[^\s)]*)\)|\*\*[^*]+\*\*|\*[^*\n]+\*|(?<![\w])_[^_\n]+_(?![\w])|`[^`]+`|https?:\/\/[^\s<>"')\]]+)/g);
     return parts.map((part, i) => {
       const key = `${keyBase}-${i}`;
       const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)$/);
@@ -36,7 +36,7 @@ export function renderMarkdown(md: string): ReactNode[] {
         );
       }
       if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={key}>{part.slice(2, -2)}</strong>;
-      if (/^\*[^*\n]+\*$/.test(part)) return <em key={key}>{part.slice(1, -1)}</em>;
+      if (/^\*[^*\n]+\*$/.test(part) || /^_[^_\n]+_$/.test(part)) return <em key={key}>{part.slice(1, -1)}</em>;
       if (/^`[^`]+`$/.test(part)) return <code key={key}>{part.slice(1, -1)}</code>;
       return <span key={key}>{part}</span>;
     });

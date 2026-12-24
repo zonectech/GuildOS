@@ -259,7 +259,7 @@ export function certificateEarnedEmail(name: string, eventTitle: string, communi
     name,
     subject: `You earned a certificate for ${eventTitle}`,
     heading: 'Your certificate is ready',
-    message: `Congratulations! ${communityName} has issued you a verified certificate for "${eventTitle}".\n\nIt’s already on your ${config.brandName} profile and CV. Anyone you share it with can check it’s genuine by scanning its QR code.`,
+    message: `Congratulations! ${communityName} has issued you a verified certificate for "${eventTitle}".\n\nIt’s already on your ${config.brandName} profile. Anyone you share it with can check it’s genuine by scanning its QR code.`,
     ctaLabel: 'View and share your certificate',
     ctaUrl: verifyUrl,
   });
