@@ -14,6 +14,7 @@ import { Btn } from '@/components/ui/bits';
 import { useToast } from '@/components/ui/toast';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Band, PageHero, Rail } from '@/components/layout/page';
+import { ChangeEmail } from '@/components/auth/verify-email';
 
 const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
 const LEVELS = ['100', '200', '300', '400', '500', '600', 'Postgraduate'];
@@ -107,7 +108,7 @@ export function EditProfile() {
         </label>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Name<Req /></span><input className={field} value={p.fullName} maxLength={80} onChange={(e) => set('fullName', e.target.value)} /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Pronouns <span className="font-normal text-muted">(optional, shown next to your name)</span></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => setPronounsValue(e.target.value)} placeholder="e.g. she/her, he/him, they/them" /></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Username<Req /></span><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ''))} /></label>
+        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Username<Req /></span><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">3 to 30 small letters, numbers or _</span></label>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Profile description <span className="font-normal text-muted">(bio)</span><Opt /></span><textarea className={`${field} min-h-[110px]`} maxLength={300} value={p.bio} onChange={(e) => set('bio', e.target.value)} placeholder="Tell people a little about yourself, your interests, or what you do." /><span className="text-[12.5px] text-muted">Shown on your profile · {p.bio.length}/300 characters</span></label>
         {gender !== null ? (
           <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Gender <span className="font-normal text-muted">· hidden unless you choose to show it</span></span>
@@ -126,6 +127,8 @@ export function EditProfile() {
         <div className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Skills<Opt /></span><Tags value={p.skills} onChange={(v) => set('skills', v)} placeholder="Python, Public speaking…" label="Add a skill" /></div>
       </section>
 
+      <ChangeEmail />
+
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
         <h2 className="text-[20px] font-extrabold">Privacy</h2>
         <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">On event guest lists</span>
@@ -143,7 +146,7 @@ export function EditProfile() {
       </section>
 
       <div className="sticky bottom-[calc(88px+env(safe-area-inset-bottom))] flex justify-end lg:bottom-6">
-        <Btn size="lg" onClick={() => void save()} disabled={busy || p.fullName.trim().length < 2}>{busy ? 'Saving…' : 'Save'}</Btn>
+        <Btn size="lg" onClick={() => void save()} disabled={busy || p.fullName.trim().length < 2 || (p.username.length > 0 && p.username.length < 3)}>{busy ? 'Saving…' : 'Save'}</Btn>
       </div>
     </Band>
     </>
