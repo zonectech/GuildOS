@@ -7,7 +7,7 @@ export async function requireCommunityAuth(req: AuthenticatedRequest, res: Respo
   try {
     return await requireAuth(req, res, async () => {
       try {
-        if (!req.userId || !await hasApprovedCommunityAccess(req.userId)) return res.status(403).json({ error: 'Community Mode approval and verified account email are required', code: 'COMMUNITY_ACCESS_REQUIRED' });
+        if (!req.userId || !await hasApprovedCommunityAccess(req.userId)) return res.status(403).json({ error: 'This needs a reviewer’s approval of your community first. A reviewer checks each new community once.', code: 'COMMUNITY_ACCESS_REQUIRED' });
         return next();
       } catch (error) { return next(error); }
     });

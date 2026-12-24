@@ -89,7 +89,7 @@ export async function requireDashboardAuth(req: AuthenticatedRequest, res: Respo
   }
 
   if (!await hasApprovedCommunityAccess(user.id)) {
-    return res.status(403).json({ error: 'Community Mode approval required', code: 'COMMUNITY_ACCESS_REQUIRED' });
+    return res.status(403).json({ error: 'This needs a reviewer’s approval of your community first. A reviewer checks each new community once.', code: 'COMMUNITY_ACCESS_REQUIRED' });
   }
 
   if (!user.profileComplete) {

@@ -1198,7 +1198,7 @@ export async function transferCommunityOwnership(communityId: string, requesterI
     throw new Error('The selected member account is no longer available');
   }
   if (!await hasApprovedCommunityAccess(String(nextFounderMembership.userId))) {
-    throw new Error('This member does not have Community Mode access yet. They must activate Community Mode (verified school email or approved access request) before ownership can be transferred to them.');
+    throw new Error('This member can’t own a community yet. They need leader access first, which comes when a community of theirs is approved.');
   }
 
   if (currentFounderMembership) {

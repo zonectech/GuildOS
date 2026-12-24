@@ -28,7 +28,7 @@ export type Accent = keyof typeof ACCENTS;
 
 export interface CommunityCard {
   id: string; slug: string; name: string; summary: string; description: string; logo: string; cover: string;
-  category: string; school: string; verified: boolean; memberCount: number; eventCount: number;
+  category: string; school: string; verified: boolean; review?: ReviewState; memberCount: number; eventCount: number;
   visibility: 'PUBLIC' | 'PRIVATE'; autoApprove: boolean; chatLinks: { platform: string; url: string; label?: string }[]; createdAt: string; rules: string[];
   accent: Accent; socials: { instagram: string; x: string };
   /** How team replies are signed for students. */
@@ -43,7 +43,7 @@ type RawCommunity = {
 };
 export const toCommunity = (c: RawCommunity): CommunityCard => ({
   id: c._id, slug: c.slug, name: c.name, summary: c.shortDescription ?? '', description: c.description ?? '', logo: mediaUrl(c.logo), cover: mediaUrl(c.coverImage),
-  category: c.category ?? '', school: c.university ?? '', verified: c.verificationStatus === 'VERIFIED', memberCount: c.memberCount ?? 0, eventCount: c.eventCount ?? 0,
+  category: c.category ?? '', school: c.university ?? '', verified: c.verificationStatus === 'VERIFIED', review: reviewState(c.verificationStatus), memberCount: c.memberCount ?? 0, eventCount: c.eventCount ?? 0,
   visibility: c.visibility ?? 'PUBLIC', autoApprove: c.autoApprove !== false,
   chatLinks: c.chatLinks?.length ? c.chatLinks : c.whatsappLink ? [{ platform: 'WHATSAPP', url: c.whatsappLink }] : [], createdAt: c.createdAt ?? '', rules: c.rules ?? [],
   accent: (c.accentColor && c.accentColor in ACCENTS ? c.accentColor : 'green') as Accent,
@@ -58,7 +58,10 @@ export const listCommunities = () => api<{ communities: RawCommunity[] }>('/api/
 export const suggestedCommunities = () => api<{ communities: (RawCommunity & { reason?: string })[] }>('/api/communities/suggested')
   .then((r) => r.communities.map((c) => ({ ...toCommunity(c), reason: c.reason ?? '' })));
 
-export interface MyMembership { membershipId: string; role: string; communityId: string; slug: string; name: string; logo: string }
+/** Where a community stands with the reviewers. Only an approved (or older, unreviewed) community can host events. */
+export type ReviewState = 'ok' | 'pending' | 'declined';
+export const reviewState = (status?: string): ReviewState => (status === 'PENDING' ? 'pending' : status === 'REJECTED' ? 'declined' : 'ok');
+export interface MyMembership { membershipId: string; role: string; communityId: string; slug: string; name: string; logo: string; review?: ReviewState }
 /** Memberships, fetched once per visit per person (the shell, passport and pages all ask). */
 const MEMBERSHIPS = new Map<string, { at: number; p: Promise<MyMembership[]> }>();
 export function myMemberships(userId: string): Promise<MyMembership[]> {
@@ -71,8 +74,8 @@ export function myMemberships(userId: string): Promise<MyMembership[]> {
 }
 /** Forget cached memberships (after joining, leaving or a role change). */
 export const forgetMemberships = () => MEMBERSHIPS.clear();
-const fetchMemberships = (userId: string) => api<{ memberships: { membershipId: string; role: string; status: string; community: { id: string; slug: string; name?: string; logo?: string } | null }[] }>(`/api/users/${enc(userId)}/memberships`)
-  .then((r): MyMembership[] => r.memberships.filter((m) => m.status === 'ACTIVE' && m.community).map((m) => ({ membershipId: m.membershipId, role: m.role, communityId: m.community!.id, slug: m.community!.slug, name: m.community!.name ?? 'Community', logo: mediaUrl(m.community!.logo) })));
+const fetchMemberships = (userId: string) => api<{ memberships: { membershipId: string; role: string; status: string; community: { id: string; slug: string; name?: string; logo?: string; verificationStatus?: string } | null }[] }>(`/api/users/${enc(userId)}/memberships`)
+  .then((r): MyMembership[] => r.memberships.filter((m) => m.status === 'ACTIVE' && m.community).map((m) => ({ membershipId: m.membershipId, role: m.role, communityId: m.community!.id, slug: m.community!.slug, name: m.community!.name ?? 'Community', logo: mediaUrl(m.community!.logo), review: reviewState(m.community!.verificationStatus) })));
 
 export interface JoinRequest { id: string; status: 'PENDING' | 'APPROVED' | 'REJECTED'; requestedAt: string; user: { id: string; fullName: string; avatar: string } | null }
 export interface CommunityPage {

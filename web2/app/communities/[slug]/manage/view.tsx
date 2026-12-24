@@ -72,6 +72,17 @@ export function ManageView({ slug }: { slug: string }) {
       title={<span className="flex items-center gap-4"><CommunityLogo c={c} size={60} /><span className="min-w-0 break-words [overflow-wrap:anywhere]">{c.name}</span>{c.verified ? <VerifiedTick size={24} /> : null}</span>}
       actions={<><Btn kind="secondary" href={`/inbox/team/${slug}`}><MessageCircle size={16} />Inbox</Btn><Btn kind="secondary" href={`/inbox/team/${slug}?tab=announcements`}><Megaphone size={16} />Announce</Btn></>} />
     <Rail group="organize" active={`/communities/${slug}/manage`} />
+    {c.review === 'pending' || c.review === 'declined' ? (
+      <div role="status" className="shell-w pt-6">
+        <div className="border-2 border-night bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))] p-4 text-ink">
+          <p className="font-bold">{c.review === 'pending' ? 'Waiting for review' : 'Not approved'}</p>
+          <p className="mt-1 text-[15px] leading-[1.55]">{c.review === 'pending'
+            ? 'A reviewer checks every new community once. You can set up your page now, and create events as soon as it’s approved.'
+            : 'This community wasn’t approved, so it can’t host events.'}{' '}
+            <Link href="/communities/request/status" className="font-semibold underline">See your request</Link></p>
+        </div>
+      </div>
+    ) : null}
     <div className="light border-b-2 border-night bg-sand text-night">
       <nav aria-label="Manage" className="shell-w no-bar flex gap-6 overflow-x-auto">
         {tabs.map((t) => (

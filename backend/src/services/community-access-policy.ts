@@ -14,5 +14,5 @@ export async function canRequestCommunity(userId: string): Promise<boolean> {
   return Boolean(user && user.status === 'ACTIVE' && !user.deletedAt && user.emailVerified && (user.role === 'ADMIN' || user.communityAccessStatus !== 'REJECTED'));
 }
 export async function assertApprovedCommunityAccess(userId: string) {
-  if (!await hasApprovedCommunityAccess(userId)) throw new Error('Community Mode approval and verified account email are required');
+  if (!await hasApprovedCommunityAccess(userId)) throw new Error('This needs a reviewer’s approval of your community first. A reviewer checks each new community once.');
 }

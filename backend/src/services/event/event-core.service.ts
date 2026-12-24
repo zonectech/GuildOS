@@ -68,7 +68,7 @@ export async function createEvent(communityId: string, creatorId: string, input:
     throw new Error('Community is archived');
   }
   if (community.verificationStatus !== 'VERIFIED' && community.verificationStatus !== 'UNVERIFIED') {
-    throw new Error('Only verified communities can host events');
+    throw new Error('This community is waiting for a reviewer. You can create events once it’s approved.');
   }
 
   await getManagerMembership(communityId, creatorId);
