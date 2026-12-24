@@ -106,6 +106,11 @@ export interface GroupRoom {
   canPin: boolean;
   iconImage?: string;
   iconKind?: 'COMMUNITY' | 'EVENT';
+  /** Messages from others since this person last opened the room (100 means 99+). */
+  unreadCount?: number;
+  lastMessage?: { content: string; userName: string; mine: boolean; createdAt: string } | null;
+  /** The sender's leaders: may pin and remove any message. */
+  canModerate?: boolean;
 }
 
 export interface GroupMessage {
@@ -114,6 +119,8 @@ export interface GroupMessage {
   role: string;
   title: string;
   createdAt: string;
+  /** Taken down by its sender or a leader; content is empty. */
+  removed?: boolean;
   user: { id: string; name: string; avatar: string; username?: string };
   replyTo: { id: string; content: string; userName: string } | null;
   reactions: { emoji: string; count: number; mine: boolean }[];
@@ -125,6 +132,8 @@ export interface OpenGroupRoom {
   pinned: GroupMessage | null;
   pinnedMessages: GroupMessage[];
   nextCursor: string | null;
+  /** When this person last opened the room before now; new messages start after it. */
+  lastReadAt?: string | null;
 }
 
 const toGroupRoom = (room: GroupRoom): GroupRoom => ({
@@ -200,4 +209,13 @@ export const unpinGroupMessage = (roomId: string, messageId?: string) =>
   api<{ unpinned?: boolean; pinnedMessageIds: string[] }>(`/api/group-chat/rooms/${enc(roomId)}/pin`, {
     method: 'DELETE',
     body: JSON.stringify(messageId ? { messageId } : {}),
+  });
+
+export const removeGroupMessage = (roomId: string, messageId: string) =>
+  api<{ removed: boolean }>(`/api/group-chat/rooms/${enc(roomId)}/messages/${enc(messageId)}`, { method: 'DELETE' });
+
+export const reportGroupMessage = (roomId: string, messageId: string, reason?: string) =>
+  api<{ reported: boolean }>(`/api/group-chat/rooms/${enc(roomId)}/messages/${enc(messageId)}/report`, {
+    method: 'POST',
+    body: JSON.stringify({ reason: reason ?? '' }),
   });

@@ -50,5 +50,17 @@ const groupChatRoomSchema = new Schema(
 groupChatRoomSchema.index({ communityId: 1, kind: 1, lastMessageAt: -1 });
 groupChatRoomSchema.index({ kind: 1, communityId: 1, eventId: 1 }, { unique: true });
 
+/** When each person last opened a room, so the room list can show what's new. */
+const groupChatReadSchema = new Schema(
+  {
+    roomId: { type: Schema.Types.ObjectId, ref: 'GroupChatRoom', required: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    lastReadAt: { type: Date, default: () => new Date(0) },
+  },
+  { versionKey: false },
+);
+groupChatReadSchema.index({ roomId: 1, userId: 1 }, { unique: true });
+
+export const GroupChatReadModel: mongoose.Model<any> = mongoose.models.GroupChatRead || model('GroupChatRead', groupChatReadSchema);
 export const GroupChatRoomModel: mongoose.Model<any> = mongoose.models.GroupChatRoom || model('GroupChatRoom', groupChatRoomSchema);
 export const GroupChatMessageModel: mongoose.Model<any> = mongoose.models.GroupChatMessage || model('GroupChatMessage', groupChatMessageSchema);

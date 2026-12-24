@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Copy, ExternalLink, MoreHorizontal, Pin, PinOff, Reply, Search, SendHorizontal, Settings2, SmilePlus, Users } from 'lucide-react';
-import { groupRooms, openGroupRoom, pinGroupMessage, reactGroupMessage, sendGroupMessage, unpinGroupMessage, type GroupMessage, type GroupRoom, type OpenGroupRoom } from '@/lib/api/inbox';
+import { CalendarDays, Copy, ExternalLink, Flag, MoreHorizontal, Pin, PinOff, Reply, Search, SendHorizontal, Settings2, Trash2, Users } from 'lucide-react';
+import { groupRooms, openGroupRoom, pinGroupMessage, reactGroupMessage, removeGroupMessage, reportGroupMessage, sendGroupMessage, unpinGroupMessage, type GroupMessage, type GroupRoom, type OpenGroupRoom } from '@/lib/api/inbox';
 import { API_BASE_URL } from '@/lib/api/client';
 import { canManage, getCommunity, updateCommunity, type CommunityPage } from '@/lib/api/communities';
 import { chatLabel, ChatIcon } from '@/components/brand/chat-icon';
@@ -12,7 +12,7 @@ import { Sheet, useIsDesktop } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
 import { fmtAgo } from '@/lib/format';
 import { GROUP_CHAT_REACTION_EMOJIS, GROUP_CHAT_ROLE_NAMES } from '@/lib/chat/group-chat.constants';
-import { mergeLatestPage, mergeOlderPage, normalizePinnedMessages, shouldRefreshActiveGroupRoom, shouldRefreshGroupRooms, shouldReleaseBottomSnap } from '@/lib/chat/group-chat-logic';
+import { buildTimeline, countNewMessages, mergeLatestPage, mergeOlderPage, normalizePinnedMessages, shouldRefreshActiveGroupRoom, shouldRefreshGroupRooms, shouldReleaseBottomSnap } from '@/lib/chat/group-chat-logic';
 import { usePoll } from '@/lib/poll';
 import { useSession } from '@/lib/session';
 
@@ -61,8 +61,11 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [draft, setDraft] = useState('');
   const [replyingTo, setReplyingTo] = useState<GroupMessage | null>(null);
-  const [reactionPickerFor, setReactionPickerFor] = useState('');
-  const [messageMenuFor, setMessageMenuFor] = useState('');
+  // One sheet holds every action on a message: reactions, reply, copy, pin, report, remove.
+  const [actionsFor, setActionsFor] = useState<GroupMessage | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  // Where "new" starts in the open room, fixed when it opens so a refresh doesn't move it.
+  const [newSince, setNewSince] = useState<{ roomId: string; at: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const messagesPane = useRef<HTMLDivElement>(null);
@@ -81,6 +84,9 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
   const [swipePreview, setSwipePreview] = useState<{ id: string; dx: number } | null>(null);
   const pinnedMessages = useMemo(() => normalizePinnedMessages(room), [room]);
   const pinnedIds = useMemo(() => new Set(pinnedMessages.map((m) => m.id)), [pinnedMessages]);
+  const roomNewSince = newSince && room && newSince.roomId === room.room.id ? newSince.at : null;
+  const timeline = useMemo(() => buildTimeline(room?.messages ?? [], roomNewSince, user?.id), [room?.messages, roomNewSince, user?.id]);
+  const newCount = useMemo(() => countNewMessages(room?.messages ?? [], roomNewSince, user?.id), [room?.messages, roomNewSince, user?.id]);
   const nextCursor = room?.room.id === active ? room.nextCursor : null;
   const loadRooms = useCallback(() => groupRooms(communityId).then((items) => {
     setRooms(items);
@@ -101,6 +107,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     if (!active) return;
     const page = await openGroupRoom(active, { cursor: options.cursor, limit: GROUP_CHAT_PAGE_SIZE });
     if (activeRef.current !== active) return;
+    if (!options.cursor) setNewSince((cur) => (cur?.roomId === page.room.id ? cur : { roomId: page.room.id, at: page.lastReadAt ?? null }));
     if (options.append) historyExpanded.current = true;
     setRoom((current) => {
       if (!current || current.room.id !== page.room.id) return page;
@@ -109,12 +116,13 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     });
   }, [active]);
   useEffect(() => { void loadRooms().catch((e: Error) => toast(e.message)); }, [loadRooms, toast]);
-  useEffect(() => { if (active) void loadRoom().catch((e: Error) => toast(e.message)); }, [active, loadRoom, toast]);
+  // Opening a room marks it read, so refresh the list's unread counts after.
+  useEffect(() => { if (active) void loadRoom().then(() => loadRooms()).catch((e: Error) => toast(e.message)); }, [active, loadRoom, loadRooms, toast]);
   useEffect(() => {
     if (desktop) setMobileRoomOpen(false);
     if (!rooms.length) setMobileRoomOpen(false);
   }, [desktop, rooms.length]);
-  useEffect(() => { setReplyingTo(null); setReactionPickerFor(''); setMessageMenuFor(''); prependScroll.current = null; historyExpanded.current = false; suppressBottomSnap.current = false; }, [active]);
+  useEffect(() => { setReplyingTo(null); setActionsFor(null); setConfirmRemove(false); prependScroll.current = null; historyExpanded.current = false; suppressBottomSnap.current = false; }, [active]);
   useEffect(() => { setDraft(draftsRef.current[active] ?? ''); }, [active]);
   useEffect(() => {
     if (!communitySlug) return;
@@ -146,7 +154,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     await loadRooms();
     if (active) await loadRoom();
     return false;
-  }, 10_000, Boolean(communityId));
+  }, 30_000, Boolean(communityId));
   useEffect(() => {
     const url = wsUrlFromApiBase(API_BASE_URL);
     if (!url) return;
@@ -231,6 +239,14 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     try { await pinGroupMessage(active, messageId); toast('Message pinned'); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to pin'); }
   }
+  async function removeMessage(messageId: string) {
+    try { await removeGroupMessage(active, messageId); toast('Message removed'); await loadRoom(); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Unable to remove the message'); }
+  }
+  async function reportMessage(messageId: string) {
+    try { await reportGroupMessage(active, messageId); toast('Reported. The room’s leaders will take a look.'); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Unable to report the message'); }
+  }
   async function copyMessage(content: string) {
     const text = content.trim();
     if (!text) return;
@@ -288,7 +304,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
       const current = touchGesture.current;
       if (!current || current.id !== message.id || !current.active) return;
       current.longPressFired = true;
-      setReactionPickerFor(message.id);
+      if (!message.removed) setActionsFor(message);
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate(12);
       }
@@ -358,7 +374,6 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     if (!pane) return;
     const nearBottom = shouldReleaseBottomSnap(pane.scrollTop, pane.scrollHeight, pane.clientHeight);
     suppressBottomSnap.current = !nearBottom;
-    setMessageMenuFor('');
     clearLongPressTimer();
   }, [clearLongPressTimer]);
   useEffect(() => () => clearLongPressTimer(), [clearLongPressTimer]);
@@ -404,70 +419,62 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
           <p className="mt-0.5 text-[11px] text-muted">Community and event rooms you can access.</p>
           <label className="mt-3 flex items-center gap-2 rounded-xl border-2 border-line bg-paper px-3 py-2 focus-within:border-green-text/45"><Search size={14} className="text-muted" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search rooms" className="w-full bg-transparent text-[12.5px] outline-none" /></label>
         </div>
-        <div className="scroll-indicator flex flex-1 flex-col gap-1 overflow-y-scroll bg-[linear-gradient(180deg,color-mix(in_srgb,var(--mist)_55%,transparent),transparent)] p-2 [scrollbar-gutter:stable]">{filteredRooms.length ? filteredRooms.map((item) => <button key={item._id} type="button" onClick={() => { setActive(item._id); if (!desktop) setMobileRoomOpen(true); }} className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-left transition-all duration-200 hover:-translate-y-[1px] hover:bg-mist hover:shadow-card ${active === item._id ? 'bg-tint shadow-card ring-1 ring-[color-mix(in_srgb,var(--green-text)_20%,transparent)]' : ''}`}>{roomAvatar(item)}<span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className="truncate text-[13.5px]">{item.title}</b><small className="shrink-0 text-[10px] text-muted">{fmtAgo(item.lastMessageAt)}</small></span><small className="mt-0.5 block truncate text-[11px] text-muted">{item.kind === 'COMMUNITY' ? 'Community room' : 'Event attendees room'}</small></span></button>) : <p className="px-3 py-4 text-[12px] text-muted">{rooms.length ? 'No room matches your search.' : 'No group room yet for your current access.'}</p>}</div>
+        <div className="scroll-indicator flex flex-1 flex-col gap-1 overflow-y-scroll bg-[linear-gradient(180deg,color-mix(in_srgb,var(--mist)_55%,transparent),transparent)] p-2 [scrollbar-gutter:stable]">{filteredRooms.length ? filteredRooms.map((item) => <button key={item._id} type="button" onClick={() => { setActive(item._id); if (!desktop) setMobileRoomOpen(true); }} className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-left transition-all duration-200 hover:-translate-y-[1px] hover:bg-mist hover:shadow-card ${active === item._id ? 'bg-tint shadow-card ring-1 ring-[color-mix(in_srgb,var(--green-text)_20%,transparent)]' : ''}`}>{roomAvatar(item)}<span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className="truncate text-[13.5px]">{item.title}</b>{item.lastMessage ? <small className="shrink-0 text-[10.5px] text-muted">{fmtAgo(item.lastMessage.createdAt)}</small> : null}</span><span className="mt-0.5 flex items-center justify-between gap-2"><small className="block min-w-0 truncate text-[12px] text-muted">{item.lastMessage ? <><b className="font-semibold text-ink">{item.lastMessage.mine ? 'You' : item.lastMessage.userName.split(' ')[0]}:</b> {item.lastMessage.content}</> : item.kind === 'COMMUNITY' ? 'No messages yet' : 'Event room · no messages yet'}</small>{item.unreadCount ? <span aria-label={`${item.unreadCount > 99 ? '99+' : item.unreadCount} unread`} className="grid h-5 min-w-5 shrink-0 place-items-center border-2 border-night bg-gold px-1 text-[10.5px] font-bold text-[#190A38]">{item.unreadCount > 99 ? '99+' : item.unreadCount}</span> : null}</span></span></button>) : <p className="px-3 py-4 text-[12px] text-muted">{rooms.length ? 'No room matches your search.' : 'No group room yet for your current access.'}</p>}</div>
       </aside>
       <section className={`${desktop || mobileRoomOpen ? 'flex' : 'hidden'} h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[linear-gradient(180deg,var(--paper),var(--surface))]`}>
         {room ? <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <header className="shrink-0 flex items-center justify-between gap-3 border-b border-line bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] px-4 py-3 backdrop-blur-sm">
-            <div className="flex min-w-0 flex-1 items-center gap-2">{!desktop ? <button type="button" onClick={() => setMobileRoomOpen(false)} aria-label="Back to discussions" className="grid size-9 shrink-0 place-items-center rounded-full bg-mist text-muted">&larr;</button> : null}<span className="shrink-0">{roomAvatar(room.room, 36)}</span><div className="min-w-0"><h2 title={room.room.title} className="truncate text-[15px] font-extrabold sm:text-[17px]">{room.room.title}</h2><p className="truncate text-[11px] text-muted">{room.room.kind === 'COMMUNITY' ? 'Members room' : 'Event attendees room'} · {room.messages.length} message{room.messages.length === 1 ? '' : 's'}</p></div></div>
+            <div className="flex min-w-0 flex-1 items-center gap-2">{!desktop ? <button type="button" onClick={() => setMobileRoomOpen(false)} aria-label="Back to discussions" className="grid size-9 shrink-0 place-items-center rounded-full bg-mist text-muted">&larr;</button> : null}<span className="shrink-0">{roomAvatar(room.room, 36)}</span><div className="min-w-0"><h2 title={room.room.title} className="truncate text-[15px] font-extrabold sm:text-[17px]">{room.room.title}</h2><p className="truncate text-[11px] text-muted">{room.room.kind === 'COMMUNITY' ? 'Community room · members only' : 'Event room · people going and organizers'}</p></div></div>
             <button type="button" aria-label="Room settings" onClick={() => setSettingsOpen(true)} className="grid size-10 shrink-0 place-items-center border-2 border-line bg-surface text-ink hover:bg-mist"><Settings2 size={17} /></button>
           </header>
           {pinnedMessages.length ? <div className="shrink-0 border-b border-line bg-[linear-gradient(90deg,color-mix(in_srgb,var(--gold)_18%,var(--surface)),color-mix(in_srgb,var(--tint)_35%,var(--surface)))] px-3 py-1.5"><div className="flex items-center gap-2"><button type="button" onClick={() => void jumpToPinned(pinnedMessages[0].id)} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-paper/60" title="Jump to top pinned message"><Pin size={14} className="shrink-0 text-[var(--stamp-gold)]" /><b className="shrink-0 text-[11px] uppercase text-muted">Pinned {pinnedMessages.length}</b><p className="truncate text-[12.5px]">{pinnedMessages[0].content}</p></button>{room.room.canPin ? <button type="button" onClick={() => void unpinGroupMessage(active, pinnedMessages[0].id)} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-mist px-2 text-[10.5px] font-semibold font-mono uppercase tracking-[.02em] text-muted hover:bg-tint"><PinOff size={11} />Unpin</button> : null}</div></div> : null}
           <div ref={messagesPane} onScroll={onMessagesScroll} className="scroll-indicator flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto px-2 py-4 sm:px-4 [scrollbar-gutter:stable]" style={{ backgroundImage: 'radial-gradient(color-mix(in_srgb,var(--line)_34%,transparent) 1px, transparent 1px), linear-gradient(180deg, color-mix(in_srgb,var(--mist)_44%,transparent), transparent 35%)', backgroundSize: '14px 14px, 100% 100%' }}>
             {nextCursor ? <div className="mb-1 flex justify-center"><button type="button" onClick={() => void loadOlder()} disabled={loadingOlder} className="rounded-none border-2 border-line bg-surface px-3 py-1 text-[12px] font-semibold text-muted hover:bg-mist disabled:opacity-50">{loadingOlder ? 'Loading…' : 'Load older messages'}</button></div> : null}
-            {room.messages.map((message) => {
+            {timeline.map((item) => {
+              if (item.kind === 'day') return <div key={item.key} className="my-2 self-center border-2 border-night bg-mist px-2.5 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-[.06em] text-ink">{item.label}</div>;
+              if (item.kind === 'new') return <div key={item.key} role="separator" aria-label="New messages" className="my-2 flex items-center gap-2 text-ink"><span className="h-[2px] flex-1 bg-gold" /><span className="font-mono text-[10.5px] font-bold uppercase tracking-[.06em]">{newCount > 0 ? `${newCount} new` : 'New'}</span><span className="h-[2px] flex-1 bg-gold" /></div>;
+              const { message, continued } = item;
               const own = Boolean(user?.id && user.id === message.user.id);
               const href = profileHref(message);
               const swipeDx = swipePreview?.id === message.id ? swipePreview.dx : 0;
               const swipeProgress = Math.min(1, Math.abs(swipeDx) / SWIPE_REPLY_TRIGGER_PX);
+              const avatar = continued ? <span aria-hidden="true" className="w-[34px] shrink-0" /> : href ? <Link href={href} className="shrink-0"><Avatar name={message.user.name} src={message.user.avatar} size={34} ring={false} /></Link> : <Avatar name={message.user.name} src={message.user.avatar} size={34} ring={false} className="shrink-0" />;
+              const leader = !isMemberRole(message.role);
               return (
                 <div key={message.id} ref={(node) => {
                   if (node) messageRefs.current.set(message.id, node);
                   else messageRefs.current.delete(message.id);
-                  }} className={`group flex min-w-0 shrink-0 items-end gap-1.5 ${own ? 'justify-end' : ''}`}>
-                {!own ? (href ? <Link href={href} className="shrink-0"><Avatar name={message.user.name} src={message.user.avatar} size={34} ring={false} /></Link> : <Avatar name={message.user.name} src={message.user.avatar} size={34} ring={false} className="shrink-0" />) : null}
+                }} className={`group flex min-w-0 shrink-0 items-end gap-1.5 ${own ? 'justify-end' : ''} ${continued ? '-mt-1' : 'mt-1'}`}>
+                  {!own ? avatar : null}
                   <div
                     onPointerDown={(event) => onMessagePointerDown(message, own, event)}
                     onPointerMove={onMessagePointerMove}
                     onPointerUp={onMessagePointerEnd}
                     onPointerCancel={onMessagePointerEnd}
-                    className={`relative min-w-0 max-w-[calc(100%-40px)] lg:max-w-[min(55%,560px)] ${message.reactions?.length ? 'pb-6' : ''}`}
+                    className={`relative flex min-w-0 max-w-[calc(100%-40px)] flex-col gap-1 lg:max-w-[min(60%,560px)] ${own ? 'items-end' : 'items-start'}`}
                     style={{ transform: swipePreview?.id === message.id ? `translateX(${swipeDx}px)` : undefined, transition: swipePreview?.id === message.id ? 'none' : 'transform 150ms ease' }}
                   >
-                    <span
-                      className={`pointer-events-none absolute inset-y-1 z-0 rounded-xl bg-[color-mix(in_srgb,var(--green-text)_10%,var(--surface))] ${own ? '-left-3' : '-right-3'}`}
-                      style={{ width: `${24 + (swipeProgress * 24)}px`, opacity: swipeProgress * 0.95 }}
-                      aria-hidden="true"
-                    />
-                    <span
-                      className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-green-text/75 ${own ? '-left-5' : '-right-5'}`}
-                      style={{ opacity: swipeProgress }}
-                      aria-hidden="true"
-                    >
-                      <Reply size={14} className={own ? '-scale-x-100' : ''} />
-                    </span>
-                    <div className={`${reactionPickerFor === message.id ? 'flex' : 'hidden'} absolute ${own ? 'left-2' : 'right-2'} top-1 z-20 gap-1 rounded-none border-2 border-line bg-paper px-1.5 py-1 shadow-card`}>
-                      {CHAT_REACTIONS.map((emoji) => <button key={`${message.id}:add:${emoji}`} type="button" onClick={() => { setReactionPickerFor(''); void react(message.id, emoji); }} className="grid size-7 place-items-center rounded-full text-[14px] hover:bg-mist">{emoji}</button>)}
+                    <span className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-green-text/75 ${own ? '-left-5' : '-right-5'}`} style={{ opacity: swipeProgress }} aria-hidden="true"><Reply size={14} className={own ? '-scale-x-100' : ''} /></span>
+                    {!own && !continued ? <div className="flex min-w-0 flex-wrap items-center gap-1.5 px-0.5">{href ? <Link href={href} className="break-words text-[12px] font-bold text-green-text hover:underline">{message.user.name}</Link> : <b className="break-words text-[12px] font-bold text-green-text">{message.user.name}</b>}{leader ? <span className="bg-green px-1.5 py-px font-mono text-[9.5px] font-bold uppercase text-[#F8F7F0]">{message.title || roleLabel(message.role)}</span> : null}</div> : null}
+                    <div className="flex max-w-full items-start gap-1">
+                      {own && !message.removed ? <button type="button" onClick={() => setActionsFor(message)} aria-label="Message actions" className="mt-1 hidden size-7 shrink-0 place-items-center text-muted opacity-0 transition hover:bg-mist focus:opacity-100 group-hover:opacity-100 lg:grid"><MoreHorizontal size={15} /></button> : null}
+                      {message.removed ? (
+                        <p className="border-2 border-dashed border-line/50 px-3 py-2 text-[13px] italic text-muted">Message removed</p>
+                      ) : (
+                        <div className={`min-w-0 border-2 px-3 py-2 ${own ? 'border-night bg-green text-[#F8F7F0]' : 'border-night bg-surface text-ink'}`}>
+                          {message.replyTo ? <button type="button" onClick={() => void jumpToPinned(message.replyTo!.id)} className={`mb-1.5 block w-full px-2 py-1 text-left text-[12px] ${own ? 'bg-[#4F3094] text-[#D9CFF2]' : 'bg-mist text-muted'}`}><b className={own ? 'text-[#CFE86A]' : 'text-green-text'}>{message.replyTo.userName}</b><span className="block truncate">{message.replyTo.content}</span></button> : null}
+                          <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed [overflow-wrap:anywhere]">{message.content}</p>
+                        </div>
+                      )}
+                      {!own && !message.removed ? <button type="button" onClick={() => setActionsFor(message)} aria-label="Message actions" className="mt-1 hidden size-7 shrink-0 place-items-center text-muted opacity-0 transition hover:bg-mist focus:opacity-100 group-hover:opacity-100 lg:grid"><MoreHorizontal size={15} /></button> : null}
                     </div>
-                    <button type="button" onClick={() => setMessageMenuFor((current) => current === message.id ? '' : message.id)} aria-label="Message actions" className={`absolute ${own ? 'left-1' : 'right-1'} top-1 z-10 grid size-6 place-items-center rounded-full bg-mist/80 text-muted hover:bg-tint`}><MoreHorizontal size={13} /></button>
-                    {messageMenuFor === message.id ? <div className={`absolute ${own ? 'left-1' : 'right-1'} top-8 z-30 min-w-[130px] rounded-xl border-2 border-line bg-paper p-1 shadow-card`}>
-                      <button type="button" onClick={() => { setReplyingTo(message); setMessageMenuFor(''); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] hover:bg-mist"><Reply size={13} className={own ? '-scale-x-100' : ''} />Reply</button>
-                      <button type="button" onClick={() => { setReactionPickerFor((current) => current === message.id ? '' : message.id); setMessageMenuFor(''); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] hover:bg-mist"><SmilePlus size={13} />React</button>
-                      <button type="button" onClick={() => { void copyMessage(message.content); setMessageMenuFor(''); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] hover:bg-mist"><Copy size={13} />Copy</button>
-                    </div> : null}
-                    <div className={`rounded-2xl border-2 px-3 py-2 shadow-card ${own ? 'rounded-br-md border-[color-mix(in_srgb,var(--green-text)_25%,var(--line))] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--green-text)_13%,var(--surface)),var(--surface))]' : 'rounded-bl-md border-line bg-[linear-gradient(180deg,var(--surface),color-mix(in_srgb,var(--mist)_45%,var(--surface)))]'}`}>
-                    {!own ? <div className="mb-1 flex min-w-0 flex-wrap items-center gap-1.5 pr-6">{href ? <Link href={href} className="break-words text-[11.5px] font-bold text-green-text hover:underline">{message.user.name}</Link> : <b className="break-words text-[11.5px] font-bold text-green-text">{message.user.name}</b>}<span className={`rounded-none px-1.5 py-px text-[9.5px] font-bold ${isMemberRole(message.role) ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}>{message.title || roleLabel(message.role)}</span></div> : <div aria-hidden="true" className="h-5" />}
-                    {message.replyTo ? <div className="mb-1.5 w-full rounded-xl border-2 border-line bg-mist px-2 py-1 text-left text-[11px] text-muted"><span className="font-semibold">Replying to {message.replyTo.userName}</span><span className="block truncate">{message.replyTo.content}</span></div> : null}
-                    <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed text-ink [overflow-wrap:anywhere]">{message.content}</p>
-                    <div className={`mt-1.5 flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 ${room.room.canPin ? 'justify-between' : 'justify-end'}`}>
-                      {!own ? <span className="shrink-0 text-[10px] text-muted">{fmtAgo(message.createdAt)}</span> : null}
-                      {room.room.canPin ? <button type="button" onClick={() => void (pinnedIds.has(message.id) ? unpinGroupMessage(active, message.id) : pin(message.id))} aria-label={pinnedIds.has(message.id) ? 'Unpin message' : 'Pin message'} className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-mist px-2 text-[10.5px] font-semibold font-mono uppercase tracking-[.02em] text-muted hover:bg-tint">{pinnedIds.has(message.id) ? <><PinOff size={11} />Unpin</> : <><Pin size={11} />Pin</>}</button> : null}
-                      {own ? <span className="shrink-0 text-[10px] text-muted">{fmtAgo(message.createdAt)}</span> : null}
+                    <div className={`flex flex-wrap items-center gap-1.5 px-0.5 ${own ? 'justify-end' : ''}`}>
+                      {message.reactions?.map((reaction) => <button key={`${message.id}:${reaction.emoji}`} type="button" onClick={() => void react(message.id, reaction.emoji)} aria-label={`${reaction.emoji} ${reaction.count}${reaction.mine ? ', including you' : ''}`} aria-pressed={reaction.mine} className={`inline-flex min-h-7 items-center gap-1 border-2 px-2 text-[12px] ${reaction.mine ? 'border-green-text bg-tint font-bold text-ink' : 'border-night bg-surface text-ink hover:bg-mist'}`}>{reaction.emoji}<span>{reaction.count}</span></button>)}
+                      {pinnedIds.has(message.id) ? <span className="inline-flex items-center gap-1 text-[10.5px] text-muted"><Pin size={11} />Pinned</span> : null}
+                      <span className="text-[10.5px] text-muted">{fmtAgo(message.createdAt)}</span>
                     </div>
-                    </div>
-                    {message.reactions?.length ? <div className={`absolute bottom-0 ${own ? 'right-2' : 'left-2'} z-[1] flex flex-wrap gap-1`}>{message.reactions.map((reaction) => <button key={`${message.id}:${reaction.emoji}`} type="button" onClick={() => void react(message.id, reaction.emoji)} aria-label={`${reaction.emoji} reaction`} className={`inline-flex items-center gap-1 rounded-none border-2 px-2 py-0.5 text-[10px] shadow-sm transition ${reaction.mine ? 'border-green-text/35 bg-[color-mix(in_srgb,var(--green-text)_10%,var(--surface))] text-green-text' : 'border-line/80 bg-paper text-muted hover:bg-mist'}`}>{reaction.emoji}<span className="font-semibold">{reaction.count}</span></button>)}</div> : null}
                   </div>
-                  {own ? (href ? <Link href={href} className="shrink-0"><Avatar name={message.user.name} src={message.user.avatar} size={34} ring={false} /></Link> : <Avatar name={message.user.name} src={message.user.avatar} size={34} ring={false} className="shrink-0" />) : null}
+                  {own ? avatar : null}
                 </div>
               );
             })}
@@ -476,10 +483,41 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
           </div>
           <form ref={composer} onSubmit={(e) => { e.preventDefault(); void send(); }} className="sticky bottom-0 z-10 shrink-0 border-t border-line bg-[color-mix(in_srgb,var(--surface)_95%,transparent)] p-3 backdrop-blur-sm">
             {replyingTo ? <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border-2 border-line bg-paper px-3 py-2 text-[11.5px]"><div className="min-w-0"><b>Replying to {replyingTo.user.name}</b><p className="truncate text-muted">{replyingTo.content}</p></div><button type="button" onClick={() => setReplyingTo(null)} className="rounded-lg px-2 py-1 text-muted hover:bg-mist">Cancel</button></div> : null}
-            <div className="flex items-end gap-2 rounded-2xl border-2 border-line bg-paper px-2 py-2"><textarea ref={composerInput} value={draft} onChange={(e) => { draftsRef.current[active] = e.target.value; setDraft(e.target.value); }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} maxLength={2000} rows={1} placeholder={replyingTo ? 'Write your reply' : 'Type a message'} aria-label="Group message" className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-1 text-[14px] outline-none" /><button type="submit" disabled={busy || !draft.trim()} aria-label="Send group message" className="grid size-10 place-items-center rounded-full bg-green text-white transition disabled:opacity-40"><SendHorizontal size={18} /></button></div>
+            <div className="flex items-end gap-2 rounded-2xl border-2 border-line bg-paper px-2 py-2"><textarea ref={composerInput} value={draft} onChange={(e) => { draftsRef.current[active] = e.target.value; setDraft(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 128)}px`; }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} maxLength={2000} rows={1} placeholder={replyingTo ? 'Write your reply' : 'Type a message'} aria-label="Group message" className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-1 text-[14px] outline-none" /><button type="submit" disabled={busy || !draft.trim()} aria-label="Send group message" className="grid size-10 place-items-center rounded-full bg-green text-white transition disabled:opacity-40"><SendHorizontal size={18} /></button></div>
           </form>
         </div> : <div className="grid flex-1 place-items-center p-8 text-center text-muted">{rooms.length ? (!desktop ? 'Pick a discussion to open it.' : 'Choose a room from the left to start chatting.') : 'No group room available for this community yet.'}</div>}
       </section>
+      <Sheet open={Boolean(actionsFor)} onClose={() => { setActionsFor(null); setConfirmRemove(false); }} title={confirmRemove ? 'Remove this message?' : 'Message'} mobileMaxHeight={72}>
+        {actionsFor ? (() => {
+          const target = actionsFor;
+          const mine = Boolean(user?.id && user.id === target.user.id);
+          const canModerate = Boolean(room?.room.canModerate ?? room?.room.canPin);
+          const close = () => { setActionsFor(null); setConfirmRemove(false); };
+          const row = 'flex min-h-[52px] w-full items-center gap-3 border-b-2 border-mist px-4 text-left text-[15px] font-semibold last:border-b-0 hover:bg-mist';
+          if (confirmRemove) return (
+            <div className="space-y-4 px-5 pb-6">
+              <p className="text-[14.5px] text-muted">Everyone in this room will see “Message removed” in its place. This can’t be undone.</p>
+              <div className="flex gap-3"><Btn kind="secondary" onClick={() => setConfirmRemove(false)}>Keep it</Btn><Btn onClick={() => { close(); void removeMessage(target.id); }}>Remove</Btn></div>
+            </div>
+          );
+          return (
+            <div className="space-y-4 px-5 pb-6">
+              <p className="line-clamp-2 text-[13.5px] text-muted"><b className="text-ink">{mine ? 'You' : target.user.name}:</b> {target.content}</p>
+              <div className="flex justify-between gap-2">{CHAT_REACTIONS.map((emoji) => {
+                const on = Boolean(target.reactions?.find((r) => r.emoji === emoji)?.mine);
+                return <button key={emoji} type="button" onClick={() => { close(); void react(target.id, emoji); }} aria-label={`React with ${emoji}`} aria-pressed={on} className={`grid h-12 flex-1 place-items-center border-2 text-[22px] ${on ? 'border-green-text bg-tint' : 'border-night bg-surface hover:bg-mist'}`}>{emoji}</button>;
+              })}</div>
+              <div className="border-2 border-night bg-surface">
+                <button type="button" className={row} onClick={() => { setReplyingTo(target); close(); }}><Reply size={17} />Reply</button>
+                <button type="button" className={row} onClick={() => { void copyMessage(target.content); close(); }}><Copy size={17} />Copy text</button>
+                {room?.room.canPin ? <button type="button" className={row} onClick={() => { close(); void (pinnedIds.has(target.id) ? unpinGroupMessage(active, target.id) : pin(target.id)); }}>{pinnedIds.has(target.id) ? <><PinOff size={17} />Unpin</> : <><Pin size={17} />Pin for everyone</>}</button> : null}
+                {!mine ? <button type="button" className={row} onClick={() => { close(); void reportMessage(target.id); }}><Flag size={17} />Report to the room’s leaders</button> : null}
+                {mine || canModerate ? <button type="button" className={`${row} text-[#A12A1E]`} onClick={() => setConfirmRemove(true)}><Trash2 size={17} />Remove message</button> : null}
+              </div>
+            </div>
+          );
+        })() : null}
+      </Sheet>
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Room settings" mobileMaxHeight={72}>
         <div className="space-y-4 px-5 pb-6">
           <section className="rounded-2xl border-2 border-line bg-surface p-4">
