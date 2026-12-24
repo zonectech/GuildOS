@@ -58,6 +58,9 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
   const [error, setError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
   const [me, setMe] = useState(false);
+  // Whose personal copy is loaded. Until it matches the signed-in person, their own register card and
+  // guest list stay as placeholders, so nobody who already has a place is offered Register.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   // No connection, and this page couldn't load: the pass saved on this device, shown on its own.
   const [offlineOnly, setOfflineOnly] = useState<GoingRow | null>(null);
   const [offline, setOffline] = useState(false);
@@ -70,9 +73,10 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
     if (loading) return;
     if (!user && initial && attempt === 0) return;
     setError(null);
-    getEvent(slug).then((d) => { setOffline(false); setDetail(d); setMe(Boolean(d.viewerRegistration && ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'].includes(d.viewerRegistration.status))); }).catch((e) => {
+    getEvent(slug).then((d) => { setLoadedFor(user?.id ?? null); setOffline(false); setDetail(d); setMe(Boolean(d.viewerRegistration && ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'].includes(d.viewerRegistration.status))); }).catch((e) => {
       // Offline: your saved pass for this event, if you hold a place (saved from your Going list).
       const saved = user && isOffline(e) ? savedPass(user.id, slug) : null;
+      setLoadedFor(user?.id ?? null);
       if (!saved?.pass) { setError(e); return; }
       setOffline(true);
       const reg = { id: '', status: saved.status as never, qrToken: saved.pass.qrToken, passCode: saved.pass.passCode, checkInAt: saved.checkInAt, checkOutAt: null };
@@ -133,6 +137,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
   const past = ended || cancelled;
   // The one source for anything about attendance on this page.
   const state = attendanceState(event, detail.viewerAttended);
+  const viewerReady = !loading && (!user || loadedFor === user.id);
   const ext = event.external ? (event.externalRegistration?.label ?? 'another site') : '';
   const when = whenLabel(event, past);
   const st = typeStyle(event.type);
@@ -205,10 +210,10 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           <div className="flex flex-col gap-4 lg:hidden">{details}</div>
 
           {/* The guest list sits right after the key details. */}
-          <m.div variants={rise}><GuestSection event={event} viewer={user} me={me} /></m.div>
+          <m.div variants={rise}>{viewerReady ? <GuestSection event={event} viewer={user} me={me} /> : <div className="shimmer h-[92px]" />}</m.div>
 
           {/* Phones: the register card sits here; desktops have it on the right. */}
-          <div id="register" className="scroll-mt-24 lg:hidden"><RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /></div>
+          <div id="register" className="scroll-mt-24 lg:hidden">{viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}</div>
 
           {eligibility.length ? <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[14.5px]"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-green-text" />{eligibility.join(' ')}</m.p> : null}
 
@@ -279,7 +284,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
         <aside className="hidden lg:block">
           <div className="flex flex-col gap-3">
-            <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} />
+            {viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}
             {event.externalRegistration ? <p className="flex items-center gap-1.5 px-1 text-[13px] text-muted"><ExternalLink size={13} />People {past ? 'registered' : 'register'} on {event.externalRegistration.label}.</p> : null}
             <div className="mt-2 flex flex-col gap-4 border-2 border-line bg-surface p-5">{details}</div>
           </div>
@@ -287,7 +292,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
       </div>
 
       {/* Phones: a bar that stays in reach, with the going count and one tap to the register card. */}
-      {!detail.canManage && !me && detail.viewerRegistration?.status !== 'REJECTED' && (phase === 'BEFORE' || phase === 'LIVE') && registrationOpen(event) ? (
+      {viewerReady && !detail.canManage && !me && detail.viewerRegistration?.status !== 'REJECTED' && (phase === 'BEFORE' || phase === 'LIVE') && registrationOpen(event) ? (
         <div className={`glass sticky z-10 mt-6 flex items-center justify-between gap-3 rounded-2xl border-2 border-line p-2.5 pl-4 shadow-lift lg:hidden ${scroller ? 'bottom-3' : 'bottom-[calc(92px+env(safe-area-inset-bottom))]'}`}>
           {detail.viewerRegistration?.status === 'WAITLISTED' ? <span className="text-[14px] font-semibold">On the waitlist</span> : detail.viewerRegistration?.status === 'PENDING_APPROVAL' ? <span className="text-[14px] font-semibold">Awaiting approval</span> : ext ? <span className="min-w-0 truncate text-[14px] font-semibold">Registration on {ext}</span>
             : <span className="min-w-0 text-[14px]"><b className="tabular-nums">{event.goingCount}</b> going{event.capacity ? <span className="text-muted"> · {Math.max(0, event.capacity - event.goingCount)} spots left</span> : null}</span>}
