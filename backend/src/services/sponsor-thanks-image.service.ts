@@ -125,7 +125,7 @@ export async function createSponsorThanksImage(input: {
   // Footer mark.
   ctx.fillStyle = 'rgba(148,163,184,0.6)';
   ctx.font = '600 22px sans-serif';
-  ctx.fillText('GUILDOS  -  VERIFIED SPONSORSHIP', W / 2, 762);
+  ctx.fillText(`${config.brandName.toUpperCase()}  -  VERIFIED SPONSORSHIP`, W / 2, 762);
 
   const key = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}-sponsor-thanks.png`;
   await putUpload(key, canvas.toBuffer('image/png'), 'image/png');

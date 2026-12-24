@@ -124,7 +124,7 @@ export async function getVerificationCenter(userId: string) {
       viewerRole: r.viewerRole,
       createdAt: r.createdAt,
       viewer: showIdentity ? viewer : null,
-      label: showIdentity ? viewer!.fullName : r.viewerRole === 'RECRUITER' ? 'A recruiter' : r.viewerRole === 'ANON' ? 'Someone (signed out)' : 'A GuildOS member',
+      label: showIdentity ? viewer!.fullName : r.viewerRole === 'RECRUITER' ? 'A recruiter' : r.viewerRole === 'ANON' ? 'Someone (signed out)' : `A ${config.brandName} member`,
     };
   });
 
