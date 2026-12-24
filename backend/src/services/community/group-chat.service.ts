@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 import { CommunityModel } from '../../models/community.model';
 import { EventModel } from '../../models/event.model';
 import { EventRegistrationModel } from '../../models/event-registration.model';
-import { GroupChatMessageModel, GroupChatRoomModel } from '../../models/group-chat.model';
+import { GroupChatMessageModel, GroupChatReadModel, GroupChatRoomModel } from '../../models/group-chat.model';
+import { createNotification } from '../notification.service';
 import { MembershipModel } from '../../models/membership.model';
 import { UserModel } from '../../models/user.model';
 import { emitToUser } from '../../realtime';
@@ -90,6 +91,22 @@ async function emitRoomRefresh(room: { _id: unknown; communityId: unknown; kind:
   for (const id of recipients) emitToUser(id, payload);
 }
 
+/** Leaders who look after a room: Coordinator and above in the community, or the event's managers. */
+async function listRoomManagerIds(room: { kind: 'COMMUNITY' | 'EVENT'; communityId: unknown; eventId?: unknown | null }) {
+  let communityIds: unknown[] = [room.communityId];
+  if (room.kind === 'EVENT' && room.eventId && mongoose.isValidObjectId(String(room.eventId))) {
+    const event = await EventModel.findById(room.eventId).select('communityId').lean() as any;
+    if (event) communityIds = await eventManagingCommunityIds(event);
+  }
+  const memberships = await MembershipModel.find({ communityId: { $in: communityIds }, status: 'ACTIVE' }).select('userId role').lean();
+  return [...new Set(memberships.filter((m: any) => hasCommunityPermission(m.role, 'COORDINATOR')).map((m: any) => String(m.userId)))];
+}
+
+const REMOVED_TEXT = 'Message removed';
+const canModerateRoom = (room: any, membership: any, eventManager: boolean) => (room.kind === 'COMMUNITY'
+  ? Boolean(membership && hasCommunityPermission(membership.role, 'COORDINATOR'))
+  : eventManager);
+
 async function context(roomId: string, userId: string) {
   if (!mongoose.isValidObjectId(roomId)) throw notFound('Conversation not found');
   const room = await GroupChatRoomModel.findById(roomId).lean() as any;
@@ -148,13 +165,38 @@ export async function ensureGroupRooms(communityId: string, userId: string) {
     ? await GroupChatRoomModel.find({ communityId, $or: roomFilters }).sort({ kind: 1, lastMessageAt: -1 }).lean()
     : [];
   const eventsById = new Map(events.map((event) => [String(event._id), event]));
-  return rooms.map((room) => {
+  // What's new in each room for this person, and the last thing said there.
+  const reads = rooms.length ? await GroupChatReadModel.find({ userId, roomId: { $in: rooms.map((r: any) => r._id) } }).select('roomId lastReadAt').lean() as any[] : [];
+  const readBy = new Map(reads.map((r) => [String(r.roomId), r.lastReadAt as Date]));
+  const latest = await Promise.all(rooms.map(async (room: any) => {
+    const last = await GroupChatMessageModel.findOne({ roomId: room._id, deletedAt: null }).sort({ _id: -1 }).select('userId content createdAt').lean() as any;
+    if (!last) return { last: null, unreadCount: 0 };
+    const since = readBy.get(String(room._id));
+    const unreadCount = await GroupChatMessageModel.countDocuments(
+      { roomId: room._id, deletedAt: null, userId: { $ne: userId }, ...(since ? { createdAt: { $gt: since } } : {}) },
+      { limit: 100 },
+    );
+    return { last, unreadCount };
+  }));
+  const senderIds = [...new Set(latest.map((l) => (l.last ? String(l.last.userId) : '')).filter(Boolean))];
+  const senders = senderIds.length ? await UserModel.find({ _id: { $in: senderIds } }).select('fullName').lean() as any[] : [];
+  const senderName = new Map(senders.map((u) => [String(u._id), u.fullName as string]));
+  return rooms.map((room, index) => {
     const event = room.eventId ? eventsById.get(String(room.eventId)) : null;
     const iconImage = room.kind === 'COMMUNITY' ? (community.logo ?? '') : (event?.bannerImage || event?.gallery?.[0] || '');
     const canManage = room.kind === 'COMMUNITY'
       ? Boolean(membership && hasCommunityPermission(membership.role, 'COORDINATOR'))
       : managerAccess.has(String(room.eventId));
-    return { ...room, canManage, iconImage, iconKind: room.kind };
+    const { last, unreadCount } = latest[index];
+    return {
+      ...room, canManage, iconImage, iconKind: room.kind, unreadCount,
+      lastMessage: last ? {
+        content: String(last.content ?? '').slice(0, 140),
+        userName: senderName.get(String(last.userId)) ?? 'Member',
+        mine: String(last.userId) === String(userId),
+        createdAt: last.createdAt,
+      } : null,
+    };
   });
 }
 
@@ -164,6 +206,12 @@ export async function openGroupRoom(roomId: string, userId: string, options: Ope
   const cursor = typeof options.cursor === 'string' ? options.cursor.trim() : '';
   if (cursor && !mongoose.isValidObjectId(cursor)) throw badRequest('Invalid message cursor');
   const messageQuery: Record<string, unknown> = { roomId };
+  // Opening the latest page marks the room read; the earlier time lets the page show where new messages start.
+  let lastReadAt: Date | null = null;
+  if (!cursor) {
+    const before = await GroupChatReadModel.findOneAndUpdate({ roomId: room._id, userId }, { $set: { lastReadAt: new Date() } }, { upsert: true, new: false }).lean() as any;
+    lastReadAt = before?.lastReadAt ?? null;
+  }
   if (cursor) messageQuery._id = { $lt: new mongoose.Types.ObjectId(cursor) };
   const [community, event] = await Promise.all([
     CommunityModel.findById(room.communityId).select('logo').lean() as any,
@@ -176,7 +224,7 @@ export async function openGroupRoom(roomId: string, userId: string, options: Ope
   const nextCursor = hasNext ? String(messages[messages.length - 1]?._id ?? '') : null;
   const replyIds = [...new Set(messages.map((m) => m.replyToMessageId ? String(m.replyToMessageId) : '').filter(Boolean))];
   const replyMessages = replyIds.length
-    ? await GroupChatMessageModel.find({ _id: { $in: replyIds } }).select('_id userId content').lean() as any[]
+    ? await GroupChatMessageModel.find({ _id: { $in: replyIds } }).select('_id userId content deletedAt').lean() as any[]
     : [];
   const userIds = [...new Set([...messages.map((m) => String(m.userId)), ...replyMessages.map((m) => String(m.userId))])];
   const users = await UserModel.find({ _id: { $in: userIds } }).select('fullName profile.avatar profile.username').lean();
@@ -184,7 +232,7 @@ export async function openGroupRoom(roomId: string, userId: string, options: Ope
   const repliesById = new Map(replyMessages.map((m) => [String(m._id), m]));
   const pinnedIds = roomPinnedIds(room);
   const pinnedDocs = pinnedIds.length
-    ? await GroupChatMessageModel.find({ _id: { $in: pinnedIds }, roomId }).lean() as any[]
+    ? await GroupChatMessageModel.find({ _id: { $in: pinnedIds }, roomId, deletedAt: null }).lean() as any[]
     : [];
   const pinnedById = new Map(pinnedDocs.map((m) => [String(m._id), m]));
   const pinnedMessages = pinnedIds.map((id) => pinnedById.get(String(id))).filter(Boolean) as any[];
@@ -199,27 +247,29 @@ export async function openGroupRoom(roomId: string, userId: string, options: Ope
       if (!grouped.has(emoji)) grouped.set(emoji, new Set<string>());
       for (const rid of reaction.userIds ?? []) grouped.get(emoji)?.add(String(rid));
     }
+    const removed = Boolean(m.deletedAt);
     return {
       id: String(m._id),
-      content: m.content,
+      content: removed ? '' : m.content,
+      removed,
       role: m.role,
       title: m.title,
       createdAt: m.createdAt,
       user: { id: String(m.userId), name: user?.fullName ?? 'Member', avatar: user?.profile?.avatar ?? '', username: user?.profile?.username ?? '' },
-      replyTo: reply ? { id: String(reply._id), content: reply.content, userName: replyUser?.fullName ?? 'Member' } : null,
-      reactions: [...grouped.entries()].map(([emoji, who]) => ({ emoji, count: who.size, mine: who.has(String(userId)) })),
+      replyTo: reply ? { id: String(reply._id), content: reply.deletedAt ? REMOVED_TEXT : reply.content, userName: replyUser?.fullName ?? 'Member' } : null,
+      reactions: removed ? [] : [...grouped.entries()].map(([emoji, who]) => ({ emoji, count: who.size, mine: who.has(String(userId)) })),
     };
   };
   return {
     room: {
       ...room,
       id: String(room._id),
-      canPin: room.kind === 'COMMUNITY'
-        ? Boolean(membership && hasCommunityPermission(membership.role, 'COORDINATOR'))
-        : eventManager,
+      canPin: canModerateRoom(room, membership, eventManager),
+      canModerate: canModerateRoom(room, membership, eventManager),
       iconImage,
       iconKind: room.kind,
     },
+    lastReadAt,
     messages: messages.reverse().map(decorate),
     pinned: pinnedMessages[0] ? decorate(pinnedMessages[0]) : null,
     pinnedMessages: pinnedMessages.map(decorate),
@@ -416,4 +466,45 @@ export async function unpinGroupMessage(roomId: string, userId: string, messageI
   await emitRoomRefresh(room);
   const refreshed = await GroupChatRoomModel.findById(room._id).lean() as any;
   return { unpinned: true, pinnedMessageIds: roomPinnedIds(refreshed).map((id) => String(id)) };
+}
+
+/** The sender, or a leader of the room, takes a message down for everyone. */
+export async function removeGroupMessage(roomId: string, messageId: string, userId: string) {
+  const { room, membership, eventManager } = await context(roomId, userId);
+  if (!mongoose.isValidObjectId(messageId)) throw notFound('Message not found');
+  const message = await GroupChatMessageModel.findOne({ _id: messageId, roomId: room._id });
+  if (!message || message.deletedAt) throw notFound('Message not found');
+  if (String(message.userId) !== String(userId) && !canModerateRoom(room, membership, eventManager)) {
+    throw forbidden('Only the sender or a leader can remove this message');
+  }
+  message.deletedAt = new Date();
+  message.content = REMOVED_TEXT;
+  message.reactions = [];
+  await message.save();
+  await GroupChatRoomModel.updateOne({ _id: room._id }, { $pull: { pinnedMessageIds: message._id } });
+  await GroupChatRoomModel.updateOne({ _id: room._id, pinnedMessageId: message._id }, { $set: { pinnedMessageId: null } });
+  await emitRoomRefresh(room);
+  return { removed: true };
+}
+
+/** Anyone in the room can flag a message; the room's leaders get an alert to look at it. */
+export async function reportGroupMessage(roomId: string, messageId: string, userId: string, reasonInput?: unknown) {
+  const { room } = await context(roomId, userId);
+  if (!mongoose.isValidObjectId(messageId)) throw notFound('Message not found');
+  const message = await GroupChatMessageModel.findOne({ _id: messageId, roomId: room._id, deletedAt: null }).select('userId content').lean() as any;
+  if (!message) throw notFound('Message not found');
+  if (String(message.userId) === String(userId)) throw badRequest('You can remove your own message instead');
+  const reason = typeof reasonInput === 'string' ? reasonInput.trim().slice(0, 200) : '';
+  const managers = (await listRoomManagerIds(room)).filter((id) => id !== String(message.userId));
+  const quote = String(message.content ?? '').slice(0, 120);
+  await Promise.all(managers.map((managerId) => createNotification({
+    userId: managerId,
+    actorId: null,
+    type: 'SYSTEM',
+    title: `A message was reported in ${room.title}`,
+    body: reason ? `“${quote}” · Reason: ${reason}` : `“${quote}”`,
+    link: `/inbox?tab=groups&community=${String(room.communityId)}`,
+    deliveryKey: `group-chat-report:${messageId}:${userId}:${managerId}`,
+  }).catch(() => undefined)));
+  return { reported: true };
 }
