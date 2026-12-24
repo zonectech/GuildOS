@@ -55,7 +55,9 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
   const [busy, setBusy] = useState(false);
   const [dropped, setDropped] = useState(0);
 
-  const load = useCallback(() => { setError(null); return getCommunity(slug).then(setCtx).catch(setError); }, [slug]);
+  // Signed in, the server's copy can't say whether you're a member, so the Join button waits for your own copy.
+  const [viewerKnown, setViewerKnown] = useState(!initial);
+  const load = useCallback(() => { setError(null); return getCommunity(slug).then((x) => { setCtx(x); setViewerKnown(true); }).catch(setError); }, [slug]);
   // Wait for the session, then load once. A visitor already has the server's copy; signed-in people
   // need theirs (their role, a pending request).
   useEffect(() => {
@@ -155,6 +157,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
           <AnimatePresence>{dropped ? <m.span key={dropped} className="pointer-events-none absolute -top-16 left-2 z-20" initial={{ y: -60, scale: 1.8, rotate: -30, opacity: 0 }} animate={{ y: 0, scale: [1.8, 0.9, 1], rotate: -10, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.4, times: [0, 0.35, 0.5, 1] }}><Crest name={c.name} logo={c.logo} size={64} tilt={0} /></m.span> : null}</AnimatePresence>
           {canManage(ctx.viewerRole) ? <Btn kind="secondary" href={`/communities/${slug}/manage`}><Settings2 size={17} />Manage</Btn> : null}
           {!user ? <Btn href={`/login?next=${encodeURIComponent(`/communities/${slug}?join=1`)}`}>Join</Btn>
+            : !viewerKnown ? <span aria-hidden="true" className="shimmer block h-[50px] w-[120px]" />
             : member ? <><JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} /><Btn kind="secondary" href={`/inbox?tab=groups&community=${c.id}&communitySlug=${slug}`}><MessageCircle size={17} />Group chat</Btn></>
             : ctx.viewerRequest === 'PENDING' ? <Btn kind="secondary" disabled><Clock size={17} />Requested</Btn>
             : <Btn onClick={() => void onJoin()} disabled={busy}>{busy ? 'Joining…' : approval ? 'Request to join' : 'Join'}</Btn>}
@@ -192,7 +195,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
               </div>
               {!isNew ? (
                 <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
-                  {[['Events hosted', eventCount], ['Total check-ins', checkIns]].map(([k, v]) => (
+                  {([['Events hosted', eventCount], ['Total check-ins', checkIns]] as const).filter(([, v]) => v > 0).map(([k, v]) => (
                     <div key={k as string}><dd className="font-display text-[26px] leading-none font-extrabold"><CountUp to={v as number} /></dd><dt className="mt-1 text-[13px] text-muted">{k}</dt></div>
                   ))}
                 </div>

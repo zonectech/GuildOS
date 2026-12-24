@@ -102,7 +102,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
       ) : <p className="flex items-center gap-2 rounded-2xl bg-mist p-4 text-[14.5px]"><Lock size={16} />{p.fullName.split(' ')[0]} keeps their event history private.</p>}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {showCerts ? <Certificates list={certificates} /> : null}
+        {showCerts ? <Certificates list={certificates} owner={owner} /> : null}
         {owner || communities !== null ? (
           <section aria-labelledby="com-h" className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
             <h2 id="com-h" className="text-[20px] font-extrabold">Communities</h2>
@@ -126,7 +126,7 @@ function ProfileFact({ icon, label, value }: { icon: React.ReactNode; label: str
   return <div className="min-w-0 rounded-none border-2 border-line bg-surface p-4 shadow-card"><span className="mb-2 grid size-8 place-items-center rounded-full bg-tint text-green-text">{icon}</span><b className="block truncate text-[13px]">{label}</b><span className="mt-0.5 block break-words text-[12.5px] leading-snug text-muted">{value}</span></div>;
 }
 
-function Certificates({ list }: { list: MyCertificate[] | null }) {
+function Certificates({ list, owner }: { list: MyCertificate[] | null; owner: boolean }) {
   const toast = useToast();
   async function share(c: MyCertificate) {
     const url = `${window.location.origin}/certificates/${c.serial}`;
@@ -134,9 +134,12 @@ function Certificates({ list }: { list: MyCertificate[] | null }) {
   }
   return (
     <section aria-labelledby="cert-h" className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <h2 id="cert-h" className="flex items-center gap-2 text-[20px] font-extrabold"><Award size={19} className="text-[var(--stamp-gold)]" />Certificates</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="cert-h" className="flex items-center gap-2 text-[20px] font-extrabold"><Award size={19} className="text-[var(--stamp-gold)]" />Certificates{list?.length ? <span className="text-[15px] font-semibold text-muted">· {list.length}</span> : null}</h2>
+        {owner && list?.length ? <Link href="/me/certificates" className="text-[13.5px] font-semibold text-green-text hover:underline">Open gallery</Link> : null}
+      </div>
       {list === null ? <div className="shimmer h-20 rounded-xl" /> : list.length ? (
-        <ul className="flex flex-col divide-y divide-line">{list.map((c) => (
+        <ul className="flex flex-col divide-y divide-line">{(owner ? list.slice(0, 3) : list).map((c) => (
           <li key={c.serial} className="flex items-center gap-3 py-2.5">
             <Link href={`/certificates/${c.serial}`} className="min-w-0 flex-1 hover:text-green-text">
               <b className="flex items-center gap-1.5 text-[15px]"><span className="truncate">{c.eventTitle}</span>{c.status === 'VERIFIED' ? <span className="inline-flex shrink-0 items-center gap-0.5 rounded-none bg-tint px-1.5 py-px text-[11px] font-bold text-green-text"><BadgeCheck size={12} />Verified</span> : null}</b>

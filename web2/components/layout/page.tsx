@@ -107,7 +107,7 @@ function useTabs(group: Group): Tab[] {
   const { user } = useSession();
   const led = useLedCommunities();
   if (group === 'explore') return [{ href: '/events', label: 'Events' }, { href: '/communities', label: 'Communities' }];
-  if (group === 'you') return user ? [{ href: '/events/going', label: 'Going' }, { href: '/events/saved', label: 'Saved' }, { href: '/me', label: 'Profile & stamps' }, { href: '/me/edit', label: 'Settings' }] : [];
+  if (group === 'you') return user ? [{ href: '/events/going', label: 'Going' }, { href: '/events/saved', label: 'Saved' }, { href: '/me', label: 'Profile & stamps' }, { href: '/me/certificates', label: 'Certificates' }, { href: '/me/edit', label: 'Settings' }] : [];
   if (group === 'inbox') return user ? [{ href: '/inbox', label: 'Messages' }, ...(led.length ? [{ href: '/inbox/team', label: 'Community inbox' }] : []), { href: '/notifications', label: 'Alerts' }, { href: '/notifications/settings', label: 'Alert settings' }] : [];
   return user ? [
     { href: '/events/hosting', label: 'Your events' },

@@ -84,7 +84,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
           {list.entries.length > 0 || list.nextOffset !== null ? <span className="flex items-center gap-1 text-[14px] font-semibold text-green-text">See all<ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" /></span> : null}
         </button>
       ) : !list.listVisible ? null : count > 0 && list.entries.length === 0 ? (
-        <p className="mt-3 text-[15px] text-muted">The attendee total is available, but guest names aren&apos;t available yet.</p>
+        <p className="mt-3 text-[15px] text-muted">Guests here chose not to show their names, so only the count shows.</p>
       ) : <p className="mt-3 text-[15px] text-muted">{nobody}</p>}
 
       {waiting && count ? <p className="mt-3 flex items-start gap-2 text-[13.5px] text-muted"><Info size={14} className="mt-0.5 shrink-0" />Attendance isn&apos;t final yet. The organizer still has to confirm who attended.</p> : null}
