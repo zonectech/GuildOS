@@ -424,6 +424,7 @@ class AuthStore {
     const { salt, hash } = hashPassword(password);
     user.passwordHash = hash;
     user.passwordSalt = salt;
+    user.passwordUnset = false;
     await user.save();
     return user;
   }

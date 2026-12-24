@@ -5,6 +5,8 @@ import { config } from '../config';
 import { authStore } from '../store/auth-store';
 import { createToken } from '../utils/token';
 import { createGoogleState, getGoogleUserInfo } from '../utils/oauth';
+import { tidyName } from '../utils/person-name';
+import { freshUsername } from '../services/auth.service';
 
 export const oauthRouter = Router();
 
@@ -120,13 +122,16 @@ oauthRouter.get('/google/callback', async (req, res) => {
     let user = await authStore.getUserByEmail(email);
 
     if (!user) {
+      // Same as the sign-up form: names get capitals, and the account starts with a username.
       user = await authStore.createUser({
-        fullName: profile.name,
+        fullName: tidyName(profile.name),
         email,
         password: crypto.randomUUID(),
-        profile: {},
+        profile: { username: await freshUsername(profile.name) },
       });
       user.emailVerified = Boolean(profile.email_verified);
+      // Nobody knows the random password above: Settings offers "Set a password" until they choose one.
+      user.passwordUnset = true;
       await user.save();
     } else if (profile.email_verified && !user.emailVerified) {
       user.emailVerified = true;

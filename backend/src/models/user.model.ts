@@ -10,6 +10,8 @@ export type UserDocument = {
   email: string;
   passwordHash: string;
   passwordSalt: string;
+  /** True for accounts made with Google, until the person sets a password of their own. */
+  passwordUnset?: boolean;
   role: UserRole;
   emailVerified: boolean;
   newEventEmailEnabled: boolean;
@@ -84,6 +86,7 @@ const userSchema = new Schema<UserDocument>(
     email: { type: String, required: true, trim: true, lowercase: true, unique: true, index: true },
     passwordHash: { type: String, required: true },
     passwordSalt: { type: String, required: true },
+    passwordUnset: { type: Boolean, default: false },
     // COMMUNITY_LEADER is an audience label only (set on Community Mode approval) — never an
     // authz check. Community permissions live on Membership.role; creation rights on communityAccessStatus.
     role: { type: String, enum: ['STUDENT', 'COMMUNITY_LEADER', 'ADMIN', 'RECRUITER'], default: 'STUDENT' },

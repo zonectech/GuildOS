@@ -128,7 +128,7 @@ async function buildSession(userId: string, role?: string) {
 }
 
 /** A username nobody has yet, from the name, so Settings never starts with an empty required field. */
-async function freshUsername(fullName: string): Promise<string> {
+export async function freshUsername(fullName: string): Promise<string> {
   const base = usernameBase(fullName);
   if (!await authStore.getUserByUsername(base)) return base;
   for (let i = 0; i < 6; i += 1) {
@@ -315,6 +315,31 @@ export async function changeUnverifiedEmail(userId: string, input: { email?: str
   const verificationUrl = siteLink(`/verify-email?token=${encodeURIComponent(verificationToken)}`);
   await sendEmail(user.email, verificationEmailTemplate(user.fullName, verificationUrl));
   return { user: toPublicUser(user), message: 'Email changed. We sent a new verification link.' };
+}
+
+/** Whether the signed-in account has a password it can sign in with (Google sign-ups start without one). */
+export async function passwordStatus(userId: string) {
+  const user = await authStore.getUserById(userId);
+  if (!user) throw new Error('Account not found');
+  return { hasPassword: !user.passwordUnset };
+}
+
+/**
+ * Set a first password (accounts made with Google), or change one. Changing needs the current password,
+ * so an open session alone can't take the account over; setting the first one needs only the session,
+ * since the account never had a password the person knew.
+ */
+export async function setOrChangePassword(userId: string, input: { currentPassword?: string; newPassword?: string }) {
+  ensurePassword(input.newPassword ?? '');
+  const user = await authStore.getUserById(userId);
+  if (!user) throw new Error('Account not found');
+  if (!user.passwordUnset) {
+    ensureNonEmpty(input.currentPassword ?? '', 'Current password');
+    if (!verifyPassword(input.currentPassword as string, user.passwordSalt, user.passwordHash)) throw new Error('Current password is incorrect');
+  }
+  const first = Boolean(user.passwordUnset);
+  await authStore.setPassword(user.id, input.newPassword as string);
+  return { hasPassword: true, message: first ? 'Password set. You can now sign in with your email and password too.' : 'Password changed' };
 }
 
 export async function resendVerification(email: string) {

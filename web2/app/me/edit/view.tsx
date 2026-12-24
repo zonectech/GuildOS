@@ -15,6 +15,7 @@ import { useToast } from '@/components/ui/toast';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Band, PageHero, Rail } from '@/components/layout/page';
 import { ChangeEmail } from '@/components/auth/verify-email';
+import { PasswordSettings } from '@/components/auth/password-settings';
 
 const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
 const LEVELS = ['100', '200', '300', '400', '500', '600', 'Postgraduate'];
@@ -128,6 +129,7 @@ export function EditProfile() {
       </section>
 
       <ChangeEmail />
+      <PasswordSettings />
 
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
         <h2 className="text-[20px] font-extrabold">Privacy</h2>
