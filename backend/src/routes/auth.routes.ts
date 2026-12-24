@@ -12,6 +12,8 @@ import {
   signup,
   signupRecruiter,
   changeUnverifiedEmail,
+  passwordStatus,
+  setOrChangePassword,
 } from '../services/auth.service';
 import { optionalAuth, requireAuth, requireDashboardAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { authStore } from '../store/auth-store';
@@ -172,6 +174,23 @@ authRouter.post('/change-email', requireAuth, emailSenderLimiter, async (req: Au
     return res.json(await changeUnverifiedEmail(req.userId as string, { email, password }));
   } catch (error) {
     return handleError(res, error, 'Unable to change email');
+  }
+});
+
+authRouter.get('/password', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    return res.json(await passwordStatus(req.userId as string));
+  } catch (error) {
+    return handleError(res, error, 'Unable to read password status');
+  }
+});
+
+authRouter.post('/password', requireAuth, authAttemptLimiter, async (req: AuthenticatedRequest, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body as { currentPassword?: string; newPassword?: string };
+    return res.json(await setOrChangePassword(req.userId as string, { currentPassword, newPassword }));
+  } catch (error) {
+    return handleError(res, error, 'Unable to update password');
   }
 });
 
