@@ -17,9 +17,16 @@ import { createToken } from '../utils/token';
 import { RecruiterProfileModel } from '../models/recruiter-profile.model';
 import { sanitizeSocialLinks } from '../utils/social-links';
 import { recordLoginAudit } from './login-traffic.service';
+import { isValidEmail } from '../utils/email-address';
 
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
+}
+
+function ensureEmail(email: string) {
+  if (!isValidEmail(email)) {
+    throw new Error('Enter a full email address, like name@gmail.com');
+  }
 }
 
 function ensurePassword(password: string) {
@@ -122,6 +129,7 @@ async function buildSession(userId: string, role?: string) {
 export async function signup(input: SignupInput) {
   ensureFullName(input.fullName);
   ensureNonEmpty(input.email, 'Email');
+  ensureEmail(input.email);
   ensurePassword(input.password);
 
   const user = await authStore.createUser({
@@ -160,6 +168,7 @@ export async function signupRecruiter(input: {
 }) {
   ensureFullName(input.fullName ?? '');
   ensureNonEmpty(input.email ?? '', 'Email');
+  ensureEmail(input.email ?? '');
   ensurePassword(input.password ?? '');
   if (!input.company?.trim()) {
     throw new Error('Company name is required');

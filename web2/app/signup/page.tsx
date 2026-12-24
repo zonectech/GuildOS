@@ -24,6 +24,10 @@ function SignupForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState('');
+  // Browsers accept "name@gmail" as an email; nothing can be delivered there, so ask for the ending too.
+  const [emailTouched, setEmailTouched] = useState(false);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(f.email.trim());
+  const emailError = emailTouched && f.email.trim() && !emailOk ? 'Enter a full email address, like name@gmail.com' : '';
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
 
   async function submit(e: React.FormEvent) {
@@ -58,11 +62,11 @@ function SignupForm() {
       <GoogleButton next={next} />
       <OrDivider />
       <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Full name<Req /></span><input required autoComplete="name" value={f.fullName} onChange={(e) => set('fullName', e.target.value)} className={inputCls} /></label>
-      <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Email<Req /></span><input type="email" required autoComplete="email" value={f.email} onChange={(e) => set('email', e.target.value)} className={inputCls} /></label>
+      <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Email<Req /></span><input type="email" required autoComplete="email" value={f.email} onChange={(e) => set('email', e.target.value)} onBlur={() => setEmailTouched(true)} aria-invalid={emailError ? true : undefined} aria-describedby={emailError ? 'signup-email-error' : undefined} className={inputCls} />{emailError ? <span id="signup-email-error" role="alert" className="text-[13px] font-semibold text-red">{emailError}</span> : null}</label>
       <PasswordField required value={f.password} onChange={(v) => set('password', v)} />
       <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">School<Opt /></span><input autoComplete="organization" value={f.university} onChange={(e) => set('university', e.target.value)} placeholder="e.g. Ahmadu Bello University" className={inputCls} /></label>
       <ErrorNote text={error} />
-      <Btn size="lg" wide type="submit" disabled={busy || f.fullName.trim().length < 2 || !passwordOk(f.password)}>{busy ? 'Creating your account…' : 'Create account'}</Btn>
+      <Btn size="lg" wide type="submit" disabled={busy || f.fullName.trim().length < 2 || !emailOk || !passwordOk(f.password)}>{busy ? 'Creating your account…' : 'Create account'}</Btn>
       <p className="text-center text-[14px] text-muted">Already have an account? <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-green-text hover:underline">Sign in</Link></p>
       <p className="text-center text-[12.5px] text-muted">By creating an account you agree to the <Link href="/terms" className="font-semibold text-green-text hover:underline">terms</Link> and <Link href="/privacy" className="font-semibold text-green-text hover:underline">privacy policy</Link>.</p>
     </AuthCard>
