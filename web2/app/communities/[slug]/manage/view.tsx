@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
-import { ArrowLeft, BellRing, Check, Megaphone, MessageCircle, CircleCheck, Crown, Download, FileCheck2, ImagePlus, ListTodo, Search, Sparkles, Star, UserMinus, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Check, Megaphone, MessageCircle, CircleCheck, Crown, Download, ImagePlus, ListTodo, Search, Star, UserMinus, UserPlus, X } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
 import {
   analytics, answerRequest, canChangeRoles, createInviteLink, inviteMembersByEmail, setTitle, TEAM_TITLES, canManage, getCommunity, members, ratings, removeMember, ROLE_LABEL, setRole, transferOwnership, updateCommunity,
@@ -70,7 +70,13 @@ export function ManageView({ slug }: { slug: string }) {
     <PageHero compact id="manage-h"
       eyebrow={<Link href={`/communities/${slug}`} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={15} />Community page</Link>}
       title={<span className="flex items-center gap-4"><CommunityLogo c={c} size={60} /><span className="min-w-0 break-words [overflow-wrap:anywhere]">{c.name}</span>{c.verified ? <VerifiedTick size={24} /> : null}</span>}
-      actions={<><Btn kind="secondary" href={`/inbox/team/${slug}`}><MessageCircle size={16} />Inbox</Btn><Btn kind="secondary" href={`/inbox/team/${slug}?tab=announcements`}><Megaphone size={16} />Announce</Btn></>} />
+      actions={<>
+        {c.review === 'pending' || c.review === 'declined'
+          ? <Btn disabled title="You can create events once a reviewer approves this community"><CalendarPlus size={16} />Create event</Btn>
+          : <Btn href={`/events/new?community=${slug}`}><CalendarPlus size={16} />Create event</Btn>}
+        <Btn kind="secondary" href={`/inbox/team/${slug}`}><MessageCircle size={16} />Inbox</Btn>
+        <Btn kind="secondary" href={`/inbox/team/${slug}?tab=announcements`}><Megaphone size={16} />Announce</Btn>
+      </>} />
     <Rail group="organize" active={`/communities/${slug}/manage`} />
     {c.review === 'pending' || c.review === 'declined' ? (
       <div role="status" className="shell-w pt-6">
@@ -119,12 +125,22 @@ function Overview({ ctx, events, pending, go }: { ctx: CommunityPage; events: Ev
   const toFinalize = list.filter((e) => phaseOf(e) === 'AFTER' && e.status !== 'COMPLETED');
   const drafts = list.filter((e) => e.status === 'DRAFT');
   const past = list.filter((e) => phaseOf(e) === 'AFTER').sort((x, y) => (y.startDate ?? '').localeCompare(x.startDate ?? '')).slice(0, 6).reverse();
-  const todo = [
+  const todo: ({ text: string; act: () => void } | { text: string; href: string })[] = [
     ...(pending ? [{ text: `${pending} join request${pending === 1 ? '' : 's'} waiting`, act: () => go('members') }] : []),
     ...toFinalize.map((e) => ({ text: `Finalize attendance for ${e.title}`, href: `/events/${e.slug}/manage` })),
     ...(drafts.length ? [{ text: `${drafts.length} draft event${drafts.length === 1 ? '' : 's'} not published`, act: () => go('events') }] : []),
-    ...(!c.cover ? [{ text: 'Add a cover image', act: () => go('settings') }] : []),
   ];
+  // Setting up the page: each step a leader can tick off, with the ones left shown in the to-do list.
+  const setup = [
+    { done: Boolean(c.logo), text: 'Add a logo', act: () => go('settings') },
+    { done: Boolean(c.cover), text: 'Add a cover image', act: () => go('settings') },
+    { done: Boolean(c.description?.trim()), text: 'Write an About section', act: () => go('settings') },
+    { done: c.chatLinks.length > 0 || Boolean(c.socials.instagram || c.socials.x), text: 'Add your group chat or socials', act: () => go('settings') },
+    { done: c.rules.length > 0, text: 'Set community rules', act: () => go('settings') },
+    { done: list.some((e) => e.status !== 'DRAFT'), text: 'Publish your first event', href: `/events/new?community=${c.slug}` },
+  ];
+  const setupDone = setup.filter((x) => x.done).length;
+  todo.push(...setup.filter((x) => !x.done).map(({ text, act, href }) => (href ? { text, href } : { text, act: act! })));
   return (
     <m.div variants={page} initial="hidden" animate="show" className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
       <div className="flex min-w-0 flex-col gap-5">
@@ -144,31 +160,24 @@ function Overview({ ctx, events, pending, go }: { ctx: CommunityPage; events: Ev
             <div className="flex items-center gap-2 rounded-2xl bg-mist px-4 py-3"><Star size={20} className="fill-gold text-gold" /><span><b className="block font-display text-[24px] leading-none">{r?.totalRatings ? r.averageRating.toFixed(1) : '—'}</b><small className="text-[12px] text-muted">{r?.totalRatings ? `${r.totalRatings} event ratings` : 'No event ratings'}</small></span></div>
           </m.section>
         ) : null}
-        <m.section variants={rise} className="rounded-none border-2 border-line bg-surface p-5">
-          <div className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-[18px] font-extrabold"><Sparkles size={18} className="text-green-text" />Always-on workflows</h2><span className="rounded-none bg-tint px-2.5 py-1 text-[11.5px] font-bold text-green-text">Active</span></div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {[
-              [BellRing, 'Event alerts', 'Members and followers are told when events publish.'],
-              [FileCheck2, 'Attendance guardrails', 'Owners are reminded to review records before auto-finalization.'],
-              [Sparkles, 'Member follow-through', 'Stamps, certificates and post-event messages are delivered automatically.'],
-            ].map(([Icon, title, body]) => {
-              const I = Icon as typeof BellRing;
-              return <div key={title as string} className="rounded-2xl bg-mist p-3.5"><span className="mb-2 grid size-8 place-items-center rounded-full bg-tint text-green-text"><I size={16} /></span><b className="block text-[14px]">{title as string}</b><small className="mt-1 block text-[12px] leading-snug text-muted">{body as string}</small></div>;
-            })}
-          </div>
-        </m.section>
-        <m.section variants={rise} className="rounded-none border-2 border-line bg-surface p-5">
+        {a && a.totalMembers < 5 ? null : <m.section variants={rise} className="rounded-none border-2 border-line bg-surface p-5">
           <h2 className="mb-3 text-[18px] font-extrabold">New members by month</h2>
           {a ? <Bars data={a.joinsByMonth.map((j) => ({ label: new Date(`${j.month}-01T00:00`).toLocaleDateString('en-GB', { month: 'short' }), value: j.count }))} /> : <div className="shimmer h-36 rounded-xl" />}
-        </m.section>
-        <m.section variants={rise} className="rounded-none border-2 border-line bg-surface p-5">
+        </m.section>}
+        {past.length ? <m.section variants={rise} className="rounded-none border-2 border-line bg-surface p-5">
           <h2 className="mb-3 text-[18px] font-extrabold">Check-ins per event</h2>
-          {events === null ? <div className="shimmer h-36 rounded-xl" /> : past.length ? <Bars data={past.map((e) => ({ label: e.title.replace(/^\[(DEMO|TEST)\]\s*/i, '').slice(0, 14), value: Math.max(e.attendedCount, e.checkedInCount) }))} color="bg-gold" /> : <p className="text-[14px] text-muted">No past events yet.</p>}
-        </m.section>
+          <Bars data={past.map((e) => ({ label: e.title.replace(/^\[(DEMO|TEST)\]\s*/i, '').slice(0, 14), value: Math.max(e.attendedCount, e.checkedInCount) }))} color="bg-gold" />
+        </m.section> : null}
       </div>
       <div className="flex min-w-0 flex-col gap-5">
         <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
           <h2 className="flex items-center gap-2 text-[18px] font-extrabold"><ListTodo size={18} />To do</h2>
+          {setupDone < setup.length ? (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[13px] text-muted">Page setup · {setupDone} of {setup.length} done</span>
+              <div className="h-2.5 overflow-hidden rounded-full bg-mist"><m.span initial={{ width: 0 }} animate={{ width: `${Math.round((setupDone / setup.length) * 100)}%` }} transition={spring.soft} className="block h-full rounded-full bg-coral" /></div>
+            </div>
+          ) : null}
           {events === null ? <div className="shimmer h-16 rounded-xl" /> : todo.length ? (
             <ul className="flex flex-col gap-1">
               {todo.map((t) => (
@@ -438,8 +447,13 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
   const [insta, setInsta] = useState(c.socials.instagram);
   const [xLink, setXLink] = useState(c.socials.x);
   const [logo, setLogo] = useState<File | null>(null);
+  const [logoUrl, setLogoUrl] = useState(c.logo);
+  const [coverUrl, setCoverUrl] = useState(c.cover);
   const [rawLogo, setRawLogo] = useState<File | null>(null);
   const [cover, setCover] = useState<File | null>(null);
+  // Show a picked file straight away; after saving, go back to the saved image.
+  useEffect(() => { if (!logo) { setLogoUrl(c.logo); return; } const u = URL.createObjectURL(logo); setLogoUrl(u); return () => URL.revokeObjectURL(u); }, [logo, c.logo]);
+  useEffect(() => { if (!cover) { setCoverUrl(c.cover); return; } const u = URL.createObjectURL(cover); setCoverUrl(u); return () => URL.revokeObjectURL(u); }, [cover, c.cover]);
   const [busy, setBusy] = useState(false);
   const [admins, setAdmins] = useState<Person[]>([]);
   const [handTo, setHandTo] = useState<Person | null>(null);
@@ -473,16 +487,18 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
   }
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="flex min-w-0 max-w-2xl flex-col gap-6">
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
         <h2 className="text-[18px] font-extrabold">Profile</h2>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Name<Req /></span><input className={field} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Short bio<Opt /></span><textarea className={`${field} min-h-[80px]`} maxLength={160} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">About<Opt /></span><textarea className={`${field} min-h-[120px]`} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         <div className="grid gap-3 sm:grid-cols-2">
-          {([['Logo', setLogo, logo], ['Cover', setCover, cover]] as const).map(([label, set, f]) => (
+          {([['Logo', setLogo, logo, logoUrl], ['Cover', setCover, cover, coverUrl]] as const).map(([label, set, f, url]) => (
             <label key={label} className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line p-3 hover:bg-mist">
-              <ImagePlus size={20} className="text-green-text" /><span className="min-w-0"><b className="block text-[14.5px]">{label}</b><small className="block truncate text-[12.5px] text-muted">{f ? f.name : 'Upload a new one'}</small></span>
+              {url ? <img src={url} alt="" className={`shrink-0 border-2 border-line object-cover ${label === 'Logo' ? 'size-11 rounded-full' : 'h-11 w-16'}`} /> : <ImagePlus size={20} className="text-green-text" />}
+              <span className="min-w-0"><b className="block text-[14.5px]">{label}</b><small className="block truncate text-[12.5px] text-muted">{f ? f.name : url ? 'Tap to change' : 'Upload one'}</small></span>
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => (label === 'Logo' ? setRawLogo : set)(e.target.files?.[0] ?? null)} />
             </label>
           ))}
@@ -538,6 +554,19 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
         ) : <p className="text-[14px]">Make someone an Admin first (Members tab), then hand over to them.</p>}
       </section>
 
+    </div>
+      {/* A live look at the top of the community page, so leaders see what members will see. */}
+      <aside aria-label="Preview" className="hidden flex-col gap-2 lg:sticky lg:top-[calc(var(--nav-h)+24px)] lg:flex">
+        <span className="eyebrow">Preview</span>
+        <div className="overflow-hidden border-2 border-night bg-surface shadow-[6px_6px_0_var(--maroon)]">
+          <div className="h-24 bg-cover bg-center" style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : { background: ACCENTS[accent] }} />
+          <div className="flex flex-col gap-1.5 px-4 pb-4">
+            <span className="-mt-8 block size-16 overflow-hidden rounded-full border-4 bg-surface" style={{ borderColor: ACCENTS[accent] }}>{logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center font-display text-[18px] font-extrabold">{name.trim().slice(0, 2).toUpperCase() || '?'}</span>}</span>
+            <b className="font-display text-[19px] leading-tight font-extrabold break-words">{name.trim() || 'Community name'}</b>
+            <span className="text-[13.5px] text-muted">{summary.trim() || 'Your short bio shows here.'}</span>
+          </div>
+        </div>
+      </aside>
       <Sheet open={Boolean(handTo)} onClose={() => setHandTo(null)} title="Hand over leadership">
         <div className="flex flex-col gap-4 px-5 pb-6">
           <p className="text-[15px]">Make <b>{handTo?.name}</b> the Owner of {c.name}? Only they can hand it back.</p>

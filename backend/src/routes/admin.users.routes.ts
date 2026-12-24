@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth, requireRole, type AuthenticatedRequest } from '../middleware/auth';
 import { authStore } from '../store/auth-store';
 import type { UserRole } from '../types';
+import { recordAdminAction } from '../services/admin-audit.service';
 
 export const adminUsersRouter = Router();
 
@@ -30,6 +31,7 @@ adminUsersRouter.patch('/:userId/role', requireAuth, requireRole('ADMIN'), async
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
+    await recordAdminAction({ adminId: req.userId as string, action: 'USER_ROLE', targetType: 'USER', targetId: req.params.userId, note: role });
     return res.json({ user: authStore.toPublicUser(user) });
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to update role' });
@@ -46,6 +48,7 @@ adminUsersRouter.patch('/:userId/block', requireAuth, requireRole('ADMIN'), asyn
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
+    await recordAdminAction({ adminId: req.userId as string, action: 'USER_BLOCK', targetType: 'USER', targetId: req.params.userId, note: (reason ?? '').trim() });
     return res.json({ user: authStore.toPublicUser(user) });
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to block user' });
@@ -58,6 +61,7 @@ adminUsersRouter.patch('/:userId/unblock', requireAuth, requireRole('ADMIN'), as
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
+    await recordAdminAction({ adminId: req.userId as string, action: 'USER_UNBLOCK', targetType: 'USER', targetId: req.params.userId });
     return res.json({ user: authStore.toPublicUser(user) });
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to unblock user' });
@@ -73,6 +77,7 @@ adminUsersRouter.delete('/:userId', requireAuth, requireRole('ADMIN'), async (re
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
+    await recordAdminAction({ adminId: req.userId as string, action: 'USER_DELETE', targetType: 'USER', targetId: req.params.userId });
     return res.json({ user: authStore.toPublicUser(user) });
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to delete user' });
@@ -85,6 +90,7 @@ adminUsersRouter.patch('/:userId/restore', requireAuth, requireRole('ADMIN'), as
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
+    await recordAdminAction({ adminId: req.userId as string, action: 'USER_RESTORE', targetType: 'USER', targetId: req.params.userId });
     return res.json({ user: authStore.toPublicUser(user) });
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to restore user' });

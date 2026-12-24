@@ -66,6 +66,17 @@ export function Workspace({ slug }: { slug: string }) {
   const load = useCallback(() => { setError(null); return loadHostEvent(slug).then(setEv).catch(setError); }, [slug]);
   const loadPeople = useCallback(async () => { if (!ev || ev.status === 'DRAFT') return; setPeopleError(null); try { setPeople(await registrations(ev.id)); } catch (e) { setPeopleError(e); } }, [ev]);
 
+  const [tab, setTab] = useState<'overview' | 'people' | 'form' | 'team'>('overview');
+  // Old links and buttons point at #attendees and #registration: open the matching tab. ?tab= works too.
+  useEffect(() => {
+    const pick = () => {
+      const h = window.location.hash; const q = new URLSearchParams(window.location.search).get('tab');
+      if (h === '#attendees' || q === 'people') setTab('people');
+      else if (h === '#registration' || q === 'form') setTab('form');
+      else if (q === 'team') setTab('team');
+    };
+    pick(); window.addEventListener('hashchange', pick); return () => window.removeEventListener('hashchange', pick);
+  }, []);
   const gate = useLoginGate(`/events/${slug}/manage`);
   useEffect(() => { if (user) void load(); }, [user, load]);
   useEffect(() => { if (ev?.canManage) void loadPeople(); }, [ev?.id, ev?.canManage]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -82,6 +93,13 @@ export function Workspace({ slug }: { slug: string }) {
 
   const phase = phaseOf(ev);
   const external = ev.draft.attendanceSource === 'EXTERNAL';
+  const waitingApproval = (people ?? []).filter((p) => p.status === 'PENDING_APPROVAL').length;
+  const tabs: { value: typeof tab; label: string; count?: number }[] = [
+    { value: 'overview', label: 'Overview' },
+    ...(phase !== 'DRAFT' ? [{ value: 'people' as const, label: 'Attendees', count: waitingApproval || undefined }] : []),
+    { value: 'form', label: 'Registration form' },
+    ...(phase !== 'CANCELLED' ? [{ value: 'team' as const, label: 'Team' }] : []),
+  ];
   return (
     <>
     <PageHero compact id="workspace-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><Link href={ev.community ? `/communities/${ev.community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={17} />{ev.community?.name ?? 'Back'}</Link><span className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-0.5 text-[12.5px] font-bold ${phase === 'LIVE' ? 'bg-coral text-[#190A38]' : phase === 'CANCELLED' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}> {phase === 'LIVE' ? <span className="size-1.5 animate-pulse rounded-full bg-[#190A38]" /> : null}{PHASE_LABEL[phase]}{external ? ' · external listing' : ''} </span></span>}
@@ -94,31 +112,39 @@ export function Workspace({ slug }: { slug: string }) {
           <CopyLink slug={ev.slug} />
       </>} />
     <Rail group="organize" active="/events/hosting" />
+    {/* Tabs, like the community workspace: each part of running an event has its own page. */}
     <div className="light sticky top-[var(--nav-h)] z-20 border-b-2 border-night bg-sand text-night">
-      <nav aria-label="Event workspace sections" className="shell-w no-bar flex gap-6 overflow-x-auto py-3 font-mono text-[12.5px]">
-        <span className="shrink-0 font-bold">Jump to</span>
-        <a href="#overview" className="shrink-0 hover:underline">Overview</a>
-        <a href="#registration" className="shrink-0 hover:underline">Registration form</a>
-        {phase !== 'DRAFT' ? <a href="#attendees" className="shrink-0 hover:underline">Attendees</a> : null}
+      <nav aria-label="Event workspace" className="shell-w no-bar flex gap-6 overflow-x-auto">
+        {tabs.map((t) => (
+          <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative shrink-0 py-3.5 font-mono text-[12.5px] whitespace-nowrap ${tab === t.value ? 'font-bold text-night' : 'text-[#5B4F78] hover:text-night'}`}>
+            {t.label}{t.count ? <span className="ml-1.5 inline-grid h-5 min-w-5 place-items-center bg-coral px-1.5 text-[11.5px] text-[#190A38]">{t.count}</span> : null}
+            {tab === t.value ? <m.span layoutId="event-tab" className="absolute inset-x-0 bottom-0 h-[3px] bg-night" transition={spring.snap} /> : null}
+          </button>
+        ))}
       </nav>
     </div>
     <div className="shell-w flex flex-col gap-6 pt-8 pb-20">
-      <div id="overview" className="scroll-mt-24" />
+      {tab === 'overview' ? <>
       {phase === 'DRAFT' ? <div className="rounded-none border-2 border-dashed border-line p-8 text-center"><p className="text-[16px]">This is a draft. Only your team can see it.</p><Btn className="mt-4" href={`/events/${ev.slug}/edit`}>Finish and publish</Btn></div> : null}
       {phase === 'CANCELLED' ? <div className="rounded-none bg-mist p-6"><b>Cancelled.</b> Students see: “{ev.cancellationReason}”</div> : null}
       {phase !== 'DRAFT' ? <EventInsights ev={ev} /> : null}
-      {phase !== 'DRAFT' && phase !== 'CANCELLED' ? <AutomationStatus ev={ev} phase={phase} /> : null}
       {phase === 'BEFORE' && ev.draft.registrationPolicy === 'INVITE' ? <EventInvite ev={ev} /> : null}
       {phase === 'BEFORE' ? <Before ev={ev} people={people} reload={load} /> : null}
       {phase === 'LIVE' && !external ? <Live ev={ev} reloadPeople={loadPeople} reload={load} /> : null}
       {phase === 'LIVE' && external ? <p className="rounded-none bg-mist p-6">Happening now on {ev.draft.partnerRegistrationLabel || 'the partner site'}. Attendance is recorded there; after the event you can upload its report.</p> : null}
       {phase === 'AFTER' ? (external ? <ExternalAfter ev={ev} reload={load} reloadPeople={loadPeople} /> : <After ev={ev} people={people} reload={load} reloadPeople={loadPeople} />) : null}
       {phase === 'AFTER' ? <StudentReports ev={ev} /> : null}
+      {phase !== 'DRAFT' && phase !== 'CANCELLED' ? <AutomationStatus ev={ev} phase={phase} /> : null}
+      </> : null}
+      {tab === 'team' ? <>
       {(phase === 'BEFORE' || phase === 'LIVE') && !external ? <Helpers ev={ev} /> : null}
       {phase !== 'CANCELLED' ? <EventTeamTools eventId={ev.id} /> : null}
+      </> : null}
+      {tab === 'people' ? <>
       {phase !== 'DRAFT' ? <RegistrationManager ev={ev} people={people} phase={phase} reload={load} /> : null}
-      <RegistrationSettings key={ev.id} eventId={ev.id} initial={ev.draft.registrationQuestions} external={external} locked={phase === 'AFTER' || phase === 'CANCELLED'} onSaved={(questions) => setEv((current) => current ? { ...current, draft: { ...current.draft, registrationQuestions: questions } } : current)} />
       {phase !== 'DRAFT' ? peopleError ? <div id="attendees"><ErrorState compact error={peopleError} onRetry={() => void loadPeople()} /></div> : <Attendees ev={ev} people={people} refresh={loadPeople} /> : null}
+      </> : null}
+      {tab === 'form' ? <RegistrationSettings key={ev.id} eventId={ev.id} initial={ev.draft.registrationQuestions} external={external} locked={phase === 'AFTER' || phase === 'CANCELLED'} onSaved={(questions) => setEv((current) => current ? { ...current, draft: { ...current.draft, registrationQuestions: questions } } : current)} /> : null}
     </div>
     </>
   );
@@ -262,9 +288,9 @@ function RegistrationManager({ ev, people, phase, reload }: { ev: Loaded; people
         <Insight label="Required answers" value={hasRequired ? `${answerRate}%` : '—'} sub={hasRequired ? `${completedRequired} complete of ${list.length}` : 'No required questions'} />
       </div>
       <div className="flex flex-wrap gap-2">
-        <Btn kind="secondary" size="sm" href="#attendees"><Users size={15} />Review registrations</Btn>
-        {pending ? <Btn kind="secondary" size="sm" href="#attendees"><UserCheck size={15} />Approve requests ({pending})</Btn> : null}
-        <Btn kind="secondary" size="sm" href="#registration"><ClipboardCheck size={15} />Edit registration form</Btn>
+        <Btn kind="secondary" size="sm" onClick={() => { window.location.hash = "attendees"; }}><Users size={15} />Review registrations</Btn>
+        {pending ? <Btn kind="secondary" size="sm" onClick={() => { window.location.hash = "attendees"; }}><UserCheck size={15} />Approve requests ({pending})</Btn> : null}
+        <Btn kind="secondary" size="sm" onClick={() => { window.location.hash = "registration"; }}><ClipboardCheck size={15} />Edit registration form</Btn>
         <Btn kind="secondary" size="sm" href={`/events/${ev.slug}/edit`}><Pencil size={15} />Edit capacity & access</Btn>
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-3 text-[12.5px] text-muted">

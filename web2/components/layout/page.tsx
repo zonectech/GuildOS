@@ -114,7 +114,7 @@ function useTabs(group: Group): Tab[] {
     ...led.map((c) => ({ href: `/communities/${c.slug}/manage`, label: c.name })),
     { href: '/communities/request', label: 'Start a community' },
     { href: '/communities/request/status', label: 'Requests' },
-    ...(user.role === 'ADMIN' ? [{ href: '/review', label: 'Review' }] : []),
+    ...(user.role === 'ADMIN' ? [{ href: '/review', label: 'Review' }, { href: '/admin', label: 'Admin' }] : []),
   ] : [];
 }
 
