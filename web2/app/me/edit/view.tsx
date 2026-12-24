@@ -3,7 +3,8 @@ import { ErrorState } from '@/components/ui/error-state';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
-import { Camera, X } from 'lucide-react';
+import Link from 'next/link';
+import { Camera, GraduationCap, KeyRound, ShieldCheck, UserRound, X } from 'lucide-react';
 import type { GuestVisibility } from '@/lib/api/types';
 import { COVER_STYLE } from '@/components/profile/cover';
 import { COVER_PATTERNS, coverPatternOf, GENDERS, guestVisibility, myProfile, privateDetails, setGender, setPronouns, setGuestVisibility, updatePrivacy, updateProfile, uploadAvatar, type Gender, type Profile } from '@/lib/api/profile';
@@ -17,14 +18,14 @@ import { Band, PageHero, Rail } from '@/components/layout/page';
 import { ChangeEmail } from '@/components/auth/verify-email';
 import { PasswordSettings } from '@/components/auth/password-settings';
 
-const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+const field = 'w-full border-2 border-line bg-paper px-4 py-3 text-[15.5px] text-ink outline-none focus:border-green-text';
 const LEVELS = ['100', '200', '300', '400', '500', '600', 'Postgraduate'];
 /** A level that isn't on the list (ND, HND, pre-degree…): "Other" plus what they typed. */
 const OTHER = '__other';
 
 function Switch({ on, onChange, title, body }: { on: boolean; onChange: (v: boolean) => void; title: string; body: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-line p-4 text-left hover:bg-mist">
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 border-b-2 border-mist px-1 py-4 text-left last:border-b-0 hover:bg-mist/60">
       <span><b className="block text-[15px]">{title}</b><small className="text-[13px] text-muted">{body}</small></span>
       <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-green' : 'bg-line'}`}><m.span layout transition={spring.snap} className={`absolute top-1 size-5 rounded-full bg-white shadow ${on ? 'right-1' : 'left-1'}`} /></span>
     </button>
@@ -86,69 +87,115 @@ export function EditProfile() {
     finally { setBusy(false); }
   }
 
+  const sections = [
+    { id: 'profile', label: 'Profile', icon: UserRound },
+    { id: 'school', label: 'School and interests', icon: GraduationCap },
+    { id: 'account', label: 'Email and password', icon: KeyRound },
+    { id: 'privacy', label: 'Privacy', icon: ShieldCheck },
+  ] as const;
+  const label = 'text-[14px] font-semibold';
+  const card = 'box flex scroll-mt-28 flex-col gap-5 p-5 sm:p-6';
+  const head = (title: string, body: string) => <div className="flex flex-col gap-1 border-b-2 border-mist pb-4"><h2 className="text-[22px] font-extrabold">{title}</h2><p className="text-[14px] text-muted">{body}</p></div>;
+  const canSave = !busy && p.fullName.trim().length >= 2 && !(p.username.length > 0 && p.username.length < 3);
+
   return (
     <>
-    <PageHero compact width="medium" id="edit-h" eyebrow="You · Settings" title={<>Edit your <em>profile.</em></>} lead="What people see on your passport, and who can see it." />
+    <PageHero compact width="medium" id="edit-h" eyebrow="You · Settings" title={<>Your <em>settings.</em></>} lead="Your profile, your account, and who can see what." />
     <Rail width="medium" group="you" />
-    <Band width="medium" tight inner="flex flex-col gap-6 pb-24">
-      <RequiredNote />
+    <Band width="medium" tight inner="grid gap-8 pb-40 lg:grid-cols-[220px_minmax(0,1fr)] lg:pb-28">
+      {/* Section links: a sticky list on wide screens, a row of chips on phones. */}
+      <nav aria-label="Settings sections" className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 lg:sticky lg:top-[calc(var(--nav-h)+24px)] lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
+        {sections.map(({ id, label: l, icon: Icon }) => (
+          <a key={id} href={`#${id}`} className="inline-flex h-10 shrink-0 items-center gap-2 border-2 border-night bg-surface px-3 font-mono text-[11.5px] font-bold text-ink hover:bg-tint lg:h-11 lg:w-full lg:text-[12px]"><Icon size={16} />{l}</a>
+        ))}
+      </nav>
 
-      <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
-        <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Cover</span>
-          <div role="radiogroup" aria-label="Cover" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {COVER_PATTERNS.map((c) => (
-              <button key={c.id} type="button" role="radio" aria-checked={coverPatternOf(p.cover) === c.id} aria-label={c.label} onClick={() => set('cover', `pattern:${c.id}`)}
-                className={`h-14 rounded-xl border-2 ${coverPatternOf(p.cover) === c.id ? 'border-green-text ring-2 ring-green-text/30' : 'border-line'}`} style={COVER_STYLE[c.id]} />
-            ))}
+      <div className="flex min-w-0 flex-col gap-8">
+        <RequiredNote />
+
+        <section id="profile" className={card}>
+          {head('Profile', 'How you show up on your passport and on guest lists.')}
+          {/* A live look at the top of your passport, with the cover and photo you pick. */}
+          <div className="overflow-hidden border-2 border-night">
+            <div className="h-24" style={COVER_STYLE[coverPatternOf(p.cover)]} aria-hidden="true" />
+            <div className="flex items-end gap-4 bg-surface px-4 pb-4">
+              <label className="relative -mt-10 shrink-0 cursor-pointer rounded-full bg-surface p-1">
+                <Avatar name={p.fullName} src={p.avatar} size={84} />
+                <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-2 border-surface bg-ink text-paper"><Camera size={15} /></span>
+                <span className="sr-only">Change photo</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void photo(e.target.files?.[0] ?? null)} />
+              </label>
+              <div className="min-w-0 pb-1"><b className="block truncate text-[18px]">{p.fullName || 'Your name'}{pronouns ? <span className="ml-1.5 text-[13px] font-normal text-muted">({pronouns})</span> : null}</b><span className="block truncate text-[13.5px] text-muted">{p.username ? `@${p.username}` : 'Pick a username'}</span></div>
+            </div>
           </div>
-        </div>
-        <label className="flex w-fit cursor-pointer items-center gap-4">
-          <span className="relative"><Avatar name={p.fullName} src={p.avatar} size={80} /><span className="absolute -right-1 -bottom-1 grid size-8 place-items-center rounded-full bg-ink text-paper"><Camera size={15} /></span></span>
-          <span className="font-semibold">Change photo</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void photo(e.target.files?.[0] ?? null)} />
-        </label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Name<Req /></span><input className={field} value={p.fullName} maxLength={80} onChange={(e) => set('fullName', e.target.value)} /></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Pronouns <span className="font-normal text-muted">(optional, shown next to your name)</span></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => setPronounsValue(e.target.value)} placeholder="e.g. she/her, he/him, they/them" /></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Username<Req /></span><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">3 to 30 small letters, numbers or _</span></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Profile description <span className="font-normal text-muted">(bio)</span><Opt /></span><textarea className={`${field} min-h-[110px]`} maxLength={300} value={p.bio} onChange={(e) => set('bio', e.target.value)} placeholder="Tell people a little about yourself, your interests, or what you do." /><span className="text-[12.5px] text-muted">Shown on your profile · {p.bio.length}/300 characters</span></label>
-        {gender !== null ? (
-          <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Gender <span className="font-normal text-muted">· hidden unless you choose to show it</span></span>
-            <div role="radiogroup" aria-label="Gender" className="flex flex-wrap gap-2">{GENDERS.map(([v, l]) => (
-              <button key={v} type="button" role="radio" aria-checked={gender === v} onClick={() => setGenderValue(v)} className={`h-10 rounded-none border-2 px-4 text-[14px] font-semibold ${gender === v ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>{l}</button>
-            ))}</div>
+          <div className="flex flex-col gap-2"><span className={label}>Cover pattern</span>
+            <div role="radiogroup" aria-label="Cover" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {COVER_PATTERNS.map((c) => (
+                <button key={c.id} type="button" role="radio" aria-checked={coverPatternOf(p.cover) === c.id} aria-label={c.label} onClick={() => set('cover', `pattern:${c.id}`)}
+                  className={`h-12 border-2 ${coverPatternOf(p.cover) === c.id ? 'border-night outline-2 outline-offset-2 outline-green-text' : 'border-line'}`} style={COVER_STYLE[c.id]} />
+              ))}
+            </div>
           </div>
-        ) : null}
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">School<Opt /></span><input className={field} value={p.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. Ahmadu Bello University" /></label>
-        <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Department<Opt /></span><input className={field} value={p.department} onChange={(e) => set('department', e.target.value)} placeholder="e.g. Computer Science" /></label>
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Level<Opt /></span><select className={field} value={p.level && !LEVELS.includes(p.level) ? OTHER : p.level} onChange={(e) => set('level', e.target.value === OTHER ? ' ' : e.target.value)}><option value="">Choose</option>{LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}<option value={OTHER}>Other…</option></select>
-            {p.level && !LEVELS.includes(p.level) ? <input autoFocus className={`${field} mt-2`} value={p.level.trimStart()} maxLength={30} onChange={(e) => set('level', e.target.value || ' ')} placeholder="Type your level, e.g. HND 1" aria-label="Your level" /> : null}</label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5"><span className={label}>Name<Req /></span><input className={field} value={p.fullName} maxLength={80} onChange={(e) => set('fullName', e.target.value)} /></label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Username<Req /></span><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">3 to 30 small letters, numbers or _</span></label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Pronouns<Opt /></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => setPronounsValue(e.target.value)} placeholder="e.g. she/her, he/him, they/them" /><span className="text-[12.5px] text-muted">Shown next to your name</span></label>
+            {gender !== null ? (
+              <div className="flex flex-col gap-1.5"><span className={label}>Gender<Opt /></span>
+                <div role="radiogroup" aria-label="Gender" className="flex flex-wrap gap-2">{GENDERS.map(([v, l]) => (
+                  <button key={v} type="button" role="radio" aria-checked={gender === v} onClick={() => setGenderValue(v)} className={`h-11 border-2 px-3.5 text-[14px] font-semibold ${gender === v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line hover:bg-mist'}`}>{l}</button>
+                ))}</div>
+                <span className="text-[12.5px] text-muted">Hidden unless you choose to show it, under Privacy</span>
+              </div>
+            ) : null}
+          </div>
+          <label className="flex flex-col gap-1.5"><span className={label}>Bio<Opt /></span><textarea className={`${field} min-h-[110px]`} maxLength={300} value={p.bio} onChange={(e) => set('bio', e.target.value)} placeholder="Tell people a little about yourself, your interests, or what you do." /><span className="text-[12.5px] text-muted">Shown on your profile · {p.bio.length}/300</span></label>
+        </section>
+
+        <section id="school" className={card}>
+          {head('School and interests', 'Helps us suggest events and clubs near you.')}
+          <label className="flex flex-col gap-1.5"><span className={label}>School<Opt /></span><input className={field} value={p.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. Ahmadu Bello University" /></label>
+          <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
+            <label className="flex flex-col gap-1.5"><span className={label}>Department<Opt /></span><input className={field} value={p.department} onChange={(e) => set('department', e.target.value)} placeholder="e.g. Computer Science" /></label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Level<Opt /></span><select className={field} value={p.level && !LEVELS.includes(p.level) ? OTHER : p.level} onChange={(e) => set('level', e.target.value === OTHER ? ' ' : e.target.value)}><option value="">Choose</option>{LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}<option value={OTHER}>Other…</option></select>
+              {p.level && !LEVELS.includes(p.level) ? <input autoFocus className={`${field} mt-2`} value={p.level.trimStart()} maxLength={30} onChange={(e) => set('level', e.target.value || ' ')} placeholder="Type your level, e.g. HND 1" aria-label="Your level" /> : null}</label>
+          </div>
+          <div className="flex flex-col gap-1.5"><span className={label}>Interests<Opt /></span><Tags value={p.interests} onChange={(v) => set('interests', v)} placeholder="AI, Design, Debate…" label="Add an interest" /><span className="text-[12.5px] text-muted">Press Enter after each one</span></div>
+          <div className="flex flex-col gap-1.5"><span className={label}>Skills<Opt /></span><Tags value={p.skills} onChange={(v) => set('skills', v)} placeholder="Python, Public speaking…" label="Add a skill" /></div>
+        </section>
+
+        <section id="account" className="flex scroll-mt-28 flex-col gap-4">
+          <div className="flex flex-col gap-1"><h2 className="text-[22px] font-extrabold">Email and password</h2><p className="text-[14px] text-muted">These save on their own, separately from the rest of this page.</p></div>
+          <ChangeEmail />
+          <PasswordSettings />
+        </section>
+
+        <section id="privacy" className={card}>
+          {head('Privacy', 'Who can see you and what you’ve done.')}
+          <div className="flex flex-col gap-2"><span className={label}>On event guest lists</span>
+            {guests === null ? <div className="shimmer h-[74px]" /> : <div role="radiogroup" aria-label="On event guest lists" className="grid gap-2 sm:grid-cols-3">
+              {([['VISIBLE', 'Show me', 'Name and photo, for everyone signed in'], ['DEPARTMENT_ONLY', 'Department only', 'Only students in my department see me'], ['HIDDEN', 'Hide me', 'Counted, never named']] as const).map(([v, t, s]) => (
+                <button key={v} type="button" role="radio" aria-checked={guests === v} onClick={() => setGuests(v)} className={`flex flex-col items-start gap-1 border-2 p-3 text-left ${guests === v ? 'border-night bg-tint' : 'border-line hover:bg-mist'}`}><b className="text-[14.5px]">{t}</b><small className="text-[12.5px] text-muted">{s}</small></button>
+              ))}
+            </div>}
+          </div>
+          <div className="flex flex-col">
+            <span className={label}>On your profile</span>
+            {gender && gender !== 'PREFER_NOT_TO_SAY' ? <Switch on={showGender} onChange={setShowGender} title="Show my gender" body="Off by default. Never shown on guest lists." /> : null}
+            <Switch on={p.showSchool} onChange={(v) => set('showSchool', v)} title="Show my school" body="Your school on your public profile." />
+            <Switch on={p.showHistory} onChange={(v) => set('showHistory', v)} title="Show my stamps" body="Your participation history, on your public profile. Off by default." />
+            <Switch on={p.showCertificates} onChange={(v) => set('showCertificates', v)} title="Show certificates" body="Let people see and verify your certificates." />
+            <Switch on={p.visibility === 'PRIVATE'} onChange={(v) => set('visibility', v ? 'PRIVATE' : 'PUBLIC')} title="Private profile" body="Nobody else can open your profile. You still appear on guest lists by the choice above." />
+          </div>
+        </section>
+      </div>
+
+      {/* One save for profile, school and privacy; email and password save on their own. */}
+      <div className="glass fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 border-t-2 border-night lg:bottom-0">
+        <div className="mx-auto flex w-[min(calc(100%-30px),1040px)] items-center justify-end gap-3 py-3 md:w-[min(calc(100%-40px),1040px)]">
+          <Link href="/me" className="inline-flex h-11 items-center px-3 font-semibold text-ink underline-offset-4 hover:underline">Cancel</Link>
+          <Btn onClick={() => void save()} disabled={!canSave}>{busy ? 'Saving…' : 'Save changes'}</Btn>
         </div>
-        <div className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Interests<Opt /></span><Tags value={p.interests} onChange={(v) => set('interests', v)} placeholder="AI, Design, Debate…" label="Add an interest" /></div>
-        <div className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Skills<Opt /></span><Tags value={p.skills} onChange={(v) => set('skills', v)} placeholder="Python, Public speaking…" label="Add a skill" /></div>
-      </section>
-
-      <ChangeEmail />
-      <PasswordSettings />
-
-      <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
-        <h2 className="text-[20px] font-extrabold">Privacy</h2>
-        <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">On event guest lists</span>
-          {guests === null ? <div className="shimmer h-[74px] rounded-2xl" /> : <div role="radiogroup" aria-label="On event guest lists" className="grid gap-2 sm:grid-cols-3">
-            {([['VISIBLE', 'Show me', 'Name and photo, for everyone signed in'], ['DEPARTMENT_ONLY', 'Department only', 'Only students in my department see me'], ['HIDDEN', 'Hide me', 'Counted, never named']] as const).map(([v, t, s]) => (
-              <button key={v} type="button" role="radio" aria-checked={guests === v} onClick={() => setGuests(v)} className={`flex flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left ${guests === v ? 'border-green-text bg-tint' : 'border-line'}`}><b className="text-[14.5px]">{t}</b><small className="text-[12.5px] text-muted">{s}</small></button>
-            ))}
-          </div>}
-        </div>
-        {gender && gender !== 'PREFER_NOT_TO_SAY' ? <Switch on={showGender} onChange={setShowGender} title="Show my gender on my profile" body="Off by default. Never shown on guest lists." /> : null}
-        <Switch on={p.showHistory} onChange={(v) => set('showHistory', v)} title="Public participation history" body="Show your stamps on your public profile. Off by default." />
-        <Switch on={p.showCertificates} onChange={(v) => set('showCertificates', v)} title="Show certificates" body="Let people see and verify your certificates on your profile." />
-        <Switch on={p.showSchool} onChange={(v) => set('showSchool', v)} title="Show my school" body="Your school on your public profile." />
-        <Switch on={p.visibility === 'PRIVATE'} onChange={(v) => set('visibility', v ? 'PRIVATE' : 'PUBLIC')} title="Private profile" body="Nobody else can open your profile. You still appear on guest lists by the choice above." />
-      </section>
-
-      <div className="sticky bottom-[calc(88px+env(safe-area-inset-bottom))] flex justify-end lg:bottom-6">
-        <Btn size="lg" onClick={() => void save()} disabled={busy || p.fullName.trim().length < 2 || (p.username.length > 0 && p.username.length < 3)}>{busy ? 'Saving…' : 'Save'}</Btn>
       </div>
     </Band>
     </>
