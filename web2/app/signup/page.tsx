@@ -29,6 +29,8 @@ function SignupForm() {
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(f.email.trim());
   const emailError = emailTouched && f.email.trim() && !emailOk ? 'Enter a full email address, like name@gmail.com' : '';
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
+  // Say what's still missing, rather than leaving a greyed-out button to guess at.
+  const missing = [f.fullName.trim().length < 2 ? 'your full name' : '', !emailOk ? 'a full email' : '', !passwordOk(f.password) ? 'a password that meets every rule' : ''].filter(Boolean);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -51,7 +53,7 @@ function SignupForm() {
       <AuthCard stamp="Welcome" title="Check your email" lead={<>We sent a link to <b className="text-ink">{sent}</b>. You can browse and register for events now; verify your email to get certificates and to start a community.</>}>
         <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring.bouncy} className="mx-auto grid size-14 place-items-center rounded-full bg-tint text-green-text"><MailCheck size={26} /></m.span>
         <Btn size="lg" wide onClick={() => router.replace(`/onboarding${safeNext(next, '') ? `?next=${encodeURIComponent(safeNext(next, ''))}` : ''}`)}>Set up your profile</Btn>
-        <p className="text-center text-[14px] text-muted">No email? Check spam, or <button type="button" onClick={() => void resend()} className="font-semibold text-green-text hover:underline">send it again</button>.</p>
+        <p className="text-center text-[14px] text-muted">No email? Check spam, or <button type="button" onClick={() => void resend()} className="font-semibold text-green-text hover:underline">send it again</button>. Typed it wrong? <Link href="/me/edit#email" className="font-semibold text-green-text hover:underline">Change it</Link>.</p>
       </AuthCard>
     );
   }
@@ -66,7 +68,8 @@ function SignupForm() {
       <PasswordField required value={f.password} onChange={(v) => set('password', v)} />
       <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">School<Opt /></span><input autoComplete="organization" value={f.university} onChange={(e) => set('university', e.target.value)} placeholder="e.g. Ahmadu Bello University" className={inputCls} /></label>
       <ErrorNote text={error} />
-      <Btn size="lg" wide type="submit" disabled={busy || f.fullName.trim().length < 2 || !emailOk || !passwordOk(f.password)}>{busy ? 'Creating your account…' : 'Create account'}</Btn>
+      <Btn size="lg" wide type="submit" disabled={busy || missing.length > 0}>{busy ? 'Creating your account…' : 'Create account'}</Btn>
+      {missing.length > 0 && Boolean(f.fullName || f.email || f.password) ? <p aria-live="polite" className="-mt-2 text-center text-[13.5px] text-muted">To continue, add {missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]}.</p> : null}
       <p className="text-center text-[14px] text-muted">Already have an account? <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-green-text hover:underline">Sign in</Link></p>
       <p className="text-center text-[12.5px] text-muted">By creating an account you agree to the <Link href="/terms" className="font-semibold text-green-text hover:underline">terms</Link> and <Link href="/privacy" className="font-semibold text-green-text hover:underline">privacy policy</Link>.</p>
     </AuthCard>

@@ -18,6 +18,7 @@ import { RecruiterProfileModel } from '../models/recruiter-profile.model';
 import { sanitizeSocialLinks } from '../utils/social-links';
 import { recordLoginAudit } from './login-traffic.service';
 import { isValidEmail } from '../utils/email-address';
+import { tidyName, usernameBase } from '../utils/person-name';
 
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -126,8 +127,20 @@ async function buildSession(userId: string, role?: string) {
   return { accessToken, refreshToken };
 }
 
+/** A username nobody has yet, from the name, so Settings never starts with an empty required field. */
+async function freshUsername(fullName: string): Promise<string> {
+  const base = usernameBase(fullName);
+  if (!await authStore.getUserByUsername(base)) return base;
+  for (let i = 0; i < 6; i += 1) {
+    const candidate = `${base.slice(0, 24)}_${Math.floor(100 + Math.random() * 9900)}`;
+    if (!await authStore.getUserByUsername(candidate)) return candidate;
+  }
+  return `${base.slice(0, 20)}_${randomUUID().slice(0, 6)}`;
+}
+
 export async function signup(input: SignupInput) {
   ensureFullName(input.fullName);
+  input = { ...input, fullName: tidyName(input.fullName) };
   ensureNonEmpty(input.email, 'Email');
   ensureEmail(input.email);
   ensurePassword(input.password);
@@ -143,6 +156,7 @@ export async function signup(input: SignupInput) {
       level: input.level ?? '',
       interests: [],
       avatar: '',
+      username: await freshUsername(input.fullName),
     },
   });
 
@@ -175,10 +189,11 @@ export async function signupRecruiter(input: {
   }
 
   const user = await authStore.createUser({
-    fullName: input.fullName as string,
+    fullName: tidyName(input.fullName as string),
     email: normalizeEmail(input.email as string),
     password: input.password as string,
     role: 'RECRUITER',
+    profile: { username: await freshUsername(input.fullName as string) },
   });
 
   await RecruiterProfileModel.create({
@@ -275,6 +290,31 @@ export async function logout(refreshToken?: string) {
   return {
     message: 'Logged out successfully',
   };
+}
+
+/**
+ * Fix a mistyped email before it is verified. Only while unverified (a verified address is how the
+ * person is reached and recovered), and only with the password, so an open session alone can't move it.
+ */
+export async function changeUnverifiedEmail(userId: string, input: { email?: string; password?: string }) {
+  ensureNonEmpty(input.email ?? '', 'Email');
+  ensureEmail(input.email ?? '');
+  ensureNonEmpty(input.password ?? '', 'Password');
+  const user = await authStore.getUserById(userId);
+  if (!user) throw new Error('Account not found');
+  if (user.emailVerified) throw new Error('Your email is already verified, so it can’t be changed here');
+  if (!verifyPassword(input.password as string, user.passwordSalt, user.passwordHash)) throw new Error('Password is incorrect');
+  const email = normalizeEmail(input.email as string);
+  if (email === user.email) throw new Error('That is already your email');
+  if (await authStore.getUserByEmail(email)) throw new Error('Email is already registered');
+
+  user.email = email;
+  await user.save();
+  await authStore.revokeTokensForUser(user.id, 'email-verification');
+  const verificationToken = await authStore.issueOpaqueToken(user.id, 'email-verification', config.verificationTokenTtlMs);
+  const verificationUrl = siteLink(`/verify-email?token=${encodeURIComponent(verificationToken)}`);
+  await sendEmail(user.email, verificationEmailTemplate(user.fullName, verificationUrl));
+  return { user: toPublicUser(user), message: 'Email changed. We sent a new verification link.' };
 }
 
 export async function resendVerification(email: string) {

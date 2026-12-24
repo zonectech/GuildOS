@@ -11,6 +11,7 @@ import {
   saveProfile,
   signup,
   signupRecruiter,
+  changeUnverifiedEmail,
 } from '../services/auth.service';
 import { optionalAuth, requireAuth, requireDashboardAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { authStore } from '../store/auth-store';
@@ -162,6 +163,15 @@ authRouter.post('/resend-verification', emailSenderLimiter, async (req, res) => 
     return res.json(result);
   } catch (error) {
     return handleError(res, error, 'Unable to resend verification');
+  }
+});
+
+authRouter.post('/change-email', requireAuth, emailSenderLimiter, async (req: AuthenticatedRequest, res) => {
+  try {
+    const { email, password } = req.body as { email?: string; password?: string };
+    return res.json(await changeUnverifiedEmail(req.userId as string, { email, password }));
+  } catch (error) {
+    return handleError(res, error, 'Unable to change email');
   }
 });
 
