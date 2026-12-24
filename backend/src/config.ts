@@ -21,7 +21,7 @@ export const config = {
   // The name and colour in emails and PDFs. Change with the brand; the website has its own copy in web/lib/brand.ts.
   brandName: process.env.BRAND_NAME ?? 'Kintriva',
   brandColor: process.env.BRAND_COLOR ?? '#137D78',
-  emailFrom: process.env.EMAIL_FROM ?? 'GuildOS <no-reply@guildos.local>',
+  emailFrom: process.env.EMAIL_FROM ?? 'Kintriva <no-reply@kintriva.local>',
   smtpHost: process.env.SMTP_HOST,
   // Jobs/Opportunities are off unless OPPORTUNITIES_ENABLED=true (pair with NEXT_PUBLIC_OPPORTUNITIES_ENABLED on the frontend).
   opportunitiesEnabled: process.env.OPPORTUNITIES_ENABLED === 'true',
