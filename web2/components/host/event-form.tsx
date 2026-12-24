@@ -83,7 +83,8 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
       const mine = ms.filter((x) => canManage(x.role));
       setLed(mine);
       const want = new URLSearchParams(window.location.search).get('community');
-      setCommunityId((cur) => cur || mine.find((x) => x.slug === want)?.communityId || mine[0]?.communityId || '');
+      // Start on the community asked for, else one that can already host events.
+      setCommunityId((cur) => cur || mine.find((x) => x.slug === want)?.communityId || mine.find((x) => x.review !== 'pending' && x.review !== 'declined')?.communityId || mine[0]?.communityId || '');
     }).catch(() => setLed([]));
   }, [user]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
@@ -159,6 +160,18 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
       <Notice eyebrow="Organize · New event" title={<>Events are run by <em>communities.</em></>}
         body="Lead or help run a verified community to create events. Start one, or ask your club’s Owner to make you an Admin."
         actions={<><Btn href="/communities/request">Start a community</Btn><Btn kind="secondary" href="/communities">Find your club</Btn></>} />
+    );
+  }
+  // A community still waiting for its review can't save events, so say so before anyone types.
+  if (!existing && community && (community.review === 'pending' || community.review === 'declined')) {
+    const others = led.filter((x) => x.communityId !== community.communityId && x.review !== 'pending' && x.review !== 'declined');
+    return (
+      <Notice eyebrow="Organize · New event"
+        title={community.review === 'pending' ? <>Waiting for <em>review.</em></> : <>Not <em>approved.</em></>}
+        body={community.review === 'pending'
+          ? <>{community.name} is waiting for a reviewer. You can create events as soon as it’s approved, and you’ll get an alert when it is.</>
+          : <>{community.name} wasn’t approved, so it can’t host events. Your request page says why.</>}
+        actions={<><Btn href="/communities/request/status">See your request</Btn>{others.map((o) => <Btn key={o.communityId} kind="secondary" onClick={() => setCommunityId(o.communityId)}>Use {o.name}</Btn>)}</>} />
     );
   }
 

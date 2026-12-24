@@ -234,7 +234,7 @@ export function RequestFlow() {
             <div className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
               <div className="relative h-36 bg-mist">{coverUrl ? <img src={coverUrl} alt="" className="size-full object-cover" /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
               <div className="flex items-end gap-4 px-5 pb-5">
-                <div className="-mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card">
+                <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card">
                   {logoUrl ? <img src={logoUrl} alt="" className="size-24 rounded-full object-cover" /> : <Crest name={d.name || 'Community'} size={96} tilt={0} />}
                 </div>
                 <div className="min-w-0 pb-1"><b className="block truncate font-display text-[22px]">{d.name}</b><small className="text-[13.5px] text-muted">{d.school} · {categoryOf(d)}</small></div>

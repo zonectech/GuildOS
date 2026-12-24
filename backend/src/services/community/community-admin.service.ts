@@ -90,6 +90,13 @@ export async function verifyCommunity(communityId: string, adminId: string, note
   // The role label is display and targeting only, kept in step with access.
   await UserModel.updateOne({ _id: community.founder, communityAccessStatus: { $ne: 'APPROVED' } }, { $set: { communityAccessStatus: 'APPROVED' } });
   await UserModel.updateOne({ _id: community.founder, role: 'STUDENT' }, { $set: { role: 'COMMUNITY_LEADER' } });
+  // The request page promises an alert when there is a decision.
+  await createNotification({
+    userId: community.founder.toString(), actorId: adminId, type: 'SYSTEM',
+    title: `${community.name} is approved`,
+    body: 'You can now create events and invite members.',
+    link: `/communities/${community.slug}/manage`,
+  }).catch(() => undefined);
   // Verification unlocks the founder's FOUNDER badge — refresh their score now.
   void recalculateReputation(community.founder.toString()).catch(() => undefined);
   return community;
@@ -108,6 +115,12 @@ export async function rejectCommunity(communityId: string, adminId: string, note
 
   await community.save();
   await deactivateCommunityContent(community._id);
+  await createNotification({
+    userId: community.founder.toString(), actorId: adminId, type: 'SYSTEM',
+    title: `${community.name} wasn't approved`,
+    body: notes.trim().slice(0, 200) || 'A reviewer looked at your request and did not approve it.',
+    link: '/communities/request/status',
+  }).catch(() => undefined);
   return community;
 }
 

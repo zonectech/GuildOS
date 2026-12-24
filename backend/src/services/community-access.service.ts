@@ -132,7 +132,7 @@ export async function requestCommunityAccess(userId: string, note = '') {
   const user = await UserModel.findById(userId);
   if (!user) throw new Error('User not found');
   if (user.status !== 'ACTIVE' || user.deletedAt) throw new Error('User not found');
-  if (!user.emailVerified) throw new Error('Verify your account email before requesting Community Mode');
+  if (!user.emailVerified) throw new Error('Verify your email before you ask to start a community');
   if (user.role === 'ADMIN' || user.communityAccessStatus === 'APPROVED') {
     return { status: 'APPROVED' as const };
   }
@@ -191,9 +191,9 @@ export async function setCommunityAccess(actorId: string, userId: string, approv
     userId,
     actorId,
     type: 'SYSTEM',
-    title: approve ? 'Community Mode access approved' : 'Community Mode access declined',
-    body: approve ? 'You can now create and manage communities.' : note || 'Your request was not approved.',
-    link: approve ? '/dashboard' : '/dashboard',
+    title: approve ? 'You can now run communities' : 'Your leader access wasn’t approved',
+    body: approve ? 'Start a community or manage the ones you lead.' : note || 'A reviewer looked at your request and did not approve it.',
+    link: approve ? '/communities/request' : '/communities/request/status',
   });
 
   return { userId, status: user.communityAccessStatus };
