@@ -239,8 +239,10 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
   }, []);
 
   const tickets = (n: number) => `${n} ${n === 1 ? 'ticket' : 'tickets'}`;
+  // Phones: until the game starts, the hero is only as tall as its text and skyline, so no empty band sits
+  // between the buttons and the buildings. Starting the game gives it the full screen.
   return (
-    <div ref={stage} className="relative flex h-[calc(100svh-var(--nav-h)-74px-env(safe-area-inset-bottom))] min-h-[460px] touch-manipulation flex-col justify-between overflow-hidden text-cream select-none lg:h-[calc(100svh-var(--nav-h)-4px)] lg:min-h-[560px]">
+    <div ref={stage} className={`relative flex h-[calc(100svh-var(--nav-h)-74px-env(safe-area-inset-bottom))] min-h-[460px] touch-manipulation flex-col justify-between overflow-hidden text-cream select-none lg:h-[calc(100svh-var(--nav-h)-4px)] lg:min-h-[560px] ${playing ? '' : 'max-lg:h-auto max-lg:min-h-0 max-lg:gap-10'}`}>
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
       <div ref={copy} className="relative shrink-0 px-[max(5vw,16px)] pt-[clamp(24px,4vw,52px)] pb-2">
         <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>

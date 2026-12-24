@@ -25,6 +25,14 @@ const rowBtn = (tone: 'coral' | 'gold' | 'cream') => `press inline-flex h-11 min
  * The home page: a campus skyline you can play with, then upcoming events, communities, your stamp book
  * and your own skyline. Everything shown is real: the events and communities on the site, and your record.
  */
+/** What a club leader gets, in their words: each line is something the site really does. */
+const ORGANIZER_PERKS: [string, string][] = [
+  ['An event page in minutes', 'Date, venue, directions and a WhatsApp share button, on one link.'],
+  ['Registration with a cap', 'Students sign up free and you see who is coming before the day.'],
+  ['QR check-in at the door', 'Scan passes on your phone, even when the network is weak.'],
+  ['Certificates and stamps', 'Finalize attendance and every attendee gets proof they were there.'],
+];
+
 /** The four areas of the site, in the same order as the top bar. */
 const AREAS: { kicker: string; title: string; body: string; href: string; signedIn?: boolean; links: [string, string][] }[] = [
   { kicker: '01 · Explore', title: 'Explore', body: 'Every campus event and the communities behind them.', href: '/events', links: [['/events', 'Events'], ['/communities', 'Communities']] },
@@ -173,6 +181,29 @@ export function Home({ events, communities }: { events: Event[] | null; communit
               })}
             </ul>
           ) : <p className="self-center border-2 border-dashed border-night px-5 py-6 text-muted">{communities ? 'No communities yet.' : 'We couldn’t load communities just now.'}</p>}
+        </div>
+      </section>
+
+      {/* For club leaders: what running events on Kintriva gives them. */}
+      <section aria-labelledby="organizers-h" className="border-b-2 border-night bg-paper py-[clamp(56px,7vw,96px)]">
+        <div className="shell-w grid gap-x-16 gap-y-10 min-[900px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+          <div>
+            <p className="eyebrow text-red dark:text-gold">For club leaders</p>
+            <h2 id="organizers-h" className="band-heading mt-3">Run your events <em>here, free.</em></h2>
+            <p className="mt-5 max-w-[46ch] text-[1.08rem] leading-[1.6] text-muted">Stop chasing names on paper lists and WhatsApp polls. Post the event once and Kintriva handles the rest.</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Btn kind="gold" href="/communities/request">Start a community</Btn>
+              {user ? <Btn kind="secondary" href="/events/new">New event</Btn> : null}
+            </div>
+          </div>
+          <ul className="self-start border-b-2 border-night">
+            {ORGANIZER_PERKS.map(([title, body]) => (
+              <li key={title} className="border-t-2 border-night py-[18px]">
+                <h3 className="font-display text-[1.3rem] leading-[1.1] font-extrabold tracking-[-.02em]">{title}</h3>
+                <p className="mt-1 text-[15px] text-muted">{body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
