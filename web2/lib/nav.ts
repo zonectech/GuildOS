@@ -15,7 +15,8 @@ export function areaOf(path: string): Area {
   if (/^\/events\/(hosting|new)(\/|$)/.test(path) || /^\/events\/[^/]+\/(edit|manage)(\/|$)/.test(path)) return 'organize';
   if (/^\/communities\/(new|request)(\/|$)/.test(path) || /^\/communities\/[^/]+\/manage(\/|$)/.test(path)) return 'organize';
   if (/^\/(review|scan)(\/|$)/.test(path)) return 'organize';
-  if (/^\/events\/(going|saved)(\/|$)/.test(path) || /^\/(me|onboarding)(\/|$)/.test(path)) return 'you';
+  // Onboarding is a step of its own, so no menu tab lights up on it.
+  if (/^\/events\/(going|saved)(\/|$)/.test(path) || /^\/me(\/|$)/.test(path)) return 'you';
   if (/^\/(events|communities|u|certificates|cv)(\/|$)/.test(path)) return 'explore';
   return 'other';
 }

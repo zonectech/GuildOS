@@ -155,10 +155,12 @@ function Certificates({ list }: { list: MyCertificate[] | null }) {
 function Badges({ count, regular, monthsInARow }: { count: number; regular: { name: string; slug: string; count: number }[]; monthsInARow: number }) {
   return (
     <section aria-label="Badges" className="no-bar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      {/* Badges fade in on load, not on scroll: inside this sideways-scrolling row the scroll trigger
+          could miss, which left the section as an empty gap. */}
       {BADGES.map((b, i) => {
         const got = count >= b.need;
         return (
-          <m.div key={b.id} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ ...spring.soft, delay: i * 0.05 }} className="flex w-[92px] shrink-0 flex-col items-center gap-1 text-center">
+          <m.div key={b.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.soft, delay: i * 0.05 }} className="flex w-[92px] shrink-0 flex-col items-center gap-1 text-center">
             <Stamp label={b.label} ink={b.ink} state={got ? 'stamped' : 'locked'} size={80} tilt={got ? -8 : 0} center={<SealText>{String(b.need)}</SealText>} />
             <small className={`text-[12px] font-semibold ${got ? '' : 'text-muted'}`}>{got ? b.label : `${b.need - count} to go`}</small>
           </m.div>
