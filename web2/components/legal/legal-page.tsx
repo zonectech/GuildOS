@@ -18,7 +18,7 @@ export function LegalPage({ current, title, updated, sections }: LegalPageProps)
       <Band width="narrow" tight inner="flex flex-col gap-6 pb-16">
   {sections?.map((section) => <section key={section.title} className="flex flex-col gap-2 border-b border-line pb-5"><h2 className="text-[19px] font-extrabold">{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph} className="text-[15px] leading-7 text-muted">{paragraph}</p>)}</section>)}
         {current === 'support' ? <SupportFaq /> : null}
-        <p className="text-[14px] text-muted">Questions? Email <a className="font-semibold text-green-text hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+        {SUPPORT_EMAIL ? <p className="text-[14px] text-muted">Questions? Email <a className="font-semibold text-green-text hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p> : null}
       </Band>
     </>
   );

@@ -23,6 +23,10 @@ export const config = {
   brandColor: process.env.BRAND_COLOR ?? '#137D78',
   emailFrom: process.env.EMAIL_FROM ?? 'Kintriva <no-reply@kintriva.local>',
   smtpHost: process.env.SMTP_HOST,
+  // Email over HTTPS, for hosts that block mail ports (Render's free plan does). Set one key and
+  // EMAIL_FROM to an address the provider has verified. Used before SMTP when present.
+  brevoApiKey: process.env.BREVO_API_KEY,
+  resendApiKey: process.env.RESEND_API_KEY,
   // Jobs/Opportunities are off unless OPPORTUNITIES_ENABLED=true (pair with NEXT_PUBLIC_OPPORTUNITIES_ENABLED on the frontend).
   opportunitiesEnabled: process.env.OPPORTUNITIES_ENABLED === 'true',
   smtpPort: Number(process.env.SMTP_PORT ?? 587),

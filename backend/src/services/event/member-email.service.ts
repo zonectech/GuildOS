@@ -12,7 +12,7 @@ export async function requestMemberEmail(userId: string, input: unknown) {
   if (typeof input !== 'string') throw new Error('Enter an email address');
   const email = normalizeReportEmail(input);
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address');
-  if (!config.smtpHost) throw new Error('Email verification is unavailable until email delivery is configured');
+  if (!config.smtpHost && !config.brevoApiKey && !config.resendApiKey) throw new Error('Email verification is unavailable until email delivery is configured');
   if (await UserModel.exists({ email, _id: { $ne: userId } })) throw new Error('This email cannot be linked to this account');
   const existing = await MemberEmailModel.findOne({ email });
   if (existing && String(existing.userId) !== userId && (existing.verifiedAt || existing.expiresAt.getTime() > Date.now())) throw new Error('This email cannot be linked to this account');

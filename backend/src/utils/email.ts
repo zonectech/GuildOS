@@ -18,7 +18,12 @@ const transporter = config.smtpHost
     })
   : null;
 
-if (transporter) {
+// HTTPS email APIs: they work where outgoing mail ports are blocked.
+const apiProvider: 'brevo' | 'resend' | null = config.brevoApiKey ? 'brevo' : config.resendApiKey ? 'resend' : null;
+
+if (apiProvider) {
+  console.log(`[Kintriva Email] Sending through the ${apiProvider === 'brevo' ? 'Brevo' : 'Resend'} API`);
+} else if (transporter) {
   console.log(
     `[Kintriva Email] Nodemailer transport ready (${config.smtpHost}:${config.smtpPort}${config.smtpUser ? ', auth enabled' : ', no auth'})`,
   );
@@ -317,7 +322,40 @@ export function passwordResetEmailTemplate(name: string, resetUrl: string): Emai
 
 export type EmailAttachment = { filename: string; content: Buffer; contentType?: string };
 
+/** "Kintriva <hi@x.com>" or "hi@x.com" -> name and address. */
+export function parseSender(from: string): { name?: string; email: string } {
+  const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(from);
+  if (m) return { ...(m[1].trim() ? { name: m[1].trim() } : {}), email: m[2].trim() };
+  return { email: from.trim() };
+}
+
+async function sendViaApi(provider: 'brevo' | 'resend', to: string, template: EmailTemplate, attachments: EmailAttachment[] | undefined, messageId: string | undefined) {
+  const headers: Record<string, string> = {};
+  if (template.unsubscribeUrl) { headers['List-Unsubscribe'] = `<${template.unsubscribeUrl}>`; headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'; }
+  if (messageId) headers['Message-ID'] = messageId;
+  const files = (attachments ?? []).map((a) => ({ name: a.filename, content: a.content.toString('base64') }));
+  const sender = parseSender(config.emailFrom);
+  const request = provider === 'brevo'
+    ? { url: 'https://api.brevo.com/v3/smtp/email', auth: { 'api-key': String(config.brevoApiKey) }, body: {
+        sender, to: [{ email: to }], subject: template.subject, htmlContent: template.html, textContent: template.text,
+        ...(Object.keys(headers).length ? { headers } : {}), ...(files.length ? { attachment: files } : {}) } }
+    : { url: 'https://api.resend.com/emails', auth: { Authorization: `Bearer ${config.resendApiKey}` }, body: {
+        from: config.emailFrom, to: [to], subject: template.subject, html: template.html, text: template.text,
+        ...(Object.keys(headers).length ? { headers } : {}), ...(files.length ? { attachments: files.map((f) => ({ filename: f.name, content: f.content })) } : {}) } };
+  const res = await fetch(request.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...request.auth },
+    body: JSON.stringify(request.body),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => '')).slice(0, 300);
+    throw new Error(`Email provider refused the message (${res.status})${detail ? `: ${detail}` : ''}`);
+  }
+}
+
 export async function sendEmail(to: string, template: EmailTemplate, attachments?: EmailAttachment[], delivery?: { messageId?: string; requireConfigured?: boolean }) {
+  if (apiProvider) { await sendViaApi(apiProvider, to, template, attachments, delivery?.messageId); return; }
   if (!transporter) {
     if (delivery?.requireConfigured) throw new Error('Email delivery is not configured');
     console.warn(`Email disabled: missing SMTP host. Skipping send to ${to}.`);
@@ -339,6 +377,7 @@ export async function sendEmail(to: string, template: EmailTemplate, attachments
 
 /** Verify the SMTP connection/credentials without sending an email. */
 export async function verifyEmailTransport(): Promise<boolean> {
+  if (apiProvider) return true;
   if (!transporter) return false;
   await transporter.verify();
   return true;

@@ -1,6 +1,8 @@
 // Copied word for word from the current site; the site name comes from lib/brand.ts.
 import { BRAND as BRAND_NAME } from './brand';
-export const SUPPORT_EMAIL = 'support@guildos.app';
+// Set NEXT_PUBLIC_SUPPORT_EMAIL in Vercel to the inbox you read. Until then no address shows,
+// so nobody writes to an inbox that isn't Kintriva's.
+export const SUPPORT_EMAIL = (process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? '').trim();
 export type LegalSection = { title: string; paragraphs: readonly string[] };
 export const TERMS_UPDATED = 'August 15, 2026';
 export const TERMS: readonly LegalSection[] = [

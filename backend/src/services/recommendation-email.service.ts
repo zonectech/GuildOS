@@ -34,7 +34,7 @@ export function recommendationMatch(profile: { interests?: string[]; skills?: st
  * Claim before SMTP: uncertain delivery is never retried immediately and cannot flood an inbox.
  */
 export async function sendRecommendationEmails() {
-  if (!config.smtpHost) return { sent: 0, skipped: true };
+  if (!config.smtpHost && !config.brevoApiKey && !config.resendApiKey) return { sent: 0, skipped: true };
   const now = new Date();
   const cutoff = new Date(now.getTime() - RECOMMENDATION_GAP_MS);
   const eligible = { status: 'ACTIVE', deletedAt: null, emailVerified: true, recommendationEmailEnabled: true,
