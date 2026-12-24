@@ -63,6 +63,8 @@ export function CommunitiesView() {
     return !s || [c.name, c.summary, c.school, c.category].some((v) => v.toLowerCase().includes(s));
   });
   const catCount = (k: string) => base.filter((c) => catKey(c.category) === k).length;
+  // Phones get chips for the categories that have the most communities.
+  const quickCats = CATEGORIES.map((c) => ({ c, n: list.filter((x) => catKey(x.category) === c.toLowerCase()).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 4).map((x) => x.c);
   const score = (c: Community) => (live.has(c.id) ? 1e6 : 0) + (checkIns.get(c.id) ?? 0) * 1000 + (next.get(c.id) ? 500 : 0) + c.memberCount;
   const shown = base.filter((c) => !cats.length || cats.includes(catKey(c.category))).sort((a, b) =>
     sort === 'members' ? b.memberCount - a.memberCount : sort === 'new' ? b.createdAt.localeCompare(a.createdAt) : sort === 'az' ? a.name.localeCompare(b.name) : score(b) - score(a));
@@ -90,18 +92,20 @@ export function CommunitiesView() {
     <>
     <PageHero id="communities-h" eyebrow="Explore · Communities" title={<>The clubs behind <em>every event.</em></>} lead="Societies, departments and student groups. Join the ones you care about and their events come to you.">
       <div className="flex flex-col gap-3">
-        <div className="flex w-full max-w-[560px] gap-2"><label className="flex h-12 w-full min-w-0 items-center gap-2.5 rounded-2xl border-2 border-line bg-surface px-4 text-ink shadow-card focus-within:border-green-text ">
-            <Search size={18} className="text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clubs, schools, topics" aria-label="Search communities" className="h-full w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
+        <div className="flex w-full max-w-[640px] gap-3"><label className="flex h-14 w-full min-w-0 items-center gap-3 border-2 border-night bg-cream px-4 text-night shadow-[5px_5px_0_#190A38] focus-within:shadow-[5px_5px_0_var(--coral)]">
+            <Search size={19} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clubs, schools, topics" aria-label="Search communities" className="h-full w-full bg-transparent text-[16px] outline-none placeholder:text-[#5B4F78]" />
           </label>
-          <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={showPanel} aria-controls="community-filter-panel" className="relative hidden h-12 shrink-0 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 text-[15px] font-semibold text-ink shadow-card hover:bg-mist lg:inline-flex">
+          <button type="button" onClick={() => (wide ? setPanel((v) => !v) : setSheet(true))} aria-expanded={wide ? showPanel : sheet} aria-controls="community-filter-panel" className="press relative hidden h-14 shrink-0 items-center gap-2 border-2 border-night bg-coral px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] lg:inline-flex">
             {showPanel ? <PanelRightClose size={17} /> : <SlidersHorizontal size={17} />}{showPanel ? 'Hide filters' : 'Filters'}
-            {filtering && !showPanel ? <span className="absolute -top-1 -right-1 size-3 rounded-full bg-green-text ring-2 ring-paper" aria-label="Filters on" /> : null}
+            {filtering && !showPanel ? <span className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}
           </button></div>
       <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 lg:hidden">
-        <button type="button" onClick={() => setSheet(true)} aria-expanded={sheet} className="relative inline-flex h-9 shrink-0 items-center gap-2 rounded-none border-2 border-line bg-surface px-3.5 text-[14px] font-semibold text-ink"><SlidersHorizontal size={15} />Filters{filtering ? <span className="size-2 rounded-full bg-green-text" aria-label="Filters on" /> : null}</button>
+        <button type="button" onClick={() => setSheet(true)} aria-expanded={sheet} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[11.5px] font-bold text-night"><SlidersHorizontal size={15} />Filters{filtering ? <span className="absolute -top-1.5 -right-1.5 size-3 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}</button>
         {school ? <Chip on={schoolPick === MINE} onClick={() => setSchoolPick((v) => v === MINE ? '' : MINE)}>My school</Chip> : null}
         <Chip on={withEvents} onClick={() => setWithEvents((v) => !v)}>Has events coming up</Chip>
+        <Chip on={verifiedOnly} onClick={() => setVerifiedOnly((v) => !v)}>Verified</Chip>
+        {quickCats.map((c) => <Chip key={c} on={cats.includes(c.toLowerCase())} onClick={() => setCats((cur) => cur.includes(c.toLowerCase()) ? cur.filter((x) => x !== c.toLowerCase()) : [...cur, c.toLowerCase()])}>{c}</Chip>)}
       </div>
       </div>
     </PageHero>
@@ -169,11 +173,11 @@ export function CommunitiesView() {
       </Link>
       </div>
       {showPanel ? <m.aside id="community-filter-panel" aria-label="Community filters" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={spring.soft}>
-        <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3"><div className="rounded-none border-2 border-line bg-surface p-5 shadow-card">{filters}</div>{filtering ? <button type="button" onClick={clear} className="text-[14px] font-semibold text-green-text hover:underline">Clear all filters</button> : null}</div>
+        <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3"><div className="box p-5"><p className="eyebrow mb-4">Filter communities</p>{filters}</div>{filtering ? <button type="button" onClick={clear} className="self-start font-mono text-[12px] font-bold underline underline-offset-4 hover:decoration-2">Clear all filters</button> : null}</div>
       </m.aside> : null}
       <Sheet open={sheet && !showPanel} onClose={() => setSheet(false)} title="Filters" width={380}>
         <div className="px-5 pb-4">{filters}</div>
-        <div className="glass sticky bottom-0 flex gap-2 border-t border-line px-5 py-3">{filtering ? <Btn kind="secondary" onClick={clear}>Clear</Btn> : null}<Btn wide onClick={() => setSheet(false)}>Show {shown.length} communit{shown.length === 1 ? 'y' : 'ies'}</Btn></div>
+        <div className="glass sticky bottom-0 flex gap-2 border-t-2 border-night px-5 py-3">{filtering ? <Btn kind="secondary" onClick={clear}>Clear</Btn> : null}<Btn wide onClick={() => setSheet(false)}>Show {shown.length} communit{shown.length === 1 ? 'y' : 'ies'}</Btn></div>
       </Sheet>
     </div>
     </>

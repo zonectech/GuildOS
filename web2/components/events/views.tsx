@@ -35,8 +35,8 @@ export function ViewSwitch({ value, onChange }: { value: EventView; onChange: (v
     <div role="radiogroup" aria-label="View" className="flex border-2 border-night bg-surface p-1 shadow-card">
       {VIEWS.map(({ value: v, label, icon: Icon }) => (
         <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} title={label}
-          className={`relative flex h-9 items-center gap-1.5 px-3 font-mono text-[11.5px] font-bold ${value === v ? 'text-cream' : 'text-muted hover:text-ink'}`}>
-          {value === v ? <m.span layoutId="view-on" className="absolute inset-0 bg-night" transition={spring.snap} /> : null}
+          className={`relative flex h-9 items-center gap-1.5 px-3 font-mono text-[11.5px] font-bold transition-colors ${value === v ? 'bg-night text-[#F8F7F0]' : 'text-muted hover:text-ink'}`}>
+          {/* The chosen option paints its own dark fill: a sliding layer left it blank once picked. */}
           <Icon size={16} className="relative" /><span className="relative max-sm:sr-only">{label}</span>
         </button>
       ))}
