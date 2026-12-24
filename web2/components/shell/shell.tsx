@@ -192,7 +192,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: '/events', label: 'Events', on: area === 'explore' && !here('/communities') && !here('/u') },
     { href: '/communities', label: 'Communities', on: area === 'explore' && here('/communities') },
     ...(user ? [
-      { href: '/events/going', label: 'My events', on: area === 'you' },
+      { href: '/events/going', label: 'My events', on: here('/events/going') || here('/events/saved') },
       { href: '/events/hosting', label: 'Organize', on: area === 'organize' },
       { href: '/inbox', label: 'Inbox', on: area === 'inbox' && !here('/notifications'), badge: <InboxBadge /> },
     ] : []),

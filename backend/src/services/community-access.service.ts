@@ -82,7 +82,7 @@ export async function sendSchoolEmailCode(userId: string, email: string) {
   const clean = typeof email === 'string' ? email.trim().toLowerCase() : '';
   if (clean.length > 254 || !looksLikeEmail(clean)) throw new Error('Enter a valid email address');
   if (!isSchoolEmail(clean)) throw new Error('Use your official school email (e.g. name@university.edu). Free providers like Gmail or Outlook are not accepted.');
-  if (!config.smtpHost) throw new Error('Email verification is unavailable until email delivery is configured');
+  if (!config.smtpHost && !config.brevoApiKey && !config.resendApiKey) throw new Error('Email verification is unavailable until email delivery is configured');
   const code = String(randomInt(100000, 1000000));
   const now = new Date();
   const user = await UserModel.findOneAndUpdate({

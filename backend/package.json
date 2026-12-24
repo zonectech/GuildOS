@@ -13,6 +13,7 @@
     "restore": "tsx --env-file=.env scripts/restore-db.ts",
     "report": "tsx --env-file=.env scripts/weekly-report.ts",
     "demo": "tsx --env-file=.env scripts/demo-data.ts",
+    "seed:chat": "tsx --env-file=.env scripts/seed-sample-chat.ts",
     "dev:test": "tsx scripts/dev-test.ts",
     "dev:web:test": "tsx scripts/dev-web-test.ts",
     "demo:test": "tsx scripts/demo-test.ts"
