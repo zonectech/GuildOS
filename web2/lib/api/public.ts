@@ -22,7 +22,7 @@ export async function loadPublicPassport(username: string): Promise<PassportInit
   }
 }
 
-export type Cert = { verified: boolean; status: string; serial: string; attendeeName: string; eventTitle: string; communityName: string; university: string; type: string; issuedAt?: string };
+export type Cert = { verified: boolean; status: string; serial: string; attendeeName: string; eventTitle: string; communityName: string; university: string; type: string; issuedAt?: string; attendanceEvidence?: 'GUILDOS' | 'ORGANIZER_IMPORT' };
 
 /** Checks a certificate: who it was issued to, for which event, and whether it is still valid. */
 export const verifyCertificate = (serial: string) => api<{ certificate: Cert }>(`/api/certificates/verify/${enc(serial)}`).then((r) => r.certificate);

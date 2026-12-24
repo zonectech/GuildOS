@@ -81,6 +81,7 @@ export async function generateSignedCertificatePdf(serial: string) {
     eventDate: certificate.eventDate ?? null,
     issuedAt: certificate.issuedAt ?? null,
     verificationUrl: siteLink(`/certificates/${encodeURIComponent(certificate.serial)}`),
+    attendanceEvidence: certificate.attendanceEvidence ?? 'GUILDOS',
     mode: certificate.mode ?? 'STANDARD',
     templateImage: certificate.templateImage ?? '',
     namePlacement: certificate.namePlacement ?? null,

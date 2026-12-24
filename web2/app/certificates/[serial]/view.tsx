@@ -42,7 +42,7 @@ export function CertificateView({ serial, initial = null }: { serial: string; in
     <Band width="medium" tight>
       <dl className="grid gap-px border-2 border-line bg-line sm:grid-cols-2">
         <div className="bg-surface p-5"><dt className="eyebrow">Serial</dt><dd className="mt-2 font-mono text-[14px] break-all">{c.serial}</dd></div>
-        <div className="bg-surface p-5"><dt className="eyebrow">How it was earned</dt><dd className="mt-2 text-[15px] text-muted">Issued only to attendees who were scanned in and out and whose attendance the organizers finalized.</dd></div>
+        <div className="bg-surface p-5"><dt className="eyebrow">How it was earned</dt><dd className="mt-2 text-[15px] text-muted">{c.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'The event ran on another website. The organizers uploaded its attendance list, Kintriva matched this person by their verified email, and the organizers finalized it.' : 'Issued only to attendees who were scanned in and out and whose attendance the organizers finalized.'}</dd></div>
       </dl>
     </Band>
     </>

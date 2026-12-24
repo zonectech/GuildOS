@@ -26,6 +26,8 @@ export type CertificateRenderInput = {
   eventDate?: Date | string | null;
   issuedAt?: Date | string | null;
   verificationUrl: string;
+  /** GUILDOS: scanned at the door here. ORGANIZER_IMPORT: matched from an attendance list the organizer uploaded. */
+  attendanceEvidence?: string;
   mode?: string;
   templateImage?: string;
   namePlacement?: { x: number; y: number; fontSize: number; color?: string; align?: 'left' | 'center' | 'right' } | null;
@@ -213,7 +215,7 @@ async function renderStandard(input: CertificateRenderInput) {
   const where = input.university ? ` at ${input.university}` : '';
   const section = input.sectionName ? ` (${input.sectionName})` : '';
   const sentence = input.content?.message?.trim()
-    || `attended ${input.eventTitle}${section}, hosted by ${input.communityName}${where}${when ? `, on ${when}` : ''}, and was scanned in and out by the organizers.`;
+    || `attended ${input.eventTitle}${section}, hosted by ${input.communityName}${where}${when ? `, on ${when}` : ''}, ${input.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'as confirmed by the organizers’ attendance list' : 'and was scanned in and out by the organizers'}.`;
   y += 100;
   ctx.fillStyle = '#2A1A4F';
   ctx.font = `400 46px ${SANS}`;

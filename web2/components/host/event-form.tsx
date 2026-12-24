@@ -40,7 +40,7 @@ function previewEvent(d: EventDraft, c: MyMembership | undefined, cover: string)
     id: 'preview', slug: 'preview', title: d.title || 'Your event title', type: d.type === 'OTHER' && d.typeLabel.trim() ? d.typeLabel.trim() : d.type, status: 'PUBLISHED', mode: d.mode, summary: d.shortDescription, description: d.description,
     cover, startDate: d.startDate, endDate: d.endDate, timezone: d.timezone, venue: d.mode === 'VIRTUAL' ? '' : d.venue, state: '',
     community: { id: c?.communityId ?? '', name: c?.name ?? 'Your community', slug: c?.slug ?? '', logo: c?.logo ?? '', verified: true },
-    goingCount: 0, checkedInCount: 0, attendedCount: 0, capacity: d.capacity, certificate: d.certificateEnabled && d.attendanceSource === 'GUILDOS' ? 'AFTER_EVENT' : 'NONE',
+    goingCount: 0, checkedInCount: 0, attendedCount: 0, capacity: d.capacity, certificate: d.certificateEnabled ? 'AFTER_EVENT' : 'NONE',
     cancellationReason: '', registrationPolicy: d.registrationPolicy, registrationClosed: false, registrationDeadline: d.registrationDeadline,
     externalRegistration: d.attendanceSource === 'EXTERNAL' && d.partnerRegistrationUrl ? { url: d.partnerRegistrationUrl, label: d.partnerRegistrationLabel || 'the partner site' } : null, multiDay: false, external: d.attendanceSource === 'EXTERNAL', finalized: false, finalizesAt: null,
   };
@@ -258,8 +258,8 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                 <div className="lg:hidden"><EventCard event={preview} /></div>
                 <ul className="flex flex-col gap-2 rounded-none border-2 border-line bg-surface p-5 text-[14.5px]">
                   <li><b>{draft.type === 'OTHER' && draft.typeLabel.trim() ? draft.typeLabel.trim() : typeLabel(draft.type)}</b> · {draft.mode === 'PHYSICAL' ? draft.venue || 'Venue not set' : draft.mode === 'VIRTUAL' ? 'Online' : `${draft.venue || 'Venue not set'} + online`}</li>
-                  <li>{draft.attendanceSource === 'EXTERNAL' ? <>Listing only: students register on <b>{draft.partnerRegistrationLabel || 'the partner site'}</b>. No Kintriva check-in or certificate.</> : <>Register on Kintriva · {draft.capacity ? `${draft.capacity} places` : 'no limit'} · {draft.audience === 'SCHOOL' ? 'my school only' : 'open to everyone'} · guest list {draft.guestListVisible ? 'visible' : 'hidden'} · {draft.qrEnabled ? `QR check-in${draft.checkOutRequired ? ' and check-out' : ''}` : 'no check-in'}</>}</li>
-                  <li>{draft.certificateEnabled && draft.attendanceSource === 'GUILDOS' ? (draft.certificateMode === 'CUSTOM' ? 'Your own certificate artwork' : 'Kintriva participation certificate') + ' for eligible, finalized attendees' : 'No certificate'}</li>
+                  <li>{draft.attendanceSource === 'EXTERNAL' ? <>Listing only: students register on <b>{draft.partnerRegistrationLabel || 'the partner site'}</b>. No Kintriva check-in at the door.</> : <>Register on Kintriva · {draft.capacity ? `${draft.capacity} places` : 'no limit'} · {draft.audience === 'SCHOOL' ? 'my school only' : 'open to everyone'} · guest list {draft.guestListVisible ? 'visible' : 'hidden'} · {draft.qrEnabled ? `QR check-in${draft.checkOutRequired ? ' and check-out' : ''}` : 'no check-in'}</>}</li>
+                  <li>{draft.certificateEnabled ? (draft.certificateMode === 'CUSTOM' ? 'Your own certificate artwork' : 'Kintriva participation certificate') + ' for eligible, finalized attendees' : 'No certificate'}</li>
                 </ul>
                 {problems.length ? (
                   <div className="rounded-2xl bg-[color-mix(in_srgb,var(--gold)_22%,var(--surface))] p-4 text-[14.5px]"><b>{published0 ? 'Before you save' : 'Before you publish'}</b><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p.message}><button type="button" className="text-left underline underline-offset-2" onClick={() => go(p.step)}>{p.message}</button></li>)}</ul></div>
@@ -454,7 +454,6 @@ function JoinStep({ draft, set }: { draft: EventDraft; set: <K extends keyof Eve
 }
 
 function CertificateStep({ draft, set }: { draft: EventDraft; set: <K extends keyof EventDraft>(k: K, v: EventDraft[K]) => void }) {
-  if (draft.attendanceSource === 'EXTERNAL') return <p className="rounded-2xl bg-mist p-5 text-[15px]">External listings don&apos;t get Kintriva certificates, because attendance isn&apos;t verified here.</p>;
   return (
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label="Certificate" className="grid gap-2 sm:grid-cols-2">
@@ -469,7 +468,7 @@ function CertificateStep({ draft, set }: { draft: EventDraft; set: <K extends ke
         <div className="rounded-2xl border-2 border-line bg-surface p-5 text-[14.5px]">
           <b>Who gets one</b>
           <ul className="mt-2 flex flex-col gap-1.5">
-            {[draft.qrEnabled ? 'Scanned in at the door' : 'Checked in (turn on QR check-in in the previous step)', ...(draft.qrEnabled && draft.checkOutRequired ? ['Scanned out at or after the end time'] : []), 'You finalize attendance after the event'].map((r) => <li key={r} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green-text" />{r}</li>)}
+            {(draft.attendanceSource === 'EXTERNAL' ? ['Matched by verified email from the attendance list you upload after the event', 'You finalize attendance'] : [draft.qrEnabled ? 'Scanned in at the door' : 'Checked in (turn on QR check-in in the previous step)', ...(draft.qrEnabled && draft.checkOutRequired ? ['Scanned out at or after the end time'] : []), 'You finalize attendance after the event']).map((r) => <li key={r} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green-text" />{r}</li>)}
           </ul>
         </div>
       ) : null}
