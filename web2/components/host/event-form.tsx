@@ -22,6 +22,7 @@ import { CommunityLogo } from '@/components/communities/bits';
 import { Btn } from '@/components/ui/bits';
 import { Sheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
+import { CertificateDesigner } from '@/components/host/certificate-designer';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
 
@@ -258,7 +259,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                 <ul className="flex flex-col gap-2 rounded-none border-2 border-line bg-surface p-5 text-[14.5px]">
                   <li><b>{draft.type === 'OTHER' && draft.typeLabel.trim() ? draft.typeLabel.trim() : typeLabel(draft.type)}</b> · {draft.mode === 'PHYSICAL' ? draft.venue || 'Venue not set' : draft.mode === 'VIRTUAL' ? 'Online' : `${draft.venue || 'Venue not set'} + online`}</li>
                   <li>{draft.attendanceSource === 'EXTERNAL' ? <>Listing only: students register on <b>{draft.partnerRegistrationLabel || 'the partner site'}</b>. No Kintriva check-in or certificate.</> : <>Register on Kintriva · {draft.capacity ? `${draft.capacity} places` : 'no limit'} · {draft.audience === 'SCHOOL' ? 'my school only' : 'open to everyone'} · guest list {draft.guestListVisible ? 'visible' : 'hidden'} · {draft.qrEnabled ? `QR check-in${draft.checkOutRequired ? ' and check-out' : ''}` : 'no check-in'}</>}</li>
-                  <li>{draft.certificateEnabled && draft.attendanceSource === 'GUILDOS' ? 'Platform participation certificate for eligible, finalized attendees' : 'No certificate'}</li>
+                  <li>{draft.certificateEnabled && draft.attendanceSource === 'GUILDOS' ? (draft.certificateMode === 'CUSTOM' ? 'Your own certificate artwork' : 'Kintriva participation certificate') + ' for eligible, finalized attendees' : 'No certificate'}</li>
                 </ul>
                 {problems.length ? (
                   <div className="rounded-2xl bg-[color-mix(in_srgb,var(--gold)_22%,var(--surface))] p-4 text-[14.5px]"><b>{published0 ? 'Before you save' : 'Before you publish'}</b><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p.message}><button type="button" className="text-left underline underline-offset-2" onClick={() => go(p.step)}>{p.message}</button></li>)}</ul></div>
@@ -457,12 +458,13 @@ function CertificateStep({ draft, set }: { draft: EventDraft; set: <K extends ke
   return (
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label="Certificate" className="grid gap-2 sm:grid-cols-2">
-        {([[true, 'Participation certificate', 'The platform’s standard certificate, with your community’s name and a verification link.'], [false, 'No certificate', 'Attendees still get their stamp.']] as const).map(([v, t, s]) => (
+        {([[true, 'Participation certificate', 'For attendees you verify. Use the Kintriva design or your own artwork.'], [false, 'No certificate', 'Attendees still get their stamp.']] as const).map(([v, t, s]) => (
           <button key={t} type="button" role="radio" aria-checked={draft.certificateEnabled === v} onClick={() => set('certificateEnabled', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateEnabled === v ? 'border-green-text bg-tint' : 'border-line'}`}>
             {v ? <Award size={20} className="text-[var(--stamp-gold)]" /> : <X size={20} className="text-muted" />}<b className="text-[15.5px]">{t}</b><small className="text-[13px] text-muted">{s}</small>
           </button>
         ))}
       </div>
+      {draft.certificateEnabled ? <CertificateDesigner draft={draft} set={set} /> : null}
       {draft.certificateEnabled ? (
         <div className="rounded-2xl border-2 border-line bg-surface p-5 text-[14.5px]">
           <b>Who gets one</b>

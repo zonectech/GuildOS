@@ -171,6 +171,7 @@ async function mintEventCertificates(
         namePlacement: event.certificateNamePlacement,
         // Verification QR for custom artwork (null = none). Copied at issue time, like the placement.
         qrBox: mode === 'CUSTOM' ? (event.certificateQrBox ?? null) : null,
+        signatureBox: mode === 'CUSTOM' ? (event.certificateSignatureBox ?? null) : null,
         theme: event.certificateTheme ?? DEFAULT_CERTIFICATE_THEME,
         content: event.certificateContent ?? DEFAULT_CERTIFICATE_CONTENT,
         style: event.certificateStyle ?? 'CLASSIC',

@@ -2,7 +2,8 @@ import { createHmac } from 'node:crypto';
 import { siteLink } from '../utils/site-link';
 import { config } from '../config';
 import { CertificateModel } from '../models/certificate.model';
-import { buildSimpleTextPdf } from './pdf/simple-pdf';
+import { buildCertificatePdf, buildSimpleTextPdf } from './pdf/simple-pdf';
+import { renderCertificateJpeg } from './certificate-render.service';
 
 function effectiveStatus(input: { status?: string | null; expiresAt?: Date | null }) {
   if (input.status === 'REVOKED') return 'REVOKED';
@@ -66,14 +67,34 @@ export async function generateSignedCertificatePdf(serial: string) {
     `Verify online: ${siteLink(`/certificates/${encodeURIComponent(certificate.serial)}`)}`,
   ].filter(Boolean);
 
-  const pdf = buildSimpleTextPdf({
-    title: `${config.brandName} Signed Certificate Record`,
-    lines,
-    footer: `${config.brandName} · ${certificate.serial}`,
-  });
+  // Page one is the certificate itself (the organizer's artwork or the Kintriva design); page two
+  // keeps the signed record, so the file can still be checked offline.
+  const picture = await renderCertificateJpeg({
+    serial: certificate.serial,
+    status,
+    attendeeName: certificate.attendeeName,
+    eventTitle: certificate.eventTitle,
+    communityName: certificate.communityName,
+    university: certificate.university ?? '',
+    type: certificate.type ?? 'ATTENDANCE',
+    sectionName: certificate.sectionName ?? '',
+    eventDate: certificate.eventDate ?? null,
+    issuedAt: certificate.issuedAt ?? null,
+    verificationUrl: siteLink(`/certificates/${encodeURIComponent(certificate.serial)}`),
+    mode: certificate.mode ?? 'STANDARD',
+    templateImage: certificate.templateImage ?? '',
+    namePlacement: certificate.namePlacement ?? null,
+    qrBox: certificate.qrBox ?? null,
+    signatureBox: certificate.signatureBox ?? null,
+    content: certificate.content ?? null,
+    brandName: config.brandName,
+  }).catch(() => null);
+  const record = { title: `${config.brandName} Signed Certificate Record`, lines, footer: `${config.brandName} · ${certificate.serial}` };
+  // If drawing fails for any reason, the signed record alone still downloads.
+  const pdf = picture ? buildCertificatePdf({ ...picture, ...record }) : buildSimpleTextPdf(record);
 
   return {
-    filename: `certificate-${certificate.serial}.signed.pdf`,
+    filename: `certificate-${certificate.serial}.pdf`,
     pdf,
     status,
     signature,
