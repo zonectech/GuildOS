@@ -3,7 +3,7 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { broadcastLimiter, messageSendLimiter, reportLimiter } from '../middleware/rate-limit';
 import {
   audienceOf, blockedCommunities, cancelScheduledAnnouncement, communityAnnouncements, listScheduledAnnouncements, markAnnouncementsSeen, messageAttendee, messageCommunity, myAnnouncements, openThread, postAnnouncement, scheduleAnnouncement,
-  postInThread, react, reportContent, requireTeam, setBlocked, setThreadStatus, studentThreads, teamThreads, unreadCounts, viewingThread,
+  editThreadMessage, postInThread, react, reportContent, requireTeam, setBlocked, setThreadStatus, studentThreads, teamThreads, unreadCounts, viewingThread,
 } from '../services/community/community-inbox.service';
 
 /**
@@ -38,6 +38,9 @@ inboxRouter.get('/chats/:id', requireAuth, async (req: AuthenticatedRequest, res
 });
 inboxRouter.post('/chats/:id/messages', requireAuth, messageSendLimiter, async (req: AuthenticatedRequest, res) => {
   try { return res.status(201).json({ message: await postInThread(req.params.id, uid(req), req.body ?? {}) }); } catch (e) { return fail(res, e, 'Unable to send'); }
+});
+inboxRouter.patch('/chats/:id/messages/:messageId', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json(await editThreadMessage(req.params.id, req.params.messageId, uid(req), req.body ?? {})); } catch (e) { return fail(res, e, 'Unable to edit the message'); }
 });
 inboxRouter.post('/chats/:id/viewing', requireAuth, async (req: AuthenticatedRequest, res) => {
   try { return res.json(await viewingThread(req.params.id, uid(req))); } catch (e) { return fail(res, e, 'Unable to update'); }

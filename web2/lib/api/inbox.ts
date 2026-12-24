@@ -31,15 +31,17 @@ export const contactCommunity = (communityId: string, message: string, eventId?:
 
 /** Message: `fromTeam` replies show the community; the team also sees which admin wrote it. */
 /** Team messages are signed: name (unless the community chose Title only), pronouns, title as it was when sent, and former. */
-export interface Message { id: string; fromTeam: boolean; content: string; createdAt: string; senderName: string; senderAvatar: string; senderPronouns: string; senderTitle: string; former: boolean; pending?: boolean }
+export interface Message { id: string; fromTeam: boolean; content: string; createdAt: string; senderName: string; senderAvatar: string; senderPronouns: string; senderTitle: string; former: boolean; pending?: boolean; /** Sent by the person viewing (only they can edit it). */ mine?: boolean; editedAt?: string | null }
 export interface ChatDetail { viewing: string[]; id: string; status: Conversation['status']; viewer: 'STUDENT' | 'TEAM'; blocked: boolean; community: ReturnType<typeof toCommunity>; student: { name: string; avatar: string } | null; messages: Message[] }
-export const openChat = (id: string) => api<{ viewers?: { name: string }[]; thread: { _id: string; status: Conversation['status'] }; viewer: ChatDetail['viewer']; blocked: boolean; community: RawCommunity; student: { fullName: string; profile?: { avatar?: string } } | null; messages: { _id: string; fromTeam: boolean; content: string; createdAt: string; senderName: string; senderAvatar: string; senderPronouns?: string; senderTitle?: string; former?: boolean }[] }>(`/api/inbox/chats/${enc(id)}`)
+export const openChat = (id: string) => api<{ viewers?: { name: string }[]; thread: { _id: string; status: Conversation['status'] }; viewer: ChatDetail['viewer']; blocked: boolean; community: RawCommunity; student: { fullName: string; profile?: { avatar?: string } } | null; messages: { _id: string; fromTeam: boolean; content: string; createdAt: string; senderName: string; senderAvatar: string; senderPronouns?: string; senderTitle?: string; former?: boolean; mine?: boolean; editedAt?: string | null }[] }>(`/api/inbox/chats/${enc(id)}`)
   .then((r): ChatDetail => ({
     viewing: (r.viewers ?? []).map((v) => v.name), id: r.thread._id, status: r.thread.status, viewer: r.viewer, blocked: r.blocked, community: toCommunity(r.community), student: r.student ? { name: r.student.fullName, avatar: mediaUrl(r.student.profile?.avatar) } : null,
-    messages: r.messages.map((m) => ({ id: m._id, fromTeam: m.fromTeam, content: m.content, createdAt: m.createdAt, senderName: m.senderName, senderAvatar: mediaUrl(m.senderAvatar), senderPronouns: m.senderPronouns ?? '', senderTitle: m.senderTitle ?? '', former: Boolean(m.former) })),
+    messages: r.messages.map((m) => ({ id: m._id, fromTeam: m.fromTeam, content: m.content, createdAt: m.createdAt, senderName: m.senderName, senderAvatar: mediaUrl(m.senderAvatar), senderPronouns: m.senderPronouns ?? '', senderTitle: m.senderTitle ?? '', former: Boolean(m.former), mine: Boolean(m.mine), editedAt: m.editedAt ?? null })),
   }));
 /** Team side: I have this chat open (every few seconds); returns who else is looking. */
 export const viewing = (chatId: string) => api<{ viewers: { name: string }[] }>(`/api/inbox/chats/${enc(chatId)}/viewing`, { method: 'POST' }).then((r) => r.viewers.map((v) => v.name));
+/** The sender changes their own chat message (up to 24 hours after sending). */
+export const editChatMessage = (chatId: string, messageId: string, content: string) => api<{ edited: boolean }>(`/api/inbox/chats/${enc(chatId)}/messages/${enc(messageId)}`, { method: 'PATCH', body: JSON.stringify({ content }) });
 export const sendMessage = (chatId: string, content: string) => api(`/api/inbox/chats/${enc(chatId)}/messages`, { method: 'POST', body: JSON.stringify({ content }) });
 export const setChatStatus = (chatId: string, status: Conversation['status']) => api(`/api/inbox/chats/${enc(chatId)}`, { method: 'PATCH', body: JSON.stringify({ status }) });
 export const reportMessage = (id: string, reason: string) => api(`/api/inbox/messages/${enc(id)}/report`, { method: 'POST', body: JSON.stringify({ reason }) });
@@ -119,6 +121,8 @@ export interface GroupMessage {
   role: string;
   title: string;
   createdAt: string;
+  /** When the sender last changed it; null if never. */
+  editedAt?: string | null;
   /** Taken down by its sender or a leader; content is empty. */
   removed?: boolean;
   user: { id: string; name: string; avatar: string; username?: string };
@@ -210,6 +214,10 @@ export const unpinGroupMessage = (roomId: string, messageId?: string) =>
     method: 'DELETE',
     body: JSON.stringify(messageId ? { messageId } : {}),
   });
+
+/** The sender changes their own message (up to 24 hours after sending). */
+export const editGroupMessage = (roomId: string, messageId: string, content: string) =>
+  api<{ edited: boolean }>(`/api/group-chat/rooms/${enc(roomId)}/messages/${enc(messageId)}`, { method: 'PATCH', body: JSON.stringify({ content }) });
 
 export const removeGroupMessage = (roomId: string, messageId: string) =>
   api<{ removed: boolean }>(`/api/group-chat/rooms/${enc(roomId)}/messages/${enc(messageId)}`, { method: 'DELETE' });

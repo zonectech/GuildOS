@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
 
-import { ArrowLeft, Check, CheckCheck, Flag, RotateCcw, SendHorizontal } from 'lucide-react';
-import { openChat, QUICK_REPLIES, reportMessage, sendMessage, setChatStatus, viewing as heartbeat, type ChatDetail, type Message } from '@/lib/api/inbox';
+import { ArrowLeft, Check, CheckCheck, Flag, Pencil, RotateCcw, SendHorizontal } from 'lucide-react';
+import { editChatMessage, openChat, QUICK_REPLIES, reportMessage, sendMessage, setChatStatus, viewing as heartbeat, type ChatDetail, type Message } from '@/lib/api/inbox';
 import { TeamSignature } from '@/components/inbox/signature';
 import { usePoll } from '@/lib/poll';
 import { spring } from '@/lib/motion';
@@ -37,7 +37,7 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
     const next = await openChat(chatId);
     let changed = false;
     // Compare by message ids, so a temporary (sending) message is always swapped for the saved one.
-    const key = (c: ChatDetail) => `${c.status}|${c.messages.map((x) => x.id).join(',')}`;
+    const key = (c: ChatDetail) => `${c.status}|${c.messages.map((x) => `${x.id}:${x.editedAt ?? ''}`).join(',')}`;
     setChat((cur) => { if (activeChat.current !== chatId) return cur; changed = !cur || key(cur) !== key(next); return changed ? next : cur; });
     return changed;
   }, [chatId]);
@@ -57,6 +57,9 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
   const [others, setOthers] = useState<string[]>([]);
   // The message being reported (the report sheet). Above the loading return: hooks must run on every render.
   const [reporting, setReporting] = useState<Message | null>(null);
+  // Your own message being edited: the box holds its text until you save or cancel.
+  const [editing, setEditing] = useState<Message | null>(null);
+  const [editText, setEditText] = useState('');
   const teamView = chat?.viewer === 'TEAM';
   useEffect(() => {
     if (!teamView) return;
@@ -92,6 +95,14 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
       toast(e instanceof Error ? e.message : 'Not sent');
     } finally { sendingRef.current = false; setSending(false); }
   }
+  async function saveEdit() {
+    if (!chat || !editing || !editText.trim() || sendingRef.current) return;
+    sendingRef.current = true; setSending(true);
+    try { await editChatMessage(chat.id, editing.id, editText.trim()); setEditing(null); setEditText(''); await load(); onChanged?.(); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Not saved'); }
+    finally { sendingRef.current = false; setSending(false); }
+  }
+  const canEdit = (msg: Message) => Boolean(msg.mine) && !msg.pending && Date.now() - new Date(msg.createdAt).getTime() < 24 * 60 * 60 * 1000;
   async function toggleResolved() {
     if (!chat) return;
     const next = chat.status === 'OPEN' ? 'RESOLVED' : 'OPEN';
@@ -126,7 +137,8 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
               <m.div layout initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={spring.bouncy} className={`group flex max-w-[82%] flex-col ${own ? 'items-end self-end' : 'items-start self-start'}`}>
                 {msg.fromTeam && !msg.pending && chat.community ? <TeamSignature community={chat.community} name={msg.senderName} pronouns={msg.senderPronouns} title={msg.senderTitle} former={msg.former} align={own ? 'end' : 'start'} /> : null}
                 <span className={`rounded-none px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap ${own ? 'rounded-br-md bg-green text-white' : 'rounded-bl-md border border-line bg-surface'}`}>{msg.content}</span>
-                <span className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-muted">{time(msg.createdAt)}
+                <span className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-muted">{time(msg.createdAt)}{msg.editedAt ? ' · edited' : ''}
+                  {canEdit(msg) ? <button type="button" onClick={() => { setEditing(msg); setEditText(msg.content); }} className="ml-1 inline-flex items-center gap-0.5 font-semibold hover:text-ink"><Pencil size={11} />Edit</button> : null}
                   {own ? (msg.pending ? <span className="size-3 animate-pulse rounded-full bg-line" aria-label="Sending" /> : <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring.bouncy} aria-label="Sent"><Check size={12} className="text-green-text" /></m.span>) : null}
                   {!own && !team && !msg.pending ? <button type="button" onClick={() => void report(msg)} className="ml-1 hidden items-center gap-0.5 hover:text-coral-text group-hover:inline-flex"><Flag size={11} />Report</button> : null}
                 </span>
@@ -141,11 +153,22 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
       {chat.blocked ? <p className="border-t border-line px-4 py-3 text-[14px] text-muted">{team ? 'This student has paused messages from your community.' : 'You paused messages from this community. Unblock it from Announcements to reply.'}</p> : (
         <div className="border-t border-line p-3">
           {team ? <div className="mb-2"><p className="mb-1.5 px-1 text-[11.5px] font-semibold text-muted">Quick reply templates · tap to review before sending</p><div className="no-bar -mx-3 flex gap-2 overflow-x-auto px-3">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => setDraft(q)} className="shrink-0 rounded-none border-2 border-line px-3 py-1 text-[13px] font-semibold hover:bg-mist">{q}</button>)}</div></div> : null}
+          {editing ? (
+            <form onSubmit={(e) => { e.preventDefault(); void saveEdit(); }} className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2 border-2 border-line bg-mist px-3 py-2 text-[12.5px]"><b className="inline-flex items-center gap-1"><Pencil size={12} />Editing your message</b><button type="button" onClick={() => { setEditing(null); setEditText(''); }} className="px-2 py-1 font-semibold text-muted hover:text-ink">Cancel</button></div>
+              <div className="flex items-end gap-2">
+                <textarea autoFocus value={editText} onChange={(e) => setEditText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void saveEdit(); } if (e.key === 'Escape') { setEditing(null); setEditText(''); } }} rows={2} maxLength={2000} aria-label="Edit your message"
+                  className="max-h-32 min-h-[46px] flex-1 resize-none rounded-none border-2 border-green-text bg-surface px-4 py-3 text-[15px] outline-none" />
+                <m.button type="submit" whileTap={{ scale: 0.88 }} disabled={sending || !editText.trim()} aria-label="Save the edited message" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-green text-white disabled:opacity-40"><Check size={19} /></m.button>
+              </div>
+            </form>
+          ) : (
           <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2">
             <textarea value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} rows={1} maxLength={2000} placeholder={team ? 'Reply as the community' : `Message ${chat.community?.name ?? 'the community'}`} aria-label="Message"
               className="max-h-32 min-h-[46px] flex-1 resize-none rounded-none border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" />
             <m.button type="submit" whileTap={{ scale: 0.88 }} disabled={sending || !draft.trim()} aria-label="Send" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-green text-white disabled:opacity-40"><SendHorizontal size={19} /></m.button>
           </form>
+          )}
         </div>
       )}
 

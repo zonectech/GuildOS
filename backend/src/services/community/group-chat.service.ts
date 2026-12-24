@@ -255,6 +255,7 @@ export async function openGroupRoom(roomId: string, userId: string, options: Ope
       role: m.role,
       title: m.title,
       createdAt: m.createdAt,
+      editedAt: removed ? null : (m.editedAt ?? null),
       user: { id: String(m.userId), name: user?.fullName ?? 'Member', avatar: user?.profile?.avatar ?? '', username: user?.profile?.username ?? '' },
       replyTo: reply ? { id: String(reply._id), content: reply.deletedAt ? REMOVED_TEXT : reply.content, userName: replyUser?.fullName ?? 'Member' } : null,
       reactions: removed ? [] : [...grouped.entries()].map(([emoji, who]) => ({ emoji, count: who.size, mine: who.has(String(userId)) })),
@@ -485,6 +486,28 @@ export async function removeGroupMessage(roomId: string, messageId: string, user
   await GroupChatRoomModel.updateOne({ _id: room._id, pinnedMessageId: message._id }, { $set: { pinnedMessageId: null } });
   await emitRoomRefresh(room);
   return { removed: true };
+}
+
+/** How long after sending the sender can still change their own message. */
+const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** The sender changes their own message. The earlier wording is kept in its history, and readers see an "edited" mark. */
+export async function editGroupMessage(roomId: string, messageId: string, userId: string, contentInput: unknown) {
+  const { room } = await context(roomId, userId);
+  if (!mongoose.isValidObjectId(messageId)) throw notFound('Message not found');
+  const content = typeof contentInput === 'string' ? contentInput.trim().slice(0, 2000) : '';
+  if (!content) throw badRequest('Write a message');
+  const message = await GroupChatMessageModel.findOne({ _id: messageId, roomId: room._id });
+  if (!message || message.deletedAt) throw notFound('Message not found');
+  if (String(message.userId) !== String(userId)) throw forbidden('You can only edit your own messages');
+  if (Date.now() - new Date(message.createdAt).getTime() > EDIT_WINDOW_MS) throw forbidden('Messages can be edited for 24 hours after sending');
+  if (message.content === content) return { edited: false };
+  message.history.push({ content: message.content, replacedAt: new Date() });
+  message.content = content;
+  message.editedAt = new Date();
+  await message.save();
+  await emitRoomRefresh(room);
+  return { edited: true, editedAt: message.editedAt };
 }
 
 /** Anyone in the room can flag a message; the room's leaders get an alert to look at it. */
