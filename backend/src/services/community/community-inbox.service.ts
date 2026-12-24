@@ -132,6 +132,29 @@ async function addMessage(thread: any, senderId: string, fromTeam: boolean, cont
   return msg;
 }
 
+/** The sender changes their own message within 24 hours. The earlier wording is kept in its history. */
+export async function editThreadMessage(threadId: string, messageId: string, userId: string, input: { content?: unknown }) {
+  const content = text(input.content, 2000);
+  if (content.length < 1) throw new Error('Write a message');
+  if (!mongoose.isValidObjectId(messageId)) throw new Error('Message not found');
+  const thread = await CommunityThreadModel.findById(threadId);
+  if (!thread) throw new Error('Conversation not found');
+  if (String(thread.studentId) !== userId) await requireTeam(String(thread.communityId), userId);
+  const msg = await CommunityThreadMessageModel.findOne({ _id: messageId, threadId: thread._id });
+  if (!msg) throw new Error('Message not found');
+  if (String(msg.senderId) !== userId) throw new Error('You can only edit your own messages');
+  if (Date.now() - new Date(msg.createdAt).getTime() > 24 * 60 * 60 * 1000) throw new Error('Messages can be edited for 24 hours after sending');
+  if (msg.content === content) return { edited: false };
+  msg.history.push({ content: msg.content, replacedAt: new Date() });
+  msg.content = content;
+  msg.editedAt = new Date();
+  await msg.save();
+  // Keep the list's preview honest when the edited message is the latest one.
+  const newest = await CommunityThreadMessageModel.findOne({ threadId: thread._id }).sort({ createdAt: -1 }).select('_id').lean() as { _id: unknown } | null;
+  if (newest && String(newest._id) === String(msg._id)) { thread.lastMessage = content.slice(0, 160); await thread.save(); }
+  return { edited: true, editedAt: msg.editedAt };
+}
+
 /** A student's chats with communities. */
 export async function studentThreads(studentId: string) {
   const threads = await CommunityThreadModel.find({ studentId }).sort({ lastMessageAt: -1 }).limit(100).lean();
@@ -194,6 +217,7 @@ export async function openThread(threadId: string, userId: string) {
       const team = m.fromTeam;
       return {
         _id: m._id, fromTeam: team, content: m.content, createdAt: m.createdAt,
+        mine: String(m.senderId) === userId, editedAt: m.editedAt ?? null,
         senderName: team && hideNames ? '' : who?.fullName ?? '',
         senderPronouns: team && hideNames ? '' : who?.pronouns ?? '',
         senderAvatar: team && hideNames ? '' : who?.profile?.avatar ?? '',

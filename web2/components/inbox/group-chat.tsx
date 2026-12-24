@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Copy, ExternalLink, Flag, MoreHorizontal, Pin, PinOff, Reply, Search, SendHorizontal, Settings2, Trash2, Users } from 'lucide-react';
-import { groupRooms, openGroupRoom, pinGroupMessage, reactGroupMessage, removeGroupMessage, reportGroupMessage, sendGroupMessage, unpinGroupMessage, type GroupMessage, type GroupRoom, type OpenGroupRoom } from '@/lib/api/inbox';
+import { CalendarDays, Copy, ExternalLink, Flag, MoreHorizontal, Pencil, Pin, PinOff, Reply, Search, SendHorizontal, Settings2, Trash2, Users } from 'lucide-react';
+import { editGroupMessage, groupRooms, openGroupRoom, pinGroupMessage, reactGroupMessage, removeGroupMessage, reportGroupMessage, sendGroupMessage, unpinGroupMessage, type GroupMessage, type GroupRoom, type OpenGroupRoom } from '@/lib/api/inbox';
 import { API_BASE_URL } from '@/lib/api/client';
 import { canManage, getCommunity, updateCommunity, type CommunityPage } from '@/lib/api/communities';
 import { chatLabel, ChatIcon } from '@/components/brand/chat-icon';
@@ -62,6 +62,8 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [draft, setDraft] = useState('');
   const [replyingTo, setReplyingTo] = useState<GroupMessage | null>(null);
+  // Editing one of your own messages: the composer holds its text until you save or cancel.
+  const [editing, setEditing] = useState<GroupMessage | null>(null);
   // One sheet holds every action on a message: reactions, reply, copy, pin, report, remove.
   const [actionsFor, setActionsFor] = useState<GroupMessage | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -124,7 +126,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     if (desktop) setMobileRoomOpen(false);
     if (!rooms.length) setMobileRoomOpen(false);
   }, [desktop, rooms.length]);
-  useEffect(() => { setReplyingTo(null); setActionsFor(null); setConfirmRemove(false); prependScroll.current = null; historyExpanded.current = false; suppressBottomSnap.current = false; }, [active]);
+  useEffect(() => { setReplyingTo(null); setEditing(null); setActionsFor(null); setConfirmRemove(false); prependScroll.current = null; historyExpanded.current = false; suppressBottomSnap.current = false; }, [active]);
   useEffect(() => { setDraft(draftsRef.current[active] ?? ''); }, [active]);
   useEffect(() => {
     if (!communitySlug) return;
@@ -213,7 +215,27 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
       </span>
     );
   };
+  function startEdit(target: GroupMessage) {
+    setReplyingTo(null);
+    setEditing(target);
+    setDraft(target.content);
+    setTimeout(() => { const el = composerInput.current; if (!el) return; el.focus(); el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 128)}px`; }, 60);
+  }
+  function stopEdit() { setEditing(null); setDraft(draftsRef.current[active] ?? ''); }
+  async function saveEdit() {
+    if (!editing || !draft.trim() || sendingRef.current) return;
+    sendingRef.current = true;
+    setBusy(true);
+    try {
+      await editGroupMessage(active, editing.id, draft.trim());
+      setEditing(null);
+      setDraft(draftsRef.current[active] ?? '');
+      await Promise.all([loadRoom(), loadRooms()]).catch(() => undefined);
+    } catch (e) { toast(e instanceof Error ? e.message : 'Not saved'); }
+    finally { sendingRef.current = false; setBusy(false); }
+  }
   async function send() {
+    if (editing) { await saveEdit(); return; }
     if (!draft.trim() || !active || sendingRef.current) return;
     const sent = draft;
     const targetRoom = active;
@@ -339,6 +361,8 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     if (!shouldReply || !room) return;
     const target = room.messages.find((m) => m.id === targetId);
     if (!target) return;
+    // Replying ends an edit in progress (state setters and refs only, so the deps stay the same).
+    setEditing((cur) => { if (cur) setDraft(draftsRef.current[activeRef.current] ?? ''); return null; });
     setReplyingTo(target);
   }, [clearGesture, desktop, room, swipePreview]);
   const jumpToPinned = useCallback(async (targetMessageId: string) => {
@@ -473,7 +497,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
                     <div className={`flex flex-wrap items-center gap-1.5 px-0.5 ${own ? 'justify-end' : ''}`}>
                       {message.reactions?.map((reaction) => <button key={`${message.id}:${reaction.emoji}`} type="button" onClick={() => void react(message.id, reaction.emoji)} aria-label={`${reaction.emoji} ${reaction.count}${reaction.mine ? ', including you' : ''}`} aria-pressed={reaction.mine} className={`inline-flex min-h-7 items-center gap-1 border-2 px-2 text-[12px] ${reaction.mine ? 'border-green-text bg-tint font-bold text-ink' : 'border-night bg-surface text-ink hover:bg-mist'}`}>{reaction.emoji}<span>{reaction.count}</span></button>)}
                       {pinnedIds.has(message.id) ? <span className="inline-flex items-center gap-1 text-[10.5px] text-muted"><Pin size={11} />Pinned</span> : null}
-                      <span className="text-[10.5px] text-muted">{fmtAgo(message.createdAt)}</span>
+                      <span className="text-[10.5px] text-muted">{fmtAgo(message.createdAt)}{message.editedAt && !message.removed ? ' · edited' : ''}</span>
                     </div>
                   </div>
                   {own ? avatar : null}
@@ -484,8 +508,9 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
             <div ref={end} />
           </div>
           <form ref={composer} onSubmit={(e) => { e.preventDefault(); void send(); }} className="sticky bottom-0 z-10 shrink-0 border-t border-line bg-[color-mix(in_srgb,var(--surface)_95%,transparent)] p-3 backdrop-blur-sm">
+            {editing ? <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border-2 border-line bg-paper px-3 py-2 text-[11.5px]"><div className="min-w-0"><b className="inline-flex items-center gap-1"><Pencil size={12} />Editing your message</b><p className="truncate text-muted">{editing.content}</p></div><button type="button" onClick={stopEdit} className="rounded-lg px-2 py-1 text-muted hover:bg-mist">Cancel</button></div> : null}
             {replyingTo ? <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border-2 border-line bg-paper px-3 py-2 text-[11.5px]"><div className="min-w-0"><b>Replying to {replyingTo.user.name}</b><p className="truncate text-muted">{replyingTo.content}</p></div><button type="button" onClick={() => setReplyingTo(null)} className="rounded-lg px-2 py-1 text-muted hover:bg-mist">Cancel</button></div> : null}
-            <div className="flex items-end gap-2 rounded-2xl border-2 border-line bg-paper px-2 py-2"><textarea ref={composerInput} value={draft} onChange={(e) => { draftsRef.current[active] = e.target.value; setDraft(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 128)}px`; }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} maxLength={2000} rows={1} placeholder={replyingTo ? 'Write your reply' : 'Type a message'} aria-label="Group message" className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-1 text-[14px] outline-none" /><button type="submit" disabled={busy || !draft.trim()} aria-label="Send group message" className="grid size-10 place-items-center rounded-full bg-green text-white transition disabled:opacity-40"><SendHorizontal size={18} /></button></div>
+            <div className="flex items-end gap-2 rounded-2xl border-2 border-line bg-paper px-2 py-2"><textarea ref={composerInput} value={draft} onChange={(e) => { if (!editing) draftsRef.current[active] = e.target.value; setDraft(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 128)}px`; }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } if (e.key === 'Escape' && editing) { e.preventDefault(); stopEdit(); } }} maxLength={2000} rows={1} placeholder={editing ? 'Edit your message' : replyingTo ? 'Write your reply' : 'Type a message'} aria-label="Group message" className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-1 text-[14px] outline-none" /><button type="submit" disabled={busy || !draft.trim()} aria-label={editing ? 'Save the edited message' : 'Send group message'} className="grid size-10 place-items-center rounded-full bg-green text-white transition disabled:opacity-40"><SendHorizontal size={18} /></button></div>
           </form>
         </div> : <div className="grid flex-1 place-items-center p-8 text-center text-muted">{rooms.length ? (!desktop ? 'Pick a discussion to open it.' : 'Choose a room from the left to start chatting.') : 'No group room available for this community yet.'}</div>}
       </section>
@@ -510,8 +535,9 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
                 return <button key={emoji} type="button" onClick={() => { close(); void react(target.id, emoji); }} aria-label={`React with ${emoji}`} aria-pressed={on} className={`grid h-12 flex-1 place-items-center border-2 text-[22px] ${on ? 'border-green-text bg-tint' : 'border-night bg-surface hover:bg-mist'}`}>{emoji}</button>;
               })}</div>
               <div className="border-2 border-night bg-surface">
-                <button type="button" className={row} onClick={() => { setReplyingTo(target); close(); }}><Reply size={17} />Reply</button>
+                <button type="button" className={row} onClick={() => { if (editing) stopEdit(); setReplyingTo(target); close(); }}><Reply size={17} />Reply</button>
                 <button type="button" className={row} onClick={() => { void copyMessage(target.content); close(); }}><Copy size={17} />Copy text</button>
+                {mine && Date.now() - new Date(target.createdAt).getTime() < 24 * 60 * 60 * 1000 ? <button type="button" className={row} onClick={() => { close(); startEdit(target); }}><Pencil size={17} />Edit message</button> : null}
                 {room?.room.canPin ? <button type="button" className={row} onClick={() => { close(); void (pinnedIds.has(target.id) ? unpinGroupMessage(active, target.id) : pin(target.id)); }}>{pinnedIds.has(target.id) ? <><PinOff size={17} />Unpin</> : <><Pin size={17} />Pin for everyone</>}</button> : null}
                 {!mine ? <button type="button" className={row} onClick={() => { close(); void reportMessage(target.id); }}><Flag size={17} />Report to the room’s leaders</button> : null}
                 {mine || canModerate ? <button type="button" className={`${row} text-[#A12A1E]`} onClick={() => setConfirmRemove(true)}><Trash2 size={17} />Remove message</button> : null}

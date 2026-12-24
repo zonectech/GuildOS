@@ -19,6 +19,9 @@ const groupChatMessageSchema = new Schema(
     replyToMessageId: { type: Schema.Types.ObjectId, ref: 'GroupChatMessage', default: null },
     reactions: { type: [reactionSchema], default: [] },
     deletedAt: { type: Date, default: null },
+    /** Set when the sender edited it; `history` keeps each earlier version for moderation. */
+    editedAt: { type: Date, default: null },
+    history: { type: [{ _id: false, content: { type: String, default: '' }, replacedAt: { type: Date, default: () => new Date() } }], default: [] },
     createdAt: { type: Date, default: () => new Date(), index: true },
     updatedAt: { type: Date, default: () => new Date() },
   },

@@ -38,6 +38,9 @@ const threadMessageSchema = new Schema(
     senderMembershipId: { type: Schema.Types.ObjectId, default: null },
     senderTitle: { type: String, default: '' },
     content: { type: String, required: true, maxlength: 2000 },
+    /** Set when the sender edited it; `history` keeps each earlier version for moderation. */
+    editedAt: { type: Date, default: null },
+    history: { type: [{ _id: false, content: { type: String, default: '' }, replacedAt: { type: Date, default: () => new Date() } }], default: [] },
     createdAt: { type: Date, default: () => new Date(), index: true },
   },
   { versionKey: false },

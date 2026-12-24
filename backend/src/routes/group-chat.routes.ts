@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth';
-import { GroupChatError, ensureGroupRooms, openGroupRoom, pinGroupMessage, reactGroupMessage, removeGroupMessage, reportGroupMessage, sendGroupMessage, unpinGroupMessage } from '../services/community/group-chat.service';
+import { GroupChatError, editGroupMessage, ensureGroupRooms, openGroupRoom, pinGroupMessage, reactGroupMessage, removeGroupMessage, reportGroupMessage, sendGroupMessage, unpinGroupMessage } from '../services/community/group-chat.service';
 
 export const groupChatRouter = Router();
 const uid = (req: AuthenticatedRequest) => req.userId as string;
@@ -42,6 +42,10 @@ groupChatRouter.post('/rooms/:roomId/pin', requireAuth, async (req, res) => {
 groupChatRouter.delete('/rooms/:roomId/pin', requireAuth, async (req, res) => {
   try { return res.json(await unpinGroupMessage(req.params.roomId, uid(req), req.body?.messageId)); }
   catch (error) { return fail(res, error, 'Unable to unpin'); }
+});
+groupChatRouter.patch('/rooms/:roomId/messages/:messageId', requireAuth, async (req, res) => {
+  try { return res.json(await editGroupMessage(req.params.roomId, req.params.messageId, uid(req), (req.body as { content?: unknown })?.content)); }
+  catch (error) { return fail(res, error, 'Unable to edit the message'); }
 });
 groupChatRouter.delete('/rooms/:roomId/messages/:messageId', requireAuth, async (req, res) => {
   try { return res.json(await removeGroupMessage(req.params.roomId, req.params.messageId, uid(req))); }
