@@ -26,7 +26,7 @@ export function DiscoveryCollections({ collections, value, onChange, school, sig
       const cls = `flex min-w-0 flex-col gap-2 rounded-none border-2 p-3.5 text-left transition-colors sm:p-4 ${value === id ? 'border-green-text bg-tint' : 'border-line bg-surface hover:bg-mist'}`;
       const body = <><div className="flex w-full items-center justify-between gap-2"><Icon size={19} className="text-green-text" />{id === 'school' && !school ? <ArrowRight size={16} className="text-muted" /> : <span className="rounded-none bg-mist px-2 py-0.5 text-[12px] font-bold tabular-nums">{count}</span>}</div><b className="text-[14px] leading-snug">{title}</b><span className="text-[12px] leading-snug text-muted">{description}</span></>;
       return id === 'school' && !school ? <Link key={id} href={signedIn ? '/me/edit' : '/signup'} className={cls}>{body}</Link>
-        : <button key={id} type="button" aria-pressed={value === id} aria-label={`${title}, ${count} events`} onClick={() => onChange(id)} className={cls}>{body}</button>;
+        : <button key={id} type="button" aria-pressed={value === id} aria-label={`${title}, ${count} ${count === 1 ? 'event' : 'events'}`} onClick={() => onChange(id)} className={cls}>{body}</button>;
     })}</div>
   </section>;
 }

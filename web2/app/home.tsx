@@ -73,8 +73,8 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       <section aria-label="Kintriva" className="on-dark border-b-2 border-night bg-deep">
         <Skyline spots={spots}
           title={<>Collect a stamp from <em className="not-italic">every campus event.</em></>}
-          lead="Register and a building lights up. Get scanned in at the venue and the event's stamp goes on your profile, for good."
-          actions={<Link href="/events" className="press inline-flex h-12 items-center border-2 border-night bg-cream px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">See events</Link>} />
+          lead="Find campus events and register free. Get scanned in at the door, and the event's stamp goes on your profile for good."
+          actions={<Link href="/events" className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">See events</Link>} />
       </section>
 
       {/* The rail. */}

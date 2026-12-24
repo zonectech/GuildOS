@@ -26,10 +26,10 @@ export function LegalPage({ current, title, updated, sections }: LegalPageProps)
 
 function SupportFaq() {
   const faqs = [
-    { q: 'I can’t log in to my account', a: 'Use “Forgot password” on the log in page to reset it. If your email was never verified, sign in and we will offer to send a new verification link.' },
-    { q: 'I attended an event but didn’t get a certificate', a: 'Certificates go out when you scan out at or after the event’s end time, and only if the event offers one. If you left without scanning out, the organizer cannot issue one later. Contact them through the details on the event page.' },
+    { q: 'I can’t log in to my account', a: 'Use “Forgot password” on the login page to reset it. If your email was never verified, sign in and we will offer to send a new verification link.' },
+    { q: 'I attended an event but didn’t get a certificate', a: 'Certificates go out after the organizer finalizes attendance, and only if the event offers one. Some events also ask you to scan out at the end: if you left without scanning out, your attendance may not count. Contact the organizer through the event page.' },
     { q: 'How do I verify a certificate someone shared with me?', a: 'Every certificate has its own link and QR code. Opening it shows the live verification page. If the certificate was revoked, the page says so.' },
-    { q: 'How do I start a community?', a: 'Open Communities and choose Create community. Our team reviews each new community once. After that you can run events with no more approval.' },
+    { q: 'How do I start a community?', a: 'Open Communities and choose Request to create one. Our team reviews each new community once. After that you can run events with no more approval.' },
   ];
   return <div className="flex flex-col gap-5">{faqs.map((faq) => <section key={faq.q} className="flex flex-col gap-1.5 border-b border-line pb-4"><h2 className="text-[17px] font-extrabold">{faq.q}</h2><p className="text-[15px] leading-7 text-muted">{faq.a}</p></section>)}<p className="text-[14px] text-muted">To tell us what to fix or add, <Link className="font-semibold text-green-text hover:underline" href="/feedback?from=/support">send feedback</Link>.</p></div>;
 }

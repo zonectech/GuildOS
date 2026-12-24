@@ -173,7 +173,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         const showRating = Boolean(rating?.totalRatings) || canManage(ctx.viewerRole);
         const links = [
           ...c.chatLinks.map((l) => ({ key: l.url, href: l.url, icon: <ChatIcon platform={l.platform} url={l.url} size={18} />, label: l.label || chatLabel(l.platform, l.url) })),
-          ...([['instagram', 'Instagram'], ['x', 'X']] as const).flatMap(([k, label]) => c.socials[k] ? [{ key: k, href: c.socials[k], icon: <AtSign size={17} style={{ color: ACCENTS[c.accent] }} />, label }] : []),
+          ...([['instagram', 'Instagram'], ['x', 'X']] as const).flatMap(([k, label]) => c.socials[k] ? [{ key: k, href: socialUrl(k, c.socials[k]), icon: <AtSign size={17} style={{ color: ACCENTS[c.accent] }} />, label }] : []),
         ];
         return (
           <m.aside variants={rise} className="order-2 flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--nav-h)+24px)]">
@@ -398,4 +398,13 @@ function Members({ id, signedIn, canSee }: { id: string; signedIn: boolean; canS
       )}
     </div>
   );
+}
+
+/** A saved handle ("@club", "club") or a full link, as a link that opens the right site. */
+function socialUrl(site: 'instagram' | 'x', value: string) {
+  const v = value.trim();
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^(www\.)?(instagram\.com|x\.com|twitter\.com)\//i.test(v)) return `https://${v}`;
+  const handle = v.replace(/^@/, '');
+  return site === 'instagram' ? `https://instagram.com/${handle}` : `https://x.com/${handle}`;
 }
