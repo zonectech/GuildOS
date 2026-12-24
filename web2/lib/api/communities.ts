@@ -51,7 +51,10 @@ export const toCommunity = (c: RawCommunity): CommunityCard => ({
   replyIdentity: c.replyIdentity ?? 'NAME_AND_TITLE',
 });
 
-export const listCommunities = () => api<{ communities: RawCommunity[] }>('/api/communities').then((r) => r.communities.map(toCommunity));
+/** The help hub powers the docs and the assistant; it is not a campus community, so lists leave it out. */
+const HIDDEN_FROM_LISTS = new Set(['guildos-help']);
+export const listCommunities = () => api<{ communities: RawCommunity[] }>('/api/communities')
+  .then((r) => r.communities.filter((c) => !HIDDEN_FROM_LISTS.has(c.slug)).map(toCommunity));
 export const suggestedCommunities = () => api<{ communities: (RawCommunity & { reason?: string })[] }>('/api/communities/suggested')
   .then((r) => r.communities.map((c) => ({ ...toCommunity(c), reason: c.reason ?? '' })));
 

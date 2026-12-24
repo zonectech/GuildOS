@@ -240,7 +240,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Phones: a tab bar on paper, ruled in ink. */}
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t-2 border-night bg-surface px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <TabLink href="/" label="Home" on={area === 'home'}><House size={21} /></TabLink>
-        <TabLink href="/events" label="Explore" on={area === 'explore'}><CalendarDays size={21} /></TabLink>
+        <TabLink href="/events" label="Events" on={area === 'explore' && !(!user && here('/communities'))}><CalendarDays size={21} /></TabLink>
         {user ? (
           <>
             {/* Create: the pink square that presses in. */}
@@ -253,7 +253,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </>
         ) : (
           <>
-            <TabLink href="/communities" label="Clubs" on={here('/communities')}><Users size={21} /></TabLink>
+            <TabLink href="/communities" label="Communities" on={here('/communities')}><Users size={21} /></TabLink>
             <TabLink href="/login" label="Log in" on={here('/login')}><UserIcon size={21} /></TabLink>
           </>
         )}

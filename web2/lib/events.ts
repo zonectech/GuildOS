@@ -51,7 +51,12 @@ export function whenLabel(e: Pick<Event, 'startDate' | 'endDate' | 'timezone'>, 
 export const shortWhen = (e: Pick<Event, 'startDate' | 'timezone'>) =>
   e.startDate ? fmtWhen(e.startDate, e.timezone) : 'Date to be announced';
 
-export const placeLabel = (e: Event) => (e.mode === 'VIRTUAL' ? 'Online' : [e.venue || 'Venue to be announced', e.state].filter(Boolean).join(', '));
+/** "Niger" alone reads as the country next door, so a Nigerian state is named "Niger State". */
+const stateLabel = (state?: string) => {
+  const s = (state ?? '').trim();
+  return !s || /\b(state|fct|abuja|federal capital territory)\b/i.test(s) ? s : `${s} State`;
+};
+export const placeLabel = (e: Event) => (e.mode === 'VIRTUAL' ? 'Online' : [e.venue || 'Venue to be announced', stateLabel(e.state)].filter(Boolean).join(', '));
 
 /** Live first, then the soonest, with the viewer's school ahead; ended events last, newest first. */
 export function sortEvents(events: Event[], school = '', now = Date.now()) {

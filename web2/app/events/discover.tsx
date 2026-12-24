@@ -212,10 +212,10 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const upcoming = all.filter((e) => { const ph = phaseOf(e); return ph === 'LIVE' || ph === 'BEFORE'; });
   // Only figures above zero: a quiet week shows what has happened, never a row of zeros.
   const stats = [
-    upcoming.length ? { value: upcoming.length, label: 'Upcoming events' } : { value: all.length, label: 'Events so far' },
+    upcoming.length ? { value: upcoming.length, label: upcoming.length === 1 ? 'Upcoming event' : 'Upcoming events' } : { value: all.length, label: all.length === 1 ? 'Event so far' : 'Events so far' },
     { value: liveNow.length, label: 'Live right now' },
-    { value: new Set(all.map((e) => e.community.id)).size, label: 'Communities' },
-    { value: new Set(all.map((e) => (e.community.school ?? '').trim()).filter(Boolean)).size, label: 'Campuses' },
+    (() => { const n = new Set(all.map((e) => e.community.id)).size; return { value: n, label: n === 1 ? 'Community' : 'Communities' }; })(),
+    (() => { const n = new Set(all.map((e) => (e.community.school ?? '').trim()).filter(Boolean)).size; return { value: n, label: n === 1 ? 'Campus' : 'Campuses' }; })(),
     { value: upcoming.filter((e) => e.certificate !== 'NONE' && !e.external).length, label: 'With certificates' },
   ].filter((s) => s.value > 0);
 

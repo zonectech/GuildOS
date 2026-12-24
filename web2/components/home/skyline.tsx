@@ -254,11 +254,12 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
             {result && spots[0] ? <p className="mt-2 max-w-[46ch] text-[13px] text-[#D9CFF2]">Up next: <Link href={`/events/${encodeURIComponent(spots[0].slug)}`} className="font-bold text-cream underline underline-offset-4">{spots[0].title}</Link> · {spots[0].when}</p> : null}
           </div>
           <div className="flex flex-wrap gap-3.5 pr-1.5 pb-1.5">
+            {/* The way to real events comes first; the game is the extra. */}
+            {actions}
             <button ref={startBtn} type="button" onClick={(e) => { e.stopPropagation(); e.currentTarget.blur(); control.current?.start(); }}
-              className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
+              className="press inline-flex h-12 items-center border-2 border-night bg-cream px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
               {result ? 'Play again' : 'Play campus run'}
             </button>
-            {actions}
           </div>
         </div>
         {/* The game's score line, shown only while playing. */}
