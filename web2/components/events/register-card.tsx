@@ -90,7 +90,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     setSaving(true);
     try {
       const r = await toggleSaved(event.id);
-      onChange({ event: { ...event, saved: r.bookmarked } });
+      onChange({ saved: r.bookmarked });
       toast(r.bookmarked ? 'Saved. Find it under Saved in My events.' : 'Removed from saved');
     } catch (e) { toast(e instanceof Error ? e.message : 'Unable to save'); }
     finally { setSaving(false); }
@@ -227,7 +227,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
       {body}
       {!active && phase === 'BEFORE' && event.certificate !== 'NONE' ? <p className="flex items-center justify-center gap-1.5 text-center text-[12.5px] text-muted"><Ticket size={14} />Verified attendance unlocks your event stamp and certificate.</p> : null}
       {canEditAnswers ? <Btn wide kind="secondary" onClick={() => setRegistrationForm('edit')} disabled={busy}>Edit registration answers</Btn> : null}
-      {viewer && !active && phase === 'BEFORE' && !compact ? <Btn wide kind="secondary" onClick={() => void flipSaved()} disabled={saving} aria-pressed={event.saved}>{event.saved ? <><BookmarkCheck size={17} />Saved</> : <><Bookmark size={17} />Save for later</>}</Btn> : null}
+      {viewer && !active && phase === 'BEFORE' && !compact ? <Btn wide kind="secondary" onClick={() => void flipSaved()} disabled={saving} aria-pressed={detail.saved}>{detail.saved ? <><BookmarkCheck size={17} />Saved</> : <><Bookmark size={17} />Save for later</>}</Btn> : null}
       <Sheet open={Boolean(registrationForm)} onClose={closeRegistration} title={registrationForm === 'edit' ? 'Edit registration answers' : 'Register for this event'}>
         {viewer ? <RegistrationForm questions={detail.registrationQuestions} viewer={viewer} busy={busy} onSubmit={registrationForm === 'edit' ? saveAnswers : go} editing={registrationForm === 'edit'} submitLabel={event.registrationPolicy === 'APPROVAL' ? 'Send request' : spots === 0 && event.waitlistEnabled ? 'Join waitlist' : 'Confirm registration'} initialAnswers={registrationForm === 'edit' ? reg?.answers : undefined} /> : null}
       </Sheet>
