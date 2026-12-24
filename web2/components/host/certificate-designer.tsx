@@ -58,7 +58,6 @@ function Signer({ draft, set }: { draft: EventDraft; set: Set }) {
       <div className="flex flex-wrap items-center gap-3">
         {signer.image ? (
           <span className="flex items-center gap-2 rounded-2xl border-2 border-line bg-white p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={mediaUrl(signer.image)} alt="Signature" className="h-12 w-auto max-w-[180px] object-contain" />
             <button type="button" onClick={() => put({ image: '' })} aria-label="Remove the signature picture" className="grid size-9 place-items-center rounded-full hover:bg-mist"><X size={16} className="text-[#190A38]" /></button>
           </span>
@@ -145,7 +144,6 @@ function Artwork({ draft, set }: { draft: EventDraft; set: Set }) {
           <p className="text-[13.5px] text-muted">Tap the artwork where the {target === 'qr' ? 'QR code' : target === 'signature' ? 'signature' : 'name'} should go, or move it with the arrows.{target === 'signature' && !hasSigPicture ? ' Add a signature picture above first.' : ''}</p>
 
           <button ref={frame} type="button" onClick={tap} aria-label={`Artwork preview. Tap to place the ${target === 'qr' ? 'QR code' : target}`} className="relative block w-full cursor-crosshair overflow-hidden border-2 border-[#190A38] bg-white">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={mediaUrl(draft.certificateTemplate)} alt="" className="block h-auto w-full select-none" draggable={false} />
             <span aria-hidden="true" className={`pointer-events-none absolute whitespace-nowrap font-semibold leading-none ${target === 'name' ? 'outline-2 outline-offset-4 outline-dashed outline-[#7B5BD6]' : ''}`}
               style={{ left: `${name.x}%`, top: `${name.y}%`, transform: `translate(${name.align === 'left' ? '0' : name.align === 'right' ? '-100%' : '-50%'}, -50%)`, fontSize: `${(name.fontSize / 100) * size.h}px`, color: name.color, fontFamily: 'Georgia, "Times New Roman", serif' }}>
@@ -158,7 +156,6 @@ function Artwork({ draft, set }: { draft: EventDraft; set: Set }) {
               </span>
             ) : null}
             {sig && hasSigPicture ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img aria-hidden="true" alt="" src={mediaUrl(draft.certificateSigner.image)} className={`pointer-events-none absolute h-auto ${target === 'signature' ? 'outline-2 outline-offset-2 outline-dashed outline-[#7B5BD6]' : ''}`}
                 style={{ left: `${sig.x}%`, top: `${sig.y}%`, width: `${sig.size}%`, transform: 'translate(-50%, -50%)' }} />
             ) : null}
