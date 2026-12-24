@@ -163,7 +163,7 @@ export function Scanner({ eventId, mode, onScanned }: { eventId: string; mode: '
   return (
     <div className="flex flex-col gap-4">
       {/* Connection and queue: always visible, so the door crew knows whether scans are reaching the server. */}
-      <div role="status" className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[13.5px] font-semibold ${online ? 'bg-mist' : 'bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))]'}`}>
+      <div role="status" className={`flex flex-wrap items-center justify-between gap-2 rounded-none px-4 py-2.5 text-[13.5px] font-semibold ${online ? 'bg-mist' : 'bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))]'}`}>
         <span className="flex items-center gap-2">
           {online ? <Wifi size={16} className="text-green-text" /> : <CloudOff size={16} />}
           {online ? 'Online' : 'Offline · scans are saved on this device'}
@@ -172,7 +172,7 @@ export function Scanner({ eventId, mode, onScanned }: { eventId: string; mode: '
         {pending ? (
           <span className="flex items-center gap-2">
             <b className="tabular-nums">{pending} waiting to sync</b>
-            {online ? <button type="button" onClick={() => void sync()} disabled={syncing} className="rounded-lg border-2 border-line bg-surface px-2.5 py-1 text-[12.5px] disabled:opacity-60">{syncing ? 'Syncing…' : 'Sync now'}</button> : null}
+            {online ? <button type="button" onClick={() => void sync()} disabled={syncing} className="rounded-none border-2 border-line bg-surface px-2.5 py-1 text-[12.5px] disabled:opacity-60">{syncing ? 'Syncing…' : 'Sync now'}</button> : null}
           </span>
         ) : null}
       </div>
@@ -184,7 +184,7 @@ export function Scanner({ eventId, mode, onScanned }: { eventId: string; mode: '
         <AnimatePresence>
           {shown && shown.kind !== 'camera' ? (
             <m.div key={`${shown.kind}-${last.current.at}`} role="status" initial={{ y: 40, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={spring.bouncy}
-              className={`absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl px-4 py-3 font-bold ${tone}`}>
+              className={`absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-none border-2 border-night px-4 py-3 font-bold ${tone}`}>
               {shown.kind === 'ok' ? <CircleCheck size={24} /> : <CircleAlert size={24} />}
               <span className="min-w-0">
                 {shown.kind === 'ok' ? <>{shown.name} · {verb}{shown.saved ? <span className="block text-[12.5px] font-semibold opacity-90">Saved offline · will sync</span> : null}</> : shown.message}
@@ -193,16 +193,16 @@ export function Scanner({ eventId, mode, onScanned }: { eventId: string; mode: '
           ) : null}
         </AnimatePresence>
       </div>
-      {shown?.kind === 'camera' ? <p className="flex items-start gap-2 rounded-2xl bg-mist p-3 text-[14px]"><CameraOff size={17} className="mt-0.5 shrink-0" />{shown.message}</p> : null}
+      {shown?.kind === 'camera' ? <p className="flex items-start gap-2 rounded-none bg-mist p-3 text-[14px]"><CameraOff size={17} className="mt-0.5 shrink-0" />{shown.message}</p> : null}
       <form onSubmit={(e) => { e.preventDefault(); last.current = { value: '', at: 0 }; void submit(code); }} className="flex gap-2">
-        <label className="flex h-12 flex-1 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text">
+        <label className="flex h-12 flex-1 items-center gap-2 rounded-none border-2 border-line bg-surface px-3.5 focus-within:border-green-text">
           <Keyboard size={17} className="text-muted" /><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Type a pass code" aria-label="Pass code" autoCapitalize="characters" className="w-full bg-transparent text-[16px] font-semibold tracking-wider outline-none" />
         </label>
         <Btn type="submit" disabled={!code.trim()}>{mode === 'in' ? 'Check in' : 'Check out'}</Btn>
       </form>
       {shown && shown.kind !== 'ok' && shown.kind !== 'camera' ? <button type="button" onClick={() => setShown(null)} className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-muted"><RotateCcw size={14} />Clear</button> : null}
       {problems.length ? (
-        <div className="rounded-2xl border-2 border-line p-3 text-[13.5px]">
+        <div className="rounded-none border-2 border-line p-3 text-[13.5px]">
           <b className="block">Scans that could not be recorded</b>
           <ul className="mt-1.5 flex flex-col gap-1">{problems.map((p, i) => <li key={i}><b>{p.name}</b>: {p.message}</li>)}</ul>
           <button type="button" onClick={() => setProblems([])} className="mt-2 text-[12.5px] font-semibold text-muted">Dismiss</button>
