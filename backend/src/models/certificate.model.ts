@@ -24,6 +24,8 @@ export type CertificateDocument = {
   namePlacement: CertificateNamePlacement;
   /** Verification QR spot on custom artwork (percent of the artwork); null = no QR on this certificate. */
   qrBox: { x: number; y: number; size: number } | null;
+  /** Signature spot on custom artwork: centre x/y and width, in percent. */
+  signatureBox: { x: number; y: number; size: number } | null;
   theme: CertificateTheme;
   content: CertificateContent;
   style: CertificateStyle;
@@ -85,6 +87,7 @@ const certificateSchema = new Schema<CertificateDocument>(
       font: { type: String, default: '' },
     },
     qrBox: { type: certificateQrBoxSchema, default: null },
+    signatureBox: { type: certificateQrBoxSchema, default: null },
     theme: {
       accent: { type: String, default: '#b8933a' },
       background: { type: String, enum: CERTIFICATE_BACKGROUNDS, default: 'IVORY' },

@@ -356,6 +356,8 @@ export type EventDocument = {
   certificateNamePlacement: CertificateNamePlacement;
   /** Verification QR spot on a custom certificate template (percent of the artwork); null = no QR. */
   certificateQrBox: TicketQrBoxValue | null;
+  /** Where the signer's signature goes on custom artwork (centre x/y and width, in percent); null = none. */
+  certificateSignatureBox: TicketQrBoxValue | null;
   certificateTheme: CertificateTheme;
   certificateStyle: CertificateStyle;
   certificateContent: CertificateContent;
@@ -564,6 +566,7 @@ const eventSchema = new Schema<EventDocument>(
       font: { type: String, default: '' },
     },
     certificateQrBox: { type: ticketQrBoxSchema, default: null },
+    certificateSignatureBox: { type: ticketQrBoxSchema, default: null },
     certificateTheme: {
       accent: { type: String, default: '#b8933a' },
       background: { type: String, enum: CERTIFICATE_BACKGROUNDS, default: 'IVORY' },

@@ -1,11 +1,11 @@
 import type { EventDraft } from './api/host';
 
-export type EventFormProblem = { message: string; step: 0 | 1 };
+export type EventFormProblem = { message: string; step: 0 | 1 | 2 };
 
 /** Drafts can be incomplete, but publishing and saving a published event require valid details. */
 export function eventFormProblems(draft: EventDraft, options: { questionError?: string; originalStart?: string; now?: number } = {}): EventFormProblem[] {
   const problems: EventFormProblem[] = [];
-  const add = (condition: boolean, message: string, step: 0 | 1 = 0) => { if (condition) problems.push({ message, step }); };
+  const add = (condition: boolean, message: string, step: 0 | 1 | 2 = 0) => { if (condition) problems.push({ message, step }); };
   const start = Date.parse(draft.startDate);
   const end = Date.parse(draft.endDate);
   const originalStart = options.originalStart ? Date.parse(options.originalStart) : NaN;
@@ -19,5 +19,6 @@ export function eventFormProblems(draft: EventDraft, options: { questionError?: 
   add(draft.mode !== 'VIRTUAL' && !draft.venue.trim(), 'Add the venue');
   add(draft.mode !== 'PHYSICAL' && !draft.meetingLink.trim(), 'Add the online link');
   add(draft.attendanceSource === 'EXTERNAL' && !/^https:\/\//.test(draft.partnerRegistrationUrl), 'Add the official registration link (https://)', 1);
+  add(draft.certificateEnabled && draft.attendanceSource !== 'EXTERNAL' && draft.certificateMode === 'CUSTOM' && !draft.certificateTemplate, 'Upload your certificate artwork, or switch to the Kintriva design', 2);
   return problems;
 }

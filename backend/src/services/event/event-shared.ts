@@ -395,6 +395,7 @@ export type EventInput = Partial<{
   ticketQrBox: { x: number; y: number; size: number } | null;
   /** Verification QR spot on a custom certificate template; null clears it. */
   certificateQrBox: { x: number; y: number; size: number } | null;
+  certificateSignatureBox: { x: number; y: number; size: number } | null;
   allowWalkIns: boolean;
   qrEnabled: boolean;
   certificateEnabled: boolean;
@@ -724,6 +725,7 @@ export function applyEventInput(target: any, input: EventInput) {
   if (input.ticketQrPlacement !== undefined && TICKET_QR_PLACEMENTS.includes(input.ticketQrPlacement)) target.ticketQrPlacement = input.ticketQrPlacement;
   if (input.ticketQrBox !== undefined) target.ticketQrBox = normalizeTicketQrBox(input.ticketQrBox);
   if (input.certificateQrBox !== undefined) target.certificateQrBox = normalizeTicketQrBox(input.certificateQrBox);
+  if (input.certificateSignatureBox !== undefined) target.certificateSignatureBox = normalizeTicketQrBox(input.certificateSignatureBox);
   if (input.allowWalkIns !== undefined) target.allowWalkIns = Boolean(input.allowWalkIns);
   if (input.qrEnabled !== undefined) target.qrEnabled = Boolean(input.qrEnabled);
   if (input.certificateEnabled !== undefined) target.certificateEnabled = Boolean(input.certificateEnabled);

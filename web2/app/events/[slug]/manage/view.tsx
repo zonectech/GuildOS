@@ -577,7 +577,7 @@ function ExternalAfter({ ev, reload, reloadPeople }: { ev: Loaded; reload: () =>
           <div className="flex flex-wrap gap-2"><Btn onClick={() => void apply()} disabled={busy || !report.matched}>Apply {report.matched} match{report.matched === 1 ? '' : 'es'}</Btn><Btn kind="secondary" onClick={() => setReport(null)}>Leave it for now</Btn></div>
         </div>
       ) : null}
-      {!ev.finalizedAt ? <FinalizeExternal ev={ev} reload={reload} /> : <p className="text-[14.5px] text-muted">Attendance finalized.</p>}
+      {!ev.finalizedAt ? <FinalizeExternal ev={ev} reload={reload} /> : <p className="text-[14.5px] text-muted">Attendance finalized.{ev.draft.certificateEnabled ? ' Certificates went to matched students with a verified email. A student who verifies later gets theirs then.' : ''}</p>}
     </section>
   );
 }

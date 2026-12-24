@@ -41,14 +41,30 @@ export interface EventDraft {
   guestListVisible: boolean;
   qrEnabled: boolean;
   checkOutRequired: boolean;
-  /** Certificate: the platform's standard participation certificate, or none. */
+  /** Certificate: a participation certificate for verified attendees, or none. */
   certificateEnabled: boolean;
+  /** STANDARD: the Kintriva design. CUSTOM: the organizer's own artwork, with the name and QR placed on it. */
+  certificateMode: 'STANDARD' | 'CUSTOM';
+  /** The uploaded artwork (/uploads path); '' when none. */
+  certificateTemplate: string;
+  /** Where the attendee's name goes on the artwork: centre x/y in percent, size as percent of the height. */
+  certificateNamePlacement: CertificateNamePlacement;
+  /** The check QR on the artwork: top-left x/y in percent, size as percent of the shorter side. null = none. */
+  certificateQrBox: CertificateBox | null;
+  /** The signature on the artwork: centre x/y and width in percent. null = none (or already printed on it). */
+  certificateSignatureBox: CertificateBox | null;
+  /** The one person who signs: name, title and an optional signature picture (/uploads path). */
+  certificateSigner: { name: string; title: string; image: string };
   /**
    * Who can find it. PUBLIC: in the events list, and the club's members are told. UNLISTED: only
    * people with the link (no listing, no announcement), e.g. a test run or a private workshop.
    */
   visibility: 'PUBLIC' | 'UNLISTED';
 }
+
+export type CertificateNamePlacement = { x: number; y: number; fontSize: number; color: string; align: 'left' | 'center' | 'right' };
+export type CertificateBox = { x: number; y: number; size: number };
+const defaultNamePlacement = (): CertificateNamePlacement => ({ x: 50, y: 55, fontSize: 6, color: '#111111', align: 'center' });
 
 export const emptyDraft = (): EventDraft => {
   const start = new Date(); start.setDate(start.getDate() + 7); start.setHours(16, 0, 0, 0);
@@ -58,11 +74,13 @@ export const emptyDraft = (): EventDraft => {
     title: '', type: 'WORKSHOP', typeLabel: '', shortDescription: '', description: '', bannerImage: '', startDate: start.toISOString(), endDate: end.toISOString(), timezone: 'Africa/Lagos',
     mode: 'PHYSICAL', venue: '', address: '', meetingLink: '', attendanceSource: 'GUILDOS', partnerRegistrationUrl: '', partnerRegistrationLabel: '', capacity: 0, registrationDeadline: null,
     audience: 'EVERYONE', registrationPolicy: 'OPEN', registrationClosed: false, guestListVisible: true, qrEnabled: true, checkOutRequired: true, certificateEnabled: false,
+    certificateMode: 'STANDARD', certificateTemplate: '', certificateNamePlacement: defaultNamePlacement(), certificateQrBox: null, certificateSignatureBox: null, certificateSigner: { name: '', title: '', image: '' },
     visibility: 'PUBLIC',
   };
 };
 
 type RawHostEvent = Partial<EventDraft> & {
+  certificateContent?: { signatories?: { name?: string; title?: string; image?: string }[] };
   _id: string; slug: string; status: string; communityId: string; title: string; startDate: string | null; endDate: string | null;
   registrationCount?: number; checkedInCount?: number; completedCount?: number; attendanceFinalizedAt?: string | null; cancellationReason?: string;
 };
@@ -78,16 +96,24 @@ const toHostEvent = (e: RawHostEvent): HostEvent => {
       bannerImage: e.bannerImage ?? '', startDate: e.startDate ?? d.startDate, endDate: e.endDate ?? d.endDate, timezone: pick('timezone'), mode: pick('mode'), venue: pick('venue'), address: pick('address'), meetingLink: pick('meetingLink'),
       attendanceSource: pick('attendanceSource'), partnerRegistrationUrl: pick('partnerRegistrationUrl'), partnerRegistrationLabel: pick('partnerRegistrationLabel'), capacity: pick('capacity'),
       registrationDeadline: e.registrationDeadline ?? null, registrationClosed: pick('registrationClosed'), visibility: e.visibility === 'UNLISTED' ? 'UNLISTED' : 'PUBLIC', audience: pick('audience'), registrationPolicy: pick('registrationPolicy'), guestListVisible: pick('guestListVisible'), qrEnabled: pick('qrEnabled'), checkOutRequired: pick('checkOutRequired'), certificateEnabled: pick('certificateEnabled'),
+      certificateMode: e.certificateMode === 'CUSTOM' ? 'CUSTOM' : 'STANDARD', certificateTemplate: e.certificateTemplate ?? '',
+      certificateNamePlacement: { ...defaultNamePlacement(), ...(e.certificateNamePlacement ?? {}) }, certificateQrBox: e.certificateQrBox ?? null, certificateSignatureBox: e.certificateSignatureBox ?? null,
+      certificateSigner: (() => { const s = e.certificateContent?.signatories?.[0]; return { name: s?.name ?? '', title: s?.title ?? '', image: s?.image ?? '' }; })(),
     },
     registrationCount: e.registrationCount ?? 0, checkedInCount: e.checkedInCount ?? 0, completedCount: e.completedCount ?? 0, finalizedAt: e.attendanceFinalizedAt ?? null, finalizesAt: null, cancellationReason: e.cancellationReason ?? '',
   };
 };
-/** What the API is sent: the form, plus the standard certificate when one is chosen. */
-const toBody = (d: Partial<EventDraft>) => ({
-  ...d,
-  ...(d.certificateEnabled !== undefined ? { certificateMode: 'STANDARD', certificateType: 'ATTENDANCE' } : {}),
-  ...(d.capacity !== undefined ? { capacity: Math.max(0, Math.round(d.capacity || 0)) } : {}),
-});
+/** What the API is sent: the form, with the one signer as the certificate's signatory. */
+const toBody = (d: Partial<EventDraft>) => {
+  const { certificateSigner: signer, ...rest } = d;
+  const signs = signer && (signer.name.trim() || signer.title.trim() || signer.image);
+  return {
+    ...rest,
+    ...(d.certificateEnabled !== undefined ? { certificateType: 'ATTENDANCE' } : {}),
+    ...(signer !== undefined ? { certificateContent: { title: '', presentation: '', message: '', logo: '', logoAlign: 'CENTER', signatories: signs ? [{ name: signer.name.trim(), title: signer.title.trim(), image: signer.image }] : [] } } : {}),
+    ...(d.capacity !== undefined ? { capacity: Math.max(0, Math.round(d.capacity || 0)) } : {}),
+  };
+};
 
 export const loadHostEvent = (slug: string) => api<{ event: RawHostEvent; attendance?: { finalizesAt?: string | null }; canManage: boolean; canScan?: boolean; viewerIsHelper?: boolean; community: { id: string; name: string; slug: string; logo: string } | null }>(`/api/events/${enc(slug)}`)
   .then((r) => ({ ...toHostEvent(r.event), finalizesAt: r.attendance?.finalizesAt ?? null, canManage: r.canManage, canScan: Boolean(r.canScan), viewerIsHelper: Boolean(r.viewerIsHelper), community: r.community ? { ...r.community, logo: mediaUrl(r.community.logo) } : null }));
@@ -101,6 +127,11 @@ export const deleteDraft = (id: string) => api(`/api/events/${enc(id)}`, { metho
 export function uploadCover(file: File) {
   const form = new FormData(); form.append('banner', file);
   return api<{ banner: string }>('/api/events/upload', { method: 'POST', body: form }).then((r) => r.banner);
+}
+/** Certificate artwork or a signature picture, uploaded for an event. Returns the stored /uploads path. */
+export function uploadCertificateFile(field: 'certificateTemplate' | 'signature', file: File) {
+  const form = new FormData(); form.append(field, file);
+  return api<Record<string, string>>('/api/events/upload', { method: 'POST', body: form }).then((r) => r[field] ?? '');
 }
 /** "Import from a Luma / Eventbrite link": reads the public page and fills the basics. */
 export const importLink = (communityId: string, url: string) =>

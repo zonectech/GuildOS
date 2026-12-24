@@ -1,0 +1,324 @@
+import { createCanvas, GlobalFonts, loadImage, type SKRSContext2D } from '@napi-rs/canvas';
+import path from 'node:path';
+import QRCode from 'qrcode';
+import { resolveTemplateSource } from './ticket-image.service';
+
+/**
+ * Draws a certificate as a picture for the downloadable PDF.
+ *
+ * - CUSTOM (organizer-uploaded artwork): their image, the attendee's name where they placed it, and
+ *   the check QR in their QR box. Falls back to the standard design if the artwork can't be read.
+ * - STANDARD: the Kintriva certificate: cream paper on a purple frame, the name large, the event
+ *   sentence, signature lines, a seal and a QR that opens the public check page.
+ *
+ * A certificate that is no longer valid carries a "NOT VALID" band, so a printed copy can't pass.
+ */
+
+export type CertificateRenderInput = {
+  serial: string;
+  status: string;
+  attendeeName: string;
+  eventTitle: string;
+  communityName: string;
+  university?: string;
+  type?: string;
+  sectionName?: string;
+  eventDate?: Date | string | null;
+  issuedAt?: Date | string | null;
+  verificationUrl: string;
+  /** GUILDOS: scanned at the door here. ORGANIZER_IMPORT: matched from an attendance list the organizer uploaded. */
+  attendanceEvidence?: string;
+  mode?: string;
+  templateImage?: string;
+  namePlacement?: { x: number; y: number; fontSize: number; color?: string; align?: 'left' | 'center' | 'right' } | null;
+  qrBox?: { x: number; y: number; size: number } | null;
+  /** Custom artwork only: centre x/y and width (percent) of the signer's signature picture. */
+  signatureBox?: { x: number; y: number; size: number } | null;
+  content?: { title?: string; presentation?: string; message?: string; signatories?: { name?: string; title?: string; image?: string }[] } | null;
+  brandName: string;
+};
+
+const NIGHT = '#190A38';
+const PURPLE = '#3D1D7D';
+const CREAM = '#F8F7F0';
+const LIME = '#CFE86A';
+const CLAY = '#C4682C';
+const MUTED = '#5A4A7A';
+const GREEN = '#2E7D4F';
+// The site's own fonts ship with the backend (assets/fonts), so the certificate looks the same on any server.
+const FONT_DIR = path.join(__dirname, '../../assets/fonts');
+let fontsReady = false;
+function registerFonts() {
+  if (fontsReady) return;
+  fontsReady = true;
+  const files: [string, string][] = [
+    ['archivo-latin-800-normal.woff2', 'KtvDisplay'], ['archivo-latin-900-normal.woff2', 'KtvDisplay'], ['archivo-latin-ext-900-normal.woff2', 'KtvDisplay'],
+    ['inter-latin-400-normal.woff2', 'KtvSans'], ['inter-latin-600-normal.woff2', 'KtvSans'], ['inter-latin-700-normal.woff2', 'KtvSans'],
+    ['inter-latin-ext-400-normal.woff2', 'KtvSans'], ['inter-latin-ext-600-normal.woff2', 'KtvSans'],
+    ['martian-mono-latin.woff2', 'KtvMono'],
+  ];
+  for (const [file, family] of files) {
+    try { GlobalFonts.registerFromPath(path.join(FONT_DIR, file), family); } catch { /* a missing file falls back to system fonts */ }
+  }
+}
+const SANS = 'KtvSans, "Helvetica Neue", Arial, sans-serif';
+const DISPLAY = 'KtvDisplay, "Helvetica Neue", Arial, sans-serif';
+const MONO = 'KtvMono, "DejaVu Sans Mono", "Courier New", monospace';
+
+const TYPE_LABEL: Record<string, string> = {
+  COMPLETION: 'Certificate of completion',
+  LEADERSHIP: 'Certificate of leadership',
+  VOLUNTEER: 'Certificate of volunteering',
+};
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+function fmtDate(value?: Date | string | null) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' });
+}
+
+function wrap(ctx: SKRSContext2D, text: string, maxWidth: number) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** Largest font size (down to min) at which text fits on one line. */
+function fitSize(ctx: SKRSContext2D, text: string, font: (px: number) => string, start: number, min: number, maxWidth: number) {
+  let px = start;
+  while (px > min) { ctx.font = font(px); if (ctx.measureText(text).width <= maxWidth) break; px -= 2; }
+  ctx.font = font(px);
+  return px;
+}
+
+async function qr(url: string, margin: number) {
+  return loadImage(await QRCode.toBuffer(url, { width: 600, margin, color: { dark: NIGHT, light: '#FFFFFF' } }));
+}
+
+function seal(ctx: SKRSContext2D, cx: number, cy: number, r: number, ring: string, around: string, center: string, sub: string) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.2);
+  ctx.fillStyle = CREAM;
+  ctx.strokeStyle = ring;
+  ctx.lineWidth = r * 0.05;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = r * 0.025;
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2); ctx.stroke();
+  // Text around the ring, one letter at a time.
+  ctx.fillStyle = ring;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // The ring text fills the circle exactly once: repeated while short, smaller letters when long.
+  const unit = `${around.toUpperCase().slice(0, 48)} · `;
+  const text = unit.repeat(Math.max(1, Math.floor(46 / unit.length)));
+  const step = (Math.PI * 2) / text.length;
+  const letter = Math.min(r * 0.15, ((Math.PI * 2 * r * 0.83) / text.length) * 1.25);
+  ctx.font = `700 ${Math.round(letter)}px ${MONO}`;
+  for (let i = 0; i < text.length; i += 1) {
+    ctx.save();
+    ctx.rotate(i * step);
+    ctx.translate(0, -r * 0.83);
+    ctx.fillText(text[i], 0, 0);
+    ctx.restore();
+  }
+  fitSize(ctx, center, (px) => `900 ${px}px ${DISPLAY}`, Math.round(r * 0.3), 10, r * 1.15);
+  ctx.fillText(center, 0, sub ? -r * 0.06 : 0);
+  if (sub) { ctx.font = `700 ${Math.round(r * 0.13)}px ${MONO}`; ctx.fillText(sub, 0, r * 0.2); }
+  ctx.restore();
+}
+
+function notValidBand(ctx: SKRSContext2D, W: number, H: number, status: string) {
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(-0.32);
+  const h = H * 0.11;
+  ctx.fillStyle = 'rgba(138, 59, 43, 0.88)';
+  ctx.fillRect(-W, -h / 2, W * 2, h);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `900 ${Math.round(h * 0.5)}px ${DISPLAY}`;
+  ctx.fillText(`NOT VALID · ${status}`, 0, 0);
+  ctx.restore();
+}
+
+async function renderStandard(input: CertificateRenderInput) {
+  registerFonts();
+  // A4 landscape at about 200 dpi.
+  const W = 2339;
+  const H = 1654;
+  const canvas = createCanvas(W, H);
+  const ctx = canvas.getContext('2d');
+  const valid = input.status === 'VERIFIED';
+
+  ctx.fillStyle = PURPLE;
+  ctx.fillRect(0, 0, W, H);
+  const m = 58;
+  ctx.fillStyle = NIGHT;
+  ctx.fillRect(m + 22, m + 22, W - m * 2, H - m * 2);
+  ctx.fillStyle = CREAM;
+  ctx.fillRect(m, m, W - m * 2, H - m * 2);
+  ctx.strokeStyle = NIGHT;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(m, m, W - m * 2, H - m * 2);
+  // Lime strip down the left edge.
+  ctx.fillStyle = LIME;
+  ctx.fillRect(m + 3, m + 3, 54, H - m * 2 - 6);
+  ctx.fillStyle = NIGHT;
+  ctx.fillRect(m + 57, m + 3, 6, H - m * 2 - 6);
+
+  const left = m + 63 + 120;
+  const right = W - m - 120;
+  let y = m + 160;
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = NIGHT;
+  ctx.font = `900 64px ${DISPLAY}`;
+  ctx.fillText(input.brandName.toLowerCase(), left, y);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = MUTED;
+  ctx.font = `700 28px ${MONO}`;
+  ctx.fillText(input.serial, right, y - 8);
+
+  y += 230;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = CLAY;
+  ctx.font = `700 34px ${MONO}`;
+  ctx.fillText(input.content?.title?.trim() || TYPE_LABEL[input.type ?? ''] || 'Certificate of participation', left, y);
+
+  y += 74;
+  ctx.fillStyle = '#4A3D66';
+  ctx.font = `400 38px ${SANS}`;
+  ctx.fillText(input.content?.presentation?.trim() || 'This certifies that', left, y);
+
+  // The name: as large as fits beside the seal.
+  const nameWidth = right - left - 420;
+  y += 150;
+  ctx.fillStyle = NIGHT;
+  const namePx = fitSize(ctx, input.attendeeName, (px) => `900 ${px}px ${DISPLAY}`, 150, 70, nameWidth);
+  ctx.fillText(input.attendeeName, left, y);
+  y += Math.round(namePx * 0.3);
+  ctx.fillRect(left, y, Math.min(760, nameWidth), 9);
+
+  const when = fmtDate(input.eventDate);
+  const where = input.university ? ` at ${input.university}` : '';
+  const section = input.sectionName ? ` (${input.sectionName})` : '';
+  const sentence = input.content?.message?.trim()
+    || `attended ${input.eventTitle}${section}, hosted by ${input.communityName}${where}${when ? `, on ${when}` : ''}, ${input.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'as confirmed by the organizers’ attendance list' : 'and was scanned in and out by the organizers'}.`;
+  y += 100;
+  ctx.fillStyle = '#2A1A4F';
+  ctx.font = `400 46px ${SANS}`;
+  for (const line of wrap(ctx, sentence, right - left - 460).slice(0, 4)) { ctx.fillText(line, left, y); y += 68; }
+
+  seal(ctx, right - 200, m + 560, 200, valid ? GREEN : MUTED, input.communityName, valid ? 'ATTENDED' : input.status, valid ? String(new Date(input.eventDate ?? input.issuedAt ?? Date.now()).getFullYear()) : '');
+
+  // Bottom row: signatures, date, QR.
+  const baseY = H - m - 120;
+  // One signer: their signature picture above the line, name and title under it.
+  const signer = (input.content?.signatories ?? []).find((s) => s?.name || s?.title || s?.image) ?? { name: '', title: 'Lead organizer', image: '' };
+  let x = left;
+  if (signer.image) {
+    try {
+      const sig = await loadImage(resolveTemplateSource(signer.image));
+      const h = 120;
+      const w = Math.min(440, (sig.width / sig.height) * h);
+      ctx.drawImage(sig, x, baseY - 76 - h, w, h);
+    } catch { /* unreadable signature: the line stays blank */ }
+  }
+  ctx.fillStyle = NIGHT;
+  ctx.fillRect(x, baseY - 70, 440, 5);
+  ctx.font = `600 30px ${SANS}`;
+  ctx.fillText(signer.name || signer.title || 'Lead organizer', x, baseY - 20);
+  if (signer.name && signer.title) { ctx.fillStyle = MUTED; ctx.font = `400 26px ${SANS}`; ctx.fillText(signer.title, x, baseY + 18); }
+  x += 520;
+  ctx.fillStyle = NIGHT;
+  ctx.font = `500 28px ${MONO}`;
+  ctx.fillText(fmtDate(input.issuedAt), x, baseY - 84);
+  ctx.fillRect(x, baseY - 70, Math.max(340, ctx.measureText(fmtDate(input.issuedAt)).width + 20), 5);
+  ctx.font = `600 30px ${SANS}`;
+  ctx.fillText('Issued', x, baseY - 20);
+
+  const qrSide = 220;
+  const qrX = right - qrSide;
+  const qrY = baseY - qrSide + 20;
+  ctx.drawImage(await qr(input.verificationUrl, 1), qrX, qrY, qrSide, qrSide);
+  ctx.strokeStyle = NIGHT;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(qrX - 6, qrY - 6, qrSide + 12, qrSide + 12);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = NIGHT;
+  ctx.font = `700 28px ${SANS}`;
+  ctx.fillText('Check it online', qrX - 34, baseY - 40);
+  ctx.fillStyle = MUTED;
+  ctx.font = `500 22px ${MONO}`;
+  ctx.fillText(input.verificationUrl.replace(/^https?:\/\//, ''), qrX - 34, baseY - 2);
+
+  if (!valid) notValidBand(ctx, W, H, input.status);
+  return { jpeg: canvas.toBuffer('image/jpeg', 92), width: W, height: H };
+}
+
+async function renderCustom(input: CertificateRenderInput) {
+  const art = await loadImage(resolveTemplateSource(input.templateImage ?? ''));
+  const MAX = 2600;
+  const scale = Math.min(1, MAX / Math.max(art.width, art.height));
+  const W = Math.round(art.width * scale);
+  const H = Math.round(art.height * scale);
+  const canvas = createCanvas(W, H);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(art, 0, 0, W, H);
+
+  const p = input.namePlacement ?? { x: 50, y: 55, fontSize: 6, color: '#111111', align: 'center' as const };
+  const align = p.align ?? 'center';
+  const px = Math.round((clamp(p.fontSize || 6, 1, 30) / 100) * H);
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = p.color || '#111111';
+  const nx = (clamp(p.x, 0, 100) / 100) * W;
+  const room = align === 'center' ? Math.min(nx, W - nx) * 2 : align === 'left' ? W - nx : nx;
+  fitSize(ctx, input.attendeeName, (s) => `600 ${s}px Georgia, "Times New Roman", serif`, px, Math.max(10, Math.round(px * 0.5)), room * 0.96);
+  ctx.fillText(input.attendeeName, nx, (clamp(p.y, 0, 100) / 100) * H);
+
+  if (input.qrBox && [input.qrBox.x, input.qrBox.y, input.qrBox.size].every(Number.isFinite)) {
+    const box = { x: clamp(input.qrBox.x, 0, 100), y: clamp(input.qrBox.y, 0, 100), size: clamp(input.qrBox.size, 5, 70) };
+    const modules = (box.size / 100) * Math.min(W, H);
+    const count = QRCode.create(input.verificationUrl).modules.size;
+    const side = (modules * (count + 8)) / count;
+    const quiet = (side - modules) / 2;
+    const left = clamp((box.x / 100) * W - quiet, 0, Math.max(0, W - side));
+    const top = clamp((box.y / 100) * H - quiet, 0, Math.max(0, H - side));
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(left, top, side, side);
+    ctx.drawImage(await qr(input.verificationUrl, 4), left, top, side, side);
+  }
+
+  const sigImage = (input.content?.signatories ?? []).find((s) => s?.image)?.image;
+  if (sigImage && input.signatureBox && [input.signatureBox.x, input.signatureBox.y, input.signatureBox.size].every(Number.isFinite)) {
+    try {
+      const sig = await loadImage(resolveTemplateSource(sigImage));
+      const w = (clamp(input.signatureBox.size, 5, 70) / 100) * W;
+      const h = w * (sig.height / sig.width);
+      ctx.drawImage(sig, (clamp(input.signatureBox.x, 0, 100) / 100) * W - w / 2, (clamp(input.signatureBox.y, 0, 100) / 100) * H - h / 2, w, h);
+    } catch { /* unreadable signature: leave the artwork as it is */ }
+  }
+
+  if (input.status !== 'VERIFIED') notValidBand(ctx, W, H, input.status);
+  return { jpeg: canvas.toBuffer('image/jpeg', 92), width: W, height: H };
+}
+
+export async function renderCertificateJpeg(input: CertificateRenderInput) {
+  if (input.mode === 'CUSTOM' && input.templateImage) {
+    try { return await renderCustom(input); } catch { /* artwork unreadable: use the standard design */ }
+  }
+  return renderStandard(input);
+}

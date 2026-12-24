@@ -104,3 +104,59 @@ export function buildSimpleTextPdf(input: {
 
   return Buffer.from(chunks.join(''), 'binary');
 }
+
+/**
+ * A certificate PDF: the certificate picture filling the first page (landscape or portrait to match
+ * it), then the plain signed record on a second page, so the signature details stay with the file.
+ */
+export function buildCertificatePdf(input: {
+  jpeg: Buffer;
+  width: number;
+  height: number;
+  title: string;
+  lines: string[];
+  footer?: string;
+}) {
+  const landscape = input.width >= input.height;
+  const [pw, ph] = landscape ? [842, 595] : [595, 842];
+  const scale = Math.min(pw / input.width, ph / input.height);
+  const iw = +(input.width * scale).toFixed(2);
+  const ih = +(input.height * scale).toFixed(2);
+  const ix = +((pw - iw) / 2).toFixed(2);
+  const iy = +((ph - ih) / 2).toFixed(2);
+
+  const record = [input.title, '', ...splitLines(input.lines, 96)].slice(0, 46);
+  const text: string[] = ['BT', '/F1 11 Tf'];
+  let y = 800;
+  for (const line of record) { text.push(`1 0 0 1 50 ${y} Tm (${escapePdfText(line)}) Tj`); y -= 15; }
+  if (input.footer) text.push('/F1 9 Tf', `1 0 0 1 50 30 Tm (${escapePdfText(input.footer)}) Tj`);
+  text.push('ET');
+  const recordBody = `${text.join('\n')}\n`;
+  const pageOneBody = `q ${iw} 0 0 ${ih} ${ix} ${iy} cm /Im1 Do Q\n`;
+
+  // 1 catalog, 2 pages, 3 font, 4 image, 5 page-one content, 6 page one, 7 record content, 8 record page.
+  const parts: Buffer[] = [];
+  const offsets: number[] = [0];
+  let position = 0;
+  const push = (chunk: Buffer | string) => { const b = typeof chunk === 'string' ? Buffer.from(chunk, 'binary') : chunk; parts.push(b); position += b.length; };
+  const object = (id: number, body: Buffer | string) => { offsets[id] = position; push(`${id} 0 obj\n`); push(body); push('\nendobj\n'); };
+
+  push('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  object(2, '<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>');
+  object(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  object(4, Buffer.concat([
+    Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${input.width} /Height ${input.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${input.jpeg.length} >>\nstream\n`, 'binary'),
+    input.jpeg,
+    Buffer.from('\nendstream', 'binary'),
+  ]));
+  object(5, `<< /Length ${pageOneBody.length} >>\nstream\n${pageOneBody}endstream`);
+  object(6, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+  object(7, `<< /Length ${Buffer.byteLength(recordBody, 'binary')} >>\nstream\n${recordBody}endstream`);
+  object(8, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>');
+
+  const xref = position;
+  push(`xref\n0 9\n0000000000 65535 f \n${offsets.slice(1).map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`);
+  push(`trailer\n<< /Size 9 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return Buffer.concat(parts);
+}

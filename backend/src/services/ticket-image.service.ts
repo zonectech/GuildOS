@@ -123,7 +123,7 @@ async function qrImage(token: string) {
 }
 
 /** Resolve a stored /uploads/<key> path to something loadImage can open (local file or public URL). */
-function resolveTemplateSource(templateImage: string): string {
+export function resolveTemplateSource(templateImage: string): string {
   const key = templateImage.replace(/^\/uploads\//, '');
   const publicBase = config.r2?.publicBaseUrl;
   if (publicBase) return `${publicBase}/${key}`;
