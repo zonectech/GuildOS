@@ -5,7 +5,7 @@ import { PageHero } from '@/components/layout/page';
 import Image from 'next/image';
 import * as m from 'motion/react-m';
 import { useScroll, useTransform } from 'motion/react';
-import { ArrowRight, Award, BadgeCheck, CalendarClock, CloudOff, ExternalLink, Flag, Globe, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Ticket, Users } from 'lucide-react';
+import { ArrowRight, Award, BadgeCheck, CloudOff, ExternalLink, Flag, Globe, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Ticket, Users } from 'lucide-react';
 import type { EventDetail } from '@/lib/api/types';
 import { getEvent } from '@/lib/api/events';
 import { respondCommunityPartnership, respondPersonHost } from '@/lib/api/host';
@@ -140,7 +140,8 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
   const eligibility = past ? [] : [
     event.registrationPolicy === 'APPROVAL' ? 'The organizer approves each registration.' : '',
     event.registrationPolicy === 'INVITE' ? 'Invite only.' : '',
-    event.capacity ? `Limited to ${event.capacity} spots.` : '',
+    // An open registration shows the spots left on the register card, so the limit is only said here otherwise.
+    event.capacity && !registrationOpen(event) ? `Limited to ${event.capacity} spots.` : '',
   ].filter(Boolean);
   const contact = detail.contacts.find((c) => c.email || c.phone);
   const status = cancelled ? 'Cancelled' : ended ? 'Ended' : phase === 'LIVE' ? 'Happening now' : event.externalRegistration ? `Registration on ${event.externalRegistration.label}` : registrationOpen(event) ? 'Registration open' : 'Registration not open';
@@ -280,7 +281,6 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           <div className="flex flex-col gap-3">
             <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} />
             {event.externalRegistration ? <p className="flex items-center gap-1.5 px-1 text-[13px] text-muted"><ExternalLink size={13} />People {past ? 'registered' : 'register'} on {event.externalRegistration.label}.</p> : null}
-            {state === 'UPCOMING' && event.startDate ? <p className="flex items-center gap-1.5 px-1 text-[13px] text-muted"><CalendarClock size={13} />Attend and get scanned to earn this stamp.</p> : null}
             <div className="mt-2 flex flex-col gap-4 border-2 border-line bg-surface p-5">{details}</div>
           </div>
         </aside>
