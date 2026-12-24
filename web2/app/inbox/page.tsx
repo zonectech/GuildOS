@@ -15,6 +15,7 @@ import { GroupChats } from '@/components/inbox/group-chat';
 import { refreshLive, useLiveCounts } from '@/components/shell/live';
 import { AnnouncementCard } from '@/components/inbox/announcement';
 import { CommunityLogo } from '@/components/communities/bits';
+import { myMemberships, type MyMembership } from '@/lib/api/communities';
 import { Stamp } from '@/components/brand/stamp';
 import { Btn } from '@/components/ui/bits';
 import { ErrorState } from '@/components/ui/error-state';
@@ -108,7 +109,7 @@ function Inbox() {
         </div>
       ) : tab === 'groups' ? (
         groupCommunityId ? <div className="h-[78dvh] min-h-[520px] sm:min-h-[560px] lg:min-h-[620px]"><GroupChats communityId={groupCommunityId} communitySlug={groupCommunitySlug || undefined} preferredEventId={groupEventId || undefined} /></div>
-          : <Empty title="Choose a community" body="Open any community you belong to and select Group chat. You will see its community room and each event room where you are registered." action={<Btn href="/communities">Browse communities</Btn>} />
+          : <MyGroupRooms userId={user.id} />
       ) : tab === 'announcements' ? (
         <div className="relative z-[1] flex max-w-[720px] flex-col gap-4">
           {failed.anns && anns === null ? <ErrorState compact error={failed.anns} onRetry={retry} /> : anns === null ? [0, 1].map((i) => <div key={i} className="shimmer h-40 rounded-none" />)
@@ -142,3 +143,24 @@ function Inbox() {
   );
 }
 export default function InboxPage() { return <Suspense fallback={null}><Inbox /></Suspense>; }
+
+/** Group chats with no community picked: your communities, each opening its rooms (and your event rooms there). */
+function MyGroupRooms({ userId }: { userId: string }) {
+  const [list, setList] = useState<MyMembership[] | null>(null);
+  useEffect(() => { myMemberships(userId).then(setList).catch(() => setList([])); }, [userId]);
+  if (list === null) return <div className="flex max-w-[720px] flex-col gap-2">{[0, 1].map((i) => <div key={i} className="shimmer h-16 rounded-none" />)}</div>;
+  if (!list.length) return <Empty title="No group chats yet" body="Join a community to talk with its members. Each event you register for there gets its own room too." action={<Btn href="/communities">Browse communities</Btn>} />;
+  return (
+    <ul className="flex max-w-[720px] flex-col divide-y-2 divide-line border-2 border-line bg-surface">
+      {list.map((c) => (
+        <li key={c.communityId}>
+          <Link href={`/inbox?tab=groups&community=${c.communityId}&communitySlug=${c.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-mist">
+            <CommunityLogo c={{ name: c.name, logo: c.logo }} size={40} />
+            <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{c.name}</b><small className="text-[13px] text-muted">Community room and your event rooms</small></span>
+            <Users size={18} className="shrink-0 text-muted" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

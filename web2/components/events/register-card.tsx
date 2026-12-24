@@ -7,9 +7,9 @@ import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { ExternalLink, Star, Ticket } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ExternalLink, Star, Ticket } from 'lucide-react';
 import type { EventDetail, Registration, User } from '@/lib/api/types';
-import { cancelPlace, getEvent, partnerOpened, rateEvent, register, updateRegistrationAnswers } from '@/lib/api/events';
+import { cancelPlace, getEvent, partnerOpened, rateEvent, register, toggleSaved, updateRegistrationAnswers } from '@/lib/api/events';
 import { dateTile, phaseOf, registrationOpen } from '@/lib/events';
 import { spring } from '@/lib/motion';
 import { Btn } from '@/components/ui/bits';
@@ -85,6 +85,16 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
   const canEditAnswers = Boolean(viewer && reg && !event.external && !event.finalized && Boolean(event.startDate && new Date(event.startDate).getTime() > Date.now()) && ['PUBLISHED', 'ANNOUNCED', 'POSTPONED'].includes(event.status) && phase === 'BEFORE' && !reg.checkInAt && ['CONFIRMED', 'PENDING_APPROVAL', 'WAITLISTED'].includes(reg.status) && (detail.registrationQuestions.length || reg.answers?.length));
 
   const [registrationForm, setRegistrationForm] = useState<'register' | 'edit' | null>(null);
+  const [saving, setSaving] = useState(false);
+  async function flipSaved() {
+    setSaving(true);
+    try {
+      const r = await toggleSaved(event.id);
+      onChange({ event: { ...event, saved: r.bookmarked } });
+      toast(r.bookmarked ? 'Saved. Find it under Saved in My events.' : 'Removed from saved');
+    } catch (e) { toast(e instanceof Error ? e.message : 'Unable to save'); }
+    finally { setSaving(false); }
+  }
   const closeRegistration = useCallback(() => { if (!busy) setRegistrationForm(null); }, [busy]);
   async function saveAnswers(answers: Record<string, string>) {
     setBusy(true);
@@ -217,6 +227,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
       {body}
       {!active && phase === 'BEFORE' && event.certificate !== 'NONE' ? <p className="flex items-center justify-center gap-1.5 text-center text-[12.5px] text-muted"><Ticket size={14} />Verified attendance unlocks your event stamp and certificate.</p> : null}
       {canEditAnswers ? <Btn wide kind="secondary" onClick={() => setRegistrationForm('edit')} disabled={busy}>Edit registration answers</Btn> : null}
+      {viewer && !active && phase === 'BEFORE' && !compact ? <Btn wide kind="secondary" onClick={() => void flipSaved()} disabled={saving} aria-pressed={event.saved}>{event.saved ? <><BookmarkCheck size={17} />Saved</> : <><Bookmark size={17} />Save for later</>}</Btn> : null}
       <Sheet open={Boolean(registrationForm)} onClose={closeRegistration} title={registrationForm === 'edit' ? 'Edit registration answers' : 'Register for this event'}>
         {viewer ? <RegistrationForm questions={detail.registrationQuestions} viewer={viewer} busy={busy} onSubmit={registrationForm === 'edit' ? saveAnswers : go} editing={registrationForm === 'edit'} submitLabel={event.registrationPolicy === 'APPROVAL' ? 'Send request' : spots === 0 && event.waitlistEnabled ? 'Join waitlist' : 'Confirm registration'} initialAnswers={registrationForm === 'edit' ? reg?.answers : undefined} /> : null}
       </Sheet>
