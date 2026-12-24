@@ -50,6 +50,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
   const desktop = useIsDesktop();
   const toast = useToast();
   const [rooms, setRooms] = useState<GroupRoom[]>([]);
+  const [roomsLoaded, setRoomsLoaded] = useState(false);
   const [active, setActive] = useState('');
   const [mobileRoomOpen, setMobileRoomOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -90,6 +91,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
   const nextCursor = room?.room.id === active ? room.nextCursor : null;
   const loadRooms = useCallback(() => groupRooms(communityId).then((items) => {
     setRooms(items);
+    setRoomsLoaded(true);
     setActive((current) => {
       if (current && items.some((item) => item._id === current)) return current;
       if (preferredEventId) {
@@ -240,7 +242,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to pin'); }
   }
   async function removeMessage(messageId: string) {
-    try { await removeGroupMessage(active, messageId); toast('Message removed'); await loadRoom(); }
+    try { await removeGroupMessage(active, messageId); toast('Message removed'); await Promise.all([loadRoom(), loadRooms()]); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to remove the message'); }
   }
   async function reportMessage(messageId: string) {
@@ -419,7 +421,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
           <p className="mt-0.5 text-[11px] text-muted">Community and event rooms you can access.</p>
           <label className="mt-3 flex items-center gap-2 rounded-xl border-2 border-line bg-paper px-3 py-2 focus-within:border-green-text/45"><Search size={14} className="text-muted" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search rooms" className="w-full bg-transparent text-[12.5px] outline-none" /></label>
         </div>
-        <div className="scroll-indicator flex flex-1 flex-col gap-1 overflow-y-scroll bg-[linear-gradient(180deg,color-mix(in_srgb,var(--mist)_55%,transparent),transparent)] p-2 [scrollbar-gutter:stable]">{filteredRooms.length ? filteredRooms.map((item) => <button key={item._id} type="button" onClick={() => { setActive(item._id); if (!desktop) setMobileRoomOpen(true); }} className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-left transition-all duration-200 hover:-translate-y-[1px] hover:bg-mist hover:shadow-card ${active === item._id ? 'bg-tint shadow-card ring-1 ring-[color-mix(in_srgb,var(--green-text)_20%,transparent)]' : ''}`}>{roomAvatar(item)}<span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className="truncate text-[13.5px]">{item.title}</b>{item.lastMessage ? <small className="shrink-0 text-[10.5px] text-muted">{fmtAgo(item.lastMessage.createdAt)}</small> : null}</span><span className="mt-0.5 flex items-center justify-between gap-2"><small className="block min-w-0 truncate text-[12px] text-muted">{item.lastMessage ? <><b className="font-semibold text-ink">{item.lastMessage.mine ? 'You' : item.lastMessage.userName.split(' ')[0]}:</b> {item.lastMessage.content}</> : item.kind === 'COMMUNITY' ? 'No messages yet' : 'Event room · no messages yet'}</small>{item.unreadCount ? <span aria-label={`${item.unreadCount > 99 ? '99+' : item.unreadCount} unread`} className="grid h-5 min-w-5 shrink-0 place-items-center border-2 border-night bg-gold px-1 text-[10.5px] font-bold text-[#190A38]">{item.unreadCount > 99 ? '99+' : item.unreadCount}</span> : null}</span></span></button>) : <p className="px-3 py-4 text-[12px] text-muted">{rooms.length ? 'No room matches your search.' : 'No group room yet for your current access.'}</p>}</div>
+        <div className="scroll-indicator flex flex-1 flex-col gap-1 overflow-y-scroll bg-[linear-gradient(180deg,color-mix(in_srgb,var(--mist)_55%,transparent),transparent)] p-2 [scrollbar-gutter:stable]">{filteredRooms.length ? filteredRooms.map((item) => <button key={item._id} type="button" onClick={() => { setActive(item._id); if (!desktop) setMobileRoomOpen(true); }} className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-left transition-all duration-200 hover:-translate-y-[1px] hover:bg-mist hover:shadow-card ${active === item._id ? 'bg-tint shadow-card ring-1 ring-[color-mix(in_srgb,var(--green-text)_20%,transparent)]' : ''}`}>{roomAvatar(item)}<span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className="truncate text-[13.5px]">{item.title}</b>{item.lastMessage ? <small className="shrink-0 text-[10.5px] text-muted">{fmtAgo(item.lastMessage.createdAt)}</small> : null}</span><span className="mt-0.5 flex items-center justify-between gap-2"><small className="block min-w-0 truncate text-[12px] text-muted">{item.lastMessage ? <><b className="font-semibold text-ink">{item.lastMessage.mine ? 'You' : item.lastMessage.userName.split(' ')[0]}:</b> {item.lastMessage.content}</> : item.kind === 'COMMUNITY' ? 'No messages yet' : 'Event room · no messages yet'}</small>{item.unreadCount ? <span aria-label={`${item.unreadCount > 99 ? '99+' : item.unreadCount} unread`} className="grid h-5 min-w-5 shrink-0 place-items-center border-2 border-night bg-gold px-1 text-[10.5px] font-bold text-[#190A38]">{item.unreadCount > 99 ? '99+' : item.unreadCount}</span> : null}</span></span></button>) : <p className="px-3 py-4 text-[12px] text-muted">{!roomsLoaded ? 'Loading rooms…' : rooms.length ? 'No room matches your search.' : 'No group room yet for your current access.'}</p>}</div>
       </aside>
       <section className={`${desktop || mobileRoomOpen ? 'flex' : 'hidden'} h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[linear-gradient(180deg,var(--paper),var(--surface))]`}>
         {room ? <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -457,7 +459,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
                     <span className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-green-text/75 ${own ? '-left-5' : '-right-5'}`} style={{ opacity: swipeProgress }} aria-hidden="true"><Reply size={14} className={own ? '-scale-x-100' : ''} /></span>
                     {!own && !continued ? <div className="flex min-w-0 flex-wrap items-center gap-1.5 px-0.5">{href ? <Link href={href} className="break-words text-[12px] font-bold text-green-text hover:underline">{message.user.name}</Link> : <b className="break-words text-[12px] font-bold text-green-text">{message.user.name}</b>}{leader ? <span className="bg-green px-1.5 py-px font-mono text-[9.5px] font-bold uppercase text-[#F8F7F0]">{message.title || roleLabel(message.role)}</span> : null}</div> : null}
                     <div className="flex max-w-full items-start gap-1">
-                      {own && !message.removed ? <button type="button" onClick={() => setActionsFor(message)} aria-label="Message actions" className="mt-1 hidden size-7 shrink-0 place-items-center text-muted opacity-0 transition hover:bg-mist focus:opacity-100 group-hover:opacity-100 lg:grid"><MoreHorizontal size={15} /></button> : null}
+                      {own && !message.removed ? <button type="button" onClick={() => setActionsFor(message)} aria-label="Message actions" className="mt-1 hidden size-7 shrink-0 place-items-center text-muted opacity-0 transition hover:bg-mist focus:opacity-100 group-hover:opacity-100 pointer-fine:grid"><MoreHorizontal size={15} /></button> : null}
                       {message.removed ? (
                         <p className="border-2 border-dashed border-line/50 px-3 py-2 text-[13px] italic text-muted">Message removed</p>
                       ) : (
@@ -466,7 +468,7 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
                           <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed [overflow-wrap:anywhere]">{message.content}</p>
                         </div>
                       )}
-                      {!own && !message.removed ? <button type="button" onClick={() => setActionsFor(message)} aria-label="Message actions" className="mt-1 hidden size-7 shrink-0 place-items-center text-muted opacity-0 transition hover:bg-mist focus:opacity-100 group-hover:opacity-100 lg:grid"><MoreHorizontal size={15} /></button> : null}
+                      {!own && !message.removed ? <button type="button" onClick={() => setActionsFor(message)} aria-label="Message actions" className="mt-1 hidden size-7 shrink-0 place-items-center text-muted opacity-0 transition hover:bg-mist focus:opacity-100 group-hover:opacity-100 pointer-fine:grid"><MoreHorizontal size={15} /></button> : null}
                     </div>
                     <div className={`flex flex-wrap items-center gap-1.5 px-0.5 ${own ? 'justify-end' : ''}`}>
                       {message.reactions?.map((reaction) => <button key={`${message.id}:${reaction.emoji}`} type="button" onClick={() => void react(message.id, reaction.emoji)} aria-label={`${reaction.emoji} ${reaction.count}${reaction.mine ? ', including you' : ''}`} aria-pressed={reaction.mine} className={`inline-flex min-h-7 items-center gap-1 border-2 px-2 text-[12px] ${reaction.mine ? 'border-green-text bg-tint font-bold text-ink' : 'border-night bg-surface text-ink hover:bg-mist'}`}>{reaction.emoji}<span>{reaction.count}</span></button>)}
