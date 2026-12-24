@@ -137,6 +137,9 @@ export const reportLimiter = makeRateLimit({ windowMs: 60 * 60_000, max: 10, ipM
 export const broadcastLimiter = makeRateLimit({ windowMs: 60 * 60_000, max: 6, ipMax: 20, message: 'That’s a lot of announcements in an hour. Wait a while before sending another.' });
 
 /** Door scans: a busy door scans about one pass every few seconds, per device. */
+/** Door links need no account, so they are limited per network address: a link shared in a group
+ *  chat can't be used to try pass codes at speed. A busy gate scans far below this. */
+export const doorLinkLimiter = makeRateLimit({ windowMs: 10 * 60_000, max: 900, keyBy: 'ip', message: 'Scanning very quickly. Wait a moment and try again.' });
 export const doorScanLimiter = makeRateLimit({ windowMs: 10 * 60_000, max: 600, ipMax: 3000, message: 'Scanning very quickly. Wait a moment and try again.' });
 
 /** Signup/reset-password: IP-keyed (new accounts have no identity yet). */

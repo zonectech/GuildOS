@@ -6,7 +6,17 @@ import { EventSponsorModel } from '../../models/event-sponsor.model';
 import { EventVolunteerModel } from '../../models/event-volunteer.model';
 import { authStore } from '../../store/auth-store';
 import { awardReputation, speakerReputation } from '../reputation.service';
-import { ensureNonEmpty, normalizeSpeakerDay, normalizeSectionKey } from './event-shared';
+import { ensureNonEmpty, eventManagingCommunityIds, normalizeSpeakerDay, normalizeSectionKey } from './event-shared';
+import { activeCommunityIds } from '../community-state-policy';
+import { MembershipModel } from '../../models/membership.model';
+import { createNotification } from '../notification.service';
+
+/** Active members of the communities hosting this event: the only people who can work its door. */
+async function hostMemberIds(event: { _id: unknown; communityId: unknown }) {
+  const communityIds = await activeCommunityIds(await eventManagingCommunityIds(event));
+  const rows = await MembershipModel.find({ communityId: { $in: communityIds }, status: 'ACTIVE' }).select('userId').lean();
+  return [...new Set(rows.map((r: any) => String(r.userId)))];
+}
 import { requireEditableEvent } from './event-core.service';
 
 /** Speaker links render as clickable hrefs on the public event page — http(s) only. */
@@ -92,7 +102,7 @@ export async function updateEventSpeaker(
 
 export async function searchSpeakerUsers(eventId: string, actorId: string, query: string) {
   await requireEditableEvent(eventId, actorId);
-  return authStore.searchPublicUsers(query, 10);
+  return authStore.searchUsersForOrganizer(query, 10);
 }
 
 export async function awardEventSpeaker(
@@ -133,16 +143,21 @@ export async function addEventVolunteer(
 ) {
   const event = await requireEditableEvent(eventId, actorId);
   if (!input.userId) {
-    throw new Error('A GuildOS user is required to credit a volunteer');
+    throw new Error('Choose a Kintriva member to add as a helper');
   }
   const user = await authStore.getPublicUserById(input.userId);
   if (!user) {
     throw new Error('Volunteer user not found');
   }
 
+  // Helpers scan only while they are active members of a hosting community (requireEventScanner),
+  // so adding anyone else would look done and then fail at the door.
+  if (!(await hostMemberIds(event)).includes(String(input.userId))) {
+    throw new Error(`${user.fullName || 'This person'} isn't a member of your community yet. Ask them to join it first`);
+  }
   const existing = await EventVolunteerModel.findOne({ eventId, userId: input.userId });
   if (existing) {
-    throw new Error('This user is already credited as a volunteer for this event');
+    throw new Error(`${user.fullName || 'This person'} is already a helper for this event`);
   }
 
   const volunteer = await EventVolunteerModel.create({
@@ -156,6 +171,10 @@ export async function addEventVolunteer(
   // Late tagging: if the event already finished, credit the volunteer now.
   if (event.status === 'COMPLETED' || event.attendanceFinalizedAt) {
     await awardEventVolunteer(volunteer, event);
+  } else {
+    // Tell them, so they know where the scanner is before the day.
+    await createNotification({ userId: String(input.userId), type: 'SYSTEM', actorId, title: `You're an Event Helper for ${event.title}`,
+      body: 'You can check people in and out at the door. Open the event page and tap "Open the door scanner".', link: `/events/${event.slug}`, deliveryKey: `helper:${String(volunteer._id)}` });
   }
 
   return {
@@ -179,8 +198,8 @@ export async function removeEventVolunteer(eventId: string, volunteerId: string,
 }
 
 export async function searchVolunteerUsers(eventId: string, actorId: string, query: string) {
-  await requireEditableEvent(eventId, actorId);
-  return authStore.searchPublicUsers(query, 10);
+  const event = await requireEditableEvent(eventId, actorId);
+  return authStore.searchUsersForOrganizer(query, 10, { userIds: await hostMemberIds(event) });
 }
 
 export async function awardEventVolunteer(

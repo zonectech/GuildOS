@@ -260,6 +260,26 @@ class AuthStore {
     }));
   }
 
+  /**
+   * Find a person to add as a helper, speaker or walk-in. Organizers see names, usernames and a masked
+   * email only, so a search can't be used to collect students' addresses. A query with "@" matches one
+   * whole email exactly; anything else matches names and usernames, from 3 characters.
+   */
+  async searchUsersForOrganizer(query: string, limit = 10, scope?: { userIds?: string[] }) {
+    const q = query.trim();
+    if (q.length < 3) return [] as Array<{ id: string; fullName: string; email: string; username: string }>;
+    const filter: Record<string, unknown> = { status: 'ACTIVE', deletedAt: null };
+    if (scope?.userIds) filter._id = { $in: scope.userIds };
+    if (q.includes('@')) filter.email = q.toLowerCase();
+    else {
+      const terms = userSearchTerms(q);
+      if (!terms.length) return [];
+      filter.$and = terms.map((re) => ({ $or: [{ fullName: re }, { 'profile.username': re }] }));
+    }
+    const users = await UserModel.find(filter).select('fullName email profile.username').sort({ fullName: 1, _id: 1 }).limit(Math.min(Math.max(limit, 1), 20));
+    return users.map((user) => ({ id: user._id.toString(), fullName: user.fullName, email: maskEmail(user.email), username: user.profile?.username ?? '' }));
+  }
+
   async searchUsersForAdmin(query: string, options: { page?: number; limit?: number } = {}) {
     const q = query.trim();
     let filter: Record<string, unknown> = {};
@@ -615,6 +635,13 @@ class AuthStore {
   toPublicUser(user: NonNullable<Awaited<ReturnType<AuthStore['getUserById']>>>) {
     return toPublicUser(user);
   }
+}
+
+/** "kolawole@gmail.com" -> "ko•••@gmail.com". */
+export function maskEmail(email: string) {
+  const [name, domain] = String(email ?? '').split('@');
+  if (!domain) return '';
+  return `${name.slice(0, Math.min(2, name.length))}•••@${domain}`;
 }
 
 export const authStore = new AuthStore();

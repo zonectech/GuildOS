@@ -925,7 +925,7 @@ export async function listEventWalkIns(eventId: string, actorId: string) {
 
 export async function searchWalkInUsers(eventId: string, actorId: string, query: string) {
   await requireEventScanner(eventId, actorId);
-  return authStore.searchPublicUsers(query, 10);
+  return authStore.searchUsersForOrganizer(query, 10);
 }
 
 export async function organizerRegisterWalkIn(
