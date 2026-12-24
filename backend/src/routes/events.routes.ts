@@ -1,5 +1,5 @@
 import {setCheckoutCode} from '../services/event/event-checkout-code';
-import {makeRateLimit, registrationLimiter, reportLimiter, broadcastLimiter} from '../middleware/rate-limit';
+import {makeRateLimit, registrationLimiter, reportLimiter, broadcastLimiter, doorLinkLimiter} from '../middleware/rate-limit';
 import { stripPrivateEventFields } from '../utils/public-shapes';
 import { getDoorRoster } from '../services/event/event-attendance.service';
 const checkoutAttemptLimiter=makeRateLimit({windowMs:60_000,max:8,message:'Too many checkout attempts. Wait a minute and use the organizer’s current code.'});
@@ -1028,7 +1028,7 @@ eventsRouter.delete('/:id/scanner-links/:passId', requireCommunityAuth, async (r
 // PUBLIC door-scanner endpoints — the SCN- token is the authorization (no account needed).
 // The first device presenting a deviceId claims the pass; other devices are refused.
 // NOTE: 2-segment paths, so they never clash with GET /:slug.
-eventsRouter.get('/door/:scannerToken', async (req, res) => {
+eventsRouter.get('/door/:scannerToken', doorLinkLimiter, async (req, res) => {
   try {
     const deviceId = typeof req.query.device === 'string' ? req.query.device.slice(0, 64) : undefined;
     const info = await getDoorScannerInfo(req.params.scannerToken, deviceId);
@@ -1039,7 +1039,7 @@ eventsRouter.get('/door/:scannerToken', async (req, res) => {
   }
 });
 
-eventsRouter.post('/door/:scannerToken/scan', async (req, res) => {
+eventsRouter.post('/door/:scannerToken/scan', doorLinkLimiter, async (req, res) => {
   try {
     const { token, action, deviceId } = (req.body ?? {}) as { token?: string; action?: string; deviceId?: string };
     if (!token || typeof token !== 'string') {
