@@ -50,7 +50,7 @@ export default function ReviewRequestPage() {
       <m.section variants={rise} className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
         <div className="relative h-36 bg-mist">{r.cover ? <img src={r.cover} alt="" className="size-full object-cover" /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
         <div className="flex items-end gap-4 px-5 pb-4">
-          <div className="-mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card"><Crest name={r.name} logo={r.logo} size={96} tilt={0} /></div>
+          <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card"><Crest name={r.name} logo={r.logo} size={96} tilt={0} /></div>
           <div className="min-w-0 pb-1"><h2 className="truncate text-[28px] font-extrabold">{r.name}</h2><p className="text-[14px] text-muted">{r.school} · {r.category}</p></div>
         </div>
         <p className="border-t border-line px-5 py-4 text-[15.5px]">{r.summary}</p>
