@@ -25,7 +25,7 @@ export async function reportAttendanceIssue(eventId: string, userId: string, inp
   const leaders = await MembershipModel.find({ communityId: event.communityId, status: 'ACTIVE', role: { $in: ['FOUNDER', 'PRESIDENT', 'VICE_PRESIDENT'] } }).select('userId').lean();
   const to = new Set([String(event.createdBy), ...leaders.map((l) => String(l.userId))]);
   for (const id of to) {
-    await createNotification({ userId: id, type: 'SYSTEM', actorId: userId, title: `Attendance issue: ${event.title}`, body: `${student?.fullName ?? 'A student'}: ${message.slice(0, 140)}`, link: `/events/${event.slug}/manage` });
+    await createNotification({ userId: id, type: 'SYSTEM', actorId: userId, title: `Attendance issue: ${event.title}`, body: `${student?.fullName ?? 'A student'}: ${message.slice(0, 140)}`, link: `/events/${event.slug}/manage?tab=reports` });
   }
   return issue;
 }
