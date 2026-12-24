@@ -35,7 +35,7 @@ import { Btn, Chip, CountUp, SkeletonCard } from '@/components/ui/bits';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { Sheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
-import { fmtDate, fmtTime, fmtWhen } from '@/lib/format';
+import { fmtAgo, fmtDate, fmtTime, fmtWhen } from '@/lib/format';
 import { Req } from '@/components/ui/req';
 
 type Loaded = Awaited<ReturnType<typeof loadHostEvent>>;
@@ -66,7 +66,10 @@ export function Workspace({ slug }: { slug: string }) {
   const load = useCallback(() => { setError(null); return loadHostEvent(slug).then(setEv).catch(setError); }, [slug]);
   const loadPeople = useCallback(async () => { if (!ev || ev.status === 'DRAFT') return; setPeopleError(null); try { setPeople(await registrations(ev.id)); } catch (e) { setPeopleError(e); } }, [ev]);
 
-  const [tab, setTab] = useState<'overview' | 'people' | 'form' | 'team'>('overview');
+  const [tab, setTab] = useState<'overview' | 'people' | 'reports' | 'form' | 'team'>('overview');
+  // Students' attendance reports: loaded here so the tab can show how many are waiting.
+  const [reports, setReports] = useState<IssueReport[] | null>(null);
+  const loadReports = useCallback(async () => { if (!ev || ev.status === 'DRAFT') return; try { setReports(await issueReports(ev.id)); } catch { /* the tab just stays hidden */ } }, [ev]);
   // Old links and buttons point at #attendees and #registration: open the matching tab. ?tab= works too.
   useEffect(() => {
     const pick = () => {
@@ -74,12 +77,14 @@ export function Workspace({ slug }: { slug: string }) {
       if (h === '#attendees' || q === 'people') setTab('people');
       else if (h === '#registration' || q === 'form') setTab('form');
       else if (q === 'team') setTab('team');
+      else if (h === '#reports' || q === 'reports') setTab('reports');
     };
     pick(); window.addEventListener('hashchange', pick); return () => window.removeEventListener('hashchange', pick);
   }, []);
   const gate = useLoginGate(`/events/${slug}/manage`);
   useEffect(() => { if (user) void load(); }, [user, load]);
   useEffect(() => { if (ev?.canManage) void loadPeople(); }, [ev?.id, ev?.canManage]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ev?.canManage) void loadReports(); }, [ev?.id, ev?.canManage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!user) return gate;
   // No connection: the door still opens, from the attendee list saved on this device.
@@ -94,9 +99,11 @@ export function Workspace({ slug }: { slug: string }) {
   const phase = phaseOf(ev);
   const external = ev.draft.attendanceSource === 'EXTERNAL';
   const waitingApproval = (people ?? []).filter((p) => p.status === 'PENDING_APPROVAL').length;
+  const openReports = (reports ?? []).filter((r) => r.status === 'SENT').length;
   const tabs: { value: typeof tab; label: string; count?: number }[] = [
     { value: 'overview', label: 'Overview' },
     ...(phase !== 'DRAFT' ? [{ value: 'people' as const, label: 'Attendees', count: waitingApproval || undefined }] : []),
+    ...(reports?.length ? [{ value: 'reports' as const, label: 'Reports', count: openReports || undefined }] : []),
     { value: 'form', label: 'Registration form' },
     ...(phase !== 'CANCELLED' ? [{ value: 'team' as const, label: 'Team' }] : []),
   ];
@@ -133,7 +140,12 @@ export function Workspace({ slug }: { slug: string }) {
       {phase === 'LIVE' && !external ? <Live ev={ev} reloadPeople={loadPeople} reload={load} /> : null}
       {phase === 'LIVE' && external ? <p className="rounded-none bg-mist p-6">Happening now on {ev.draft.partnerRegistrationLabel || 'the partner site'}. Attendance is recorded there; after the event you can upload its report.</p> : null}
       {phase === 'AFTER' ? (external ? <ExternalAfter ev={ev} reload={load} reloadPeople={loadPeople} /> : <After ev={ev} people={people} reload={load} reloadPeople={loadPeople} />) : null}
-      {phase === 'AFTER' ? <StudentReports ev={ev} /> : null}
+      {openReports ? (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-none border-2 border-line bg-surface p-5">
+          <div className="min-w-0"><h2 className="text-[18px] font-extrabold">{openReports === 1 ? '1 report from a student' : `${openReports} reports from students`}</h2><p className="mt-1 text-[14px] text-muted">Students who think their attendance record is wrong. Each one waits for your reply.</p></div>
+          <Btn onClick={() => setTab('reports')}>Open reports</Btn>
+        </section>
+      ) : null}
       {phase !== 'DRAFT' && phase !== 'CANCELLED' ? <AutomationStatus ev={ev} phase={phase} /> : null}
       </> : null}
       {tab === 'team' ? <>
@@ -144,6 +156,7 @@ export function Workspace({ slug }: { slug: string }) {
       {phase !== 'DRAFT' ? <RegistrationManager ev={ev} people={people} phase={phase} reload={load} /> : null}
       {phase !== 'DRAFT' ? peopleError ? <div id="attendees"><ErrorState compact error={peopleError} onRetry={() => void loadPeople()} /></div> : <Attendees ev={ev} people={people} refresh={loadPeople} /> : null}
       </> : null}
+      {tab === 'reports' ? <ReportsTab ev={ev} reports={reports ?? []} people={people} reload={loadReports} reloadPeople={loadPeople} openPeople={() => setTab('people')} /> : null}
       {tab === 'form' ? <RegistrationSettings key={ev.id} eventId={ev.id} initial={ev.draft.registrationQuestions} external={external} locked={phase === 'AFTER' || phase === 'CANCELLED'} onSaved={(questions) => setEv((current) => current ? { ...current, draft: { ...current.draft, registrationQuestions: questions } } : current)} /> : null}
     </div>
     </>
@@ -605,30 +618,100 @@ function FinalizeExternal({ ev, reload }: { ev: Loaded; reload: () => Promise<un
 }
 
 /* ── Students' attendance reports ────────────────────────────────── */
-function StudentReports({ ev }: { ev: Loaded }) {
+const QUICK_REPLIES = [
+  'Fixed: we corrected your attendance record.',
+  'Thanks. We checked and added your attendance.',
+  'We checked the scans and your record stays as it is. Message us if you have proof you were there.',
+];
+
+/** Every report in one place: new ones first, the student's record beside each, and one reply for many. */
+function ReportsTab({ ev, reports, people, reload, reloadPeople, openPeople }: { ev: Loaded; reports: IssueReport[]; people: AttendanceRecord[] | null; reload: () => Promise<void>; reloadPeople: () => Promise<void>; openPeople: () => void }) {
   const toast = useToast();
-  const [list, setList] = useState<IssueReport[]>([]);
+  const [view, setView] = useState<'SENT' | 'REVIEWED' | 'ALL'>('SENT');
   const [replies, setReplies] = useState<Record<string, string>>({});
-  const load = useCallback(() => issueReports(ev.id).then(setList).catch(() => undefined), [ev.id]);
-  useEffect(() => { void load(); }, [load]);
-  if (!list.length) return null;
-  const open = list.filter((i) => i.status === 'SENT').length;
+  const [picked, setPicked] = useState<string[]>([]);
+  const [bulk, setBulk] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [fixing, setFixing] = useState<AttendanceRecord | null>(null);
+  const open = reports.filter((r) => r.status === 'SENT');
+  const reviewed = reports.length - open.length;
+  const shown = reports.filter((r) => view === 'ALL' || r.status === view);
+  const byReg = new Map((people ?? []).map((p) => [p.id, p]));
+  const tz = ev.draft.timezone;
+
+  async function review(ids: string[], text: string) {
+    setBusy(true);
+    let done = 0;
+    for (const id of ids) {
+      try { await reviewIssue(ev.id, id, text); done += 1; } catch (e) { toast(e instanceof Error ? e.message : 'A reply didn’t save'); }
+    }
+    setBusy(false);
+    if (done) toast(done === 1 ? 'Marked reviewed. The student sees your reply.' : `${done} reports marked reviewed`);
+    setPicked([]); setBulk(''); setReplies((r) => { const next = { ...r }; ids.forEach((id) => delete next[id]); return next; });
+    await reload();
+  }
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+
   return (
-    <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <h2 className="text-[18px] font-extrabold">Reports from students {open ? <span className="ml-1 rounded-none bg-coral px-2 py-0.5 text-[12px] text-[#190A38]">{open} new</span> : null}</h2>
-      <p className="text-[14px] text-muted">If a report is right, fix the record above (Correct), then reply. Students see your reply on their passport.</p>
-      <ul className="flex flex-col gap-3">{list.map((i) => (
-        <li key={i.id} className="flex flex-col gap-2 rounded-2xl bg-mist p-3 text-[14.5px]">
-          <span className="flex items-center justify-between gap-2"><b>{i.studentName}</b><span className={`rounded-none px-2 py-0.5 text-[12px] font-bold ${i.status === 'SENT' ? 'bg-coral text-[#190A38]' : 'bg-tint text-green-text'}`}>{i.status === 'SENT' ? 'Sent' : 'Reviewed'}</span></span>
-          <span>“{i.message}”</span>
-          {i.status === 'REVIEWED' ? <span className="text-muted"><b>Your reply:</b> {i.response}</span> : (
-            <div className="flex gap-2">
-              <input value={replies[i.id] ?? ''} onChange={(e) => setReplies((r) => ({ ...r, [i.id]: e.target.value }))} placeholder="Reply, e.g. Fixed: we corrected your check-out" aria-label={`Reply to ${i.studentName}`} className="min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 py-2 outline-none focus:border-green-text" />
-              <Btn size="sm" disabled={(replies[i.id] ?? '').trim().length < 5} onClick={() => void reviewIssue(ev.id, i.id, (replies[i.id] ?? '').trim()).then(() => { toast('Marked reviewed'); return load(); }).catch((e: Error) => toast(e.message))}>Mark reviewed</Btn>
-            </div>
-          )}
-        </li>
-      ))}</ul>
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-[20px] font-extrabold">Reports from students</h2>
+        <p className="text-[14.5px] text-muted">Students send these from the stamp on their passport when they think their attendance is wrong. If one is right, fix the record first, then reply. They see your reply on their passport.</p>
+      </div>
+      <div role="radiogroup" aria-label="Show" className="flex flex-wrap gap-2">
+        {([['SENT', `New · ${open.length}`], ['REVIEWED', `Reviewed · ${reviewed}`], ['ALL', `All · ${reports.length}`]] as const).map(([v, label]) => (
+          <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => { setView(v); setPicked([]); }} className={`h-10 border-2 px-3.5 font-mono text-[12.5px] font-bold ${view === v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>{label}</button>
+        ))}
+      </div>
+
+      {view === 'SENT' && open.length > 1 ? (
+        <div className="flex flex-col gap-3 border-2 border-line bg-surface p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <b className="text-[15px]">{picked.length ? `${picked.length} selected` : 'Reply to several at once'}</b>
+            <button type="button" onClick={() => setPicked(picked.length === open.length ? [] : open.map((r) => r.id))} className="text-[14px] font-semibold underline">{picked.length === open.length ? 'Clear selection' : `Select all ${open.length}`}</button>
+          </div>
+          <div className="flex flex-wrap gap-2">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => setBulk(q)} className="rounded-none border-2 border-line px-3 py-1.5 text-left text-[13px] font-semibold hover:bg-mist">{q}</button>)}</div>
+          <div className="flex flex-wrap gap-2">
+            <input id="reports-bulk-reply" value={bulk} onChange={(e) => setBulk(e.target.value)} maxLength={600} placeholder="One reply for everyone selected" aria-label="Reply for the selected reports" className="min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 py-2.5 outline-none focus:border-green-text" />
+            <Btn disabled={busy || !picked.length || bulk.trim().length < 5} onClick={() => void review(picked, bulk.trim())}>{busy ? 'Saving…' : `Reply to ${picked.length || 'selected'}`}</Btn>
+          </div>
+        </div>
+      ) : null}
+
+      {!shown.length ? (
+        <p className="border-2 border-dashed border-line p-8 text-center text-[15px] text-muted">{view === 'SENT' ? 'Nothing waiting. Every report has a reply.' : 'No reports here yet.'}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">{shown.map((r) => {
+          const p = byReg.get(r.registrationId);
+          const record = p ? `${p.checkInAt ? `Checked in ${fmtTime(p.checkInAt, tz)}` : 'No check-in scan'} · ${p.checkOutAt ? `left ${fmtTime(p.checkOutAt, tz)}` : 'no check-out scan'}` : '';
+          const canFix = Boolean(p?.checkInAt && !p.checkOutAt) && ev.draft.attendanceSource !== 'EXTERNAL' && !ev.finalizedAt;
+          return (
+            <li key={r.id} className="flex flex-col gap-3 border-2 border-line bg-surface p-4 text-[14.5px]">
+              <div className="flex items-start gap-3">
+                {view === 'SENT' && open.length > 1 ? <input type="checkbox" checked={picked.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.studentName}'s report`} className="mt-1 size-5 shrink-0 accent-[#7B5BD6]" /> : null}
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <span className="flex flex-wrap items-center justify-between gap-2"><b className="text-[15.5px]">{r.studentName}</b><span className="text-[12.5px] text-muted">{fmtAgo(r.createdAt)}</span></span>
+                  <span>“{r.message}”</span>
+                  {record ? <span className="text-[13.5px] text-muted">Their record: {record}{p?.certificateIssued ? ' · certificate issued' : ''}</span> : null}
+                </div>
+              </div>
+              {r.status === 'REVIEWED' ? <span className="bg-mist px-3 py-2 text-[14px]"><b>Your reply:</b> {r.response}</span> : (
+                <>
+                  <div className="flex flex-wrap gap-2">
+                    {canFix && p ? <Btn size="sm" kind="secondary" onClick={() => setFixing(p)}>Correct check-out</Btn> : <Btn size="sm" kind="secondary" onClick={openPeople}>See in Attendees</Btn>}
+                    {QUICK_REPLIES.slice(0, 2).map((q) => <button key={q} type="button" onClick={() => setReplies((x) => ({ ...x, [r.id]: q }))} className="rounded-none border-2 border-line px-2.5 py-1 text-[12.5px] font-semibold hover:bg-mist">{q}</button>)}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <input value={replies[r.id] ?? ''} onChange={(e) => setReplies((x) => ({ ...x, [r.id]: e.target.value }))} maxLength={600} placeholder="Reply, e.g. Fixed: we corrected your check-out" aria-label={`Reply to ${r.studentName}`} className="min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 py-2 outline-none focus:border-green-text" />
+                    <Btn size="sm" disabled={busy || (replies[r.id] ?? '').trim().length < 5} onClick={() => void review([r.id], (replies[r.id] ?? '').trim())}>Reply and mark reviewed</Btn>
+                  </div>
+                </>
+              )}
+            </li>
+          );
+        })}</ul>
+      )}
+      <CorrectSheet ev={ev} person={fixing} onClose={() => setFixing(null)} onDone={async () => { setFixing(null); await reloadPeople(); }} />
     </section>
   );
 }
