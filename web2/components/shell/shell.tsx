@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { Bell, House, CalendarDays, ChevronDown, MessageCircle, CalendarPlus, Link2, LogOut, MessageSquare, Monitor, Moon, Plus, Settings, Sun, User as UserIcon, Users } from 'lucide-react';
+import { Award, Bell, House, CalendarDays, ChevronDown, MessageCircle, CalendarPlus, Link2, LogOut, MessageSquare, Monitor, Moon, Plus, Settings, Sun, User as UserIcon, Users } from 'lucide-react';
 import { useSession } from '@/lib/session';
 import { signOut, stampsOf } from '@/lib/api/session';
 import { capCount, LiveContext, useLive } from '@/components/shell/live';
@@ -123,6 +123,7 @@ function AccountMenu({ up, compact }: { up?: boolean; compact?: boolean }) {
         <Pop className={`${up ? 'bottom-[calc(100%+8px)] left-0' : 'top-[calc(100%+8px)] right-0'} w-[270px]`}>
           <Link href="/me" role="menuitem" className={itemCls}><UserIcon size={17} className="text-muted" />Profile & stamps</Link>
           <Link href="/events/going" role="menuitem" className={itemCls}><CalendarDays size={17} className="text-muted" />My events</Link>
+          <Link href="/me/certificates" role="menuitem" className={itemCls}><Award size={17} className="text-muted" />Certificates</Link>
           <Link href="/events/hosting" role="menuitem" className={itemCls}><CalendarPlus size={17} className="text-muted" />Organize</Link>
           <Link href="/me/edit" role="menuitem" className={itemCls}><Settings size={17} className="text-muted" />Settings</Link>
           <Link href="/feedback" role="menuitem" className={itemCls}><MessageSquare size={17} className="text-muted" />Send feedback</Link>

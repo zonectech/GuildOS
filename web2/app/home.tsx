@@ -36,7 +36,7 @@ const ORGANIZER_PERKS: [string, string][] = [
 /** The four areas of the site, in the same order as the top bar. */
 const AREAS: { kicker: string; title: string; body: string; href: string; signedIn?: boolean; links: [string, string][] }[] = [
   { kicker: '01 · Explore', title: 'Explore', body: 'Every campus event and the communities behind them.', href: '/events', links: [['/events', 'Events'], ['/communities', 'Communities']] },
-  { kicker: '02 · You', title: 'My events', body: 'What you’re going to, what you saved, and your stamps.', href: '/events/going', signedIn: true, links: [['/events/going', 'Going'], ['/events/saved', 'Saved'], ['/me', 'Profile & stamps']] },
+  { kicker: '02 · You', title: 'My events', body: 'What you’re going to, what you saved, your stamps and certificates.', href: '/events/going', signedIn: true, links: [['/events/going', 'Going'], ['/events/saved', 'Saved'], ['/me', 'Profile & stamps'], ['/me/certificates', 'Certificates']] },
   { kicker: '03 · Organize', title: 'Organize', body: 'Run events for your community and check people in at the door.', href: '/events/hosting', signedIn: true, links: [['/events/hosting', 'Your events'], ['/events/new', 'New event'], ['/communities/request', 'Start a community']] },
   { kicker: '04 · Inbox', title: 'Inbox', body: 'Chats with hosts, group rooms and alerts.', href: '/inbox', signedIn: true, links: [['/inbox', 'Messages'], ['/notifications', 'Alerts']] },
 ];

@@ -104,7 +104,7 @@ export default function NotificationsPage() {
   if (!user) return gate;
   return (
     <>
-    <PageHero compact width="medium" id="alerts-h" eyebrow="Inbox · Alerts" title={<>Alerts{unread ? <m.span key={unread} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring.bouncy} className="rounded-none bg-coral px-2.5 py-0.5 text-[16px] text-[#190A38] tabular-nums">{unread > 9 ? '9+' : unread}</m.span> : null}</>} lead="Reminders, stamps, certificates and community news."
+    <PageHero compact width="medium" id="alerts-h" eyebrow="Inbox · Alerts" title="Alerts" lead={unread ? `${unread} unread. Reminders, stamps, certificates and community news.` : 'Reminders, stamps, certificates and community news.'}
       actions={unread ? <Btn kind="secondary" onClick={() => void readAll()}><CheckCheck size={16} />Mark all as read</Btn> : null} />
     <Rail width="medium" group="inbox" />
     <Band width="medium" tight inner="flex flex-col gap-6 pb-24">
