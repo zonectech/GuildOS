@@ -170,6 +170,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // One source for every badge (and the tab title): checked every 15 s while the tab is visible.
   const here = (href: string) => path === href || path.startsWith(`${href}/`);
   const area = areaOf(path);
+  const [verifyAside, setVerifyAside] = useState(false);
+  useEffect(() => { try { setVerifyAside(sessionStorage.getItem('verify-banner-aside') === '1'); } catch { /* storage blocked */ } }, []);
+  const dismissVerify = () => { setVerifyAside(true); try { sessionStorage.setItem('verify-banner-aside', '1'); } catch { /* storage blocked */ } };
+  const verifyBanner = Boolean(user && user.emailVerified === false && !verifyAside && !/^\/(verify-email|login|signup)/.test(path));
   const live = useLive(Boolean(user));
   const unread = live.notifications;
   const inboxCount = live.chats + live.team;
@@ -227,8 +231,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="app-canvas min-w-0 flex-1">
-        {!/^\/(verify-email|login|signup)/.test(path) ? <VerifyEmailBanner /> : null}
-        {user && user.onboarded === false && !/^\/(onboarding|login|signup)/.test(path) ? (
+        {/* One banner at a time, so phones keep their screen: verifying comes first, and "Not now" sets it
+            aside for this visit, which lets the profile nudge show instead. */}
+        {verifyBanner ? <VerifyEmailBanner onDismiss={dismissVerify} /> : null}
+        {!verifyBanner && user && user.onboarded === false && !/^\/(onboarding|login|signup)/.test(path) ? (
           <Link href="/onboarding" className="flex items-center justify-center gap-3 border-b-2 border-night bg-night px-4 py-2.5 text-[14px] text-cream">
             <span className="font-mono text-[11px] font-bold tracking-[.06em] text-gold uppercase">Next step</span>
             <span className="underline-offset-4 hover:underline">Finish setting up your profile so we can suggest the right events →</span>
