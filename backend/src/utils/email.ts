@@ -32,7 +32,7 @@ export type EmailCategory = 'INFO' | 'CONGRATS' | 'WARNING' | 'CONFIRMATION';
 // lavender accents, square corners and 2px ink outlines. Emails use the same so they read as Kintriva.
 const BRAND = {
   name: config.brandName,
-  tagline: 'Find your people. Make your next move.',
+  tagline: 'Every event you attend counts.',
   ink: '#190A38',
   sub: '#5B4F78',
   muted: '#6E6489',
@@ -140,7 +140,7 @@ function shell(opts: ShellOptions): string {
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;table-layout:fixed;background:${BRAND.surface};border:2px solid ${BRAND.border};box-shadow:7px 7px 0 ${BRAND.ink};font-family:${FONT.body};">
           <tr><td class="email-pad" style="background:${BRAND.bar};padding:20px 32px;border-bottom:2px solid ${BRAND.border};">
             <a href="${home}" style="color:${BRAND.cream};font-family:${FONT.display};font-size:26px;font-weight:800;letter-spacing:-.03em;text-decoration:none;">${esc(BRAND.name)}<span style="color:${BRAND.lime};">.</span></a>
-            <p style="margin:4px 0 0;font-family:${FONT.mono};font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${BRAND.lavender};">Events &middot; Communities &middot; Your people</p>
+            <p style="margin:4px 0 0;font-family:${FONT.mono};font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${BRAND.lavender};">Campus events &middot; Communities &middot; Your record</p>
           </td></tr>
           <tr><td class="email-pad" style="padding:32px 32px 12px;overflow-wrap:anywhere;">
             ${chip ? `<div style="margin:0 0 18px;">${chip}</div>` : ''}
@@ -266,14 +266,14 @@ export function certificateEarnedEmail(name: string, eventTitle: string, communi
 }
 
 export function communityAccessCodeEmail(name: string, code: string): EmailTemplate {
-  const subject = `Your ${config.brandName} school-email verification code`;
-  const text = `Hi ${firstName(name)},\n\nYour school email verification code is: ${code}\n\nIt expires in 15 minutes. If you didn't request this, ignore this email.\n\n${textFooter()}`;
+  const subject = `Your ${config.brandName} school email code`;
+  const text = `Hi ${firstName(name)},\n\nYour school email code is: ${code}\n\nEnter it on ${config.brandName} to confirm your school email for your request to start a community. It expires in 15 minutes. If you didn't ask for it, you can ignore this email.\n\n${textFooter()}`;
   const html = shell({
-    chip: { label: 'Community Mode', bg: CATEGORY.CONFIRMATION.chipBg },
+    chip: { label: 'Start a community', bg: CATEGORY.CONFIRMATION.chipBg },
     preheader: `Your code is ${code}`,
-    heading: 'Verify your school email',
+    heading: 'Confirm your school email',
     bodyHtml: `<p style="margin:0 0 14px;">Hi ${esc(firstName(name))},</p>
-      <p style="margin:0 0 14px;">Enter this code to verify your school email and unlock Community Mode:</p>
+      <p style="margin:0 0 14px;">Enter this code on ${esc(BRAND.name)} to confirm your school email. It’s part of your request to start a community.</p>
       <div style="display:inline-block;margin:4px 0 2px;padding:16px 20px;background:${BRAND.lime};border:2px solid ${BRAND.border};box-shadow:4px 4px 0 ${BRAND.ink};">
         <p style="font-family:${FONT.mono};font-size:30px;line-height:1;font-weight:700;letter-spacing:8px;color:${BRAND.ink};margin:0;">${esc(code)}</p>
       </div>`,
@@ -284,14 +284,14 @@ export function communityAccessCodeEmail(name: string, code: string): EmailTempl
 
 export function verificationEmailTemplate(name: string, verificationUrl: string): EmailTemplate {
   const subject = `Verify your ${config.brandName} email`;
-  const text = `Hi ${firstName(name)},\n\nWelcome to ${config.brandName}! Verify your email by visiting:\n${verificationUrl}\n\nIf you did not create this account, you can ignore this email.\n\n${textFooter()}`;
+  const text = `Hi ${firstName(name)},\n\nWelcome to ${config.brandName}! Confirm your email to get certificates and start a community. Visit:\n${verificationUrl}\n\nIf you did not create this account, you can ignore this email.\n\n${textFooter()}`;
   const html = shell({
     chip: { label: 'Welcome', bg: BRAND.lime },
     preheader: 'One tap and you’re in',
     heading: 'Confirm your email to get started',
     bodyHtml: `<p style="margin:0 0 14px;">Hi ${esc(firstName(name))},</p>
-      <p style="margin:0 0 14px;">Welcome to ${esc(BRAND.name)}. Confirm your email to discover events and communities that fit your interests, skills and school.</p>
-      <p style="margin:0 0 14px;">Find something you care about, meet your people and keep your attendance record in one place. When an organizer offers a certificate, you’ll find it on your profile once it’s issued.</p>`,
+      <p style="margin:0 0 14px;">Welcome to ${esc(BRAND.name)}. Find campus events, register free, get scanned in at the door, and collect a stamp on your profile for every event you attend.</p>
+      <p style="margin:0 0 14px;">Confirm your email so you can get certificates and start a community. When an organizer offers a certificate, you’ll find it on your profile once it’s issued.</p>`,
     ctaLabel: 'Confirm my email',
     ctaUrl: verificationUrl,
     note: 'Button not working? Copy this link into your browser: ' + verificationUrl + '. If you didn’t sign up, you can ignore this email.',
@@ -301,16 +301,16 @@ export function verificationEmailTemplate(name: string, verificationUrl: string)
 
 export function passwordResetEmailTemplate(name: string, resetUrl: string): EmailTemplate {
   const subject = `Reset your ${config.brandName} password`;
-  const text = `Hi ${firstName(name)},\n\nReset your password using this link:\n${resetUrl}\n\nIf you did not request this, ignore this email.\n\n${textFooter()}`;
+  const text = `Hi ${firstName(name)},\n\nReset your password using this link:\n${resetUrl}\n\nThe link expires in ${Math.round(config.resetTokenTtlMs / 60000)} minutes. If you didn't ask for this, ignore this email and your password stays the same.\n\n${textFooter()}`;
   const html = shell({
     chip: { label: 'Security', bg: BRAND.gold },
     preheader: `Reset your ${config.brandName} password`,
     heading: 'Reset your password',
     bodyHtml: `<p style="margin:0 0 14px;">Hi ${esc(firstName(name))},</p>
-      <p style="margin:0 0 6px;">Someone (hopefully you) asked to reset your ${esc(BRAND.name)} password. Tap below to choose a new one.</p>`,
+      <p style="margin:0 0 6px;">Someone asked to reset your ${esc(BRAND.name)} password. If it was you, tap below to choose a new one.</p>`,
     ctaLabel: 'Choose a new password',
     ctaUrl: resetUrl,
-    note: 'Didn’t ask for this? Ignore this email and your password stays the same. The link expires soon.',
+    note: `Didn’t ask for this? Ignore this email and your password stays the same. The link expires in ${Math.round(config.resetTokenTtlMs / 60000)} minutes.`,
   });
   return { subject, text, html };
 }
