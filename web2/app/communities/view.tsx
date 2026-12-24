@@ -35,7 +35,8 @@ export function CommunitiesView() {
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [panel, setPanel] = useState(true);
   const [sheet, setSheet] = useState(false);
-  const wide = useIsDesktop();
+  // Like Events: at 1440px and wider the filters sit on the right; narrower, they open as a drawer over the page.
+  const wide = useIsDesktop('(min-width: 1440px)');
   const showPanel = wide && panel;
   const [error, setError] = useState<unknown>(null);
 
