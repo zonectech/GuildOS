@@ -6,6 +6,7 @@ import * as m from 'motion/react-m';
 import { useSession } from '@/lib/session';
 import { canManage, myMemberships, type MyMembership } from '@/lib/api/communities';
 import { spring } from '@/lib/motion';
+import { capCount, useLiveCounts } from '@/components/shell/live';
 
 /*
  * The site's page frame, after hacktoberfest.com: every screen opens with a deep-green hero band
@@ -89,7 +90,8 @@ export function BandHead({ eyebrow, title, lead, action, small }: { eyebrow?: st
 /* ── Groups and their rails ─────────────────────────────────────── */
 
 export type Group = 'explore' | 'you' | 'organize' | 'inbox';
-type Tab = { href: string; label: string };
+/** count: unread items, shown as a small badge so you can tell which tab the Inbox badge means. */
+type Tab = { href: string; label: string; count?: number };
 
 /** Communities the signed-in person leads, shared by the bar and the Organize rail. */
 let ledCache: { userId: string; list: MyMembership[] } | null = null;
@@ -106,9 +108,10 @@ export function useLedCommunities() {
 function useTabs(group: Group): Tab[] {
   const { user } = useSession();
   const led = useLedCommunities();
+  const live = useLiveCounts();
   if (group === 'explore') return [{ href: '/events', label: 'Events' }, { href: '/communities', label: 'Communities' }];
   if (group === 'you') return user ? [{ href: '/events/going', label: 'Going' }, { href: '/events/saved', label: 'Saved' }, { href: '/me', label: 'Profile & stamps' }, { href: '/me/certificates', label: 'Certificates' }, { href: '/me/edit', label: 'Settings' }] : [];
-  if (group === 'inbox') return user ? [{ href: '/inbox', label: 'Messages' }, ...(led.length ? [{ href: '/inbox/team', label: 'Community inbox' }] : []), { href: '/notifications', label: 'Alerts' }, { href: '/notifications/settings', label: 'Alert settings' }] : [];
+  if (group === 'inbox') return user ? [{ href: '/inbox', label: 'Messages', count: live.chats }, ...(led.length ? [{ href: '/inbox/team', label: 'Community inbox', count: live.team }] : []), { href: '/notifications', label: 'Alerts', count: live.notifications }, { href: '/notifications/settings', label: 'Alert settings' }] : [];
   return user ? [
     { href: '/events/hosting', label: 'Your events' },
     ...led.map((c) => ({ href: `/communities/${c.slug}/manage`, label: c.name })),
@@ -135,6 +138,7 @@ export function Rail({ group, aside, active, width = 'wide' }: { group: Group; a
             <Link key={t.href} href={t.href} aria-current={on === t.href ? 'page' : undefined}
               className={`relative shrink-0 py-4 font-mono text-[12.5px] whitespace-nowrap transition-colors ${on === t.href ? 'font-bold text-night' : 'text-[#5B4F78] hover:text-night hover:underline hover:underline-offset-[6px]'}`}>
               {t.label}
+              {t.count ? <span aria-label={`, ${t.count} unread`} className="ml-1.5 inline-grid min-w-[18px] place-items-center bg-gold px-1 text-[11px] leading-[18px] font-bold text-night">{capCount(t.count)}</span> : null}
               {on === t.href ? <m.span layoutId={`rail-${group}`} className="absolute inset-x-0 bottom-0 h-[4px] bg-red" transition={spring.snap} /> : null}
             </Link>
           ))}
