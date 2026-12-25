@@ -15,6 +15,7 @@ import { GroupChats } from '@/components/inbox/group-chat';
 import { refreshLive, useLiveCounts } from '@/components/shell/live';
 import { AnnouncementCard } from '@/components/inbox/announcement';
 import { CommunityLogo } from '@/components/communities/bits';
+import { myMemberships } from '@/lib/api/communities';
 import { Stamp } from '@/components/brand/stamp';
 import { Btn } from '@/components/ui/bits';
 import { ErrorState } from '@/components/ui/error-state';
@@ -109,7 +110,7 @@ function Inbox() {
         </div>
       ) : tab === 'groups' ? (
         groupCommunityId ? <div className="h-[78dvh] min-h-[520px] sm:min-h-[560px] lg:min-h-[620px]"><GroupChats communityId={groupCommunityId} communitySlug={groupCommunitySlug || undefined} preferredEventId={groupEventId || undefined} /></div>
-          : <MyGroupRooms />
+          : <MyGroupRooms userId={user.id} />
       ) : tab === 'announcements' ? (
         <div className="relative z-[1] flex max-w-[720px] flex-col gap-4">
           {failed.anns && anns === null ? <ErrorState compact error={failed.anns} onRetry={retry} /> : anns === null ? [0, 1].map((i) => <div key={i} className="shimmer h-40 rounded-none" />)
@@ -145,10 +146,10 @@ function Inbox() {
 export default function InboxPage() { return <Suspense fallback={null}><Inbox /></Suspense>; }
 
 /** Group chats with no community picked: every community where you have a room, including hosts of events you're going to. */
-function MyGroupRooms() {
+function MyGroupRooms({ userId }: { userId: string }) {
   const [list, setList] = useState<GroupPlace[] | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
-  const load = useCallback(() => { setFailed(null); myGroupPlaces().then(setList).catch((e) => setFailed(e ?? new Error('failed'))); }, []);
+  const load = useCallback(() => { setFailed(null); myGroupPlaces(() => myMemberships(userId).then((ms) => ms.map((c) => ({ communityId: c.communityId, slug: c.slug, name: c.name, logo: c.logo, member: true, events: [] })))).then(setList).catch((e) => setFailed(e ?? new Error('failed'))); }, [userId]);
   useEffect(() => { load(); }, [load]);
   if (failed) return <ErrorState error={failed} title="Your group chats didn't load." onRetry={load} />;
   if (list === null) return <div className="flex max-w-[720px] flex-col gap-2">{[0, 1].map((i) => <div key={i} className="shimmer h-16 rounded-none" />)}</div>;

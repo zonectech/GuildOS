@@ -142,6 +142,10 @@ export const cancelEvent = (id: string, reason: string) => api(`/api/events/${en
 export const sendUpdate = (id: string, subject: string, message: string) =>
   api<{ recipients: number; notified: number }>(`/api/events/${enc(id)}/message`, { method: 'POST', body: JSON.stringify({ subject, message }) });
 export const openAttendance = (id: string, status: 'CHECK_IN' | 'CHECK_OUT') => api(`/api/events/${enc(id)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
+/** The event finished early: the end time becomes now and check-out starts. */
+export const endEventNow = (id: string) => api(`/api/events/${enc(id)}/end-now`, { method: 'POST', body: '{}' });
+/** The event is running late: move the end time back by 5 to 240 minutes (only before any check-out). */
+export const extendEventEnd = (id: string, minutes: number) => api(`/api/events/${enc(id)}/extend`, { method: 'POST', body: JSON.stringify({ minutes }) });
 export const setRegistrationClosed = (id: string, closed: boolean) =>
   api<{ event: RawHostEvent }>(`/api/events/${enc(id)}/registration-closed`, { method: 'POST', body: JSON.stringify({ closed }) }).then((r) => toHostEvent(r.event));
 export const eventInviteLink = (id: string, regenerate = false) =>
