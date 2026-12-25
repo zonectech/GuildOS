@@ -10,7 +10,7 @@ import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, Ban, BellRing, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
-  approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, openAttendance,
+  approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
   previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
@@ -394,6 +394,28 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
   const [counts, setCounts] = useState<LiveCounts | null>(null);
   const [scanning, setScanning] = useState(false);
   const [mode, setMode] = useState<'in' | 'out'>('in');
+  const [extending, setExtending] = useState(false);
+  const [ending, setEnding] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(t); }, []);
+  // Same rule as the server: an event over more than one calendar day (in its own time zone) runs day by day.
+  const tz = ev.draft.timezone || undefined;
+  const dayKey = (v: string) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(v)); } catch { return new Date(v).toDateString(); } };
+  const multiDay = ((ev.draft as { days?: unknown[] }).days?.length ?? 0) > 1 || (Boolean(ev.draft.startDate && ev.draft.endDate) && dayKey(ev.draft.startDate) !== dayKey(ev.draft.endDate));
+  const endMs = new Date(ev.draft.endDate).getTime();
+  const running = ['CHECK_IN', 'CHECK_OUT'].includes(ev.status);
+  const beforeEnd = now < endMs;
+  async function extend(minutes: number) {
+    setBusy(true);
+    try { await extendEventEnd(ev.id, minutes); await reload(); setExtending(false); toast(`Moved the end time ${minutes} minutes later`); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Unable to extend the event'); }
+    finally { setBusy(false); }
+  }
+  async function endNow() {
+    await endEventNow(ev.id); await reload(); await refresh(); setMode('out');
+    toast('Event ended. The scanner now checks people out.');
+  }
   const refresh = useCallback(async () => {
     const next = await liveCounts(ev.id);
     let changed = false;
@@ -419,7 +441,25 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
       ) : (
         <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => { setMode(ev.status === 'CHECK_OUT' ? 'out' : 'in'); setScanning(true); }} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[20px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
       )}
-      {ev.status === 'CHECK_IN' && ev.draft.checkOutRequired ? <button type="button" onClick={() => void open('CHECK_OUT')} className="w-fit text-[14px] font-semibold text-green-text hover:underline">Start check-out (people are leaving)</button> : null}
+      {running && !multiDay ? (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-2 border-line bg-surface px-4 py-3 text-[14px]">
+          <span className="inline-flex items-center gap-1.5 text-muted"><Clock3 size={15} />{beforeEnd ? `Ends ${fmtTime(ev.draft.endDate, ev.draft.timezone)}` : `Ended ${fmtTime(ev.draft.endDate, ev.draft.timezone)}`}{beforeEnd && ev.draft.checkOutRequired && ev.status === 'CHECK_IN' ? ' · check-out opens then' : ''}</span>
+          {ev.status === 'CHECK_IN' && !(counts?.checkedOut) ? <button type="button" onClick={() => setExtending(true)} className="font-semibold text-green-text hover:underline">Running late? Extend</button> : null}
+          {beforeEnd ? <button type="button" onClick={() => setEnding(true)} className="font-semibold text-green-text hover:underline">Finished early? End now</button> : null}
+        </div>
+      ) : null}
+      {ev.status === 'CHECK_IN' && ev.draft.checkOutRequired && (multiDay || !beforeEnd) ? <button type="button" onClick={() => void open('CHECK_OUT')} className="w-fit text-[14px] font-semibold text-green-text hover:underline">Start check-out (people are leaving)</button> : null}
+      <Sheet open={extending} onClose={() => setExtending(false)} title="Move the end time later" width={440}>
+        <div className="flex flex-col gap-4 px-5 pb-6">
+          <p className="text-[14.5px] text-muted">The event now ends {fmtTime(ev.draft.endDate, ev.draft.timezone)}. Check-out and certificates follow the new time. You can only do this before anyone checks out.</p>
+          <div className="grid grid-cols-2 gap-2">
+            {[15, 30, 60, 90].map((min) => <Btn key={min} kind="secondary" disabled={busy} onClick={() => void extend(min)}>{min < 60 ? `${min} minutes` : `${min / 60 === 1 ? '1 hour' : '1½ hours'}`}</Btn>)}
+          </div>
+        </div>
+      </Sheet>
+      <ConfirmSheet open={ending} onClose={() => setEnding(false)} title="End the event now?" danger={false} confirmLabel="End event now"
+        body="The end time becomes now. Check-in closes and check-out starts, so you can scan people out. Use this when the event finished early."
+        onConfirm={async () => { await endNow(); setEnding(false); }} />
       <Sheet open={scanning} onClose={() => { setScanning(false); void reloadPeople(); }} title="Scanner" width={520}>
         <div className="flex flex-col gap-4 px-5 pb-6">
           <div role="radiogroup" aria-label="Scan mode" className="flex rounded-none border-2 border-night bg-surface p-1">

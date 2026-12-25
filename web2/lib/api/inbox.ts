@@ -2,7 +2,7 @@
  * Messages: students and communities (never student to student), community announcements, and
  * event updates. Real endpoints (/api/inbox); event updates are your event notifications.
  */
-import { api, enc, mediaUrl } from './client';
+import { api, enc, isNotFound, mediaUrl } from './client';
 import { notifications, type Notice } from './session';
 
 export interface Unread { chats: number; announcements: number; team: number; total: number }
@@ -182,8 +182,11 @@ const toOpenGroupRoom = (payload: OpenGroupRoom): OpenGroupRoom => {
 
 export interface GroupPlace { communityId: string; slug: string; name: string; logo: string; member: boolean; events: { eventId: string; title: string }[] }
 /** Every community where you have a room: joined ones, and hosts of events you're confirmed for. */
-export const myGroupPlaces = () =>
-  api<{ places: GroupPlace[] }>('/api/group-chat/mine').then((r) => (Array.isArray(r?.places) ? r.places : []));
+export const myGroupPlaces = (fallback?: () => Promise<GroupPlace[]>) =>
+  api<{ places: GroupPlace[] }>('/api/group-chat/mine')
+    .then((r) => (Array.isArray(r?.places) ? r.places : []))
+    // An older backend has no /mine yet: fall back to the communities you've joined.
+    .catch((e) => { if (fallback && isNotFound(e)) return fallback(); throw e; });
 
 export const groupRooms = (communityId: string) =>
   api<{ rooms: GroupRoom[] }>(`/api/group-chat/communities/${enc(communityId)}/rooms`).then((r) => (Array.isArray(r?.rooms) ? r.rooms : []).map(toGroupRoom));
