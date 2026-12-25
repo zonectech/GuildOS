@@ -12,7 +12,7 @@ import { Check, Clock, ExternalLink, MessageCircle, Search, Settings2, Share2, S
 import type { Event, Stamp as StampT } from '@/lib/api/types';
 import { ACCENTS, canManage, getCommunity, join, leave, memberPreview, people, ratings, ROLE_LABEL, type CommunityPage, type Person } from '@/lib/api/communities';
 import { listEvents } from '@/lib/api/events';
-import { stampsOf } from '@/lib/api/session';
+import { myStamps } from '@/lib/api/session';
 import { dateTile, isCommunityEventCounted, phaseOf } from '@/lib/events';
 import { renderMarkdown } from '@/lib/markdown';
 import { page, rise, spring } from '@/lib/motion';
@@ -75,7 +75,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
     loadEvents();
     memberPreview(cid).then(setFaces).catch(() => undefined);
   }, [cid, loadEvents]);
-  useEffect(() => { if (user?.username) stampsOf(user.username).then(setStamps).catch(() => undefined); }, [user?.username]);
+  useEffect(() => { if (user) myStamps(user.username).then(setStamps).catch(() => undefined); }, [user]);
   useEffect(() => { if (cid && canManage(ctx?.viewerRole)) ratings(cid).then(setRating); }, [cid, ctx?.viewerRole]);
   // Tapped Join while signed out: after signing in you come back here with ?join=1, and the join finishes itself.
   const autoJoined = useRef(false);
