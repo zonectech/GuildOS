@@ -1,6 +1,6 @@
 'use client';
 import { ErrorState } from '@/components/ui/error-state';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import Link from 'next/link';
@@ -64,6 +64,8 @@ export function EditProfile() {
   if (!p && failed) return <ErrorState error={failed} title="Your profile didn’t load" onRetry={() => setAttempt((n) => n + 1)} />;
   if (!p) return <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => (x ? { ...x, [k]: v } : x));
+  // Focus the typed-level box only when the person picks Other here, not when a saved level opens the page.
+  const pickedOtherLevel = useRef(false);
 
   async function photo(f: File | null) {
     if (!f) return;
@@ -157,8 +159,8 @@ export function EditProfile() {
           <label className="flex flex-col gap-1.5"><span className={label}>School<Opt /></span><input className={field} value={p.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. Ahmadu Bello University" /></label>
           <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
             <label className="flex flex-col gap-1.5"><span className={label}>Department<Opt /></span><input className={field} value={p.department} onChange={(e) => set('department', e.target.value)} placeholder="e.g. Computer Science" /></label>
-            <label className="flex flex-col gap-1.5"><span className={label}>Level<Opt /></span><select className={field} value={p.level && !LEVELS.includes(p.level) ? OTHER : p.level} onChange={(e) => set('level', e.target.value === OTHER ? ' ' : e.target.value)}><option value="">Choose</option>{LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}<option value={OTHER}>Other…</option></select>
-              {p.level && !LEVELS.includes(p.level) ? <input autoFocus className={`${field} mt-2`} value={p.level.trimStart()} maxLength={30} onChange={(e) => set('level', e.target.value || ' ')} placeholder="Type your level, e.g. HND 1" aria-label="Your level" /> : null}</label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Level<Opt /></span><select className={field} value={p.level && !LEVELS.includes(p.level) ? OTHER : p.level} onChange={(e) => { pickedOtherLevel.current = e.target.value === OTHER; set('level', e.target.value === OTHER ? ' ' : e.target.value); }}><option value="">Choose</option>{LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}<option value={OTHER}>Other…</option></select>
+              {p.level && !LEVELS.includes(p.level) ? <input autoFocus={pickedOtherLevel.current} className={`${field} mt-2`} value={p.level.trimStart()} maxLength={30} onChange={(e) => set('level', e.target.value || ' ')} placeholder="Type your level, e.g. HND 1" aria-label="Your level" /> : null}</label>
           </div>
           <div className="flex flex-col gap-1.5"><span className={label}>Interests<Opt /></span><Tags value={p.interests} onChange={(v) => set('interests', v)} placeholder="AI, Design, Debate…" label="Add an interest" /><span className="text-[12.5px] text-muted">Press Enter after each one</span></div>
           <div className="flex flex-col gap-1.5"><span className={label}>Skills<Opt /></span><Tags value={p.skills} onChange={(v) => set('skills', v)} placeholder="Python, Public speaking…" label="Add a skill" /></div>

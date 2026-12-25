@@ -73,6 +73,8 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
   const [published, setPublished] = useState<HostEvent | null>(null);
   const [busy, setBusy] = useState(false);
   const dirty = useRef(false);
+  // Focus the event-type box only right after Other is picked, not when an existing event opens.
+  const pickedOtherType = useRef(false);
   const latest = useRef(draft);
   latest.current = draft;
   const published0 = Boolean(existing && existing.status !== 'DRAFT');
@@ -229,8 +231,8 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                 ) : null}
                 {!existing ? <ImportBox communityId={communityId} onImport={(d) => { dirty.current = true; setDraft((cur) => ({ ...cur, ...Object.fromEntries(Object.entries(d).filter(([, v]) => v !== undefined && v !== '' && v !== null)), attendanceSource: d.partnerRegistrationUrl ? 'EXTERNAL' : cur.attendanceSource })); }} /> : null}
                 <label className="flex flex-col gap-1.5"><span className={label}>Title<Req /></span><input className={`${field} text-[20px] font-bold`} value={draft.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Intro to Machine Learning" /></label>
-                <CoverPicker draft={draft} onUpload={(p) => set('bannerImage', p)} onClear={() => set('bannerImage', '')} onType={(t) => set('type', t)} />
-                {draft.type === 'OTHER' ? <input autoFocus className={field} value={draft.typeLabel} maxLength={40} onChange={(e) => set('typeLabel', e.target.value)} placeholder="What kind of event is it? e.g. Career fair" aria-label="Event type" /> : null}
+                <CoverPicker draft={draft} onUpload={(p) => set('bannerImage', p)} onClear={() => set('bannerImage', '')} onType={(t) => { pickedOtherType.current = t === 'OTHER'; set('type', t); }} />
+                {draft.type === 'OTHER' ? <input autoFocus={pickedOtherType.current} className={field} value={draft.typeLabel} maxLength={40} onChange={(e) => set('typeLabel', e.target.value)} placeholder="What kind of event is it? e.g. Career fair" aria-label="Event type" /> : null}
                 <label className="flex flex-col gap-1.5"><span className={label}>Description<Req /></span><textarea className={`${field} min-h-[150px]`} value={draft.description} maxLength={8000} onChange={(e) => set('description', e.target.value)} placeholder="What will students do and learn? Who is it for? What should they bring?" /></label>
                 <label className="flex flex-col gap-1.5"><span className={label}>What to bring<Opt /></span><textarea className={field} rows={2} value={draft.whatToBring} maxLength={1000} onChange={(e) => set('whatToBring', e.target.value)} placeholder="e.g. A charged laptop, your student ID and a notebook" /></label>
                 <div className="grid gap-3 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Band, PageHero } from '@/components/layout/page';
 import { useRouter, useSearchParams } from 'next/navigation';
 import * as m from 'motion/react-m';
@@ -33,6 +33,8 @@ function Onboarding() {
   const [school, setSchool] = useState('');
   const [department, setDepartment] = useState('');
   const [level, setLevel] = useState('');
+  // Focus the typed-level box only after Other is tapped, not when a saved level fills the page.
+  const pickedOtherLevel = useRef(false);
   const [otherLevel, setOtherLevel] = useState(false);
   const [customInterest, setCustomInterest] = useState('');
   const [gender, setGenderValue] = useState<Gender>('');
@@ -86,9 +88,9 @@ function Onboarding() {
                 <div role="radiogroup" aria-label="Level" className="flex flex-wrap gap-2">{LEVELS.map((l) => (
                   <button key={l} type="button" role="radio" aria-checked={!otherLevel && level === l} onClick={() => { setOtherLevel(false); setLevel(l); }} className={`h-10 rounded-none border-2 px-4 text-[14px] font-semibold ${!otherLevel && level === l ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>{l}</button>
                 ))}
-                  <button type="button" role="radio" aria-checked={otherLevel} onClick={() => { setOtherLevel(true); if (LEVELS.includes(level)) setLevel(''); }} className={`h-10 rounded-none border-2 px-4 text-[14px] font-semibold ${otherLevel ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>Other</button>
+                  <button type="button" role="radio" aria-checked={otherLevel} onClick={() => { pickedOtherLevel.current = true; setOtherLevel(true); if (LEVELS.includes(level)) setLevel(''); }} className={`h-10 rounded-none border-2 px-4 text-[14px] font-semibold ${otherLevel ? 'border-green-text bg-tint text-green-text' : 'border-line'}`}>Other</button>
                 </div>
-                {otherLevel ? <input autoFocus className={inputCls} value={level} maxLength={30} onChange={(e) => setLevel(e.target.value)} placeholder="Type your level, e.g. ND 2, HND 1, Pre-degree" aria-label="Your level" /> : null}
+                {otherLevel ? <input autoFocus={pickedOtherLevel.current} className={inputCls} value={level} maxLength={30} onChange={(e) => setLevel(e.target.value)} placeholder="Type your level, e.g. ND 2, HND 1, Pre-degree" aria-label="Your level" /> : null}
               </div>
               <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Gender <span className="font-normal text-muted">· hidden unless you choose to show it</span></span>
                 <div role="radiogroup" aria-label="Gender" className="flex flex-wrap gap-2">{GENDERS.map(([v, l]) => (
