@@ -531,3 +531,36 @@ export async function reportGroupMessage(roomId: string, messageId: string, user
   }).catch(() => undefined)));
   return { reported: true };
 }
+
+/**
+ * Every community where this person has a group room: the ones they belong to,
+ * plus the ones hosting an event they're confirmed for (even without joining).
+ * Light on data: names, logos and the titles of their event rooms only.
+ */
+export async function listMyGroupPlaces(userId: string) {
+  const [memberships, registrations] = await Promise.all([
+    MembershipModel.find({ userId, status: 'ACTIVE' }).select('communityId').lean() as Promise<any[]>,
+    EventRegistrationModel.find({ userId, status: { $in: GROUP_CHAT_ATTENDEE_STATUSES as unknown as string[] } })
+      .select('eventId').sort({ _id: -1 }).limit(200).lean() as Promise<any[]>,
+  ]);
+  const events = registrations.length
+    ? await EventModel.find({ _id: { $in: registrations.map((r) => r.eventId) }, deletedAt: null, status: { $nin: ['DRAFT', 'ARCHIVED'] } })
+      .select('_id title communityId startDate').lean() as any[]
+    : [];
+  const memberOf = new Set(memberships.map((m) => String(m.communityId)));
+  const ids = [...new Set([...memberOf, ...events.map((e) => String(e.communityId))])].filter((id) => mongoose.isValidObjectId(id));
+  if (!ids.length) return [];
+  const communities = await CommunityModel.find({ _id: { $in: ids }, archivedAt: null }).select('name slug logo').lean() as any[];
+  const eventsBy = new Map<string, { id: string; title: string; startDate: Date | null }[]>();
+  for (const e of events) {
+    const key = String(e.communityId);
+    const list = eventsBy.get(key) ?? [];
+    list.push({ id: String(e._id), title: String(e.title ?? 'Event'), startDate: e.startDate ?? null });
+    eventsBy.set(key, list);
+  }
+  return communities.map((c) => {
+    const id = String(c._id);
+    const evs = (eventsBy.get(id) ?? []).sort((a, b) => (b.startDate?.getTime?.() ?? 0) - (a.startDate?.getTime?.() ?? 0));
+    return { communityId: id, slug: String(c.slug ?? ''), name: String(c.name ?? 'Community'), logo: String(c.logo ?? ''), member: memberOf.has(id), events: evs.map(({ id: eventId, title }) => ({ eventId, title })) };
+  }).sort((a, b) => (b.events.length - a.events.length) || a.name.localeCompare(b.name));
+}

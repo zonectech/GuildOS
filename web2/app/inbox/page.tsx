@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import { BellRing, MessageCircle, Users } from 'lucide-react';
-import { announcements as loadAnnouncements, blockedList, eventUpdates, markAnnouncementsSeen, myChats, unblockCommunity, unread, type Announcement, type Conversation, type Unread } from '@/lib/api/inbox';
+import { announcements as loadAnnouncements, blockedList, eventUpdates, markAnnouncementsSeen, myChats, myGroupPlaces, unblockCommunity, unread, type Announcement, type Conversation, type GroupPlace, type Unread } from '@/lib/api/inbox';
 import { markRead, type Notice } from '@/lib/api/session';
 import { usePoll } from '@/lib/poll';
 import { spring } from '@/lib/motion';
@@ -15,7 +15,6 @@ import { GroupChats } from '@/components/inbox/group-chat';
 import { refreshLive, useLiveCounts } from '@/components/shell/live';
 import { AnnouncementCard } from '@/components/inbox/announcement';
 import { CommunityLogo } from '@/components/communities/bits';
-import { myMemberships, type MyMembership } from '@/lib/api/communities';
 import { Stamp } from '@/components/brand/stamp';
 import { Btn } from '@/components/ui/bits';
 import { ErrorState } from '@/components/ui/error-state';
@@ -45,7 +44,8 @@ function Inbox() {
   const [seenAt, setSeenAt] = useState<string>('');
   const [updates, setUpdates] = useState<Notice[] | null>(null);
   const [blocked, setBlocked] = useState<{ id: string; name: string; slug: string; logo: string }[]>([]);
-  const groupCommunityId = (params.get('community') || chats?.[0]?.community?.id || '').trim();
+  // Groups opens on your list of rooms unless a link picked a community.
+  const groupCommunityId = (params.get('community') || '').trim();
   const groupCommunitySlug = (params.get('communitySlug') || chats?.find((c) => c.community?.id === groupCommunityId)?.community?.slug || '').trim();
   const groupEventId = (params.get('event') || '').trim();
   const gate = useLoginGate('/inbox');
@@ -109,7 +109,7 @@ function Inbox() {
         </div>
       ) : tab === 'groups' ? (
         groupCommunityId ? <div className="h-[78dvh] min-h-[520px] sm:min-h-[560px] lg:min-h-[620px]"><GroupChats communityId={groupCommunityId} communitySlug={groupCommunitySlug || undefined} preferredEventId={groupEventId || undefined} /></div>
-          : <MyGroupRooms userId={user.id} />
+          : <MyGroupRooms />
       ) : tab === 'announcements' ? (
         <div className="relative z-[1] flex max-w-[720px] flex-col gap-4">
           {failed.anns && anns === null ? <ErrorState compact error={failed.anns} onRetry={retry} /> : anns === null ? [0, 1].map((i) => <div key={i} className="shimmer h-40 rounded-none" />)
@@ -144,23 +144,35 @@ function Inbox() {
 }
 export default function InboxPage() { return <Suspense fallback={null}><Inbox /></Suspense>; }
 
-/** Group chats with no community picked: your communities, each opening its rooms (and your event rooms there). */
-function MyGroupRooms({ userId }: { userId: string }) {
-  const [list, setList] = useState<MyMembership[] | null>(null);
-  useEffect(() => { myMemberships(userId).then(setList).catch(() => setList([])); }, [userId]);
+/** Group chats with no community picked: every community where you have a room, including hosts of events you're going to. */
+function MyGroupRooms() {
+  const [list, setList] = useState<GroupPlace[] | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
+  const load = useCallback(() => { setFailed(null); myGroupPlaces().then(setList).catch((e) => setFailed(e ?? new Error('failed'))); }, []);
+  useEffect(() => { load(); }, [load]);
+  if (failed) return <ErrorState error={failed} title="Your group chats didn't load." onRetry={load} />;
   if (list === null) return <div className="flex max-w-[720px] flex-col gap-2">{[0, 1].map((i) => <div key={i} className="shimmer h-16 rounded-none" />)}</div>;
-  if (!list.length) return <Empty title="No group chats yet" body="Join a community to talk with its members. Each event you register for there gets its own room too." action={<Btn href="/communities">Browse communities</Btn>} />;
+  if (!list.length) return <Empty title="No group chats yet" body="Join a community to talk with its members. Each event you register for gets its own room too." action={<Btn href="/communities">Browse communities</Btn>} />;
   return (
     <ul className="flex max-w-[720px] flex-col divide-y-2 divide-line border-2 border-line bg-surface">
-      {list.map((c) => (
-        <li key={c.communityId}>
-          <Link href={`/inbox?tab=groups&community=${c.communityId}&communitySlug=${c.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-mist">
-            <CommunityLogo c={{ name: c.name, logo: c.logo }} size={40} />
-            <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{c.name}</b><small className="text-[13px] text-muted">Community room and your event rooms</small></span>
-            <Users size={18} className="shrink-0 text-muted" />
-          </Link>
-        </li>
-      ))}
+      {list.map((c) => {
+        const rooms = c.events.length;
+        const what = c.member
+          ? rooms ? `Community room and ${rooms} event room${rooms === 1 ? '' : 's'}` : 'Community room'
+          : `${rooms} event room${rooms === 1 ? '' : 's'}`;
+        return (
+          <li key={c.communityId}>
+            <Link href={`/inbox?tab=groups&community=${c.communityId}&communitySlug=${c.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-mist">
+              <CommunityLogo c={{ name: c.name, logo: c.logo }} size={40} />
+              <span className="min-w-0 flex-1">
+                <b className="block truncate text-[15px]">{c.name}</b>
+                <small className="block truncate text-[13px] text-muted">{what}{rooms ? `: ${c.events.slice(0, 2).map((e) => e.title).join(', ')}${rooms > 2 ? ` and ${rooms - 2} more` : ''}` : ''}</small>
+              </span>
+              <Users size={18} className="shrink-0 text-muted" />
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
