@@ -147,10 +147,13 @@ function GuestSheet({ open, onClose, phase, listName, event, loaded, viewer }: {
 
   const flip = (f: Filter) => setFilters((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]));
   const base = tab === 'CHECKED_IN' ? entries.filter((g) => g.checkedIn) : entries;
+  const same = (a?: string, b?: string) => Boolean((a ?? '').trim()) && (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
+  // Department and level only mean something inside one school: "300 level" at another university isn't your level.
+  const sameSchool = (g: { school: string }) => !viewer.school || same(g.school, viewer.school);
   const list = base.filter((g) => {
-    if (filters.includes('SCHOOL') && viewer.school && g.school.toLowerCase() !== viewer.school.toLowerCase()) return false;
-    if (filters.includes('DEPARTMENT') && (g.department || '').toLowerCase() !== (viewer.department || '').toLowerCase()) return false;
-    if (filters.includes('LEVEL') && (g.level || '') !== (viewer.level || '')) return false;
+    if (filters.includes('SCHOOL') && viewer.school && !same(g.school, viewer.school)) return false;
+    if (filters.includes('DEPARTMENT') && !(same(g.department, viewer.department) && sameSchool(g))) return false;
+    if (filters.includes('LEVEL') && !(same(g.level, viewer.level) && sameSchool(g))) return false;
     return !q.trim() || g.name.toLowerCase().includes(q.trim().toLowerCase());
   });
   const visible = list.slice(0, pages * GUEST_PAGE);
@@ -202,8 +205,8 @@ function GuestSheet({ open, onClose, phase, listName, event, loaded, viewer }: {
         </label>
         <div className="no-bar -mx-5 flex gap-2 overflow-x-auto px-5">
           {viewer.school ? <Chip on={filters.includes('SCHOOL')} onClick={() => flip('SCHOOL')}>My school</Chip> : null}
-          <Chip on={filters.includes('DEPARTMENT')} onClick={() => flip('DEPARTMENT')}>My department</Chip>
-          <Chip on={filters.includes('LEVEL')} onClick={() => flip('LEVEL')}>My level</Chip>
+          {viewer.department ? <Chip on={filters.includes('DEPARTMENT')} onClick={() => flip('DEPARTMENT')}>My department</Chip> : null}
+          {viewer.level?.trim() ? <Chip on={filters.includes('LEVEL')} onClick={() => flip('LEVEL')}>My level</Chip> : null}
         </div>
         <p className="text-[12.5px] text-muted">{entries.some((g) => g.visibility === 'HIDDEN') ? 'As a host you see everyone. People marked hidden are not shown to other students.' : 'People who chose to hide are counted but not listed.'}</p>
 
