@@ -2,18 +2,25 @@
 import { ErrorState } from '@/components/ui/error-state';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, Pencil } from 'lucide-react';
+import { Eye, Link2, Pencil } from 'lucide-react';
 import { myCertificates, myIssues, myProfile, myRegistrations, myStamps, privateDetails } from '@/lib/api/profile';
 import { myMemberships } from '@/lib/api/communities';
 import { useLoginGate, useSession } from '@/lib/session';
 import { Passport, type PassportData } from '@/components/profile/passport';
 import { Btn } from '@/components/ui/bits';
 import { Band, PageHero, Rail } from '@/components/layout/page';
+import { useToast } from '@/components/ui/toast';
 
 /** Your own passport, with everything (privacy only applies to what others see). */
 export function MyPassport() {
   const router = useRouter();
   const { user, loading } = useSession();
+  const toast = useToast();
+  // The short link people can share: kintriva.app/username opens the public profile.
+  const copyProfileLink = async (username: string) => {
+    const url = `${window.location.origin}/${username}`;
+    try { if (navigator.share) await navigator.share({ url, title: 'My Kintriva profile' }); else { await navigator.clipboard.writeText(url); toast('Profile link copied'); } } catch { /* closed the share sheet */ }
+  };
   const [data, setData] = useState<PassportData | null>(null);
   const [error, setError] = useState<unknown>(null);
   const load = useCallback(async () => {
@@ -39,6 +46,7 @@ export function MyPassport() {
     <PageHero width="medium" id="me-h" eyebrow="You · Passport" title={<>Your record, <em>stamp by stamp.</em></>} lead="Every event you check in to leaves a stamp here. This is what others see when you share your profile."
       actions={<>
         {data?.profile.username ? <Btn kind="secondary" href={`/u/${data.profile.username}?preview=1`}><Eye size={15} />See what others see</Btn> : null}
+        {data?.profile.username ? <Btn kind="secondary" onClick={() => void copyProfileLink(data.profile.username)}><Link2 size={15} />Share profile</Btn> : null}
         <Btn kind="secondary" href="/me/edit"><Pencil size={15} />Edit profile</Btn>
       </>} />
     <Rail width="medium" group="you" />
