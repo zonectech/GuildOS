@@ -40,11 +40,14 @@ import { Req } from '@/components/ui/req';
 
 type Loaded = Awaited<ReturnType<typeof loadHostEvent>>;
 type Phase = 'DRAFT' | 'BEFORE' | 'LIVE' | 'AFTER' | 'CANCELLED';
+/** How long before the start the door screen (check-in) shows. */
+const DOOR_EARLY_MS = 2 * 60 * 60 * 1000;
 const phaseOf = (e: Loaded, now = Date.now()): Phase => {
   if (e.status === 'DRAFT') return 'DRAFT';
   if (e.status === 'ARCHIVED' && e.cancellationReason) return 'CANCELLED';
   if (new Date(e.draft.endDate).getTime() <= now || e.status === 'COMPLETED') return 'AFTER';
-  if (new Date(e.draft.startDate).getTime() <= now) return 'LIVE';
+  // The door opens early: hosts check people in as they arrive, often well before the start time.
+  if (['CHECK_IN', 'CHECK_OUT'].includes(e.status) || new Date(e.draft.startDate).getTime() - DOOR_EARLY_MS <= now) return 'LIVE';
   return 'BEFORE';
 };
 const PHASE_LABEL: Record<Phase, string> = { DRAFT: 'Draft', BEFORE: 'Upcoming', LIVE: 'Live now', AFTER: 'Ended', CANCELLED: 'Cancelled' };
@@ -109,7 +112,7 @@ export function Workspace({ slug }: { slug: string }) {
   ];
   return (
     <>
-    <PageHero compact id="workspace-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><Link href={ev.community ? `/communities/${ev.community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={17} />{ev.community?.name ?? 'Back'}</Link><span className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-0.5 text-[12.5px] font-bold ${phase === 'LIVE' ? 'bg-coral text-[#190A38]' : phase === 'CANCELLED' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}> {phase === 'LIVE' ? <span className="size-1.5 animate-pulse rounded-full bg-[#190A38]" /> : null}{PHASE_LABEL[phase]}{external ? ' · external listing' : ''} </span></span>}
+    <PageHero compact id="workspace-h" eyebrow={<span className="flex flex-wrap items-center gap-3"><Link href={ev.community ? `/communities/${ev.community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft size={17} />{ev.community?.name ?? 'Back'}</Link><span className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-0.5 text-[12.5px] font-bold ${phase === 'LIVE' ? 'bg-coral text-[#190A38]' : phase === 'CANCELLED' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}> {phase === 'LIVE' ? <span className="size-1.5 animate-pulse rounded-full bg-[#190A38]" /> : null}{phase === 'LIVE' && new Date(ev.draft.startDate).getTime() > Date.now() ? 'Doors open' : PHASE_LABEL[phase]}{external ? ' · external listing' : ''} </span></span>}
       title={ev.draft.title}
       lead={<>{fmtWhen(ev.draft.startDate, ev.draft.timezone)} · {ev.draft.mode === 'VIRTUAL' ? 'Online' : ev.draft.venue}</>}
       actions={<>
@@ -357,7 +360,7 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
     <section className="flex flex-col gap-5 rounded-none border-2 border-line bg-surface p-5 sm:flex-row sm:items-center">
       {ev.draft.attendanceSource === 'GUILDOS' ? <Ring value={going} max={ev.draft.capacity} label={ev.draft.capacity ? `of ${ev.draft.capacity} places` : 'confirmed'} /> : null}
       <div className="flex flex-1 flex-col gap-3">
-        <p className="text-[15px]">{ev.draft.attendanceSource === 'EXTERNAL' ? <>Students register on {ev.draft.partnerRegistrationLabel || 'the partner site'}. This page is a listing.</> : <>Registration is open{ev.draft.registrationDeadline ? ` until ${fmtWhen(ev.draft.registrationDeadline)}` : ''}. On the day, open the scanner here.</>}</p>
+        <p className="text-[15px]">{ev.draft.attendanceSource === 'EXTERNAL' ? <>Students register on {ev.draft.partnerRegistrationLabel || 'the partner site'}. This page is a listing.</> : <>Registration is open{ev.draft.registrationDeadline ? ` until ${fmtWhen(ev.draft.registrationDeadline)}` : ''}. The door scanner appears here two hours before the start.</>}</p>
         {ev.draft.attendanceSource === 'GUILDOS' ? <p className="text-[13px] text-muted">Automatic reminders are enabled for registered students. Saved-event reminders also run for people who have not registered yet.</p> : null}
         <div className="flex flex-wrap gap-2">
           {ev.draft.attendanceSource === 'GUILDOS' ? <Btn onClick={() => setSheet('update')}><Megaphone size={16} />Send update to registered students</Btn> : null}

@@ -298,7 +298,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
       <Celebration open={Boolean(published)} onClose={() => router.push(`/events/${published?.slug}/manage`)}
       seal={<Stamp label={community?.name ?? 'Published'} center={<SealText>{"LIVE"}</SealText>} size={190} tilt={-10} />}
         title="Your event is published"
-        body={<PublishedBody event={published} community={community} preview={preview} />}
+        body={<PublishedBody event={published} community={community} preview={preview} unlisted={draft.visibility === 'UNLISTED'} />}
         action={<Btn kind="gold" size="lg" href={published ? `/events/${published.slug}/manage` : '/events'}>Open event workspace</Btn>} />
     </div>
     </>
@@ -306,16 +306,18 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
 }
 
 /** After publishing: the card flies into the community's Upcoming list, then share options. */
-function PublishedBody({ event, community, preview }: { event: HostEvent | null; community?: MyMembership; preview: Event }) {
+function PublishedBody({ event, community, preview, unlisted }: { event: HostEvent | null; community?: MyMembership; preview: Event; unlisted?: boolean }) {
   const toast = useToast();
   if (!event) return null;
   const url = typeof window !== 'undefined' ? `${window.location.origin}/events/${event.slug}` : '';
   return (
     <div className="flex flex-col gap-4 text-left">
-      <span>It&apos;s now on Events and in {community?.name ?? 'your community'}&apos;s Upcoming list. Members who follow you get a notification.</span>
+      <span>{unlisted ? <>It&apos;s live but not listed: only people with the link can find it, and nobody was told. Share the link below with the people you want there.</> : <>It&apos;s now on Events and in {community?.name ?? 'your community'}&apos;s Upcoming list. Members who follow you get a notification.</>}</span>
+      {unlisted ? null : (
       <m.div initial={{ y: -90, scale: 0.85, rotate: -4, opacity: 0 }} animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.5 }} className="pointer-events-none">
-        <div className="rounded-2xl border-2 border-line bg-surface p-2 text-ink"><p className="px-2 pb-1 text-[11px] font-bold tracking-[.08em] text-muted font-mono uppercase">Upcoming · {community?.name}</p><div className="max-h-[150px] overflow-hidden rounded-xl"><EventCard event={{ ...preview, id: event.id, slug: event.slug }} /></div></div>
-      </m.div>
+          <div className="rounded-2xl border-2 border-line bg-surface p-2 text-ink"><p className="px-2 pb-1 text-[11px] font-bold tracking-[.08em] text-muted font-mono uppercase">Upcoming · {community?.name}</p><div className="max-h-[150px] overflow-hidden rounded-xl"><EventCard event={{ ...preview, id: event.id, slug: event.slug }} /></div></div>
+        </m.div>
+      )}
       <div className="flex flex-wrap gap-2">
         <Btn kind="secondary" size="sm" onClick={() => void navigator.clipboard.writeText(url).then(() => toast('Link copied'))}><Copy size={15} />Copy event link</Btn>
         <Btn kind="secondary" size="sm" onClick={() => void (navigator.share ? navigator.share({ url, title: event.draft.title }).catch(() => undefined) : navigator.clipboard.writeText(url).then(() => toast('Link copied')))}><Share2 size={15} />Share</Btn>
