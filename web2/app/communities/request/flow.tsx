@@ -75,6 +75,8 @@ export function RequestFlow() {
   useEffect(() => { if (step === 1 && d.school) schoolProof(d.school).then(setProof).catch(() => setProof(null)); }, [step, d.school]);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  // Focus an Other box only right after the person taps Other, never when a saved draft opens the form.
+  const pickedOther = useRef<'category' | 'role' | null>(null);
   const logoUrl = useObjectUrl(logo);
   const coverUrl = useObjectUrl(cover);
   const schoolVerified = Boolean(proof?.verified && proof.selectedMatches);
@@ -147,8 +149,8 @@ export function RequestFlow() {
             <label className="flex flex-col gap-1.5"><Label required>Community name</Label><input className={field} value={d.name} maxLength={80} onChange={(e) => set('name', e.target.value)} placeholder="e.g. AI Society ABU" /></label>
             <label className="flex flex-col gap-1.5"><Label required hint="Communities belong to one school.">School</Label><input className={field} value={d.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. Ahmadu Bello University" /></label>
             <div className="flex flex-col gap-2"><Label required>Category</Label>
-              <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Chip key={c} on={d.category === c} onClick={() => set('category', c)}>{c}</Chip>)}</div>
-              {d.category === 'Other' ? <input autoFocus className={field} value={d.otherCategory} maxLength={40} onChange={(e) => set('otherCategory', e.target.value)} placeholder="Type your category, e.g. Environment" aria-label="Your category" /> : null}
+              <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Chip key={c} on={d.category === c} onClick={() => { pickedOther.current = c === 'Other' ? 'category' : null; set('category', c); }}>{c}</Chip>)}</div>
+              {d.category === 'Other' ? <input autoFocus={pickedOther.current === 'category'} className={field} value={d.otherCategory} maxLength={40} onChange={(e) => set('otherCategory', e.target.value)} placeholder="Type your category, e.g. Environment" aria-label="Your category" /> : null}
             </div>
             <label className="flex flex-col gap-1.5"><Label required hint="One or two sentences. Students see this on your card.">What does your community do?</Label>
               <textarea className={`${field} h-auto min-h-[88px] py-3`} maxLength={160} value={d.summary} onChange={(e) => set('summary', e.target.value)} placeholder="We run weekly AI workshops and a hackathon every semester." />
@@ -158,8 +160,8 @@ export function RequestFlow() {
               <textarea className={`${field} h-auto min-h-[110px] py-3`} maxLength={2000} value={d.description} onChange={(e) => set('description', e.target.value)} />
             </label>
             <div className="flex flex-col gap-2"><Label required>Your role</Label>
-              <div className="flex flex-wrap gap-2">{ROLES.map((r) => <Chip key={r} on={d.role === r} onClick={() => set('role', r)}>{r}</Chip>)}</div>
-              {d.role === 'Other' ? <input autoFocus className={field} value={d.otherRole} maxLength={60} onChange={(e) => set('otherRole', e.target.value)} placeholder="Type your role, e.g. Publicity secretary" aria-label="Your role" /> : null}
+              <div className="flex flex-wrap gap-2">{ROLES.map((r) => <Chip key={r} on={d.role === r} onClick={() => { pickedOther.current = r === 'Other' ? 'role' : null; set('role', r); }}>{r}</Chip>)}</div>
+              {d.role === 'Other' ? <input autoFocus={pickedOther.current === 'role'} className={field} value={d.otherRole} maxLength={60} onChange={(e) => set('otherRole', e.target.value)} placeholder="Type your role, e.g. Publicity secretary" aria-label="Your role" /> : null}
             </div>
             <label className="flex flex-col gap-1.5"><Label required hint="WhatsApp, Telegram or Discord. Members use it to reach the community.">Group chat link</Label>
               <span className="relative">
