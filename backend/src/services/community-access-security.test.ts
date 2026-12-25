@@ -45,7 +45,7 @@ describe('Community Mode school verification security', () => {
   it('requires verified primary email, a school domain and configured delivery', async () => {
     await expect(sendSchoolEmailCode('user', 'test@gmail.com')).rejects.toThrow(/school email/);
     state.user.emailVerified = false; await expect(sendSchoolEmailCode('user', 'test@school.edu')).rejects.toThrow(/account email/);
-    await expect(requestCommunityAccess('user', 'A detailed explanation of a community leader role')).rejects.toThrow(/account email/);
+    await expect(requestCommunityAccess('user', 'A detailed explanation of a community leader role')).rejects.toThrow(/Verify your email/);
     state.smtpHost = ''; await expect(sendSchoolEmailCode('user', 'test@school.edu')).rejects.toThrow(/unavailable/);
     expect(sendEmail).not.toHaveBeenCalled();
   });

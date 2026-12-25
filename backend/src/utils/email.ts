@@ -336,10 +336,10 @@ async function sendViaApi(provider: 'brevo' | 'resend', to: string, template: Em
   const files = (attachments ?? []).map((a) => ({ name: a.filename, content: a.content.toString('base64') }));
   const sender = parseSender(config.emailFrom);
   const request = provider === 'brevo'
-    ? { url: 'https://api.brevo.com/v3/smtp/email', auth: { 'api-key': String(config.brevoApiKey) }, body: {
+    ? { url: 'https://api.brevo.com/v3/smtp/email', auth: { 'api-key': String(config.brevoApiKey) } as Record<string, string>, body: {
         sender, to: [{ email: to }], subject: template.subject, htmlContent: template.html, textContent: template.text,
         ...(Object.keys(headers).length ? { headers } : {}), ...(files.length ? { attachment: files } : {}) } }
-    : { url: 'https://api.resend.com/emails', auth: { Authorization: `Bearer ${config.resendApiKey}` }, body: {
+    : { url: 'https://api.resend.com/emails', auth: { Authorization: `Bearer ${config.resendApiKey}` } as Record<string, string>, body: {
         from: config.emailFrom, to: [to], subject: template.subject, html: template.html, text: template.text,
         ...(Object.keys(headers).length ? { headers } : {}), ...(files.length ? { attachments: files.map((f) => ({ filename: f.name, content: f.content })) } : {}) } };
   const res = await fetch(request.url, {

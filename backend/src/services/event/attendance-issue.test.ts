@@ -31,7 +31,7 @@ describe('report an attendance issue', () => {
     const issue = await reportAttendanceIssue('e1', 'u1', { message });
     expect(issue.status).toBe('SENT');
     expect(notify).toHaveBeenCalledTimes(2);
-    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ link: '/events/study-jam/manage' }));
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ link: '/events/study-jam/manage?tab=reports' }));
   });
   it('only after the event has ended', async () => {
     st.event.endDate = new Date(Date.now() + 3600_000);
