@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
 
-import { ArrowLeft, Check, CheckCheck, Flag, Pencil, RotateCcw, SendHorizontal } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, Copy, Flag, Pencil, RotateCcw, SendHorizontal } from 'lucide-react';
+import { Sheet } from '@/components/ui/sheet';
 import { editChatMessage, openChat, QUICK_REPLIES, reportMessage, sendMessage, setChatStatus, viewing as heartbeat, type ChatDetail, type Message } from '@/lib/api/inbox';
 import { TeamSignature } from '@/components/inbox/signature';
 import { usePoll } from '@/lib/poll';
@@ -57,6 +58,19 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
   const [others, setOthers] = useState<string[]>([]);
   // The message being reported (the report sheet). Above the loading return: hooks must run on every render.
   const [reporting, setReporting] = useState<Message | null>(null);
+  // Press and hold a message (or right-click it) for its menu, like in group chats.
+  const [actionsFor, setActionsFor] = useState<Message | null>(null);
+  const hold = useRef<{ id: string; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const endHold = () => { if (hold.current) clearTimeout(hold.current.timer); hold.current = null; };
+  const startHold = (msg: Message, e: React.PointerEvent) => {
+    if (msg.pending || e.pointerType === 'mouse') return;
+    endHold();
+    hold.current = { id: msg.id, x: e.clientX, y: e.clientY, timer: setTimeout(() => { hold.current = null; setActionsFor(msg); if (navigator.vibrate) navigator.vibrate(12); }, 450) };
+  };
+  const moveHold = (e: React.PointerEvent) => { if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 10) endHold(); };
+  async function copyText(text: string) {
+    try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Couldn’t copy on this device'); }
+  }
   // Your own message being edited: the box holds its text until you save or cancel.
   const [editing, setEditing] = useState<Message | null>(null);
   const [editText, setEditText] = useState('');
@@ -136,7 +150,9 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
               {showDay ? <span className="my-2 self-center rounded-none bg-mist px-3 py-0.5 text-[11.5px] font-semibold text-muted">{d}</span> : null}
               <m.div layout initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={spring.bouncy} className={`group flex max-w-[82%] flex-col ${own ? 'items-end self-end' : 'items-start self-start'}`}>
                 {msg.fromTeam && !msg.pending && chat.community ? <TeamSignature community={chat.community} name={msg.senderName} pronouns={msg.senderPronouns} title={msg.senderTitle} former={msg.former} align={own ? 'end' : 'start'} /> : null}
-                <span className={`rounded-none px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap ${own ? 'rounded-br-md bg-green text-white' : 'rounded-bl-md border border-line bg-surface'}`}>{msg.content}</span>
+                <span onPointerDown={(e) => startHold(msg, e)} onPointerMove={moveHold} onPointerUp={endHold} onPointerCancel={endHold}
+                  onContextMenu={(e) => { if (msg.pending) return; e.preventDefault(); endHold(); setActionsFor(msg); }}
+                  className={`rounded-none px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap select-none [-webkit-touch-callout:none] sm:select-text ${own ? 'rounded-br-md bg-green text-white' : 'rounded-bl-md border border-line bg-surface'}`}>{msg.content}</span>
                 <span className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-muted">{time(msg.createdAt)}{msg.editedAt ? ' · edited' : ''}
                   {canEdit(msg) ? <button type="button" onClick={() => { setEditing(msg); setEditText(msg.content); }} className="ml-1 inline-flex items-center gap-0.5 font-semibold hover:text-ink"><Pencil size={11} />Edit</button> : null}
                   {own ? (msg.pending ? <span className="size-3 animate-pulse rounded-full bg-line" aria-label="Sending" /> : <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring.bouncy} aria-label="Sent"><Check size={12} className="text-green-text" /></m.span>) : null}
@@ -172,6 +188,24 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
         </div>
       )}
 
+      <Sheet open={Boolean(actionsFor)} onClose={() => setActionsFor(null)} title="Message" mobileMaxHeight={60}>
+        {actionsFor ? (() => {
+          const target = actionsFor;
+          const own = mine(target);
+          const close = () => setActionsFor(null);
+          const row = 'flex min-h-[52px] w-full items-center gap-3 border-b-2 border-mist px-4 text-left text-[15px] font-semibold last:border-b-0 hover:bg-mist';
+          return (
+            <div className="space-y-4 px-5 pb-6">
+              <p className="line-clamp-2 text-[13.5px] text-muted"><b className="text-ink">{own ? 'You' : target.senderName || 'Them'}:</b> {target.content}</p>
+              <div className="border-2 border-night bg-surface">
+                <button type="button" className={row} onClick={() => { close(); void copyText(target.content); }}><Copy size={17} />Copy text</button>
+                {canEdit(target) ? <button type="button" className={row} onClick={() => { close(); setEditing(target); setEditText(target.content); }}><Pencil size={17} />Edit message</button> : null}
+                {!own && !team ? <button type="button" className={row} onClick={() => { close(); report(target); }}><Flag size={17} />Report this message</button> : null}
+              </div>
+            </div>
+          );
+        })() : null}
+      </Sheet>
       <ConfirmSheet open={Boolean(reporting)} onClose={() => setReporting(null)} title="Report this message"
         body="It goes to the Kintriva moderators, not to the community." danger={false}
         field={{ label: 'What is wrong with it?', placeholder: 'For example: rude, spam, asks for money', required: true, multiline: true, maxLength: 500 }}
