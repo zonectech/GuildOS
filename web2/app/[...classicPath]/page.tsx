@@ -29,5 +29,11 @@ export default async function UnknownAddress({
   const qs = search.toString();
   const mapped = web2LinkFor(qs ? `${path}?${qs}` : path);
   if (mapped && mapped !== path && mapped !== `${path}?${qs}`) redirect(mapped);
+  // Short profile links: kintriva.app/ada_o and kintriva.app/@ada_o open /u/ada_o. Real pages always
+  // win, because Next matches them before this catch-all; the profile page says if nobody has the name.
+  if (classicPath.length === 1) {
+    const handle = decodeURIComponent(classicPath[0]).replace(/^@/, '').toLowerCase();
+    if (/^[a-z0-9_]{3,30}$/.test(handle)) redirect(`/u/${handle}`);
+  }
   notFound();
 }
