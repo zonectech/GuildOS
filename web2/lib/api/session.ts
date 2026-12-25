@@ -34,12 +34,17 @@ export const signOut = () => api('/api/auth/logout', { method: 'POST' });
 export const unreadCount = () => api<{ count: number }>('/api/notifications/unread-count');
 
 type RawStamp = { role: Stamp['role']; eventId: string; eventTitle: string; eventSlug: string; startDate: string | null; attendedCount: number; certificateSerial: string | null; communityName?: string; communitySlug?: string };
-export async function stampsOf(username: string): Promise<Stamp[]> {
-  const r = await api<{ stamps: RawStamp[] }>(`/api/profile/${enc(username)}/attendance`);
-  return r.stamps.map((s) => ({
+const toStamps = (rows: RawStamp[]): Stamp[] => rows.map((s) => ({
     eventId: s.eventId, eventTitle: s.eventTitle, eventSlug: s.eventSlug, date: s.startDate, role: s.role, attendedWith: Math.max(0, (s.attendedCount ?? 1) - 1),
     certificateSerial: s.certificateSerial, communityName: s.communityName ?? '', communitySlug: s.communitySlug ?? '',
   }));
+export async function stampsOf(username: string): Promise<Stamp[]> {
+  return toStamps((await api<{ stamps: RawStamp[] }>(`/api/profile/${enc(username)}/attendance`)).stamps);
+}
+/** The signed-in person's own stamps. Works before they pick a username; falls back to the public list on an older server. */
+export async function myStamps(username?: string): Promise<Stamp[]> {
+  try { return toStamps((await api<{ stamps: RawStamp[] }>('/api/profile/attendance/mine')).stamps); }
+  catch (e) { if (username) return stampsOf(username); throw e; }
 }
 
 /* ── Notifications ── */

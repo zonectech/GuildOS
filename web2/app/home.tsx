@@ -5,7 +5,7 @@ import type { Event, Stamp } from '@/lib/api/types';
 import type { CommunityCard } from '@/lib/api/communities';
 import { myMemberships } from '@/lib/api/communities';
 import { goingEvents } from '@/lib/api/events';
-import { stampsOf } from '@/lib/api/session';
+import { myStamps } from '@/lib/api/session';
 import { phaseOf, placeLabel, shortWhen, sortEvents } from '@/lib/events';
 import { fmtDate } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -51,7 +51,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
     if (!user) return;
     goingEvents().then((rows) => setGoing(new Set(rows.map((r) => r.event.id)))).catch(() => undefined);
     myMemberships(user.id).then((ms) => setJoined(new Set(ms.map((m) => m.communityId)))).catch(() => undefined);
-    if (user.username) stampsOf(user.username).then(setStamps).catch(() => setStamps([]));
+    myStamps(user.username).then(setStamps).catch(() => setStamps([]));
   }, [user]);
 
   const school = user?.school ?? '';

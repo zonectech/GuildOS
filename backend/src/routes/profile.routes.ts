@@ -527,6 +527,16 @@ profileRouter.get('/:username/certificates', optionalAuth, async (req: Authentic
   }
 });
 
+// Your own stamps, by session, so an account without a username still sees them.
+profileRouter.get('/attendance/mine', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const stamps = await listAttendanceStamps(String(req.userId));
+    return res.json({ stamps });
+  } catch (error) {
+    return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to load attendance' });
+  }
+});
+
 // Attendance stamps: every event the person fully attended, certificate or not.
 profileRouter.get('/:username/attendance', optionalAuth, async (req: AuthenticatedRequest, res) => {
   try {

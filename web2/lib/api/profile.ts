@@ -4,7 +4,7 @@
  */
 import { api, enc, mediaUrl } from './client';
 import type { GuestVisibility, Stamp } from './types';
-import { stampsOf } from './session';
+import { myStamps, stampsOf } from './session';
 
 export interface Profile {
   id: string; fullName: string; email: string; username: string; avatar: string; cover: string; bio: string;
@@ -49,7 +49,7 @@ export const setGuestVisibility = (v: GuestVisibility) => api<{ guestVisibility:
 export interface MyCertificate { serial: string; eventTitle: string; eventSlug: string; eventDate: string | null; communityName: string; issuedAt: string; status: string; verificationUrl: string }
 export const myCertificates = () => api<{ certificates: MyCertificate[] }>('/api/certificates/mine').then((r) => r.certificates);
 export const certificatesOf = (username: string) => api<{ certificates: MyCertificate[] }>(`/api/profile/${enc(username)}/certificates`).then((r) => r.certificates);
-export { stampsOf };
+export { myStamps, stampsOf };
 
 /** Your registrations, for the check-in and check-out times on each stamp's record. */
 export interface MyRegistration { id: string; status: string; checkInAt: string | null; checkOutAt: string | null; event: { id: string; title: string; slug: string; startDate: string | null; status: string } }

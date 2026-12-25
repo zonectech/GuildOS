@@ -8,7 +8,7 @@ import type { Event } from '@/lib/api/types';
 import { DiscoveryCollections, DiscoveryCommunities } from '@/components/events/discovery-collections';
 import { COLLECTION_LABELS, discoveryCollections, type DiscoveryCollection } from '@/lib/discovery-collections';
 import { listEvents } from '@/lib/api/events';
-import { stampsOf } from '@/lib/api/session';
+import { myStamps } from '@/lib/api/session';
 import { daysOf, phaseOf, sortEvents, typeStyle } from '@/lib/events';
 import { spring } from '@/lib/motion';
 import { useSession } from '@/lib/session';
@@ -131,9 +131,9 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   useEffect(() => { if (initial) { cached = initial; return; } load(); }, [initial, load]);
   // The seal goes only on events this student attended (from their stamps).
   useEffect(() => {
-    if (!user?.username) { setAttended(new Set()); return; }
-    stampsOf(user.username).then((s) => setAttended(new Set(s.filter((x) => x.role === 'ATTENDED').map((x) => x.eventId)))).catch(() => undefined);
-  }, [user?.username]);
+    if (!user) { setAttended(new Set()); return; }
+    myStamps(user.username).then((s) => setAttended(new Set(s.filter((x) => x.role === 'ATTENDED').map((x) => x.eventId)))).catch(() => undefined);
+  }, [user]);
   // Back from an event: return to where the list was.
   const hasEvents = events !== null;
   useEffect(() => {
