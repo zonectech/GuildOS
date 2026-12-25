@@ -14,6 +14,7 @@ import {
   changeUnverifiedEmail,
   passwordStatus,
   setOrChangePassword,
+  ensureAccountUsername,
 } from '../services/auth.service';
 import { optionalAuth, requireAuth, requireDashboardAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { authStore } from '../store/auth-store';
@@ -123,7 +124,9 @@ authRouter.get('/session', optionalAuth, async (req: AuthenticatedRequest, res) 
   res.setHeader('Cache-Control', 'no-store');
   try {
     if (req.userId) {
-      const user = await authStore.getPublicUserById(req.userId);
+      let user = await authStore.getPublicUserById(req.userId);
+      // Older accounts get a username the first time they're seen, so nothing that links by it breaks.
+      if (user && !user.profile?.username && await ensureAccountUsername(req.userId).catch(() => false)) user = await authStore.getPublicUserById(req.userId);
       if (user) return res.json({ user });
     }
     const refreshToken = req.cookies?.guildos_refresh_token as string | undefined;
@@ -131,6 +134,9 @@ authRouter.get('/session', optionalAuth, async (req: AuthenticatedRequest, res) 
     try {
       const result = await refreshSession(refreshToken);
       setSessionCookies(res, result.accessToken, result.refreshToken);
+      if (result.user && !result.user.profile?.username && await ensureAccountUsername(result.user.id).catch(() => false)) {
+        return res.json({ user: (await authStore.getPublicUserById(result.user.id)) ?? result.user });
+      }
       return res.json({ user: result.user });
     } catch {
       // An expired, revoked or reused refresh cookie: signed out.
