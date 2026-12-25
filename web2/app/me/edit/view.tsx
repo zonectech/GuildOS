@@ -61,11 +61,13 @@ export function EditProfile() {
   const [attempt, setAttempt] = useState(0);
   // Focus the typed-level box only when the person picks Other here, not when a saved level opens the page.
   const pickedOtherLevel = useRef(false);
+  // The save bar shows once something changes, so it doesn't cover the page for people who only look.
+  const [touched, setTouched] = useState(false);
   useEffect(() => { if (user) { setFailed(null); myProfile().then((x) => setP((cur) => cur ?? x)).catch(setFailed); privateDetails().then((d) => { setGenderValue((cur) => cur ?? d.gender); setShowGender((cur) => cur || d.showGender); setPronounsValue((cur) => cur ?? d.pronouns); }).catch(() => undefined); guestVisibility().then((v) => setGuests((cur) => cur ?? v)).catch(() => setTimeout(() => void guestVisibility().then(setGuests).catch(() => undefined), 3000)); } }, [user?.id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!user) return gate ?? <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   if (!p && failed) return <ErrorState error={failed} title="Your profile didn’t load" onRetry={() => setAttempt((n) => n + 1)} />;
   if (!p) return <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
-  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => (x ? { ...x, [k]: v } : x));
+  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => { setTouched(true); setP((x) => (x ? { ...x, [k]: v } : x)); };
 
   async function photo(f: File | null) {
     if (!f) return;
@@ -141,11 +143,11 @@ export function EditProfile() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5"><span className={label}>Name<Req /></span><input className={field} value={p.fullName} maxLength={80} onChange={(e) => set('fullName', e.target.value)} /></label>
             <label className="flex flex-col gap-1.5"><span className={label}>Username<Req /></span><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">3 to 30 small letters, numbers or _</span></label>
-            <label className="flex flex-col gap-1.5"><span className={label}>Pronouns<Opt /></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => setPronounsValue(e.target.value)} placeholder="e.g. she/her, he/him, they/them" /><span className="text-[12.5px] text-muted">Shown next to your name</span></label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Pronouns<Opt /></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => { setTouched(true); setPronounsValue(e.target.value); }} placeholder="e.g. she/her, he/him, they/them" /><span className="text-[12.5px] text-muted">Shown next to your name</span></label>
             {gender !== null ? (
               <div className="flex flex-col gap-1.5"><span className={label}>Gender<Opt /></span>
                 <div role="radiogroup" aria-label="Gender" className="flex flex-wrap gap-2">{GENDERS.map(([v, l]) => (
-                  <button key={v} type="button" role="radio" aria-checked={gender === v} onClick={() => setGenderValue(v)} className={`h-11 border-2 px-3.5 text-[14px] font-semibold ${gender === v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line hover:bg-mist'}`}>{l}</button>
+                  <button key={v} type="button" role="radio" aria-checked={gender === v} onClick={() => { setTouched(true); setGenderValue(v); }} className={`h-11 border-2 px-3.5 text-[14px] font-semibold ${gender === v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line hover:bg-mist'}`}>{l}</button>
                 ))}</div>
                 <span className="text-[12.5px] text-muted">Hidden unless you choose to show it, under Privacy</span>
               </div>
@@ -177,13 +179,13 @@ export function EditProfile() {
           <div className="flex flex-col gap-2"><span className={label}>On event guest lists</span>
             {guests === null ? <div className="shimmer h-[74px]" /> : <div role="radiogroup" aria-label="On event guest lists" className="grid gap-2 sm:grid-cols-3">
               {([['VISIBLE', 'Show me', 'Name and photo, for everyone signed in'], ['DEPARTMENT_ONLY', 'Department only', 'Only students in my department see me'], ['HIDDEN', 'Hide me', 'Counted, never named']] as const).map(([v, t, s]) => (
-                <button key={v} type="button" role="radio" aria-checked={guests === v} onClick={() => setGuests(v)} className={`flex flex-col items-start gap-1 border-2 p-3 text-left ${guests === v ? 'border-night bg-tint' : 'border-line hover:bg-mist'}`}><b className="text-[14.5px]">{t}</b><small className="text-[12.5px] text-muted">{s}</small></button>
+                <button key={v} type="button" role="radio" aria-checked={guests === v} onClick={() => { setTouched(true); setGuests(v); }} className={`flex flex-col items-start gap-1 border-2 p-3 text-left ${guests === v ? 'border-night bg-tint' : 'border-line hover:bg-mist'}`}><b className="text-[14.5px]">{t}</b><small className="text-[12.5px] text-muted">{s}</small></button>
               ))}
             </div>}
           </div>
           <div className="flex flex-col">
             <span className={label}>On your profile</span>
-            {gender && gender !== 'PREFER_NOT_TO_SAY' ? <Switch on={showGender} onChange={setShowGender} title="Show my gender" body="Off by default. Never shown on guest lists." /> : null}
+            {gender && gender !== 'PREFER_NOT_TO_SAY' ? <Switch on={showGender} onChange={(v) => { setTouched(true); setShowGender(v); }} title="Show my gender" body="Off by default. Never shown on guest lists." /> : null}
             <Switch on={p.showSchool} onChange={(v) => set('showSchool', v)} title="Show my school" body="Your school on your public profile." />
             <Switch on={p.showHistory} onChange={(v) => set('showHistory', v)} title="Show my stamps" body="Your participation history, on your public profile. Off by default." />
             <Switch on={p.showCertificates} onChange={(v) => set('showCertificates', v)} title="Show certificates" body="Let people see and verify your certificates." />
@@ -193,12 +195,12 @@ export function EditProfile() {
       </div>
 
       {/* One save for profile, school and privacy; email and password save on their own. */}
-      <div className="glass fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 border-t-2 border-night lg:bottom-0">
+      {touched || busy ? <div className="glass fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 border-t-2 border-night lg:bottom-0">
         <div className="mx-auto flex w-[min(calc(100%-30px),1040px)] items-center justify-end gap-3 py-3 md:w-[min(calc(100%-40px),1040px)]">
           <Link href="/me" className="inline-flex h-11 items-center px-3 font-semibold text-ink underline-offset-4 hover:underline">Cancel</Link>
           <Btn onClick={() => void save()} disabled={!canSave}>{busy ? 'Saving…' : 'Save changes'}</Btn>
         </div>
-      </div>
+      </div> : null}
     </Band>
     </>
   );

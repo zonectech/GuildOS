@@ -114,9 +114,11 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     try {
       const r = await register(event.id, answers, inviteToken);
       setRegistrationForm(null);
-      if (ext) await partnerOpened(event.id).catch(() => undefined);
-      const fresh = await getEvent(event.slug).catch(() => null);
-      onChange(fresh ?? { viewerRegistration: r, event: { ...event, goingCount: event.goingCount + (r.status === 'CONFIRMED' ? 1 : 0) } });
+      // Show the pass as soon as the server says yes, then refresh the rest (counts, guest list) in the
+      // background, so the Register button never comes back while that second request runs.
+      onChange({ viewerRegistration: r, event: { ...event, goingCount: event.goingCount + (r.status === 'CONFIRMED' ? 1 : 0) } });
+      if (ext) void partnerOpened(event.id).catch(() => undefined);
+      void getEvent(event.slug).then((fresh) => onChange(fresh)).catch(() => undefined);
       if (r.status === 'CONFIRMED') onRegistered();
       else toast(r.status === 'WAITLISTED' ? 'You joined the waitlist. Your place is not confirmed yet.' : 'Your request was sent to the organizer.');
       if (navigator.vibrate) navigator.vibrate(18);
