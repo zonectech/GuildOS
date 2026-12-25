@@ -14,6 +14,7 @@ import { Btn, SkeletonCard } from '@/components/ui/bits';
 import { DecisionSheet, type DecisionKind } from '@/components/review/decision-sheet';
 import { ChatIcon, chatLabel } from '@/components/brand/chat-icon';
 import { useToast } from '@/components/ui/toast';
+import { CoverArt } from '@/components/communities/cover-art';
 
 const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
   <><dt className="text-[13.5px] text-muted">{k}</dt><dd className="min-w-0 break-words text-[15px]">{children}</dd></>
@@ -48,7 +49,7 @@ export default function ReviewRequestPage() {
     <m.div variants={page} initial="hidden" animate="show" className="mx-auto w-[min(calc(100%-30px),1040px)] md:w-[min(calc(100%-40px),1040px)] flex flex-col gap-6 pt-8 pb-28">
 
       <m.section variants={rise} className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
-        <div className="relative h-36 bg-mist">{r.cover ? <img src={r.cover} alt="" className="size-full object-cover" /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
+        <div className="relative h-36 overflow-hidden bg-mist">{r.cover ? <CoverArt src={r.cover} local /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
         <div className="flex items-end gap-4 px-5 pb-4">
           <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card"><Crest name={r.name} logo={r.logo} size={96} tilt={0} /></div>
           <div className="min-w-0 pb-1"><h2 className="truncate text-[28px] font-extrabold">{r.name}</h2><p className="text-[14px] text-muted">{r.school} · {r.category}</p></div>

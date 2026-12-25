@@ -15,6 +15,7 @@ import { Btn, Chip } from '@/components/ui/bits';
 import { ChatIcon } from '@/components/brand/chat-icon';
 import { useToast } from '@/components/ui/toast';
 import { LogoCropper } from '@/components/ui/logo-cropper';
+import { CoverArt } from '@/components/communities/cover-art';
 
 const CATEGORIES = ['Tech', 'Faith', 'Career', 'Arts', 'Sports', 'Departmental', 'Social', 'Health', 'Entrepreneurship', 'Other'];
 const ROLES = ['Founder', 'President', 'Executive member', 'Faculty adviser', 'Other'];
@@ -234,7 +235,7 @@ export function RequestFlow() {
         ) : (
           <section className="flex flex-col gap-4">
             <div className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
-              <div className="relative aspect-[8/3] bg-mist">{coverUrl ? <img src={coverUrl} alt="" className="size-full object-cover" /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
+              <div className="relative aspect-[8/3] overflow-hidden bg-mist">{coverUrl ? <CoverArt src={coverUrl} local /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
               <div className="flex items-end gap-4 px-5 pb-5">
                 <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card">
                   {logoUrl ? <img src={logoUrl} alt="" className="size-24 rounded-full object-cover" /> : <Crest name={d.name || 'Community'} size={96} tilt={0} />}

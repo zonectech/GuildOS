@@ -3,7 +3,6 @@ import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { Rail } from '@/components/layout/page';
 import { isNotFound } from '@/lib/api/client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
@@ -29,6 +28,7 @@ import { NotFoundPanel } from '@/components/ui/not-found-panel';
 import { Stamp } from '@/components/brand/stamp';
 import { Crest } from '@/components/brand/crest';
 import { useToast } from '@/components/ui/toast';
+import { CoverArt } from '@/components/communities/cover-art';
 
 type Tab = 'upcoming' | 'past' | 'about' | 'members';
 const TABS: { value: Tab; label: string }[] = [{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }, { value: 'about', label: 'About' }, { value: 'members', label: 'Members' }];
@@ -260,7 +260,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
 function Cover({ c }: { c: CommunityPage['community'] }) {
   return (
     <div className="relative aspect-[8/3] max-h-[320px] w-full overflow-hidden rounded-none" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
-      {c.cover ? <Image src={c.cover} alt="" fill sizes="(min-width: 1100px) 1060px, 100vw" className="object-cover" priority /> : <span className="absolute -right-6 -bottom-10 opacity-40"><Crest name={c.name} size={220} tilt={-12} /></span>}
+      {c.cover ? <CoverArt src={c.cover} sizes="(min-width: 1100px) 1060px, 100vw" priority /> : <span className="absolute -right-6 -bottom-10 opacity-40"><Crest name={c.name} size={220} tilt={-12} /></span>}
     </div>
   );
 }

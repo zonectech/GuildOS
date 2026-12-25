@@ -19,7 +19,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       kicker: cancelled ? 'Cancelled' : typeStyle(e.type).label,
       title: e.title,
       lines: [[time, where].filter(Boolean).join(' · '), `Hosted by ${e.community.name}`],
-      tags: cancelled ? [] : [e.goingCount > 0 ? `${e.goingCount} going` : '', e.certificate !== 'NONE' ? 'Certificate' : '', e.community.school ?? ''],
+      tags: cancelled ? [] : [e.goingCount > 0 ? `${e.goingCount} going` : '', e.certificate !== 'NONE' ? 'Certificate' : ''],
       badge: <DateBadge date={e.startDate ?? undefined} timezone={tz} muted={cancelled} />,
       stamp: cancelled ? 'CANCELLED' : 'ATTEND',
       muted: cancelled,
