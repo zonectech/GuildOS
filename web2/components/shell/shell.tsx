@@ -115,7 +115,7 @@ function AccountMenu({ up, compact }: { up?: boolean; compact?: boolean }) {
     <div className="relative" ref={box}>
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label="Your account" onClick={() => setOpen(!open)}
         className={compact ? 'flex min-h-11 items-center gap-1 rounded-full px-0.5 transition-shadow hover:shadow-[0_0_0_2px_var(--gold)]' : 'flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-mist'}>
-        <Avatar name={user.fullName} src={user.avatar} size={compact ? 34 : 36} />
+        <Avatar name={user.fullName} src={user.avatar} size={compact ? 34 : 36} framed />
         {compact ? null : <span className="min-w-0 flex-1"><b className="block truncate text-[14px]">{user.fullName}</b><small className="block truncate text-[12px] text-muted">{user.email}</small></span>}
         <ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -256,7 +256,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <Plus size={24} strokeWidth={2.6} />
             </Link>
             <TabLink on={area === 'inbox'} href="/inbox" label="Inbox" aria={inboxCount + unread ? `Inbox, ${inboxCount + unread} unread` : 'Inbox'}><span className="relative"><MessageCircle size={21} /><CountBadge n={inboxCount + unread} dot={live.announcements > 0} /></span></TabLink>
-            <TabLink on={area === 'you' || area === 'organize'} href="/me" label="You" aria="You: your events, profile and the events you organize"><Avatar name={user.fullName} src={user.avatar} size={24} ring={false} /></TabLink>
+            <TabLink on={area === 'you' || area === 'organize'} href="/me" label="You" aria="You: your events, profile and the events you organize"><Avatar name={user.fullName} src={user.avatar} size={26} ring={false} framed /></TabLink>
           </>
         ) : (
           <>
