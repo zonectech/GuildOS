@@ -120,8 +120,9 @@ type Card = {
 export async function shareCard({ kicker, title, lines = [], tags = [], badge, stamp, muted = false }: Card) {
   const { fonts, mark } = await loadAssets();
   const t = cut(title, 72);
-  const size = t.length > 30 ? 54 : t.length > 16 ? 64 : 80;
-  const long = t.length > 34;
+  // About 590px of text width: up to ~12 characters fit one row at 80px, ~15 at 64px, ~18 at 54px.
+  const size = t.length > 24 ? 54 : t.length > 12 ? 64 : 80;
+  const oneRow = t.length <= 15;
   const accent = muted ? C.grey : C.lime, ring = muted ? C.grey : C.gold;
   const shown = tags.filter(Boolean).slice(0, 3);
   return new ImageResponse(
@@ -142,7 +143,7 @@ export async function shareCard({ kicker, title, lines = [], tags = [], badge, s
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, marginLeft: 40, paddingRight: stamp ? 170 : 0 }}>
             <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: size, lineHeight: 1.02, letterSpacing: -2, color: C.night }}>{t}</div>
             {lines.filter(Boolean).slice(0, 2).map((l, i) => (
-              <div key={l} style={{ display: 'flex', fontSize: 27, color: C.muted, lineHeight: 1.3, marginTop: 10 }}>{cut(l, i === 0 && !long ? 80 : 48)}</div>
+              <div key={l} style={{ display: 'flex', fontSize: 27, color: C.muted, lineHeight: 1.3, marginTop: 10 }}>{cut(l, oneRow ? 80 : i === 0 ? 40 : 56)}</div>
             ))}
             {shown.length > 0 && (
               <div style={{ display: 'flex', marginTop: 20 }}>

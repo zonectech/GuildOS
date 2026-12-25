@@ -13,6 +13,7 @@ import { AvatarStack } from '@/components/ui/avatar-stack';
 import { Crest } from '@/components/brand/crest';
 import { SealText, Stamp } from '@/components/brand/stamp';
 import { LiveBadge } from '@/components/events/event-card';
+import { CoverArt } from './cover-art';
 
 /** Verified communities get a small tick seal that draws itself in, with a plain explanation on hover/focus. */
 export function VerifiedTick({ size = 18 }: { size?: number }) {
@@ -86,7 +87,7 @@ export function CommunityCard({ c, next, live }: { c: Community; next?: Event | 
     <m.div ref={ref} whileHover={{ y: -4, rotate: -0.6 }} whileTap={{ scale: 0.97 }} transition={spring.soft} className={`group relative rounded-none ${live ? 'live-card' : ''}`}>
       <Link href={`/communities/${c.slug}`} className={`flex h-full flex-col overflow-hidden rounded-none border-2 bg-surface shadow-card transition-shadow hover:shadow-lift ${live ? 'border-coral/60' : 'border-line'}`}>
         <span className="relative h-24 overflow-hidden bg-[linear-gradient(135deg,var(--tint),var(--mist))]">
-          {c.cover ? <Image src={c.cover} alt="" fill sizes="(min-width: 1024px) 30vw, 92vw" className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105" /> : null}
+          {c.cover ? <CoverArt src={c.cover} sizes="(min-width: 1024px) 30vw, 92vw" zoom /> : null}
           {live ? <span className="absolute top-2.5 right-2.5"><LiveBadge /></span> : null}
         </span>
         <span className="relative z-10 -mt-8 flex items-end gap-2 px-4"><span className="rounded-full bg-surface p-1 shadow-card"><CommunityLogo c={c} size={56} /></span></span>
