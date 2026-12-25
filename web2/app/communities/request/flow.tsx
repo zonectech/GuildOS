@@ -170,7 +170,7 @@ export function RequestFlow() {
             <div className="grid gap-3 sm:grid-cols-2">
               <ImagePick label="Logo" required hint="Square works best. You can zoom and position it." url={logoUrl} onPick={setRawLogo} round />
               <LogoCropper file={rawLogo} onDone={(f) => { setLogo(f); setRawLogo(null); }} onCancel={() => setRawLogo(null)} />
-              <ImagePick label="Cover" optional hint="1600 × 600 works best. You can add it later." url={coverUrl} onPick={setCover} />
+              <ImagePick label="Cover" optional hint="1600 × 600 works best. Keep words away from the edges. You can add it later." url={coverUrl} onPick={setCover} />
             </div>
           </section>
         ) : step === 1 ? (
@@ -232,7 +232,7 @@ export function RequestFlow() {
         ) : (
           <section className="flex flex-col gap-4">
             <div className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
-              <div className="relative h-36 bg-mist">{coverUrl ? <img src={coverUrl} alt="" className="size-full object-cover" /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
+              <div className="relative aspect-[8/3] bg-mist">{coverUrl ? <img src={coverUrl} alt="" className="size-full object-cover" /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
               <div className="flex items-end gap-4 px-5 pb-5">
                 <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card">
                   {logoUrl ? <img src={logoUrl} alt="" className="size-24 rounded-full object-cover" /> : <Crest name={d.name || 'Community'} size={96} tilt={0} />}

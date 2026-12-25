@@ -253,13 +253,14 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
   );
 }
 
+/**
+ * The cover keeps the 8:3 shape that uploads are asked for (1600 × 600), so nothing in the picture is
+ * cut off at the sides on a phone. Very wide screens stop growing at 320px tall.
+ */
 function Cover({ c }: { c: CommunityPage['community'] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 24]);
   return (
-    <div ref={ref} className="relative h-36 overflow-hidden rounded-none sm:h-48 lg:h-60" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
-      {c.cover ? <m.div style={{ y }} className="absolute inset-x-0 -top-6 bottom-0"><Image src={c.cover} alt="" fill sizes="(min-width: 1100px) 1060px, 100vw" className="object-cover" priority /></m.div> : <span className="absolute -right-6 -bottom-10 opacity-40"><Crest name={c.name} size={220} tilt={-12} /></span>}
+    <div className="relative aspect-[8/3] max-h-[320px] w-full overflow-hidden rounded-none" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
+      {c.cover ? <Image src={c.cover} alt="" fill sizes="(min-width: 1100px) 1060px, 100vw" className="object-cover" priority /> : <span className="absolute -right-6 -bottom-10 opacity-40"><Crest name={c.name} size={220} tilt={-12} /></span>}
     </div>
   );
 }

@@ -559,7 +559,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
       <aside aria-label="Preview" className="hidden flex-col gap-2 lg:sticky lg:top-[calc(var(--nav-h)+24px)] lg:flex">
         <span className="eyebrow">Preview</span>
         <div className="overflow-hidden border-2 border-night bg-surface shadow-[6px_6px_0_var(--maroon)]">
-          <div className="h-24 bg-cover bg-center" style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : { background: ACCENTS[accent] }} />
+          <div className="aspect-[8/3] bg-cover bg-center" style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : { background: ACCENTS[accent] }} />
           <div className="flex flex-col gap-1.5 px-4 pb-4">
             <span className="-mt-8 block size-16 overflow-hidden rounded-full border-4 bg-surface" style={{ borderColor: ACCENTS[accent] }}>{logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center font-display text-[18px] font-extrabold">{name.trim().slice(0, 2).toUpperCase() || '?'}</span>}</span>
             <b className="font-display text-[19px] leading-tight font-extrabold break-words">{name.trim() || 'Community name'}</b>
