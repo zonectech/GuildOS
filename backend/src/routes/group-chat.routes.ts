@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth';
-import { GroupChatError, editGroupMessage, ensureGroupRooms, openGroupRoom, pinGroupMessage, reactGroupMessage, removeGroupMessage, reportGroupMessage, sendGroupMessage, unpinGroupMessage } from '../services/community/group-chat.service';
+import { GroupChatError, editGroupMessage, ensureGroupRooms, listMyGroupPlaces, openGroupRoom, pinGroupMessage, reactGroupMessage, removeGroupMessage, reportGroupMessage, sendGroupMessage, unpinGroupMessage } from '../services/community/group-chat.service';
 
 export const groupChatRouter = Router();
 const uid = (req: AuthenticatedRequest) => req.userId as string;
@@ -9,6 +9,10 @@ const fail = (res: any, error: unknown, fallback: string) => {
   return res.status(400).json({ error: error instanceof Error ? error.message : fallback });
 };
 
+groupChatRouter.get('/mine', requireAuth, async (req, res) => {
+  try { return res.json({ places: await listMyGroupPlaces(uid(req)) }); }
+  catch (error) { return fail(res, error, 'Unable to load chats'); }
+});
 groupChatRouter.get('/communities/:communityId/rooms', requireAuth, async (req, res) => {
   try { return res.json({ rooms: await ensureGroupRooms(req.params.communityId, uid(req)) }); }
   catch (error) { return fail(res, error, 'Unable to load chats'); }

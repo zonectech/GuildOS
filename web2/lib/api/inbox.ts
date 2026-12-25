@@ -180,6 +180,11 @@ const toOpenGroupRoom = (payload: OpenGroupRoom): OpenGroupRoom => {
   };
 };
 
+export interface GroupPlace { communityId: string; slug: string; name: string; logo: string; member: boolean; events: { eventId: string; title: string }[] }
+/** Every community where you have a room: joined ones, and hosts of events you're confirmed for. */
+export const myGroupPlaces = () =>
+  api<{ places: GroupPlace[] }>('/api/group-chat/mine').then((r) => (Array.isArray(r?.places) ? r.places : []));
+
 export const groupRooms = (communityId: string) =>
   api<{ rooms: GroupRoom[] }>(`/api/group-chat/communities/${enc(communityId)}/rooms`).then((r) => (Array.isArray(r?.rooms) ? r.rooms : []).map(toGroupRoom));
 
