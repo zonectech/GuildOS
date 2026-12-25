@@ -122,9 +122,9 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         {onBack ? <button type="button" onClick={onBack} aria-label="Back to conversations" className="grid size-9 place-items-center rounded-full hover:bg-mist lg:hidden"><ArrowLeft size={18} /></button> : null}
         {team ? <Avatar name={chat.student?.name ?? 'Student'} src={chat.student?.avatar} size={38} ring={false} /> : chat.community ? <CommunityLogo c={chat.community} size={38} /> : null}
-        <span className="min-w-0 flex-1"><b className="block truncate">{team ? chat.student?.name : chat.community?.name}</b><small className="text-[12.5px] text-muted">{team ? 'Student' : 'Replies come from the community’s leaders'}</small></span>
+        <span className="min-w-0 flex-1">{!team && chat.community ? <Link href={`/communities/${chat.community.slug}`} className="block truncate font-bold hover:underline">{chat.community.name}</Link> : <b className="block truncate">{team ? chat.student?.name : chat.community?.name}</b>}<small className="block truncate text-[12.5px] text-muted">{team ? 'Student' : 'Answered by its leaders'}</small></span>
         {team ? <Btn size="sm" kind="secondary" onClick={() => void toggleResolved()}>{chat.status === 'OPEN' ? <><CheckCheck size={15} />Mark resolved</> : <><RotateCcw size={15} />Reopen</>}</Btn>
-          : chat.community ? <Link href={`/communities/${chat.community.slug}`} className="text-[13px] font-semibold text-green-text hover:underline">Community</Link> : null}
+          : chat.community ? <Link href={`/communities/${chat.community.slug}`} className="hidden shrink-0 text-[13px] font-semibold text-green-text hover:underline sm:inline">Community</Link> : null}
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-4" aria-live="polite">
@@ -158,14 +158,14 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
               <div className="flex items-center justify-between gap-2 border-2 border-line bg-mist px-3 py-2 text-[12.5px]"><b className="inline-flex items-center gap-1"><Pencil size={12} />Editing your message</b><button type="button" onClick={() => { setEditing(null); setEditText(''); }} className="px-2 py-1 font-semibold text-muted hover:text-ink">Cancel</button></div>
               <div className="flex items-end gap-2">
                 <textarea autoFocus value={editText} onChange={(e) => setEditText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void saveEdit(); } if (e.key === 'Escape') { setEditing(null); setEditText(''); } }} rows={2} maxLength={2000} aria-label="Edit your message"
-                  className="max-h-32 min-h-[46px] flex-1 resize-none rounded-none border-2 border-green-text bg-surface px-4 py-3 text-[15px] outline-none" />
+                  className="max-h-32 min-h-[46px] min-w-0 flex-1 resize-none rounded-none border-2 border-green-text bg-surface px-4 py-3 text-[15px] outline-none" />
                 <m.button type="submit" whileTap={{ scale: 0.88 }} disabled={sending || !editText.trim()} aria-label="Save the edited message" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-green text-white disabled:opacity-40"><Check size={19} /></m.button>
               </div>
             </form>
           ) : (
           <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2">
             <textarea value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} rows={1} maxLength={2000} placeholder={team ? 'Reply as the community' : `Message ${chat.community?.name ?? 'the community'}`} aria-label="Message"
-              className="max-h-32 min-h-[46px] flex-1 resize-none rounded-none border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" />
+              className="max-h-32 min-h-[46px] min-w-0 flex-1 resize-none rounded-none border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" />
             <m.button type="submit" whileTap={{ scale: 0.88 }} disabled={sending || !draft.trim()} aria-label="Send" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-green text-white disabled:opacity-40"><SendHorizontal size={19} /></m.button>
           </form>
           )}

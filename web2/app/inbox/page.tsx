@@ -89,7 +89,7 @@ function Inbox() {
       </nav>
 
       {tab === 'chats' ? (
-        <div className="relative z-[1] grid min-h-[560px] overflow-hidden rounded-none border-2 border-line bg-surface shadow-card lg:grid-cols-[340px_minmax(0,1fr)]">
+        <div className={`relative z-[1] grid overflow-hidden rounded-none border-2 border-line bg-surface shadow-card lg:min-h-[560px] lg:grid-cols-[340px_minmax(0,1fr)] ${chatId ? 'h-[calc(100dvh-290px)] min-h-[400px] lg:h-auto' : 'min-h-[560px]'}`}>
           <ul className={`flex flex-col divide-y divide-line overflow-y-auto border-line lg:border-r ${chatId ? 'hidden lg:flex' : ''}`}>
             {failed.chats && chats === null ? <li className="p-3"><ErrorState compact error={failed.chats} onRetry={retry} /></li> : chats === null ? [0, 1, 2].map((i) => <li key={i} className="p-4"><div className="shimmer h-12 rounded-xl" /></li>)
               : chats.length ? chats.map((c) => (
@@ -102,7 +102,7 @@ function Inbox() {
                 </li>
               )) : <li className="p-6"><Empty title="No chats yet" body="Use “Contact the host” on any event or community page to ask a question." action={<Btn href="/events">Find an event</Btn>} /></li>}
           </ul>
-          <section className={`min-h-[560px] flex-col ${chatId ? 'flex' : 'hidden lg:flex'}`} aria-label="Conversation">
+          <section className={`min-h-0 flex-col lg:min-h-[560px] ${chatId ? 'flex' : 'hidden lg:flex'}`} aria-label="Conversation">
             {chatId ? <ChatPane key={chatId} chatId={chatId} onBack={() => { setChatId(null); router.replace('/inbox?tab=chats', { scroll: false }); }} onChanged={() => { void refreshChats(); void refreshCounts(); refreshLive(); }} />
               : <div className="grid flex-1 place-items-center p-8 text-center text-muted"><span className="flex flex-col items-center gap-2"><MessageCircle size={30} />Pick a conversation</span></div>}
           </section>
