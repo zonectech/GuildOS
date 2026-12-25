@@ -190,7 +190,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
             <dl className="box flex flex-col gap-4 p-5">
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[30px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[13px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
-                  <button type="button" onClick={() => setTab('members')} className="text-[13.5px] font-semibold text-green-text hover:underline">See all</button></div>
+                  <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="text-[13.5px] font-semibold text-green-text hover:underline">See all</button></div>
                 {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} members`} blurred={!user} /> : null}
               </div>
               {!isNew ? (
@@ -224,7 +224,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
       <div className="order-1 flex min-w-0 flex-col gap-6">
       {user && mine.length ? <StampsRow stamps={mine} name={c.name} /> : null}
 
-      <nav aria-label="Community" className="no-bar flex gap-7 overflow-x-auto border-b border-line">
+      <nav id="community-tabs" aria-label="Community" className="no-bar flex scroll-mt-24 gap-7 overflow-x-auto border-b border-line">
         {TABS.map((t) => (
           <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative whitespace-nowrap pb-3 text-[15px] font-semibold ${tab === t.value ? 'text-ink' : 'text-muted hover:text-ink'}`}>
             {t.label}{t.value === 'upcoming' && upcoming.length ? <span className="ml-1 text-muted tabular-nums">{upcoming.length}</span> : null}
