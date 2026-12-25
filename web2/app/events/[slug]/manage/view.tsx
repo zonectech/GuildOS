@@ -404,7 +404,7 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
   usePoll(refresh, 5000, !scanning); // every 5 s while visible; paused while the tab is hidden
 
   async function open(status: 'CHECK_IN' | 'CHECK_OUT') {
-    try { await openAttendance(ev.id, status); await reload(); await refresh(); } catch (e) { toast(e instanceof Error ? e.message : 'Unable to open attendance'); }
+    try { await openAttendance(ev.id, status); await reload(); await refresh(); setMode(status === 'CHECK_OUT' ? 'out' : 'in'); toast(status === 'CHECK_OUT' ? 'Check-out started. The scanner now checks people out.' : 'Check-in is open'); } catch (e) { toast(e instanceof Error ? e.message : 'Unable to open attendance'); }
   }
   const notOpen = ev.status === 'PUBLISHED';
   return (
@@ -417,15 +417,15 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
       {notOpen ? (
         <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[15px]">Check-in isn&apos;t open yet. Open it when the doors open.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in</Btn></div>
       ) : (
-        <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => setScanning(true)} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[20px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
+        <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => { setMode(ev.status === 'CHECK_OUT' ? 'out' : 'in'); setScanning(true); }} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[20px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
       )}
       {ev.status === 'CHECK_IN' && ev.draft.checkOutRequired ? <button type="button" onClick={() => void open('CHECK_OUT')} className="w-fit text-[14px] font-semibold text-green-text hover:underline">Start check-out (people are leaving)</button> : null}
       <Sheet open={scanning} onClose={() => { setScanning(false); void reloadPeople(); }} title="Scanner" width={520}>
         <div className="flex flex-col gap-4 px-5 pb-6">
-          <div role="radiogroup" aria-label="Scan mode" className="flex rounded-full border-2 border-line bg-surface p-1">
+          <div role="radiogroup" aria-label="Scan mode" className="flex rounded-none border-2 border-night bg-surface p-1">
             {(['in', 'out'] as const).map((v) => (
-              <button key={v} type="button" role="radio" aria-checked={mode === v} onClick={() => setMode(v)} disabled={v === 'out' && ev.status !== 'CHECK_OUT'} className={`relative h-10 flex-1 rounded-full text-[14.5px] font-bold disabled:opacity-40 ${mode === v ? 'text-paper' : 'text-muted'}`}>
-                {mode === v ? <m.span layoutId="scan-mode" className="absolute inset-0 rounded-full bg-ink" transition={spring.snap} /> : null}<span className="relative">{v === 'in' ? 'Check-in' : 'Check-out'}</span>
+              <button key={v} type="button" role="radio" aria-checked={mode === v} onClick={() => setMode(v)} disabled={v === 'out' && ev.status !== 'CHECK_OUT'} className={`relative h-10 flex-1 rounded-none text-[14.5px] font-bold disabled:opacity-40 ${mode === v ? 'text-paper' : 'text-muted'}`}>
+                {mode === v ? <m.span layoutId="scan-mode" className="absolute inset-0 rounded-none bg-ink" transition={spring.snap} /> : null}<span className="relative">{v === 'in' ? 'Check-in' : 'Check-out'}</span>
               </button>
             ))}
           </div>
