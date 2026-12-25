@@ -67,6 +67,8 @@ const config: NextConfig = {
   // web2 is its own project; do not let a workspace file further up decide the root.
   turbopack: { root: process.cwd() },
   // Event covers and avatars come from the backend (uploads) or object storage.
+  // The share pictures (lib/og.tsx) read their fonts and logo from assets/og at request time.
+  outputFileTracingIncludes: { '/**/opengraph-image*': ['./assets/og/**'] },
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [
