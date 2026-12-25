@@ -19,6 +19,7 @@ import { sanitizeSocialLinks } from '../utils/social-links';
 import { recordLoginAudit } from './login-traffic.service';
 import { isValidEmail } from '../utils/email-address';
 import { tidyName, usernameBase } from '../utils/person-name';
+import { UserModel } from '../models/user.model';
 
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -136,6 +137,23 @@ export async function freshUsername(fullName: string): Promise<string> {
     if (!await authStore.getUserByUsername(candidate)) return candidate;
   }
   return `${base.slice(0, 20)}_${randomUUID().slice(0, 6)}`;
+}
+
+/**
+ * Give an older account a username the first time it is seen without one. Accounts made before
+ * sign-up picked usernames have none, and pages that link by username (profile, stamps, guest
+ * lists) would otherwise treat them as missing. Only fills an empty username; never changes one.
+ */
+export async function ensureAccountUsername(userId: string): Promise<boolean> {
+  const user = await UserModel.findById(userId).select('fullName profile.username').lean();
+  if (!user || (user.profile?.username ?? '').trim()) return false;
+  const username = await freshUsername(user.fullName || 'student');
+  const result = await UserModel.updateOne(
+    { _id: userId, $or: [{ 'profile.username': '' }, { 'profile.username': { $exists: false } }, { 'profile.username': null }] },
+    { $set: { 'profile.username': username } },
+  );
+  authStore.invalidatePublicUser(userId);
+  return result.modifiedCount > 0;
 }
 
 export async function signup(input: SignupInput) {
