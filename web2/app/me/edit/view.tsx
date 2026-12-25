@@ -59,13 +59,13 @@ export function EditProfile() {
   const gate = useLoginGate('/me/edit');
   const [failed, setFailed] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
+  // Focus the typed-level box only when the person picks Other here, not when a saved level opens the page.
+  const pickedOtherLevel = useRef(false);
   useEffect(() => { if (user) { setFailed(null); myProfile().then((x) => setP((cur) => cur ?? x)).catch(setFailed); privateDetails().then((d) => { setGenderValue((cur) => cur ?? d.gender); setShowGender((cur) => cur || d.showGender); setPronounsValue((cur) => cur ?? d.pronouns); }).catch(() => undefined); guestVisibility().then((v) => setGuests((cur) => cur ?? v)).catch(() => setTimeout(() => void guestVisibility().then(setGuests).catch(() => undefined), 3000)); } }, [user?.id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!user) return gate ?? <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   if (!p && failed) return <ErrorState error={failed} title="Your profile didn’t load" onRetry={() => setAttempt((n) => n + 1)} />;
   if (!p) return <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => (x ? { ...x, [k]: v } : x));
-  // Focus the typed-level box only when the person picks Other here, not when a saved level opens the page.
-  const pickedOtherLevel = useRef(false);
 
   async function photo(f: File | null) {
     if (!f) return;
