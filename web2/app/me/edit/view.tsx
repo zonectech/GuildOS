@@ -52,6 +52,8 @@ export function EditProfile() {
   const toast = useToast();
   const { user, loading, setUser } = useSession();
   const [p, setP] = useState<Profile | null>(null);
+  // The username saved on the account. Once set it never changes (profile and certificate links use it).
+  const [savedUsername, setSavedUsername] = useState<string | null>(null);
   // null until loaded: never save a default over the student's real choice.
   const [guests, setGuests] = useState<GuestVisibility | null>(null);
   // null until loaded, like the guest list choice: never save a blank over a real answer.
@@ -69,7 +71,7 @@ export function EditProfile() {
   // The name printed on certificates, when it differs from the account name (null until loaded).
   const [certName, setCertNameValue] = useState<string | null>(null);
   useEffect(() => { if (user) myCertificateName().then((r) => setCertNameValue((cur) => cur ?? r.certificateName)).catch(() => undefined); }, [user]);
-  useEffect(() => { if (user) { setFailed(null); myProfile().then((x) => setP((cur) => cur ?? x)).catch(setFailed); privateDetails().then((d) => { setGenderValue((cur) => cur ?? d.gender); setShowGender((cur) => cur || d.showGender); setPronounsValue((cur) => cur ?? d.pronouns); }).catch(() => undefined); guestVisibility().then((v) => setGuests((cur) => cur ?? v)).catch(() => setTimeout(() => void guestVisibility().then(setGuests).catch(() => undefined), 3000)); } }, [user?.id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (user) { setFailed(null); myProfile().then((x) => { setSavedUsername((cur) => cur ?? x.username); setP((cur) => cur ?? x); }).catch(setFailed); privateDetails().then((d) => { setGenderValue((cur) => cur ?? d.gender); setShowGender((cur) => cur || d.showGender); setPronounsValue((cur) => cur ?? d.pronouns); }).catch(() => undefined); guestVisibility().then((v) => setGuests((cur) => cur ?? v)).catch(() => setTimeout(() => void guestVisibility().then(setGuests).catch(() => undefined), 3000)); } }, [user?.id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!user) return gate ?? <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   if (!p && failed) return <ErrorState error={failed} title="Your profile didn’t load" onRetry={() => setAttempt((n) => n + 1)} />;
   if (!p) return <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
@@ -150,7 +152,7 @@ export function EditProfile() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5"><span className={label}>Name<Req /></span><input className={field} value={p.fullName} maxLength={80} onChange={(e) => set('fullName', e.target.value)} /></label>
-            <label className="flex flex-col gap-1.5"><span className={label}>Username<Req /></span><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">3 to 30 small letters, numbers or _</span></label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Username<Req /></span>{savedUsername ? (<><input className={`${field} cursor-not-allowed bg-surface text-muted`} value={savedUsername} readOnly aria-readonly="true" /><span className="text-[12.5px] text-muted">Your username stays the same, so your profile and certificate links keep working.</span></>) : (<><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">3 to 30 small letters, numbers or _. You can&apos;t change it later.</span></>)}</label>
             {certName !== null ? <label className="flex flex-col gap-1.5 sm:col-span-2"><span className={label}>Name on certificates<Opt /></span><input className={field} value={certName} maxLength={100} onChange={(e) => { setTouched(true); setCertNameValue(e.target.value); }} placeholder={p.fullName} /><span className="text-[12.5px] text-muted">Your full name as it should appear on certificates, for example on school records. Leave it empty to use your name above.</span></label> : null}
             <label className="flex flex-col gap-1.5"><span className={label}>Pronouns<Opt /></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => { setTouched(true); setPronounsValue(e.target.value); }} placeholder="e.g. she/her, he/him, they/them" /><span className="text-[12.5px] text-muted">Shown next to your name</span></label>
             {gender !== null ? (
