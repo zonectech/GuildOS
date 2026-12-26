@@ -147,8 +147,8 @@ export function RequestFlow() {
       <StepFlow steps={['Details', 'Evidence', 'Review']} current={step} direction={dir}>
         {step === 0 ? (
           <section className="flex flex-col gap-5">
-            <label className="flex flex-col gap-1.5"><Label required>Community name</Label><input className={field} value={d.name} maxLength={80} onChange={(e) => set('name', e.target.value)} placeholder="e.g. AI Society ABU" /></label>
-            <label className="flex flex-col gap-1.5"><Label required hint="Communities belong to one school.">School</Label><input className={field} value={d.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. Ahmadu Bello University" /></label>
+            <label className="flex flex-col gap-1.5"><Label required>Community name</Label><input className={field} value={d.name} maxLength={80} onChange={(e) => set('name', e.target.value)} placeholder="e.g. AI Society FUT Minna" /></label>
+            <label className="flex flex-col gap-1.5"><Label required hint="Communities belong to one school.">School</Label><input className={field} value={d.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. FUT Minna" /></label>
             <div className="flex flex-col gap-2"><Label required>Category</Label>
               <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Chip key={c} on={d.category === c} onClick={() => { pickedOther.current = c === 'Other' ? 'category' : null; set('category', c); }}>{c}</Chip>)}</div>
               {d.category === 'Other' ? <input autoFocus={pickedOther.current === 'category'} className={field} value={d.otherCategory} maxLength={40} onChange={(e) => set('otherCategory', e.target.value)} placeholder="Type your category, e.g. Environment" aria-label="Your category" /> : null}

@@ -82,7 +82,7 @@ function Onboarding() {
           {step === 0 ? (
             <div className="flex flex-col gap-4">
               <p className="text-[15px] text-muted">Tell us where you belong so Kintriva can surface your campus circles.</p>
-              <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">School</span><input className={inputCls} value={school} onChange={(e) => setSchool(e.target.value)} placeholder="e.g. Ahmadu Bello University" autoComplete="organization" /></label>
+              <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">School</span><input className={inputCls} value={school} onChange={(e) => setSchool(e.target.value)} placeholder="e.g. FUT Minna" autoComplete="organization" /></label>
               <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Department</span><input className={inputCls} value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="e.g. Computer Science" /></label>
               <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Level</span>
                 <div role="radiogroup" aria-label="Level" className="flex flex-wrap gap-2">{LEVELS.map((l) => (

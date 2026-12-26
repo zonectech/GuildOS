@@ -52,7 +52,7 @@ export function EditProfile() {
   const toast = useToast();
   const { user, loading, setUser } = useSession();
   const [p, setP] = useState<Profile | null>(null);
-  // The username saved on the account. Once set it never changes (profile and certificate links use it).
+  // The username saved on the account. It can change once every 30 days; profile links use it, certificates don't.
   const [savedUsername, setSavedUsername] = useState<string | null>(null);
   // null until loaded: never save a default over the student's real choice.
   const [guests, setGuests] = useState<GuestVisibility | null>(null);
@@ -110,7 +110,7 @@ export function EditProfile() {
   const label = 'text-[14px] font-semibold';
   const card = 'box flex scroll-mt-28 flex-col gap-5 p-5 sm:p-6';
   const head = (title: string, body: string) => <div className="flex flex-col gap-1 border-b-2 border-mist pb-4"><h2 className="text-[22px] font-extrabold">{title}</h2><p className="text-[14px] text-muted">{body}</p></div>;
-  const canSave = !busy && p.fullName.trim().length >= 2 && !(p.username.length > 0 && p.username.length < 3);
+  const canSave = !busy && p.fullName.trim().length >= 2 && !(p.username.length < 3 && (p.username.length > 0 || Boolean(savedUsername)));
 
   return (
     <>
@@ -152,7 +152,7 @@ export function EditProfile() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5"><span className={label}>Name<Req /></span><input className={field} value={p.fullName} maxLength={80} onChange={(e) => set('fullName', e.target.value)} /></label>
-            <label className="flex flex-col gap-1.5"><span className={label}>Username<Req /></span>{savedUsername ? (<><input className={`${field} cursor-not-allowed bg-surface text-muted`} value={savedUsername} readOnly aria-readonly="true" /><span className="text-[12.5px] text-muted">Your username stays the same, so your profile and certificate links keep working.</span></>) : (<><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">3 to 30 small letters, numbers or _. You can&apos;t change it later.</span></>)}</label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Username<Req /></span><input className={field} value={p.username} maxLength={30} autoCapitalize="none" spellCheck={false} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">{savedUsername && p.username !== savedUsername ? 'Links to your old profile address stop working. Certificates keep working. You can change it once every 30 days.' : '3 to 30 small letters, numbers or _. You can change it once every 30 days.'}</span></label>
             {certName !== null ? <label className="flex flex-col gap-1.5 sm:col-span-2"><span className={label}>Name on certificates<Opt /></span><input className={field} value={certName} maxLength={100} onChange={(e) => { setTouched(true); setCertNameValue(e.target.value); }} placeholder={p.fullName} /><span className="text-[12.5px] text-muted">Your full name as it should appear on certificates, for example on school records. Leave it empty to use your name above.</span></label> : null}
             <label className="flex flex-col gap-1.5"><span className={label}>Pronouns<Opt /></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => { setTouched(true); setPronounsValue(e.target.value); }} placeholder="e.g. she/her, he/him, they/them" /><span className="text-[12.5px] text-muted">Shown next to your name</span></label>
             {gender !== null ? (

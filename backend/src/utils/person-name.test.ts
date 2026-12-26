@@ -14,6 +14,8 @@ describe('tidyName', () => {
 describe('usernameBase', () => {
   it('turns a name into letters, numbers and underscores', () => {
     expect(usernameBase('Kolawole Abubakar')).toBe('kolawole_abubakar');
+    expect(usernameBase('Kolawole Abubakar Abiodun')).toBe('kolawole_abubakar');
+    expect(usernameBase('Abcdefghijklmnopqrstuvwxyzab Lee')).toBe('abcdefghijklmnopqrstuvwx');
     expect(usernameBase('Chídí Ọ̀kọ̀')).toBe('chidi_oko');
   });
   it('is always 3 to 24 characters', () => {
