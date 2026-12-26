@@ -291,7 +291,12 @@ export async function markEventTeamPresent(eventId: string, actorId: string, inp
     : await EventVolunteerModel.updateMany(filter, { $set: { presentAt: null, presentBy: null } });
   if (present && eventEnded(event)) {
     const rows = await EventVolunteerModel.find({ ...filter, presentAt: { $ne: null } }).lean();
-    for (const row of rows) await awardEventVolunteer(row as any, event as any);
+    // Loaded here, not at the top, because the certificate service already depends on this one.
+    const { issueTeamCertificates } = await import('./event-certificate.service.js');
+    for (const row of rows) {
+      await awardEventVolunteer(row as any, event as any);
+      if (event.attendanceFinalizedAt) await issueTeamCertificates(String(event._id), String(row.userId));
+    }
   }
   return { updated: result.modifiedCount };
 }

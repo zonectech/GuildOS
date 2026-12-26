@@ -215,13 +215,16 @@ async function renderStandard(input: CertificateRenderInput) {
   const where = input.university ? ` at ${input.university}` : '';
   const section = input.sectionName ? ` (${input.sectionName})` : '';
   const sentence = input.content?.message?.trim()
+    || (input.type === 'VOLUNTEER'
+      ? `served on the event team${input.sectionName ? ` (${input.sectionName})` : ''} for ${input.eventTitle}, hosted by ${input.communityName}${where}${when ? `, on ${when}` : ''}, as confirmed by the organizers.`
+      : null)
     || `attended ${input.eventTitle}${section}, hosted by ${input.communityName}${where}${when ? `, on ${when}` : ''}, ${input.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'as confirmed by the organizers’ attendance list' : 'and was scanned in and out by the organizers'}.`;
   y += 100;
   ctx.fillStyle = '#2A1A4F';
   ctx.font = `400 46px ${SANS}`;
   for (const line of wrap(ctx, sentence, right - left - 460).slice(0, 4)) { ctx.fillText(line, left, y); y += 68; }
 
-  seal(ctx, right - 200, m + 560, 200, valid ? GREEN : MUTED, input.communityName, valid ? 'ATTENDED' : input.status, valid ? String(new Date(input.eventDate ?? input.issuedAt ?? Date.now()).getFullYear()) : '');
+  seal(ctx, right - 200, m + 560, 200, valid ? GREEN : MUTED, input.communityName, valid ? (input.type === 'VOLUNTEER' ? 'HELPED' : 'ATTENDED') : input.status, valid ? String(new Date(input.eventDate ?? input.issuedAt ?? Date.now()).getFullYear()) : '');
 
   // Bottom row: signatures, date, QR.
   const baseY = H - m - 120;

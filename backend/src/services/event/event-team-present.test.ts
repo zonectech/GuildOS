@@ -6,10 +6,12 @@ const state = vi.hoisted(() => ({
   updateOne: vi.fn(async () => ({ modifiedCount: 1 })),
   find: vi.fn(() => ({ lean: async () => [{ _id: 'v1', userId: 'u1', role: 'Event helper' }] })),
   award: vi.fn(async () => null),
+  certs: vi.fn(async () => 1),
 }));
 
 vi.mock('./event-core.service', () => ({ requireEditableEvent: vi.fn(async () => state.event) }));
 vi.mock('../../models/event-volunteer.model', () => ({ EventVolunteerModel: { updateMany: state.updateMany, updateOne: state.updateOne, find: state.find } }));
+vi.mock('./event-certificate.service', () => ({ issueTeamCertificates: state.certs }));
 vi.mock('../reputation.service', () => ({ awardReputation: state.award, speakerReputation: vi.fn() }));
 
 import { markEventTeamPresent, markScannerPresent } from './event-people.service';
@@ -23,6 +25,7 @@ describe('marking the event team as here', () => {
     await markEventTeamPresent('e', 'actor', { ids: [ID] });
     expect(state.updateMany).toHaveBeenCalledWith(expect.objectContaining({ presentAt: null }), expect.objectContaining({ $set: expect.objectContaining({ presentBy: 'actor' }) }));
     expect(state.award).not.toHaveBeenCalled();
+    expect(state.certs).not.toHaveBeenCalled();
   });
 
   it('can take the mark off', async () => {
@@ -34,6 +37,7 @@ describe('marking the event team as here', () => {
     state.event.attendanceFinalizedAt = new Date();
     await markEventTeamPresent('e', 'actor', { ids: [ID] });
     expect(state.award).toHaveBeenCalledWith(expect.objectContaining({ type: 'VOLUNTEER_CONTRIBUTION', referenceId: 'v1' }));
+    expect(state.certs).toHaveBeenCalledWith(state.event._id, 'u1');
   });
 
   it("won't mark anyone days before the event", async () => {
