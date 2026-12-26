@@ -17,7 +17,7 @@ import { ScannerPassModel } from '../../models/scanner-pass.model';
 import { CommunityModel } from '../../models/community.model';
 import { authStore } from '../../store/auth-store';
 import { awardReputation, REPUTATION_POINTS } from '../reputation.service';
-import { awardEventSpeaker, awardEventVolunteer, noteDoorVolunteer } from './event-people.service';
+import { awardEventSpeaker, awardEventVolunteer, markScannerPresent, noteDoorVolunteer } from './event-people.service';
 import { notifyAttendeeThankYou, notifyOrganizerWrapUp } from '../event-notification.service';
 import { ticketCoveredDays } from './event-ticket.service';
 import { autoIssueEventCertificates } from './event-certificate.service';
@@ -64,7 +64,8 @@ export async function checkInRegistration(
   meta: { ip?: string; userAgent?: string } = {},
 ) {
   const { event, membership, communityVolunteer } = await requireEventScanner(eventId, actorId, { helpers: true });
-  if (communityVolunteer) void noteDoorVolunteer(event._id, actorId).catch(() => undefined);
+  if (communityVolunteer) void noteDoorVolunteer(event._id, actorId).then(() => markScannerPresent(event._id, actorId)).catch(() => undefined);
+  else void markScannerPresent(event._id, actorId).catch(() => undefined);
   if (!['CHECK_IN', 'CHECK_OUT'].includes(event.status)) {
     throw new Error('Check-in has not started');
   }
@@ -387,7 +388,8 @@ export async function checkOutRegistration(
   meta: { ip?: string; userAgent?: string } = {},
 ) {
   const { event, membership, communityVolunteer } = await requireEventScanner(eventId, actorId, { helpers: true });
-  if (communityVolunteer) void noteDoorVolunteer(event._id, actorId).catch(() => undefined);
+  if (communityVolunteer) void noteDoorVolunteer(event._id, actorId).then(() => markScannerPresent(event._id, actorId)).catch(() => undefined);
+  else void markScannerPresent(event._id, actorId).catch(() => undefined);
   if (!['CHECK_IN', 'CHECK_OUT'].includes(event.status)) {
     throw new Error('Check-out has not started');
   }
@@ -867,8 +869,8 @@ export async function finalizeEventAttendance(eventId: string, actorId?: string)
 
   await awardEventFacilitators(event);
 
-  // Reward tagged event volunteers.
-  const volunteers = await EventVolunteerModel.find({ eventId }).lean();
+  // Reward the event team, but only the people marked as having come (by an organizer, or by scanning).
+  const volunteers = await EventVolunteerModel.find({ eventId, presentAt: { $ne: null } }).lean();
   for (const volunteer of volunteers) {
     await awardEventVolunteer(volunteer as any, event as any);
   }
@@ -1085,7 +1087,8 @@ export type DoorScanResult = { id: string; kind: 'ok' | 'already' | 'invalid'; n
  */
 export async function syncDoorScans(eventId: string, actorId: string, input: unknown, meta: { ip?: string; userAgent?: string } = {}) {
   const { event, membership, communityVolunteer } = await requireEventScanner(eventId, actorId, { helpers: true });
-  if (communityVolunteer) void noteDoorVolunteer(event._id, actorId).catch(() => undefined);
+  if (communityVolunteer) void noteDoorVolunteer(event._id, actorId).then(() => markScannerPresent(event._id, actorId)).catch(() => undefined);
+  else void markScannerPresent(event._id, actorId).catch(() => undefined);
   if (!Array.isArray(input) || !input.length) throw new Error('Nothing to sync');
   if (input.length > 500) throw new Error('Send at most 500 scans at a time');
   const nowMs = Date.now();

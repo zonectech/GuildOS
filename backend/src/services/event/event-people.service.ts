@@ -133,10 +133,10 @@ export const TEAM_DUTIES = ['Door', 'Registration desk', 'Ushering', 'Tech and s
 export const COMMUNITY_VOLUNTEER_ROLE = 'Community volunteer';
 export const EVENT_HELPER_ROLE = 'Event Helper';
 
-type TeamRow = { _id: mongoose.Types.ObjectId; eventId: mongoose.Types.ObjectId; userId: mongoose.Types.ObjectId; fullName: string; role: string; duty?: string; dutyNote?: string; reportAt?: Date | null; createdAt: Date };
+type TeamRow = { _id: mongoose.Types.ObjectId; eventId: mongoose.Types.ObjectId; userId: mongoose.Types.ObjectId; fullName: string; role: string; duty?: string; dutyNote?: string; reportAt?: Date | null; presentAt?: Date | null; createdAt: Date };
 const teamRow = (v: TeamRow) => ({
   _id: v._id.toString(), eventId: v.eventId.toString(), userId: v.userId.toString(), fullName: v.fullName, role: v.role,
-  duty: v.duty ?? '', dutyNote: v.dutyNote ?? '', reportAt: v.reportAt ?? null, createdAt: v.createdAt,
+  duty: v.duty ?? '', dutyNote: v.dutyNote ?? '', reportAt: v.reportAt ?? null, presentAt: v.presentAt ?? null, createdAt: v.createdAt,
 });
 
 const cleanDuty = (duty: unknown) => String(duty ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -236,12 +236,8 @@ export async function addEventVolunteer(
     addedBy: actorId,
   });
 
-  // Late tagging: if the event already finished, credit the volunteer now.
-  if (eventEnded(event)) {
-    await awardEventVolunteer(volunteer, event);
-  } else {
-    await notifyDuty(volunteer, event, actorId);
-  }
+  // Added after the event: no alert. They get credit once an organizer marks them as having come.
+  if (!eventEnded(event)) await notifyDuty(volunteer, event, actorId);
   return teamRow(volunteer.toObject() as TeamRow);
 }
 
@@ -272,6 +268,37 @@ export async function assignEventDuty(
     if (!eventEnded(event) && duty) await notifyDuty(row, event, actorId);
   }
   return { updated: changed };
+}
+
+/**
+ * Marks team members as having come for their duty (or takes the mark off). Organizers do this when
+ * they hand out tags; a helper's first scan at the door marks them too. Only marked people get the
+ * helper credit, so the record shows who really helped. Marked after the event is finalized, the
+ * credit is given at once; it is never taken back once given.
+ */
+export async function markEventTeamPresent(eventId: string, actorId: string, input: { ids?: unknown; present?: unknown }) {
+  const event = await requireEditableEvent(eventId, actorId);
+  const ids = Array.isArray(input.ids) ? input.ids.map(String).filter((id) => mongoose.isValidObjectId(id)) : [];
+  if (!ids.length) throw new Error('Choose who came');
+  if (ids.length > 200) throw new Error('Choose at most 200 people at a time');
+  const present = input.present !== false;
+  if (present && event.startDate && Date.now() < new Date(event.startDate).getTime() - 6 * 60 * 60_000) {
+    throw new Error('You can mark people as here on the day of the event');
+  }
+  const filter = { eventId, _id: { $in: ids } };
+  const result = present
+    ? await EventVolunteerModel.updateMany({ ...filter, presentAt: null }, { $set: { presentAt: new Date(), presentBy: actorId } })
+    : await EventVolunteerModel.updateMany(filter, { $set: { presentAt: null, presentBy: null } });
+  if (present && eventEnded(event)) {
+    const rows = await EventVolunteerModel.find({ ...filter, presentAt: { $ne: null } }).lean();
+    for (const row of rows) await awardEventVolunteer(row as any, event as any);
+  }
+  return { updated: result.modifiedCount };
+}
+
+/** A team member who scans at the door has plainly come. Hosts who aren't on the team are skipped. */
+export async function markScannerPresent(eventId: unknown, userId: string) {
+  await EventVolunteerModel.updateOne({ eventId, userId, presentAt: null }, { $set: { presentAt: new Date(), presentBy: userId } });
 }
 
 /** Puts every Volunteer of the hosting communities on this event's team, ready to be given duties. */

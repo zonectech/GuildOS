@@ -42,6 +42,7 @@ import {
   searchSpeakerUsers,
   listEventVolunteers,
   assignEventDuty,
+  markEventTeamPresent,
   addCommunityVolunteers,
   eventTeamSources,
   copyEventTeam,
@@ -1556,6 +1557,15 @@ eventsRouter.post('/:id/captions', requireCommunityAuth, aiLimiter, async (req: 
     return res.json({ captions: await eventCaptions(req.params.id, req.userId as string, origin) });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to write captions';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.patch('/:id/volunteers/present', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    return res.json(await markEventTeamPresent(req.params.id, req.userId as string, req.body ?? {}));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to mark that';
     return res.status(statusFor(message)).json({ error: message });
   }
 });

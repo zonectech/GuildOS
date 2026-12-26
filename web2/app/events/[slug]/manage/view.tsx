@@ -11,7 +11,7 @@ import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, Ban, BellRing, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
   approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
-  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, eventCaptions, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
+  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, markPresent, eventCaptions, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
 import { members } from '@/lib/api/communities';
@@ -908,16 +908,28 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
     return r.updated ? `${chosenDuty}: ${r.updated} ${r.updated === 1 ? 'person' : 'people'}. Each got an alert and an email.` : 'They already have that duty.';
   });
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  // From the morning of the event, organizers mark who came (as they hand out tags). Only marked people get the team stamp.
+  const dayOf = !ev.draft.startDate || Date.now() >= new Date(ev.draft.startDate).getTime() - 6 * 60 * 60_000;
+  const hereCount = list.filter((h) => h.present).length;
+  const setHere = (ids: string[], present: boolean, label: string) => run(`here:${ids.join(',')}`, async () => {
+    const r = await markPresent(ev.id, ids, present);
+    if (ids.length > 1) setPicked([]);
+    return present ? (r.updated ? `${label} marked as here.` : 'Already marked as here.') : `${label} no longer marked as here.`;
+  });
 
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-[18px] font-extrabold">Event team</h2>
-        <span className="font-mono text-[12px] text-muted">{list.length} {ended ? 'helped' : 'on this event'}</span>
+        <span className="font-mono text-[12px] text-muted">{dayOf && list.length ? `${hereCount} of ${list.length} here` : `${list.length} on this event`}</span>
       </div>
       <p className="text-[14px] text-muted">{ended
-        ? 'The people who helped run this event, with their duties. Once attendance is finalized, it shows on their profile.'
+        ? 'The people on the team for this event. Only people marked as here get the team stamp on their profile, so mark anyone who came and isn\u2019t marked yet.'
         : <>Your community&apos;s <b>Volunteers</b> can scan every event it hosts, and join this list the first time they scan. Add <b>event helpers</b> for anyone else. Give each person a <b>duty</b>: they get an alert and an email saying what to do and when to arrive. Everyone on the team can scan if the door gets busy; nobody here can edit the event or finalize attendance.</>}</p>
+
+      {dayOf && list.length && !ended ? (
+        <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">As you hand each person their tag, tap <b>Mark here</b>. Anyone who scans at the door is marked by themselves. Only people marked here get the team stamp on their profile.</p>
+      ) : null}
 
       {!ended ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -958,6 +970,12 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
                   {h.note ? <span className="min-w-0 break-words text-muted">“{h.note}”</span> : null}
                 </p>
               </div>
+              {dayOf ? (
+                <button type="button" aria-pressed={h.present} disabled={busy === `here:${h.id}`} onClick={() => void setHere([h.id], !h.present, h.name)}
+                  className={`inline-flex h-8 shrink-0 items-center gap-1 border-2 px-2.5 text-[12.5px] font-bold ${h.present ? 'border-night bg-coral text-night' : 'border-line bg-surface hover:bg-mist'}`}>
+                  {h.present ? <><Check size={14} />Here</> : 'Mark here'}
+                </button>
+              ) : null}
               {ended || h.volunteer ? null : <button type="button" aria-label={`Remove ${h.name}`} onClick={() => void run(h.id, async () => { await removeHelper(ev.id, h.id); return `${h.name} removed`; })} className="grid size-7 shrink-0 place-items-center hover:bg-mist"><X size={14} /></button>}
             </div>
           ))}
@@ -995,6 +1013,7 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
           ) : null}
           <div className="flex flex-wrap gap-2">
             <Btn size="sm" onClick={() => void assign()} disabled={busy === 'assign' || (duty === 'OTHER' && !other.trim())}>{busy === 'assign' ? 'Saving…' : chosenDuty ? `Give ${chosenDuty}` : 'Clear their duty'}</Btn>
+            {dayOf ? <Btn kind="secondary" size="sm" disabled={busy.startsWith('here:')} onClick={() => void setHere(picked, true, `${picked.length} ${picked.length === 1 ? 'person' : 'people'}`)}><Check size={15} />Mark as here</Btn> : null}
             <Btn kind="secondary" size="sm" onClick={() => setPicked([])}>Cancel</Btn>
           </div>
         </div>

@@ -286,13 +286,18 @@ export interface Helper {
   volunteer: boolean;
   /** Their job at this event ('' = none yet), the organizer's note, and when to arrive. */
   duty: string; note: string; reportAt: string | null;
+  /** Marked as having come for their duty (by an organizer, or by scanning at the door). Only they get credit. */
+  present: boolean;
 }
-export const helpers = (eventId: string) => api<{ volunteers: { _id: string; userId: string; fullName: string; role?: string; duty?: string; dutyNote?: string; reportAt?: string | null }[] }>(`/api/events/${enc(eventId)}/volunteers`)
-  .then((r): Helper[] => r.volunteers.map((v) => ({ id: v._id, userId: v.userId, name: v.fullName || 'Door team', volunteer: (v.role ?? '').toLowerCase() === 'community volunteer', duty: v.duty ?? '', note: v.dutyNote ?? '', reportAt: v.reportAt ?? null })));
+export const helpers = (eventId: string) => api<{ volunteers: { _id: string; userId: string; fullName: string; role?: string; duty?: string; dutyNote?: string; reportAt?: string | null; presentAt?: string | null }[] }>(`/api/events/${enc(eventId)}/volunteers`)
+  .then((r): Helper[] => r.volunteers.map((v) => ({ id: v._id, userId: v.userId, name: v.fullName || 'Door team', volunteer: (v.role ?? '').toLowerCase() === 'community volunteer', duty: v.duty ?? '', note: v.dutyNote ?? '', reportAt: v.reportAt ?? null, present: Boolean(v.presentAt) })));
 export const addHelper = (eventId: string, userId: string) => api(`/api/events/${enc(eventId)}/volunteers`, { method: 'POST', body: JSON.stringify({ userId, role: 'Event Helper' }) });
 /** Gives one duty (with an optional note and arrival time) to several team members; each gets an alert and an email. */
 export const assignDuty = (eventId: string, ids: string[], duty: string, note: string, reportAt: string | null) =>
   api<{ updated: number }>(`/api/events/${enc(eventId)}/volunteers/duty`, { method: 'PATCH', body: JSON.stringify({ ids, duty, dutyNote: note, reportAt }) });
+/** Marks team members as having come (or takes the mark off). Only people marked get the team stamp. */
+export const markPresent = (eventId: string, ids: string[], present: boolean) =>
+  api<{ updated: number }>(`/api/events/${enc(eventId)}/volunteers/present`, { method: 'PATCH', body: JSON.stringify({ ids, present }) });
 /** Puts every Volunteer of the community on this event's team, ready for duties. */
 export const addAllVolunteers = (eventId: string) => api<{ added: number; volunteers: number }>(`/api/events/${enc(eventId)}/volunteers/community`, { method: 'POST', body: '{}' });
 export interface TeamSource { id: string; title: string; startDate: string | null; count: number }
