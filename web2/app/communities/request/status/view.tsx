@@ -121,9 +121,9 @@ function SetupChecklist({ r }: { r: CommunityVerificationRequest }) {
     { label: 'Add a logo', done: Boolean(r.logo), href: `/communities/${r.slug}/manage?tab=settings` },
     { label: 'Add a cover', done: Boolean(r.cover), href: `/communities/${r.slug}/manage?tab=settings` },
     { label: 'Write a bio', done: r.description.trim().length > 40, href: `/communities/${r.slug}/manage?tab=settings` },
-    { label: 'Set community rules', done: false, href: `/communities/${r.slug}/manage?tab=settings` },
-    { label: 'Invite admins', done: false, href: `/communities/${r.slug}/manage?tab=members` },
-    { label: 'Create your first event', done: false, href: `/events/new?community=${r.slug}` },
+    { label: 'Set community rules', done: r.hasRules, href: `/communities/${r.slug}/manage?tab=settings` },
+    { label: 'Invite admins', done: r.leaderCount > 1, href: `/communities/${r.slug}/manage?tab=members` },
+    { label: 'Create your first event', done: r.eventCount > 0, href: `/events/new?community=${r.slug}` },
   ];
   const done = items.filter((i) => i.done).length;
   return (

@@ -32,6 +32,10 @@ export interface CommunityVerificationRequest {
   infoRequest: InfoRequest | null;
   founderId: string;
   applicant: { id: string; fullName: string; email: string; username: string; university: string; schoolEmail: string; schoolEmailVerified: boolean } | null;
+  /** For the setup checklist after approval. */
+  hasRules: boolean;
+  leaderCount: number;
+  eventCount: number;
 }
 
 export type ReviewDecision = { kind: 'APPROVE'; note?: string } | { kind: 'MORE_INFO'; message: string } | { kind: 'DECLINE'; reason: string };
@@ -42,6 +46,7 @@ type RawCommunity = {
   verificationStatus: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED'; verificationMethod?: string | null; endorsementLetter?: string;
   verificationNotes?: string; verifiedAt?: string | null; createdAt: string; founder: string; requestNote?: string;
   infoRequest?: InfoRequest; applicant?: CommunityVerificationRequest['applicant'];
+  rules?: string[]; leaderCount?: number; eventCount?: number;
 };
 
 function toRequest(c: RawCommunity): CommunityVerificationRequest {
@@ -54,6 +59,7 @@ function toRequest(c: RawCommunity): CommunityVerificationRequest {
     method: c.verificationMethod === 'UNIVERSITY_EMAIL' ? 'SCHOOL_EMAIL' : 'LETTER', letter: mediaUrl(c.endorsementLetter), note: c.requestNote ?? '',
     status, submittedAt: c.createdAt, decidedAt: c.verificationStatus === 'VERIFIED' || c.verificationStatus === 'REJECTED' ? c.verifiedAt ?? null : null,
     decisionNote: c.verificationNotes ?? '', infoRequest: info, founderId: String(c.founder), applicant: c.applicant ?? null,
+    hasRules: (c.rules ?? []).some((r) => r.trim()), leaderCount: c.leaderCount ?? 0, eventCount: c.eventCount ?? 0,
   };
 }
 
