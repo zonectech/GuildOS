@@ -8,6 +8,7 @@ import { verifyPassword } from '../utils/password';
 import { listUserCertificates } from '../services/event.service';
 import { listAttendanceStamps } from '../services/event/attendance-stamps.service';
 import { recordProfileView } from '../services/profile-view.service';
+import { cleanCertificateName } from '../utils/certificate-name';
 import { exportUserData } from '../services/data-export.service';
 import { sanitizeSocialLinks, SocialLinksValidationError } from '../utils/social-links';
 
@@ -437,6 +438,21 @@ profileRouter.patch('/me/private', requireAuth, async (req: AuthenticatedRequest
   await UserModel.updateOne({ _id: req.userId }, { $set: set });
   const user = await UserModel.findById(req.userId).select('gender showGender pronouns').lean();
   return res.json({ gender: user?.gender ?? '', showGender: user?.showGender === true, pronouns: user?.pronouns ?? '' });
+});
+
+profileRouter.get('/me/certificate-name', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const user = await UserModel.findById(req.userId).select('fullName certificateName').lean();
+  return res.json({ certificateName: user?.certificateName ?? '', fullName: user?.fullName ?? '' });
+});
+/** The name printed on certificates issued from now on. Empty means the account name. */
+profileRouter.patch('/me/certificate-name', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const certificateName = cleanCertificateName((req.body as { certificateName?: unknown })?.certificateName);
+    const user = await UserModel.findByIdAndUpdate(req.userId, { $set: { certificateName } }, { new: true }).select('fullName certificateName').lean();
+    return res.json({ certificateName: user?.certificateName ?? '', fullName: user?.fullName ?? '' });
+  } catch (error) {
+    return res.status(400).json({ error: error instanceof Error ? error.message : 'Unable to save the name' });
+  }
 });
 
 profileRouter.get('/me/guest-list', requireAuth, async (req: AuthenticatedRequest, res) => {

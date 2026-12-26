@@ -23,6 +23,8 @@ import { recalculateReputation } from '../reputation.service';
 import { sendEmail, certificateEarnedEmail } from '../../utils/email';
 import { requireEventManager, isMultiDayEvent, distinctDaysAttended, eventTotalDays } from './event-shared';
 import { sendEventAppreciation } from './event-registration.service';
+import { certificateNameFrom, cleanCertificateName } from '../../utils/certificate-name';
+import { teamQualifies } from './event-team-registration.service';
 
 // Crockford-style alphabet: no I/L/O/U so serials can be read out loud or typed from
 // print without ambiguity (0/O, 1/I/L confusion).
@@ -85,7 +87,8 @@ export async function issueEventCertificates(eventId: string, actorId: string) {
     throw new Error('Finalize attendance before issuing certificates');
   }
   const mode = event.certificateMode ?? 'STANDARD';
-  const audience = event.certificateAudience ?? 'ALL';
+  // External listings have no team on Kintriva, so their certificates always go to attendees.
+  const audience = event.attendanceSource === 'EXTERNAL' ? 'ALL' : (event.certificateAudience ?? 'ALL');
   const forAttendees = audience !== 'TEAM';
   if (forAttendees && mode === 'CUSTOM' && !event.certificateTemplate) {
     throw new Error('Upload a certificate template before issuing');
@@ -127,7 +130,7 @@ export async function autoIssueEventCertificates(eventId: string, registrationId
   // Certificates only ever go to finalized attendance.
   if (!event.attendanceFinalizedAt) return null;
   if (event.attendanceSource !== 'EXTERNAL' && !event.qrEnabled) return null;
-  const forAttendees = (event.certificateAudience ?? 'ALL') !== 'TEAM';
+  const forAttendees = event.attendanceSource === 'EXTERNAL' || (event.certificateAudience ?? 'ALL') !== 'TEAM';
   if (forAttendees && (event.certificateMode ?? 'STANDARD') === 'CUSTOM' && !event.certificateTemplate) return null;
   const community = await CommunityModel.findById(event.communityId).select('verificationStatus archivedAt adminSuspended').lean();
   if (!community || community.verificationStatus !== 'VERIFIED' || community.archivedAt || community.adminSuspended) return null;
@@ -183,7 +186,7 @@ async function mintTeamCertificates(eventId: string, actorId: string, onlyUserId
   const design = teamDesign(event);
   const community = await CommunityModel.findById(event.communityId).lean();
   if (!community || community.verificationStatus !== 'VERIFIED' || community.archivedAt || community.adminSuspended) return 0;
-  const team = await EventVolunteerModel.find({ eventId, presentAt: { $ne: null }, ...(onlyUserId ? { userId: onlyUserId } : {}) }).lean();
+  const team = (await EventVolunteerModel.find({ eventId, presentAt: { $ne: null }, ...(onlyUserId ? { userId: onlyUserId } : {}) }).lean()).filter((row) => teamQualifies(event, row));
   let issued = 0;
   for (const row of team) {
     // Like attendance certificates, these need a verified email; issuePendingCertificates catches up later.
@@ -214,7 +217,7 @@ async function mintTeamCertificates(eventId: string, actorId: string, onlyUserId
         communityId: event.communityId,
         userId: row.userId,
         registrationId: registration?._id ?? null,
-        attendeeName: user.fullName,
+        attendeeName: certificateNameFrom(user),
         eventTitle: event.title,
         communityName: community.name,
         university: user.profile?.university ?? '',
@@ -294,7 +297,7 @@ async function mintEventCertificates(
         communityId: event.communityId,
         userId: registration.userId,
         registrationId: registration._id,
-        attendeeName: user.fullName,
+        attendeeName: certificateNameFrom(user),
         eventTitle: event.title,
         communityName: community.name,
         university: user.profile?.university ?? '',
@@ -572,4 +575,29 @@ export async function issuePendingCertificates(userId: string) {
   const team = await EventVolunteerModel.find({ userId, presentAt: { $ne: null } }).select('eventId').lean();
   for (const t of team) issued += await issueTeamCertificates(String(t.eventId), userId);
   return issued;
+}
+
+/**
+ * An organizer corrects the name on a certificate they issued (a typo, or the student's full official name).
+ * The serial and link stay the same; the student is told.
+ */
+export async function correctCertificateName(eventId: string, actorId: string, userId: string, rawName: string) {
+  await requireEventManager(eventId, actorId);
+  const name = cleanCertificateName(rawName);
+  if (!name) throw new Error('Enter the name to print on the certificate');
+  if (!mongoose.isValidObjectId(userId)) throw new Error('Certificate not found');
+  const certificate = await CertificateModel.findOne({ eventId, userId });
+  if (!certificate) throw new Error('Certificate not found');
+  if (certificate.status !== 'VERIFIED') throw new Error('Only a valid certificate can be corrected');
+  if (certificate.attendeeName === name) return { serial: certificate.serial, attendeeName: name };
+  certificate.attendeeName = name;
+  await certificate.save();
+  await createNotification({
+    userId,
+    type: 'CERTIFICATE_EARNED',
+    title: 'Your certificate name was updated',
+    body: `Your certificate for ${certificate.eventTitle} now reads "${name}".`,
+    link: `/certificates/${certificate.serial}`,
+  }).catch(() => undefined);
+  return { serial: certificate.serial, attendeeName: name };
 }

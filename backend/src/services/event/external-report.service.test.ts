@@ -63,7 +63,7 @@ describe('external report identity and eligibility', () => {
   });
   it('rejects ambiguous email ownership', async () => {
     state.users.push({ _id: 'other', email: 'other@school.edu', emailVerified: true }); state.aliases.push({ userId: 'other', email: 'ada@school.edu' });
-    expect((await inspectExternalReport('event', 'actor', 'report')).rows[0].reason).toMatch(/Ambiguous/);
+    expect((await inspectExternalReport('event', 'actor', 'report')).rows[0].reason).toMatch(/More than one student/);
   });
   it.each(['CANCELLED','REJECTED','WAITLISTED','PENDING_APPROVAL'])('does not certify %s registrations', async status => {
     state.regs[0].status = status;

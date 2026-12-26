@@ -18,6 +18,7 @@ import { Stamp } from '@/components/brand/stamp';
 import { useToast } from '@/components/ui/toast';
 import { attendanceState, WAITING_BODY, WAITING_TITLE, waitingBy } from '@/lib/attendance';
 import { fmtWhen } from '@/lib/format';
+import { myCertificateName, saveCertificateName } from '@/lib/api/host';
 
 // Holding a place. On a multi-day event a student can reach COMPLETED (enough days) or PARTIAL before
 // it is over; they still hold their pass for the remaining days, so those count as holding a place too.
@@ -159,7 +160,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
       // An external listing: we never scanned anyone, so we never say whether it "counts" until a report is finalized.
       <p className="rounded-2xl bg-mist px-4 py-3 text-[14.5px]">{event.finalized
         ? `Attendance for this event came from the organizer's report from ${ext?.label ?? 'the other site'}, and it didn't include you.`
-        : `Registration and attendance for this event were on ${ext?.label ?? 'another site'}. Nothing is recorded here unless the organizer shares their attendance report.`}</p>
+        : <>Registration and attendance for this event were on {ext?.label ?? 'another site'}. Nothing is recorded here until the organizer shares their attendance list, matched by email. Used a different email there? <Link href="/me/edit#other-emails" className="font-semibold underline">Link it to your account</Link> before they do.</>}</p>
     ) : state === 'AWAITING_FINALIZE' ? (
       // Over, not finalized: nothing is decided yet, so nothing is said to count or not count.
       <div className="flex flex-col items-center gap-3 text-center">
@@ -186,6 +187,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     body = (
       <>
         <p className="rounded-2xl bg-tint px-4 py-3 text-[14.5px] font-semibold text-green-text">You&apos;re registered here. Finish registering on {ext.label} with the same email.</p>
+        <p className="text-center text-[13px] text-muted">Your attendance comes from {ext.label}&apos;s list, matched by email. Using a different email there? <Link href="/me/edit#other-emails" className="font-semibold underline">Link it to your account</Link>.</p>
         <Btn wide href={ext.url}>Open {ext.label}<ExternalLink size={16} /></Btn>
         <button type="button" onClick={leave} disabled={busy} className="text-[13.5px] font-semibold text-muted hover:text-ink">Cancel my place</button>
       </>
@@ -240,7 +242,8 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
         </div>
       ) : null}
       {body}
-      {!active && phase === 'BEFORE' && event.certificate !== 'NONE' ? <p className="flex items-center justify-center gap-1.5 text-center text-[12.5px] text-muted"><Ticket size={14} />Verified attendance unlocks your event stamp and certificate.</p> : null}
+      {viewer && active && phase !== 'AFTER' && event.certificate !== 'NONE' ? <CertificateNameLine /> : null}
+      {!active && phase === 'BEFORE' && event.certificate !== 'NONE' ? <p className="flex items-center justify-center gap-1.5 text-center text-[12.5px] text-muted"><Ticket size={14} />{event.external ? `Your stamp and certificate come after the organizer shares ${ext?.label ?? 'the other site'}'s attendance list.` : 'Verified attendance unlocks your event stamp and certificate.'}</p> : null}
       {canEditAnswers ? <Btn wide kind="secondary" onClick={() => setRegistrationForm('edit')} disabled={busy}>Edit registration answers</Btn> : null}
       {viewer && !active && phase === 'BEFORE' && !compact ? <Btn wide kind="secondary" onClick={() => void flipSaved()} disabled={saving} aria-pressed={detail.saved}>{detail.saved ? <><BookmarkCheck size={17} />Saved</> : <><Bookmark size={17} />Save for later</>}</Btn> : null}
       <Sheet open={Boolean(registrationForm)} onClose={closeRegistration} title={registrationForm === 'edit' ? 'Edit registration answers' : 'Register for this event'}>
@@ -250,5 +253,33 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
         body={reg?.status === 'WAITLISTED' || reg?.status === 'PENDING_APPROVAL' ? <>Your request for <b>{event.title}</b> will be cancelled. Rejoining puts you at the end of the queue.</> : <>Your pass for <b>{event.title}</b> stops working{event.capacity ? ' and the place goes to someone else' : ''}. You can register again while registration is open.</>}
         confirmLabel={reg?.status === 'WAITLISTED' ? 'Leave waitlist' : reg?.status === 'PENDING_APPROVAL' ? 'Withdraw request' : 'Give up my place'} cancelLabel={active ? 'Keep my place' : 'Keep waiting'} onConfirm={giveUp} />
     </div>
+  );
+}
+
+/** "Your certificate will read: …", so students fix their name before the certificate is issued. */
+function CertificateNameLine() {
+  const toast = useToast();
+  const [names, setNames] = useState<{ certificateName: string; fullName: string } | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { myCertificateName().then(setNames).catch(() => undefined); }, []);
+  if (!names) return null;
+  const shown = names.certificateName || names.fullName;
+  async function save() {
+    setBusy(true);
+    try { const r = await saveCertificateName(value); setNames(r); setEditing(false); toast('Saved. Your certificates will use this name.'); }
+    catch (e) { toast(e instanceof Error ? e.message : 'That didn\u2019t work'); }
+    finally { setBusy(false); }
+  }
+  return editing ? (
+    <div className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-surface p-3">
+      <label htmlFor="cert-name" className="text-[13.5px] font-semibold">Name on your certificates</label>
+      <input id="cert-name" value={value} onChange={(e) => setValue(e.target.value)} maxLength={100} placeholder={names.fullName} className="h-11 rounded-2xl border-2 border-line bg-surface px-3 outline-none focus:border-green-text" />
+      <p className="text-[12.5px] text-muted">Use your full name as it should appear, for example on school records. Leave it empty to use your account name.</p>
+      <div className="flex gap-2"><Btn size="sm" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn><Btn size="sm" kind="secondary" onClick={() => setEditing(false)}>Cancel</Btn></div>
+    </div>
+  ) : (
+    <p className="text-center text-[13px] text-muted">Your certificate will read <b className="text-ink">{shown}</b>. <button type="button" onClick={() => { setValue(names.certificateName || names.fullName); setEditing(true); }} className="font-semibold underline">Change</button></p>
   );
 }

@@ -296,16 +296,30 @@ export interface Helper {
   duty: string; note: string; reportAt: string | null;
   /** Marked as having come for their duty (by an organizer, or by scanning at the door). Only they get credit. */
   present: boolean;
+  /** Multi-day events: the days (YYYY-MM-DD) they were marked as here. */
+  presentDays: string[];
 }
-export const helpers = (eventId: string) => api<{ volunteers: { _id: string; userId: string; fullName: string; role?: string; duty?: string; dutyNote?: string; reportAt?: string | null; presentAt?: string | null }[] }>(`/api/events/${enc(eventId)}/volunteers`)
-  .then((r): Helper[] => r.volunteers.map((v) => ({ id: v._id, userId: v.userId, name: v.fullName || 'Door team', volunteer: (v.role ?? '').toLowerCase() === 'community volunteer', duty: v.duty ?? '', note: v.dutyNote ?? '', reportAt: v.reportAt ?? null, present: Boolean(v.presentAt) })));
+/** Multi-day events: each day's date key and which day today is (0 = none). Null for one-day events. */
+export interface TeamDays { total: number; today: number; keys: string[] }
+export const helpers = (eventId: string) => api<{ volunteers: { _id: string; userId: string; fullName: string; role?: string; duty?: string; dutyNote?: string; reportAt?: string | null; presentAt?: string | null; presentDays?: string[] }[]; days?: TeamDays | null }>(`/api/events/${enc(eventId)}/volunteers`)
+  .then((r): { list: Helper[]; days: TeamDays | null } => ({
+    days: r.days ?? null,
+    list: r.volunteers.map((v) => ({ id: v._id, userId: v.userId, name: v.fullName || 'Door team', volunteer: (v.role ?? '').toLowerCase() === 'community volunteer', duty: v.duty ?? '', note: v.dutyNote ?? '', reportAt: v.reportAt ?? null, present: Boolean(v.presentAt), presentDays: v.presentDays ?? [] })),
+  }));
 export const addHelper = (eventId: string, userId: string) => api(`/api/events/${enc(eventId)}/volunteers`, { method: 'POST', body: JSON.stringify({ userId, role: 'Event Helper' }) });
 /** Gives one duty (with an optional note and arrival time) to several team members; each gets an alert and an email. */
 export const assignDuty = (eventId: string, ids: string[], duty: string, note: string, reportAt: string | null) =>
   api<{ updated: number }>(`/api/events/${enc(eventId)}/volunteers/duty`, { method: 'PATCH', body: JSON.stringify({ ids, duty, dutyNote: note, reportAt }) });
 /** Marks team members as having come (or takes the mark off). Only people marked get the team stamp. */
-export const markPresent = (eventId: string, ids: string[], present: boolean) =>
-  api<{ updated: number }>(`/api/events/${enc(eventId)}/volunteers/present`, { method: 'PATCH', body: JSON.stringify({ ids, present }) });
+export const markPresent = (eventId: string, ids: string[], present: boolean, day?: number) =>
+  api<{ updated: number; day?: number }>(`/api/events/${enc(eventId)}/volunteers/present`, { method: 'PATCH', body: JSON.stringify({ ids, present, ...(day ? { day } : {}) }) });
+/** The name printed on the student's own certificates ('' = their account name). */
+export const myCertificateName = () => api<{ certificateName: string; fullName: string }>('/api/profile/me/certificate-name');
+export const saveCertificateName = (certificateName: string) =>
+  api<{ certificateName: string; fullName: string }>('/api/profile/me/certificate-name', { method: 'PATCH', body: JSON.stringify({ certificateName }) });
+/** An organizer corrects the name on someone's certificate for this event; the link stays the same. */
+export const correctCertificateName = (eventId: string, userId: string, name: string) =>
+  api<{ serial: string; attendeeName: string }>(`/api/events/${enc(eventId)}/certificates/${enc(userId)}/name`, { method: 'PATCH', body: JSON.stringify({ name }) });
 /** Puts every Volunteer of the community on this event's team, ready for duties. */
 export const addAllVolunteers = (eventId: string) => api<{ added: number; volunteers: number }>(`/api/events/${enc(eventId)}/volunteers/community`, { method: 'POST', body: '{}' });
 export interface TeamSource { id: string; title: string; startDate: string | null; count: number }

@@ -59,7 +59,7 @@ export async function inspectExternalReport(eventId: string, actorId: string, re
     const owners = matches.get(row.email);
     const userId = owners?.size === 1 ? [...owners][0] : '';
     const reg = regsByUser.get(userId);
-    let reason = owners && owners.size > 1 ? 'Ambiguous email; needs verification' : !reg ? 'No matching verified member email; needs verification' : ['CANCELLED', 'REJECTED', 'WAITLISTED', 'PENDING_APPROVAL'].includes(reg.status) ? 'Registration is not confirmed' : '';
+    let reason = owners && owners.size > 1 ? 'More than one student uses this email' : !reg ? 'No student registered here with this email, or their email isn\u2019t verified' : ['CANCELLED', 'REJECTED', 'WAITLISTED', 'PENDING_APPROVAL'].includes(reg.status) ? 'Registration is not confirmed' : '';
     if (report.kind === 'ATTENDANCE' && ((isMultiDayEvent(event) && !row.day) || (row.day && (!reportDayNumber(event, row.day) || cancelledEventDays(event).includes(reportDayNumber(event, row.day)))))) reason = 'Attendance day is outside the active event schedule';
     if (report.kind === 'ATTENDANCE' && reg?.certificateIssued) reason = 'Certificate already issued; record kept unchanged';
     if (report.kind === 'ATTENDANCE' && reg?.checkInAt && reg.attendanceEvidence !== 'ORGANIZER_IMPORT') reason = 'Already scanned at the door here; record kept unchanged';

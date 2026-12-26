@@ -21,7 +21,8 @@ async function hostMemberIds(event: { _id: unknown; communityId: unknown }) {
   return [...new Set(rows.map((r: any) => String(r.userId)))];
 }
 import { requireEditableEvent } from './event-core.service';
-import { dropTeamRegistration, ensureTeamRegistration, settleTeamAttendance, teamCheckIn, undoTeamCheckIn } from './event-team-registration.service';
+import { dropTeamRegistration, ensureTeamRegistration, settleTeamAttendance, teamCheckIn, teamDayKey, teamDayToday, teamQualifies, undoTeamCheckIn } from './event-team-registration.service';
+import { currentEventDay, eventTotalDays, isMultiDayEvent } from './event-shared';
 
 /** Speaker links render as clickable hrefs on the public event page — http(s) only. */
 function safeHttpUrl(value?: string): string {
@@ -134,10 +135,10 @@ export const TEAM_DUTIES = ['Door', 'Registration desk', 'Ushering', 'Tech and s
 export const COMMUNITY_VOLUNTEER_ROLE = 'Community volunteer';
 export const EVENT_HELPER_ROLE = 'Event Helper';
 
-type TeamRow = { _id: mongoose.Types.ObjectId; eventId: mongoose.Types.ObjectId; userId: mongoose.Types.ObjectId; fullName: string; role: string; duty?: string; dutyNote?: string; reportAt?: Date | null; presentAt?: Date | null; createdAt: Date };
+type TeamRow = { _id: mongoose.Types.ObjectId; eventId: mongoose.Types.ObjectId; userId: mongoose.Types.ObjectId; fullName: string; role: string; duty?: string; dutyNote?: string; reportAt?: Date | null; presentAt?: Date | null; presentDays?: string[]; createdAt: Date };
 const teamRow = (v: TeamRow) => ({
   _id: v._id.toString(), eventId: v.eventId.toString(), userId: v.userId.toString(), fullName: v.fullName, role: v.role,
-  duty: v.duty ?? '', dutyNote: v.dutyNote ?? '', reportAt: v.reportAt ?? null, presentAt: v.presentAt ?? null, createdAt: v.createdAt,
+  duty: v.duty ?? '', dutyNote: v.dutyNote ?? '', reportAt: v.reportAt ?? null, presentAt: v.presentAt ?? null, presentDays: v.presentDays ?? [], createdAt: v.createdAt,
 });
 
 const cleanDuty = (duty: unknown) => String(duty ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -195,10 +196,23 @@ async function emailDuty(userId: string, subject: string, lines: string[], slug:
 
 const eventEnded = (event: { status?: string; attendanceFinalizedAt?: Date | null }) => event.status === 'COMPLETED' || Boolean(event.attendanceFinalizedAt);
 
+/** For the Team tab of a multi-day event: each day's date key, and which day today is (0 = none). */
+export function eventTeamDays(event: Parameters<typeof isMultiDayEvent>[0]) {
+  if (!isMultiDayEvent(event)) return null;
+  const total = eventTotalDays(event);
+  return { total, today: currentEventDay(event), keys: Array.from({ length: total }, (_, i) => teamDayKey(event, i + 1) ?? '') };
+}
+
 export async function listEventVolunteers(eventId: string, actorId: string) {
-  await requireEditableEvent(eventId, actorId);
+  const event = await requireEditableEvent(eventId, actorId);
   const volunteers = await EventVolunteerModel.find({ eventId }).sort({ createdAt: 1 }).lean();
-  return volunteers.map((v) => teamRow(v as TeamRow));
+  // Multi-day: "here" means here today; daysHere counts the days they were marked.
+  const today = isMultiDayEvent(event) ? teamDayToday(event) : null;
+  return volunteers.map((v) => ({
+    ...teamRow(v as TeamRow),
+    presentToday: isMultiDayEvent(event) ? Boolean(today && (v.presentDays ?? []).includes(today)) : Boolean(v.presentAt),
+    daysHere: isMultiDayEvent(event) ? (v.presentDays ?? []).length : (v.presentAt ? 1 : 0),
+  }));
 }
 
 export async function addEventVolunteer(
@@ -280,7 +294,7 @@ export async function assignEventDuty(
  * helper credit, so the record shows who really helped. Marked after the event is finalized, the
  * credit is given at once; it is never taken back once given.
  */
-export async function markEventTeamPresent(eventId: string, actorId: string, input: { ids?: unknown; present?: unknown }) {
+export async function markEventTeamPresent(eventId: string, actorId: string, input: { ids?: unknown; present?: unknown; day?: unknown }) {
   const event = await requireEditableEvent(eventId, actorId);
   const ids = Array.isArray(input.ids) ? input.ids.map(String).filter((id) => mongoose.isValidObjectId(id)) : [];
   if (!ids.length) throw new Error('Choose who came');
@@ -290,17 +304,42 @@ export async function markEventTeamPresent(eventId: string, actorId: string, inp
     throw new Error('You can mark people as here on the day of the event');
   }
   const filter = { eventId, _id: { $in: ids } };
-  const result = present
-    ? await EventVolunteerModel.updateMany({ ...filter, presentAt: null }, { $set: { presentAt: new Date(), presentBy: actorId } })
-    : await EventVolunteerModel.updateMany(filter, { $set: { presentAt: null, presentBy: null } });
+  const now = new Date();
+  const multiDay = isMultiDayEvent(event);
+  // Multi-day events get one mark per day: today's, or (once a day has passed) the day the organizer picks.
+  let dayNumber = 0;
+  let day: string | null = null;
+  if (multiDay) {
+    const today = currentEventDay(event, now);
+    const ended = Boolean(event.endDate && now.getTime() > new Date(event.endDate).getTime()) || eventEnded(event);
+    const latest = ended ? eventTotalDays(event) : today;
+    dayNumber = input.day === undefined || input.day === null ? (today || latest) : Math.round(Number(input.day));
+    if (!dayNumber || dayNumber < 1 || dayNumber > latest) throw new Error(latest ? `Choose a day from 1 to ${latest}` : 'You can mark people as here on the days of the event');
+    day = teamDayKey(event, dayNumber);
+    if (!day) throw new Error('This event has no dates to mark against');
+  }
+  let result: { modifiedCount: number };
+  if (multiDay && day) {
+    if (present) {
+      await EventVolunteerModel.updateMany({ ...filter, presentAt: null }, { $set: { presentAt: now, presentBy: actorId } });
+      result = await EventVolunteerModel.updateMany({ ...filter, presentDays: { $ne: day } }, { $addToSet: { presentDays: day } });
+    } else {
+      result = await EventVolunteerModel.updateMany(filter, { $pull: { presentDays: day } });
+      await EventVolunteerModel.updateMany({ ...filter, presentDays: { $size: 0 } }, { $set: { presentAt: null, presentBy: null } });
+    }
+  } else {
+    result = present
+      ? await EventVolunteerModel.updateMany({ ...filter, presentAt: null }, { $set: { presentAt: now, presentBy: actorId } })
+      : await EventVolunteerModel.updateMany(filter, { $set: { presentAt: null, presentBy: null, presentDays: [] } });
+  }
   // "Here" is their check-in (and, at finalize, their check-out); taking it off undoes that check-in.
   const rows = await EventVolunteerModel.find(filter).select('userId presentAt').lean();
   for (const row of rows) {
-    if (!present) await undoTeamCheckIn(event._id, row.userId);
-    else if (!event.attendanceFinalizedAt) await teamCheckIn(event, row.userId, row.presentAt ?? new Date());
+    if (!present) await undoTeamCheckIn(event, row.userId, day);
+    else if (!event.attendanceFinalizedAt) await teamCheckIn(event, row.userId, multiDay ? now : (row.presentAt ?? now), day);
   }
   if (present && eventEnded(event)) {
-    const marked = await EventVolunteerModel.find({ ...filter, presentAt: { $ne: null } }).lean();
+    const marked = (await EventVolunteerModel.find({ ...filter, presentAt: { $ne: null } }).lean()).filter((row) => teamQualifies(event, row));
     // Loaded here, not at the top, because the certificate service already depends on this one.
     const { issueTeamCertificates } = await import('./event-certificate.service.js');
     for (const row of marked) {
@@ -311,15 +350,18 @@ export async function markEventTeamPresent(eventId: string, actorId: string, inp
       }
     }
   }
-  return { updated: result.modifiedCount };
+  return { updated: result.modifiedCount, day: dayNumber };
 }
 
 /** A team member who scans at the door has plainly come. Hosts who aren't on the team are skipped. */
 export async function markScannerPresent(eventId: unknown, userId: string) {
-  const r = await EventVolunteerModel.updateOne({ eventId, userId, presentAt: null }, { $set: { presentAt: new Date(), presentBy: userId } });
-  if (!r.modifiedCount) return;
-  const event = await EventModel.findOne({ _id: eventId }).select('_id communityId startDate endDate').lean();
-  if (event) await teamCheckIn(event, userId);
+  const event = await EventModel.findOne({ _id: eventId }).select('_id communityId startDate endDate timezone days minimumAttendanceDays').lean();
+  if (!event) return;
+  const now = new Date();
+  const first = await EventVolunteerModel.updateOne({ eventId, userId, presentAt: null }, { $set: { presentAt: now, presentBy: userId } });
+  const day = isMultiDayEvent(event) ? teamDayToday(event, now) : null;
+  const daily = day ? await EventVolunteerModel.updateOne({ eventId, userId, presentDays: { $ne: day } }, { $addToSet: { presentDays: day } }) : null;
+  if (first.modifiedCount || daily?.modifiedCount) await teamCheckIn(event, userId, now);
 }
 
 /** Puts every Volunteer of the hosting communities on this event's team, ready to be given duties. */

@@ -17,7 +17,7 @@ vi.mock('../models/event.model', () => ({
   },
 }));
 vi.mock('../models/event-registration.model', () => ({
-  EventRegistrationModel: { find: mocks.registrationQuery.mockImplementation(() => rows(state.registrations)) },
+  EventRegistrationModel: { find: mocks.registrationQuery.mockImplementation((q: { status?: unknown }) => rows(q?.status === 'COMPLETED' ? state.registrations : [])) },
 }));
 vi.mock('../models/certificate.model', () => ({ CertificateModel: { find: vi.fn(() => rows(state.certificates)) } }));
 vi.mock('./notification.service', () => ({ createNotification: mocks.bell }));

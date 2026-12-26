@@ -16,7 +16,9 @@ import { useToast } from '@/components/ui/toast';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Band, PageHero, Rail } from '@/components/layout/page';
 import { ChangeEmail } from '@/components/auth/verify-email';
+import { OtherEmails } from '@/components/auth/other-emails';
 import { PasswordSettings } from '@/components/auth/password-settings';
+import { myCertificateName, saveCertificateName } from '@/lib/api/host';
 
 const field = 'w-full border-2 border-line bg-paper px-4 py-3 text-[15.5px] text-ink outline-none focus:border-green-text';
 const LEVELS = ['100', '200', '300', '400', '500', '600', 'Postgraduate'];
@@ -63,6 +65,9 @@ export function EditProfile() {
   const pickedOtherLevel = useRef(false);
   // The save bar shows once something changes, so it doesn't cover the page for people who only look.
   const [touched, setTouched] = useState(false);
+  // The name printed on certificates, when it differs from the account name (null until loaded).
+  const [certName, setCertNameValue] = useState<string | null>(null);
+  useEffect(() => { if (user) myCertificateName().then((r) => setCertNameValue((cur) => cur ?? r.certificateName)).catch(() => undefined); }, [user]);
   useEffect(() => { if (user) { setFailed(null); myProfile().then((x) => setP((cur) => cur ?? x)).catch(setFailed); privateDetails().then((d) => { setGenderValue((cur) => cur ?? d.gender); setShowGender((cur) => cur || d.showGender); setPronounsValue((cur) => cur ?? d.pronouns); }).catch(() => undefined); guestVisibility().then((v) => setGuests((cur) => cur ?? v)).catch(() => setTimeout(() => void guestVisibility().then(setGuests).catch(() => undefined), 3000)); } }, [user?.id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!user) return gate ?? <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   if (!p && failed) return <ErrorState error={failed} title="Your profile didn’t load" onRetry={() => setAttempt((n) => n + 1)} />;
@@ -83,6 +88,7 @@ export function EditProfile() {
       await updatePrivacy({ profileVisibility: p.visibility, showUniversity: p.showSchool, showCertificates: p.showCertificates, showTimeline: p.showHistory });
       if (guests) await setGuestVisibility(guests);
       if (pronouns !== null) await setPronouns(pronouns.trim());
+      if (certName !== null) await saveCertificateName(certName.trim());
       if (gender !== null) await setGender(gender, showGender && gender !== 'PREFER_NOT_TO_SAY' && gender !== '');
       if (user) setUser({ ...user, fullName: p.fullName.trim(), username: p.username.trim(), school: p.school.trim(), department: p.department.trim() || undefined, level: p.level || undefined, guestListVisibility: guests ?? user.guestListVisibility });
       toast('Profile saved');
@@ -143,6 +149,7 @@ export function EditProfile() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5"><span className={label}>Name<Req /></span><input className={field} value={p.fullName} maxLength={80} onChange={(e) => set('fullName', e.target.value)} /></label>
             <label className="flex flex-col gap-1.5"><span className={label}>Username<Req /></span><input className={field} value={p.username} maxLength={30} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">3 to 30 small letters, numbers or _</span></label>
+            {certName !== null ? <label className="flex flex-col gap-1.5 sm:col-span-2"><span className={label}>Name on certificates<Opt /></span><input className={field} value={certName} maxLength={100} onChange={(e) => { setTouched(true); setCertNameValue(e.target.value); }} placeholder={p.fullName} /><span className="text-[12.5px] text-muted">Your full name as it should appear on certificates, for example on school records. Leave it empty to use your name above.</span></label> : null}
             <label className="flex flex-col gap-1.5"><span className={label}>Pronouns<Opt /></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => { setTouched(true); setPronounsValue(e.target.value); }} placeholder="e.g. she/her, he/him, they/them" /><span className="text-[12.5px] text-muted">Shown next to your name</span></label>
             {gender !== null ? (
               <div className="flex flex-col gap-1.5"><span className={label}>Gender<Opt /></span>
@@ -171,6 +178,7 @@ export function EditProfile() {
         <section id="account" className="flex scroll-mt-28 flex-col gap-4">
           <div className="flex flex-col gap-1"><h2 className="text-[22px] font-extrabold">Email and password</h2><p className="text-[14px] text-muted">These save on their own, separately from the rest of this page.</p></div>
           <ChangeEmail />
+          <OtherEmails />
           <PasswordSettings />
         </section>
 

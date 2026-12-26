@@ -18,7 +18,7 @@ import { CommunityModel } from '../../models/community.model';
 import { authStore } from '../../store/auth-store';
 import { awardReputation, REPUTATION_POINTS } from '../reputation.service';
 import { awardEventSpeaker, awardEventVolunteer, markScannerPresent, noteDoorVolunteer } from './event-people.service';
-import { settleTeamAttendance } from './event-team-registration.service';
+import { settleTeamAttendance, teamQualifies } from './event-team-registration.service';
 import { notifyAttendeeThankYou, notifyOrganizerWrapUp } from '../event-notification.service';
 import { ticketCoveredDays } from './event-ticket.service';
 import { autoIssueEventCertificates } from './event-certificate.service';
@@ -874,7 +874,8 @@ export async function finalizeEventAttendance(eventId: string, actorId?: string)
   await awardEventFacilitators(event);
 
   // Reward the event team, but only the people marked as having come (by an organizer, or by scanning).
-  const volunteers = await EventVolunteerModel.find({ eventId, presentAt: { $ne: null } }).lean();
+  // On a multi-day event, only those marked on enough days (as attendees must come).
+  const volunteers = (await EventVolunteerModel.find({ eventId, presentAt: { $ne: null } }).lean()).filter((v) => teamQualifies(event, v));
   for (const volunteer of volunteers) {
     await awardEventVolunteer(volunteer as any, event as any);
   }

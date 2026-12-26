@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock('./event-core.service', () => ({ requireEditableEvent: vi.fn(async () => state.event) }));
 vi.mock('../../models/event-volunteer.model', () => ({ EventVolunteerModel: { updateMany: state.updateMany, updateOne: state.updateOne, find: state.find } }));
-vi.mock('./event-team-registration.service', () => ({ teamCheckIn: state.checkIn, undoTeamCheckIn: state.undo, settleTeamAttendance: state.settle, ensureTeamRegistration: vi.fn(), dropTeamRegistration: vi.fn() }));
+vi.mock('./event-team-registration.service', () => ({ teamCheckIn: state.checkIn, undoTeamCheckIn: state.undo, settleTeamAttendance: state.settle, ensureTeamRegistration: vi.fn(), dropTeamRegistration: vi.fn(), teamDayKey: vi.fn(() => null), teamDayToday: vi.fn(() => null), teamQualifies: vi.fn((_e: unknown, r: { presentAt?: unknown }) => Boolean(r.presentAt)) }));
 vi.mock('../../models/event.model', async (orig) => ({ ...(await orig<typeof import('../../models/event.model')>()), EventModel: { findOne: state.findEvent } }));
 vi.mock('./event-certificate.service', () => ({ issueTeamCertificates: state.certs }));
 vi.mock('../reputation.service', () => ({ awardReputation: state.award, speakerReputation: vi.fn() }));
@@ -32,13 +32,13 @@ describe('marking the event team as here', () => {
     expect(state.updateMany).toHaveBeenCalledWith(expect.objectContaining({ presentAt: null }), expect.objectContaining({ $set: expect.objectContaining({ presentBy: 'actor' }) }));
     expect(state.award).not.toHaveBeenCalled();
     expect(state.certs).not.toHaveBeenCalled();
-    expect(state.checkIn).toHaveBeenCalledWith(state.event, 'u1', expect.any(Date));
+    expect(state.checkIn).toHaveBeenCalledWith(state.event, 'u1', expect.any(Date), null);
   });
 
   it('can take the mark off', async () => {
     await markEventTeamPresent('e', 'actor', { ids: [ID], present: false });
-    expect(state.updateMany).toHaveBeenCalledWith(expect.not.objectContaining({ presentAt: null }), { $set: { presentAt: null, presentBy: null } });
-    expect(state.undo).toHaveBeenCalledWith(state.event._id, 'u1');
+    expect(state.updateMany).toHaveBeenCalledWith(expect.not.objectContaining({ presentAt: null }), { $set: { presentAt: null, presentBy: null, presentDays: [] } });
+    expect(state.undo).toHaveBeenCalledWith(state.event, 'u1', null);
   });
 
   it('gives the credit at once when the event is already finalized', async () => {
@@ -61,6 +61,6 @@ describe('marking the event team as here', () => {
   it('a scan at the door marks the scanner as here', async () => {
     await markScannerPresent('e', 'u1');
     expect(state.updateOne).toHaveBeenCalledWith({ eventId: 'e', userId: 'u1', presentAt: null }, expect.anything());
-    expect(state.checkIn).toHaveBeenCalledWith(expect.objectContaining({ _id: 'e' }), 'u1');
+    expect(state.checkIn).toHaveBeenCalledWith(expect.objectContaining({ _id: 'e' }), 'u1', expect.any(Date));
   });
 });

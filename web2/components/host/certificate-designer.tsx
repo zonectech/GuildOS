@@ -29,10 +29,12 @@ function useUpload(kind: 'certificateTemplate' | 'certificateTeamTemplate' | 'si
 /** The certificate's design (Kintriva's or the organizer's artwork) and its one signer. */
 export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Set }) {
   const custom = draft.certificateMode === 'CUSTOM';
-  const audience = draft.certificateAudience;
+  // External listings have no event team on Kintriva, so certificates there are for attendees only.
+  const external = draft.attendanceSource === 'EXTERNAL';
+  const audience = external ? 'ATTENDEES' : draft.certificateAudience;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
+      {external ? null : <div className="flex flex-col gap-2">
         <b className="text-[15.5px]">Who gets a certificate</b>
         <div role="radiogroup" aria-label="Who gets a certificate" className="grid gap-2 sm:grid-cols-3">
           {([
@@ -45,7 +47,7 @@ export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Se
             </button>
           ))}
         </div>
-      </div>
+      </div>}
       <div role="radiogroup" aria-label="Certificate design" className="grid gap-2 sm:grid-cols-2">
         {([['STANDARD', 'Kintriva design', 'Cream certificate with a seal, the signer and a QR code that opens its check page.'], ['CUSTOM', 'Upload your own', 'Your artwork. You place the name, the QR code and the signature on it.']] as const).map(([v, t, s]) => (
           <button key={v} type="button" role="radio" aria-checked={draft.certificateMode === v} onClick={() => set('certificateMode', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateMode === v ? 'border-green-text bg-tint' : 'border-line'}`}>

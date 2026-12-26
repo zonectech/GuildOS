@@ -41,6 +41,7 @@ import {
   updateEventSpeaker,
   searchSpeakerUsers,
   listEventVolunteers,
+  eventTeamDays,
   assignEventDuty,
   markEventTeamPresent,
   addCommunityVolunteers,
@@ -76,6 +77,7 @@ import {
   getMyRegistration,
   setPartnerFormCompleted,
   issueEventCertificates,
+  correctCertificateName,
   listCommunityEventsForManager,
   listHostedEvents,
   listEventRegistrations,
@@ -1242,6 +1244,17 @@ eventsRouter.post('/:id/issue-certificates', requireCommunityAuth, async (req: A
   }
 });
 
+/** Organizer corrects the name on an attendee's or helper's certificate; same serial and link. */
+eventsRouter.patch('/:id/certificates/:userId/name', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await correctCertificateName(req.params.id, req.userId as string, req.params.userId, String((req.body as { name?: unknown })?.name ?? ''));
+    return res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to correct the name';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
 eventsRouter.post('/check-in/:token', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const registration = await checkInByToken(req.params.token, req.userId as string);
@@ -1506,7 +1519,8 @@ eventsRouter.patch('/:id/speakers/:speakerId', requireCommunityAuth, async (req:
 eventsRouter.get('/:id/volunteers', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const volunteers = await listEventVolunteers(req.params.id, req.userId as string);
-    return res.json({ volunteers });
+    const event = await EventModel.findById(req.params.id).select('startDate endDate timezone days').lean();
+    return res.json({ volunteers, days: event ? eventTeamDays(event) : null });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to load volunteers';
     return res.status(statusFor(message)).json({ error: message });

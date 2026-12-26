@@ -11,7 +11,7 @@ import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, Ban, BellRing, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
   approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
-  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, markPresent, eventCaptions, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
+  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, markPresent, correctCertificateName, type TeamDays, eventCaptions, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
 import { members } from '@/lib/api/communities';
@@ -674,7 +674,7 @@ function ExternalAfter({ ev, reload, reloadPeople }: { ev: Loaded; reload: () =>
   }
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5 sm:p-6">
-      <h2 className="text-[20px] font-extrabold">Attendance report (pilot)</h2>
+      <h2 className="text-[20px] font-extrabold">Attendance list</h2>
       <p className="text-[14.5px] text-muted">Upload the attendance export from {ev.draft.partnerRegistrationLabel || 'the partner site'} (CSV with an email column). Only rows whose email matches a student&apos;s <b>verified</b> email are counted. Nobody is guessed; everything else stays unresolved.</p>
       <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-4 py-2.5 font-semibold hover:bg-mist"><FileUp size={18} className="text-green-text" />{busy ? 'Reading…' : 'Upload CSV'}<input type="file" accept=".csv,.tsv,text/csv" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} /></label>
       {report ? (
@@ -683,6 +683,7 @@ function ExternalAfter({ ev, reload, reloadPeople }: { ev: Loaded; reload: () =>
           <ul className="max-h-[320px] divide-y divide-line overflow-auto rounded-2xl border-2 border-line text-[14px]">
             {report.rows.map((r, i) => <li key={i} className="flex items-center gap-3 px-3 py-2">{r.matched ? <Check size={16} className="text-green-text" /> : <X size={16} className="text-muted" />}<span className="min-w-0 flex-1 truncate">{r.email}</span>{r.reason ? <small className="text-muted">{r.reason}</small> : <small className="text-green-text">will be recorded</small>}</li>)}
           </ul>
+          {report.needsReview ? <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">For a student who isn&apos;t matched, ask them to register for this event on Kintriva, verify their email, or link the email they used on {ev.draft.partnerRegistrationLabel || 'the other site'} under Settings, Other emails. Then upload the list again: people already recorded stay as they are.</p> : null}
           <div className="flex flex-wrap gap-2"><Btn onClick={() => void apply()} disabled={busy || !report.matched}>Apply {report.matched} match{report.matched === 1 ? '' : 'es'}</Btn><Btn kind="secondary" onClick={() => setReport(null)}>Leave it for now</Btn></div>
         </div>
       ) : null}
@@ -826,6 +827,9 @@ const fromLagosBox = (v: string) => (v ? new Date(`${v}:00+01:00`).toISOString()
 function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: boolean; reloadPeople?: () => Promise<void> }) {
   const toast = useToast();
   const [list, setList] = useState<Helper[]>([]);
+  const [days, setDays] = useState<TeamDays | null>(null);
+  // Multi-day events: which day the Here marks are for (today, or a past day picked to catch up).
+  const [markDay, setMarkDay] = useState(0);
   const [q, setQ] = useState('');
   const [pool, setPool] = useState<{ userId: string; name: string; role: string }[]>([]);
   const [busy, setBusy] = useState('');
@@ -862,7 +866,11 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
   const copyTeamLink = () => run('teamlink', async () => { const token = await ensureToken(); if (!token) throw new Error('The team link couldn\u2019t be made'); await navigator.clipboard.writeText(teamUrl(token)); return 'Team link copied'; });
   const resetTeamLink = () => run('teamlink', async () => { const r = await teamLink(ev.id, 'reset'); setShareToken(r.token); return 'New team link made. The old one no longer opens.'; });
   const offTeamLink = () => run('teamlink', async () => { await teamLink(ev.id, 'off'); setShareToken(null); return 'Team link switched off'; });
-  const load = useCallback(() => helpers(ev.id).then((l) => { setList(l); setPicked((p) => p.filter((id) => l.some((h) => h.id === id))); }).catch(() => undefined), [ev.id]);
+  const load = useCallback(() => helpers(ev.id).then(({ list: l, days: d }) => {
+    setList(l); setDays(d);
+    setMarkDay((cur) => cur || (d ? d.today || (ended ? d.total : 0) : 0));
+    setPicked((p) => p.filter((id) => l.some((h) => h.id === id)));
+  }).catch(() => undefined), [ev.id, ended]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (!ended) teamSources(ev.id).then(setSources).catch(() => undefined); }, [ev.id, ended]);
   useEffect(() => {
@@ -911,25 +919,42 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   // From the morning of the event, organizers mark who came (as they hand out tags). Only marked people get the team stamp.
   const dayOf = !ev.draft.startDate || Date.now() >= new Date(ev.draft.startDate).getTime() - 6 * 60 * 60_000;
-  const hereCount = list.filter((h) => h.present).length;
+  // On a multi-day event "here" is per day; the chosen day decides what the buttons show.
+  const dayKey = days && markDay ? days.keys[markDay - 1] ?? '' : '';
+  const isHere = (h: Helper) => (days ? Boolean(dayKey) && h.presentDays.includes(dayKey) : h.present);
+  const latestDay = days ? (ended ? days.total : days.today) : 0;
+  const canMark = dayOf && (!days || markDay > 0);
+  const hereCount = list.filter(isHere).length;
   const setHere = (ids: string[], present: boolean, label: string) => run(`here:${ids.join(',')}`, async () => {
-    const r = await markPresent(ev.id, ids, present);
+    const r = await markPresent(ev.id, ids, present, days ? markDay : undefined);
     if (ids.length > 1) setPicked([]);
-    return present ? (r.updated ? `${label} marked as here.` : 'Already marked as here.') : `${label} no longer marked as here.`;
+    const on = days ? ` for day ${markDay}` : '';
+    return present ? (r.updated ? `${label} marked as here${on}.` : `Already marked as here${on}.`) : `${label} no longer marked as here${on}.`;
   });
 
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-[18px] font-extrabold">Event team</h2>
-        <span className="font-mono text-[12px] text-muted">{dayOf && list.length ? `${hereCount} of ${list.length} here` : `${list.length} on this event`}</span>
+        <span className="font-mono text-[12px] text-muted">{canMark && list.length ? `${hereCount} of ${list.length} here${days ? ` on day ${markDay}` : ''}` : `${list.length} on this event`}</span>
       </div>
+      {days && dayOf && latestDay > 0 && list.length ? (
+        <div role="radiogroup" aria-label="Which day to mark" className="flex flex-wrap items-center gap-2">
+          <span className="text-[13px] font-semibold">Marking for</span>
+          {Array.from({ length: latestDay }, (_, i) => i + 1).map((n) => (
+            <button key={n} type="button" role="radio" aria-checked={markDay === n} onClick={() => setMarkDay(n)}
+              className={`inline-flex h-8 items-center border-2 px-3 text-[13px] font-bold ${markDay === n ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>
+              Day {n}{n === days.today ? ' (today)' : ''}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <p className="text-[14px] text-muted">{ended
         ? 'The people on the team for this event. Only people marked as here count as attending and get the team stamp, so mark anyone who came and isn\u2019t marked yet.'
         : <>Your community&apos;s <b>Volunteers</b> can scan every event it hosts, and join this list the first time they scan. Add <b>event helpers</b> for anyone else. Everyone you add is registered for the event without taking an attendee&apos;s seat. Give each person a <b>duty</b>: they get an alert and an email saying what to do and when to arrive. Everyone on the team can scan if the door gets busy; nobody here can edit the event or finalize attendance.</>}</p>
 
-      {dayOf && list.length && !ended ? (
-        <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">As you hand each person their tag, tap <b>Mark here</b>. That checks them in, and they&apos;re checked out when you finalize. Anyone who scans at the door is marked by themselves. Only people marked here get the team stamp and, if the event gives one, a volunteer certificate.</p>
+      {canMark && list.length && !ended ? (
+        <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">As you hand each person their tag, tap <b>Mark here</b>. That checks them in, and they&apos;re checked out when you finalize. Anyone who scans at the door is marked by themselves. Only people marked here get the team stamp and, if the event gives one, a volunteer certificate.{days ? <> On a multi-day event, mark them on each day they come. They get the team stamp and certificate when they&apos;re marked on as many days as attendees must come. Missed someone yesterday? Pick that day above.</> : null}</p>
       ) : null}
 
       {!ended ? (
@@ -971,11 +996,14 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
                   {h.note ? <span className="min-w-0 break-words text-muted">“{h.note}”</span> : null}
                 </p>
               </div>
-              {dayOf ? (
-                <button type="button" aria-pressed={h.present} disabled={busy === `here:${h.id}`} onClick={() => void setHere([h.id], !h.present, h.name)}
-                  className={`inline-flex h-8 shrink-0 items-center gap-1 border-2 px-2.5 text-[12.5px] font-bold ${h.present ? 'border-night bg-coral text-night' : 'border-line bg-surface hover:bg-mist'}`}>
-                  {h.present ? <><Check size={14} />Here</> : 'Mark here'}
-                </button>
+              {canMark ? (
+                <span className="flex shrink-0 flex-col items-end gap-0.5">
+                  <button type="button" aria-pressed={isHere(h)} disabled={busy === `here:${h.id}`} onClick={() => void setHere([h.id], !isHere(h), h.name)}
+                    className={`inline-flex h-8 items-center gap-1 border-2 px-2.5 text-[12.5px] font-bold ${isHere(h) ? 'border-night bg-coral text-night' : 'border-line bg-surface hover:bg-mist'}`}>
+                    {isHere(h) ? <><Check size={14} />Here</> : 'Mark here'}
+                  </button>
+                  {days ? <small className="font-mono text-[11px] text-muted">{h.presentDays.length} of {days.total} days</small> : null}
+                </span>
               ) : null}
               {ended || h.volunteer ? null : <button type="button" aria-label={`Remove ${h.name}`} onClick={() => void run(h.id, async () => { await removeHelper(ev.id, h.id); return `${h.name} removed`; })} className="grid size-7 shrink-0 place-items-center hover:bg-mist"><X size={14} /></button>}
             </div>
@@ -1014,7 +1042,7 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
           ) : null}
           <div className="flex flex-wrap gap-2">
             <Btn size="sm" onClick={() => void assign()} disabled={busy === 'assign' || (duty === 'OTHER' && !other.trim())}>{busy === 'assign' ? 'Saving…' : chosenDuty ? `Give ${chosenDuty}` : 'Clear their duty'}</Btn>
-            {dayOf ? <Btn kind="secondary" size="sm" disabled={busy.startsWith('here:')} onClick={() => void setHere(picked, true, `${picked.length} ${picked.length === 1 ? 'person' : 'people'}`)}><Check size={15} />Mark as here</Btn> : null}
+            {canMark ? <Btn kind="secondary" size="sm" disabled={busy.startsWith('here:')} onClick={() => void setHere(picked, true, `${picked.length} ${picked.length === 1 ? 'person' : 'people'}`)}><Check size={15} />Mark as here</Btn> : null}
             <Btn kind="secondary" size="sm" onClick={() => setPicked([])}>Cancel</Btn>
           </div>
         </div>
@@ -1130,6 +1158,7 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
             ['Checked out', selected.checkOutAt ? fmtWhen(selected.checkOutAt) : 'Not checked out'], ['Attendance time', selected.minutes ? selected.minutes + ' minutes' : 'Not recorded'],
             ['Certificate', selected.certificateIssued ? 'Issued' : selected.certificateEligible ? 'Eligible' : 'Not issued'],
           ].map(([label, value]) => <div key={label} className="border-b border-line pb-2"><dt className="text-muted">{label}</dt><dd className="mt-1 break-words font-semibold">{value}</dd></div>)}</dl>
+          {selected.certificateIssued ? <FixCertificateName key={selected.userId} eventId={ev.id} userId={selected.userId} name={selected.name} /> : null}
           <div className="rounded-xl bg-mist p-3 text-[13px]"><b>Submission summary</b><p className="mt-1">{submissionProgress(selected, ev.draft.registrationQuestions).answered} of {ev.draft.registrationQuestions.length} current questions answered · {selected.answers.filter((a) => a.value.trim()).length} total saved answers</p>{submissionProgress(selected, ev.draft.registrationQuestions).missingRequired ? <p className="mt-2 text-muted">{submissionProgress(selected, ev.draft.registrationQuestions).missingRequired} current required answer(s) not recorded. These questions may have been added after this person registered; their registration status stays the same.</p> : null}</div>
           <div><h4 className="font-bold">Registration answers</h4>{selected.answers.length ? <dl className="mt-3 flex flex-col gap-3">{selected.answers.map((a) => <div key={a.key}><dt className="text-[14px] text-muted">{a.label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-[15px]">{a.value}</dd></div>)}</dl> : <p className="mt-2 text-[14px] text-muted">No extra answers were submitted with this registration.</p>}</div>
           {ev.community ? <div className="flex flex-col gap-2 rounded-2xl border-2 border-line p-3"><h4 className="font-bold">Private message</h4><p className="text-[12.5px] text-muted">Starts a support conversation in the community inbox. The student can reply there.</p><textarea value={messageText} onChange={(e) => setMessageText(e.target.value)} maxLength={2000} placeholder={`Message ${selected.name}…`} aria-label={`Message ${selected.name}`} className="min-h-[90px] rounded-xl border-2 border-line bg-surface px-3 py-2 text-[14px] outline-none focus:border-green-text" /><Btn size="sm" className="self-start" onClick={() => void sendPrivateMessage()} disabled={messageBusy || messageText.trim().length < 2}>{messageBusy ? 'Sending…' : 'Send private message'}</Btn></div> : null}
@@ -1137,5 +1166,28 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
       </Sheet>
       <ConfirmSheet open={declining} onClose={() => setDeclining(false)} title="Decline this request?" body={<>This removes <b>{selected?.name}</b> from the queue for this event. They will be notified, and cannot rejoin this registration themselves.</>} confirmLabel="Decline request" onConfirm={() => manageQueue('decline')} />
     </section>
+  );
+}
+
+/** Organizer corrects the name printed on someone's certificate (a typo, or their full official name). */
+function FixCertificateName({ eventId, userId, name }: { eventId: string; userId: string; name: string }) {
+  const toast = useToast();
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    try { const r = await correctCertificateName(eventId, userId, value); setValue(''); toast(`The certificate now reads "${r.attendeeName}". They got an alert.`); }
+    catch (e) { toast(e instanceof Error ? e.message : 'That didn\u2019t work'); }
+    finally { setBusy(false); }
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border-2 border-line p-3">
+      <h4 className="font-bold">Name on the certificate</h4>
+      <p className="text-[12.5px] text-muted">Fix a typo or use their full official name. The certificate keeps the same link, and they&apos;re told.</p>
+      <div className="flex flex-wrap gap-2">
+        <input value={value} onChange={(e) => setValue(e.target.value)} maxLength={100} placeholder={name} aria-label="Correct name on the certificate" className="h-11 min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-3 outline-none focus:border-green-text" />
+        <Btn size="sm" onClick={() => void save()} disabled={busy || value.trim().length < 2}>{busy ? 'Saving…' : 'Correct name'}</Btn>
+      </div>
+    </div>
   );
 }
