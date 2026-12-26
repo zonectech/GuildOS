@@ -27,6 +27,7 @@ import { submissionProgress } from '@/lib/attendee-submissions';
 import { attendeePage } from '@/lib/attendee-pagination';
 import { RegistrationSettings } from '@/components/host/registration-settings';
 import { DoorWorkspace } from '@/components/host/door-workspace';
+import { DeskGuestList } from '@/components/host/desk-guest-list';
 import { EventTeamTools } from '@/components/host/event-team-tools';
 import { doorBySlug } from '@/lib/door';
 import { isOffline } from '@/lib/offline';
@@ -1069,6 +1070,8 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
         <h2 id="att-h" className="text-[20px] font-extrabold">Attendees <span className="text-muted tabular-nums">{(people ?? []).filter((p) => FILTERS[0].match(p.status)).length}</span></h2>
         {people !== null ? <AttendeeTools people={people} filteredPeople={shown} questions={ev.draft.registrationQuestions} slug={ev.slug} external={ev.draft.attendanceSource === 'EXTERNAL'} onRefresh={refresh} /> : null}
       </div>
+      {people?.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <DeskGuestList title={ev.draft.title} startDate={ev.draft.startDate} timezone={ev.draft.timezone}
+        entries={people.filter((p) => !['CANCELLED', 'REJECTED', 'WAITLISTED', 'PENDING_APPROVAL'].includes(p.status)).map((p) => ({ id: p.id, name: p.name, in: Boolean(p.checkInAt), out: Boolean(p.checkOutAt) }))} /> : null}
       {waitlisted.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-tint p-4"><div><b>{waitlisted.length} on the waitlist</b><p className="mt-1 text-[13px] text-muted">Places go to the oldest eligible attendee when registration is open. Capacity and section limits still apply.</p></div><Btn size="sm" onClick={() => void manageQueue('next')} disabled={queueBusy || !ev.draft.waitlistEnabled || ['AFTER', 'CANCELLED'].includes(phaseOf(ev))}>{queueBusy ? 'Updating…' : !ev.draft.waitlistEnabled ? 'Waitlist paused' : ['AFTER', 'CANCELLED'].includes(phaseOf(ev)) ? 'Queue closed' : 'Confirm next eligible'}</Btn></div> : null}
       <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm"><Search size={17} className="text-muted" /><input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search name, email or code" aria-label="Search attendees" className="w-full bg-transparent text-[15px] outline-none" /></label>
       <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">{FILTERS.map((x) => <Chip key={x.v} on={f === x.v} onClick={() => { setF(x.v); setPage(0); }}>{x.label}</Chip>)}</div>

@@ -223,7 +223,9 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
         : <p className="text-[14px] font-semibold text-green-text">{detail.viewerIsCommunityVolunteer ? <>You&apos;re a Volunteer in {event.community.name}, so you can scan this event.</> : <>You&apos;re an event helper for this event.</>}</p>}
       {myDuty?.reportAt ? <p className="text-[13.5px]">Arrive by <b>{fmtWhen(myDuty.reportAt, event.timezone)}</b></p> : null}
       {myDuty?.note ? <p className="break-words text-[13.5px] text-muted">From the organizer: “{myDuty.note}”</p> : null}
-      {onDoor
+      {myDuty?.duty === 'Registration desk'
+        ? <><Btn wide href={`/events/${event.slug}/manage#guests`}>Open the guest list</Btn><Link href={`/events/${event.slug}/manage`} className="text-[13px] font-semibold text-green-text underline">Door scanner, if you're needed there</Link></>
+        : onDoor
         ? <Btn wide href={`/events/${event.slug}/manage`}>Open the door scanner</Btn>
         : <Link href={`/events/${event.slug}/manage`} className="text-[13px] font-semibold text-green-text underline">Door scanner, if you're needed there</Link>}
     </div>
