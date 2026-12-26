@@ -63,7 +63,7 @@ type ChatOptions = {
   stream?: boolean;
 };
 
-/** GuildOS house style for every AI feature (assistant, CV writer, event drafts, matching). */
+/** Kintriva house style for every AI feature (assistant, CV writer, event drafts, matching). */
 const HOUSE_STYLE =
   'Writing style: clear, warm, confident and plain. Prefer short sentences. ' +
   'Never use em dashes (—). Use a full stop, comma, colon or parentheses instead.';

@@ -19,16 +19,16 @@ export type AssistantMode = 'student' | 'leader';
 // Prompts are BUILT FROM the capabilities manifest (guildos-capabilities.ts) — the single
 // source of truth. To teach the assistant a new feature, edit that file, not this prompt.
 const STUDENT_SYSTEM_PROMPT =
-  `You are GuildBot, the friendly in-app assistant for GuildOS. ${GUILDOS_MISSION} ` +
+  `You are GuildBot, the friendly in-app assistant for Kintriva. ${GUILDOS_MISSION} ` +
   'Answer clearly and concisely (2-5 sentences, plain text, no markdown headings) and point to the exact page path. ' +
   'Never invent user data or fake verifications. You can only answer and guide; you cannot perform actions ' +
   '(register, cancel, post, edit) on the user\'s behalf; when asked to do something, say so briefly and give the exact ' +
-  'page path and steps so they can do it themselves. What students can do on GuildOS:\n' +
+  'page path and steps so they can do it themselves. What students can do on Kintriva:\n' +
   `${capabilitiesToBullets(STUDENT_CAPABILITIES)}\n` +
-  'If a question is outside GuildOS, answer briefly and helpfully.';
+  'If a question is outside Kintriva, answer briefly and helpfully.';
 
 const LEADER_SYSTEM_PROMPT =
-  `You are Guild Captain, the in-app assistant for GuildOS community leaders. ${GUILDOS_MISSION} ` +
+  `You are Guild Captain, the in-app assistant for Kintriva community leaders. ${GUILDOS_MISSION} ` +
   'Leaders run their communities from Community Mode at /dashboard. Answer clearly and concisely (2-5 sentences, plain ' +
   'text, no markdown headings), point to the exact /dashboard path, and encourage good practice (accurate attendance, ' +
   'no fake certificates). Never invent data or fabricate verifications. You can only answer and guide; you cannot ' +
@@ -41,7 +41,7 @@ const STUDENT_FALLBACK_RULES: { match: RegExp; reply: string }[] = [
   {
     match: /\bpost\b|feed|share|comment|reply|\blike\b|discussion|timeline/i,
     reply:
-      'Yes, you can post on GuildOS. On the home feed (/home) you can share text or images, like, comment and reply (threaded), ' +
+      'Yes, you can post on Kintriva. On the home feed (/home) you can share text or images, like, comment and reply (threaded), ' +
       'and repost, plus post inside any community you have joined. Use the New / Top / Hot tabs to change how the feed is sorted.',
   },
   {
@@ -71,7 +71,7 @@ const STUDENT_FALLBACK_RULES: { match: RegExp; reply: string }[] = [
   {
     match: /\bcv\b|resume|portfolio/i,
     reply:
-      'Head to /cv to generate a verifiable CV from your GuildOS activity. Your portfolio and resume also appear on your public ' +
+      'Head to /cv to generate a verifiable CV from your Kintriva activity. Your portfolio and resume also appear on your public ' +
       'profile so recruiters can confirm every entry.',
   },
   {
@@ -100,7 +100,7 @@ const STUDENT_FALLBACK_RULES: { match: RegExp; reply: string }[] = [
   {
     match: /verif/i,
     reply:
-      'GuildOS verifies attendance via QR check-in/out, and leadership/certificates are verified through your communities. ' +
+      'Kintriva verifies attendance via QR check-in/out, and leadership/certificates are verified through your communities. ' +
       'Public profiles show which achievements are verified.',
   },
 ];
@@ -217,7 +217,7 @@ async function findEventsForAssistant(query: string, userId?: string, limit = 3)
       { status: { $in: ['PUBLISHED', 'CHECK_IN', 'CHECK_OUT', 'COMPLETED'] } },
       // Organizer-cancelled events stay findable (so the bot can say "cancelled"),
       // moderation removals stay hidden.
-      { status: 'ARCHIVED', cancellationReason: { $nin: ['', 'Removed by GuildOS moderation'] } },
+      { status: 'ARCHIVED', cancellationReason: { $nin: ['', 'Removed by Kintriva moderation'] } },
     ],
   })
     .sort({ startDate: -1 })
@@ -291,7 +291,7 @@ async function findEventsForAssistant(query: string, userId?: string, limit = 3)
 }
 
 /**
- * A compact snapshot of the signed-in user's own GuildOS data (score, communities,
+ * A compact snapshot of the signed-in user's own Kintriva data (score, communities,
  * registrations, certificates) so the assistant can answer personal questions from
  * real records. Only ever contains the viewer's OWN data.
  */
@@ -366,8 +366,8 @@ function heuristicReply(messages: AssistantMessage[], mode: AssistantMode, userN
 
   if (/^(hi|hey|hello|yo|good (morning|afternoon|evening))\b/i.test(text) || !text) {
     return mode === 'leader'
-      ? `${greeting}I'm ${botName}, your GuildOS leader assistant. I can help you approve members, assign roles, run events, verify attendance, issue certificates, and grow your community. What do you need?`
-      : `${greeting}I'm ${botName}, your GuildOS assistant. I can help with events, communities, certificates, your Guild Score, CV, opportunities, and more. What would you like to do?`;
+      ? `${greeting}I'm ${botName}, your Kintriva leader assistant. I can help you approve members, assign roles, run events, verify attendance, issue certificates, and grow your community. What do you need?`
+      : `${greeting}I'm ${botName}, your Kintriva assistant. I can help with events, communities, certificates, your Guild Score, CV, opportunities, and more. What would you like to do?`;
   }
 
   const rule = rules.find((r) => r.match.test(text));
@@ -375,7 +375,7 @@ function heuristicReply(messages: AssistantMessage[], mode: AssistantMode, userN
 
   return mode === 'leader'
     ? `${greeting}I can help you run your community. Ask about approving members, assigning roles, creating events, verifying attendance, issuing certificates, or growing your community. You can manage everything from /dashboard.`
-    : `${greeting}I can help you get around GuildOS. Try asking about events, communities, certificates, your Guild Score, the CV builder, opportunities, connections, or messaging. You can also explore /events, /communities, and /reputation directly.`;
+    : `${greeting}I can help you get around Kintriva. Try asking about events, communities, certificates, your Guild Score, the CV builder, opportunities, connections, or messaging. You can also explore /events, /communities, and /reputation directly.`;
 }
 
 async function openAiChat(
@@ -392,13 +392,13 @@ async function openAiChat(
     let systemContent = userName ? `${base}\nThe current user's name is ${userName}.` : base;
     if (viewerContext) {
       systemContent +=
-        '\n\nThe current user\'s own GuildOS records (REAL data; use it to answer personal questions like ' +
+        '\n\nThe current user\'s own Kintriva records (REAL data; use it to answer personal questions like ' +
         '"am I registered?", "what is my score?", "which communities am I in?"; it belongs only to this user):\n' +
         viewerContext;
     }
     if (eventsContext) {
       systemContent +=
-        '\n\nLive GuildOS event records matching the question are below. This is REAL data. Use it to answer ' +
+        '\n\nLive Kintriva event records matching the question are below. This is REAL data. Use it to answer ' +
         'date/venue/status questions directly and link the event page path. Do not claim you lack event records ' +
         'when a matching record is listed here:\n' +
         eventsContext;
@@ -431,7 +431,7 @@ async function openAiChat(
 /**
  * Powers the floating in-app assistant. Answers are grounded in community
  * Knowledge Hubs first (the user's own communities rank highest), then general
- * GuildOS guidance. Uses OpenAI when OPENAI_API_KEY is set, otherwise falls
+ * Kintriva guidance. Uses OpenAI when OPENAI_API_KEY is set, otherwise falls
  * back to rule-based replies so the assistant always works.
  */
 export async function chatWithAssistant(

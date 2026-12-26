@@ -177,8 +177,8 @@ export async function sendAlbumNudges(now = new Date()) {
 
 export function startOnThisDayScheduler(intervalMs = 60 * 60 * 1000) {
   const tick = () => {
-    void sendOnThisDayAlerts().catch((error) => console.warn('[GuildOS] on-this-day alerts failed', error instanceof Error ? error.message : error));
-    void sendAlbumNudges().catch((error) => console.warn('[GuildOS] album alerts failed', error instanceof Error ? error.message : error));
+    void sendOnThisDayAlerts().catch((error) => console.warn('[Kintriva] on-this-day alerts failed', error instanceof Error ? error.message : error));
+    void sendAlbumNudges().catch((error) => console.warn('[Kintriva] album alerts failed', error instanceof Error ? error.message : error));
   };
   setTimeout(tick, 2 * 60 * 1000);
   return setInterval(tick, intervalMs);

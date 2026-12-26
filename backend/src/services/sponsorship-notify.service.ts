@@ -44,7 +44,7 @@ export async function hideSponsorAnnouncementPostsForSponsor(eventId: string, co
 
 /**
  * Event cancelled → tell everyone in the sponsorship pipeline. Deals paid THROUGH
- * GuildOS (SPN- payments) are refunded automatically, so those sponsors get a
+ * Kintriva (SPN- payments) are refunded automatically, so those sponsors get a
  * "your payment is being refunded" message; off-platform WON deals get a "settle
  * any payments with the organizers directly" warning with the organizer contacts;
  * open inquiries (NEW/CONTACTED) get a simple "no longer proceeding" note.

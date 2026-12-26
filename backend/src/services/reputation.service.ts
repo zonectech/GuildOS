@@ -13,7 +13,7 @@ import { CommunityModel } from '../models/community.model';
 import type { CommunityRole } from '../models/community.model';
 import { authStore } from '../store/auth-store';
 
-// GuildOS-controlled point values. Communities cannot change these (role-inflation prevention).
+// Kintriva-controlled point values. Communities cannot change these (role-inflation prevention).
 export const REPUTATION_POINTS = {
   EVENT_COMPLETED: 10,
   EVENT_ORGANIZED: 50,
@@ -65,8 +65,8 @@ export function levelForScore(score: number): { level: GuildLevel; nextLevelAt: 
 
 /** Badge meanings double as the earning criteria — shown to students, recruiters and the AI assistant. */
 export const BADGE_CATALOG: Record<string, { label: string; icon: string; description: string }> = {
-  EARLY_ADOPTER: { label: 'Early Adopter', icon: '🎓', description: 'Started building a verified track record on GuildOS, with at least one verified activity.' },
-  FOUNDER: { label: 'Founder', icon: '🏛️', description: 'Founded a GuildOS-verified community and leads it as its Founder.' },
+  EARLY_ADOPTER: { label: 'Early Adopter', icon: '🎓', description: 'Started building a verified track record on Kintriva, with at least one verified activity.' },
+  FOUNDER: { label: 'Founder', icon: '🏛️', description: 'Founded a Kintriva-verified community and leads it as its Founder.' },
   SPEAKER: { label: 'Speaker', icon: '🎤', description: 'Credited by an organizer as a speaker, trainer or panelist at a verified event.' },
   VOLUNTEER: { label: 'Volunteer', icon: '🤝', description: 'Credited as a volunteer who helped run at least one verified event.' },
   COMMUNITY_LEADER: { label: 'Community Leader', icon: '👑', description: 'Held a leadership role in a community (e.g. President, Coordinator, Organizer, Secretary).' },

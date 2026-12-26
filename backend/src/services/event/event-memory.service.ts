@@ -166,7 +166,7 @@ export async function deleteEventMemory(memoryId: string, actorId: string) {
   await memory.deleteOne();
   // Take the file itself down too, so the photo's link stops working (unless another row still uses it).
   if (image && !(await EventMemoryModel.exists({ image }))) {
-    await deleteUpload(image).catch((error) => console.warn('[GuildOS] album photo file not removed', error instanceof Error ? error.message : error));
+    await deleteUpload(image).catch((error) => console.warn('[Kintriva] album photo file not removed', error instanceof Error ? error.message : error));
   }
   return { deleted: true };
 }

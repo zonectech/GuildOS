@@ -54,7 +54,7 @@ export function rateLimit(req: Request, res: Response, next: NextFunction) {
  * authenticated userId when available (so NAT'd campus networks don't share a
  * bucket) or the IP for anonymous traffic.
  *
- * In-memory/per-process by design — swap the Map for Redis when GuildOS runs
+ * In-memory/per-process by design — swap the Map for Redis when Kintriva runs
  * multiple instances.
  */
 export function makeRateLimit(options: {

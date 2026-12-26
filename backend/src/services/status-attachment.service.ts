@@ -3,7 +3,7 @@ import { EventModel } from '../models/event.model';
 import { CertificateModel } from '../models/certificate.model';
 import { UserModel } from '../models/user.model';
 
-/** *_UPLOAD = an image the user uploaded themselves (shown as not verified by GuildOS). */
+/** *_UPLOAD = an image the user uploaded themselves (shown as not verified by Kintriva). */
 export type StatusAttachmentType = 'EVENT' | 'TICKET' | 'CERTIFICATE' | 'TICKET_UPLOAD' | 'CERTIFICATE_UPLOAD';
 
 /** What gets stored on a status. Built here, never trusted from the client. */

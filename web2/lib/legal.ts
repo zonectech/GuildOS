@@ -7,7 +7,7 @@ export const SUPPORT_EMAIL = (process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? '').trim(
 // Who runs Kintriva, as the law should name it (a person or a registered business). Set
 // NEXT_PUBLIC_LEGAL_NAME in Vercel; until then the pages say "the Kintriva team".
 export const LEGAL_NAME = (process.env.NEXT_PUBLIC_LEGAL_NAME ?? '').trim() || `the ${BRAND_NAME} team`;
-const CONTACT = SUPPORT_EMAIL ? `email ${SUPPORT_EMAIL}` : 'use the Support page';
+const CONTACT = SUPPORT_EMAIL ? `email ${SUPPORT_EMAIL}` : 'send us a message from the Send feedback page';
 export type LegalSection = { title: string; paragraphs: readonly string[] };
 
 export const TERMS_UPDATED = 'December 26, 2026';

@@ -90,7 +90,7 @@ import { initRealtime } from './realtime';
 import './utils/email';
 
 async function startServer() {
-  console.log('[GuildOS] Starting backend...');
+  console.log('[Kintriva] Starting backend...');
 
   if (config.isProduction) {
     const secret = config.jwtSecret;
@@ -222,7 +222,7 @@ async function startServer() {
   });
 
   app.get('/', (_req, res) => {
-    res.json({ message: 'GuildOS security backend is running' });
+    res.json({ message: 'Kintriva security backend is running' });
   });
 
   app.use('/health', healthRouter);
@@ -291,7 +291,7 @@ async function startServer() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const message = err instanceof Error ? err.message : String(err);
-    console.error(`[GuildOS ERROR] ${new Date().toISOString()} ${req.method} ${req.path} | ${message}`, err instanceof Error ? err.stack : '');
+    console.error(`[Kintriva ERROR] ${new Date().toISOString()} ${req.method} ${req.path} | ${message}`, err instanceof Error ? err.stack : '');
     if (!(err instanceof UploadValidationError || err instanceof MulterError)) reportError(err, { method: req.method, route: req.path.replace(/[0-9a-f]{24}/gi, ':id') });
     if (res.headersSent) return;
     // Multer's fileFilter/limits errors (rejected file type, file too large) are thrown
@@ -310,9 +310,9 @@ async function startServer() {
 
   server.listen(config.port, () => {
     console.log(`Backend running on http://localhost:${config.port}`);
-    console.log('[GuildOS] Database is connected and server is ready');
+    console.log('[Kintriva] Database is connected and server is ready');
     if (!config.backgroundJobsEnabled) {
-      console.log('[GuildOS] Background jobs and startup maintenance are disabled');
+      console.log('[Kintriva] Background jobs and startup maintenance are disabled');
       return;
     }
     startEventReminderScheduler();
@@ -370,11 +370,11 @@ async function startServer() {
 // log-and-exit for uncaught exceptions (state may be corrupt; the process manager
 // should restart us).
 process.on('unhandledRejection', (reason) => {
-  console.error(`[GuildOS UNHANDLED REJECTION] ${new Date().toISOString()}`, reason);
+  console.error(`[Kintriva UNHANDLED REJECTION] ${new Date().toISOString()}`, reason);
   reportError(reason, { kind: 'unhandledRejection' });
 });
 process.on('uncaughtException', (error) => {
-  console.error(`[GuildOS UNCAUGHT EXCEPTION] ${new Date().toISOString()}`, error);
+  console.error(`[Kintriva UNCAUGHT EXCEPTION] ${new Date().toISOString()}`, error);
   reportError(error, { kind: 'uncaughtException' });
   void flushErrorAlerts().finally(() => process.exit(1));
 });

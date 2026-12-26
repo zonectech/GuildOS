@@ -89,7 +89,7 @@ export function initRealtime(server: Server) {
   }, 30_000);
   heartbeat.unref();
 
-  console.log('[GuildOS] Realtime WebSocket ready at /ws');
+  console.log('[Kintriva] Realtime WebSocket ready at /ws');
 }
 
 /** Pushes a JSON event to every open socket for the given user (all devices/tabs). */

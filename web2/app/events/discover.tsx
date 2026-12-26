@@ -274,7 +274,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
             error ? null : <div aria-busy="true" aria-label="Loading events" className="flex flex-col gap-7"><ViewSkeleton view={view} /></div>
           ) : (
             <>
-              <DiscoveryCollections collections={collections} value={activeCollection} school={school} signedIn={Boolean(user)} onChange={(value) => { setCollection(value); setWhen('NOW'); setDay(''); }} />
+              {events.length ? <DiscoveryCollections collections={collections} value={activeCollection} school={school} signedIn={Boolean(user)} onChange={(value) => { setCollection(value); setWhen('NOW'); setDay(''); }} /> : null}
               <LayoutGroup>
               {day ? <h2 className="band-heading">On <em>{pickedDay}</em></h2> : null}
               {atSchool.length ? <Grid list={atSchool} label="At your school" attended={attended} view={view} appear={appear} moving={moving} action={phoneSwitch} /> : null}
@@ -290,7 +290,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
                 <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 border-2 border-night bg-surface px-6 py-16 text-center shadow-lift">
                   <m.span animate={{ rotate: [-10, -4, -10], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
                   <p className="max-w-xs text-[16px] text-muted">{day ? `Nothing on ${pickedDay}.` : activeCollection !== 'all' ? 'No events match this collection and your filters right now.' : filtering ? 'No events match those filters.' : 'No events yet. Check back soon.'}</p>
-                  {filtering ? <Btn kind="secondary" size="sm" onClick={reset}>Clear filters</Btn> : null}
+                  {filtering ? <Btn kind="secondary" size="sm" onClick={reset}>Clear filters</Btn> : !events.length ? <Btn kind="secondary" size="sm" href="/communities/request">Run a club? Post the first event</Btn> : null}
                 </m.div>
               ) : null}
             </>

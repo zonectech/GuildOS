@@ -6,7 +6,7 @@ export type EventSponsorDocument = {
   logo: string;
   website: string;
   showOnCertificate: boolean;
-  /** True when the deal was paid through the GuildOS gateway (verified sponsor). */
+  /** True when the deal was paid through the Kintriva gateway (verified sponsor). */
   paidViaPlatform: boolean;
   createdAt: Date;
 };

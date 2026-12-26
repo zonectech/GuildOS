@@ -123,8 +123,8 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         <div className="shell-w">
           <div className="mb-10 flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="eyebrow text-red dark:text-gold">{upcoming.length ? 'Explore events' : 'Recently'}</p>
-              <h2 className="band-heading mt-3">{upcoming.length ? <>Coming up <em>next.</em></> : <>What just <em>happened.</em></>}</h2>
+              <p className="eyebrow text-red dark:text-gold">{upcoming.length ? 'Explore events' : list.length ? 'Recently' : 'Events'}</p>
+              <h2 className="band-heading mt-3">{upcoming.length ? <>Coming up <em>next.</em></> : list.length ? <>What just <em>happened.</em></> : <>First events, <em>coming soon.</em></>}</h2>
             </div>
             <p className="max-w-[48ch] text-[1.05rem] leading-[1.55] text-muted">Register for free. Get scanned in at the door, and once the organizer finalizes attendance the stamp is yours.</p>
           </div>
@@ -150,7 +150,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                 );
               })}
             </ul>
-          ) : <p className="border-2 border-dashed border-night px-5 py-6 text-muted">{events ? 'No events yet. Check back soon.' : 'We couldn’t load events just now.'}</p>}
+          ) : <p className="border-2 border-dashed border-night px-5 py-6 text-muted">{events ? <>No events yet. Run a club? <Link href="/communities/request" className="font-semibold text-green-text hover:underline">Post the first one</Link>.</> : 'We couldn’t load events just now.'}</p>}
           <div className="mt-9"><Btn href="/events">All events →</Btn></div>
         </div>
       </section>
@@ -181,7 +181,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                 );
               })}
             </ul>
-          ) : <p className="self-center border-2 border-dashed border-night px-5 py-6 text-muted">{communities ? 'No communities yet.' : 'We couldn’t load communities just now.'}</p>}
+          ) : <p className="self-center border-2 border-dashed border-night px-5 py-6 text-muted">{communities ? <>No clubs here yet. <Link href="/communities/request" className="font-semibold text-green-text hover:underline">Bring yours to Kintriva</Link>.</> : 'We couldn’t load communities just now.'}</p>}
         </div>
       </section>
 

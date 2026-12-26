@@ -74,7 +74,7 @@ async function notify(
       attachments,
     );
   } catch (error) {
-    console.warn('[GuildOS] notification failed:', error instanceof Error ? error.message : error);
+    console.warn('[Kintriva] notification failed:', error instanceof Error ? error.message : error);
   }
 }
 
@@ -1207,10 +1207,10 @@ export function startEventReminderScheduler(intervalMs = config.eventReminderInt
     try {
       const count = await sendDueEventReminders();
       if (count) {
-        console.log(`[GuildOS] Sent reminders for ${count} event(s)`);
+        console.log(`[Kintriva] Sent reminders for ${count} event(s)`);
       }
     } catch (error) {
-      console.warn('[GuildOS] reminder sweep failed:', error instanceof Error ? error.message : error);
+      console.warn('[Kintriva] reminder sweep failed:', error instanceof Error ? error.message : error);
     } finally {
       reminderRunning = false;
     }
@@ -1220,6 +1220,6 @@ export function startEventReminderScheduler(intervalMs = config.eventReminderInt
   setTimeout(() => void tick(), 10_000);
   const handle = setInterval(() => void tick(), intervalMs);
   if (typeof handle.unref === 'function') handle.unref();
-  console.log(`[GuildOS] Event reminder scheduler started (every ${Math.round(intervalMs / 60000)} min)`);
+  console.log(`[Kintriva] Event reminder scheduler started (every ${Math.round(intervalMs / 60000)} min)`);
   return handle;
 }

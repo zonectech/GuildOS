@@ -191,9 +191,9 @@ export async function getPeopleYouMayKnow(userId: string, limit = 12, query = ''
   const people = await Promise.all(candidates.map(async candidate => {
     const person = await publicPerson(candidate.id);
     if (!person) return null;
-    const suggestedReason = 'reason' in candidate && typeof candidate.reason === 'string' ? candidate.reason : 'Discover someone on GuildOS';
+    const suggestedReason = 'reason' in candidate && typeof candidate.reason === 'string' ? candidate.reason : 'Discover someone on Kintriva';
     const academicReason = ['Same university', 'Same course of study', 'Same faculty', 'Same department', 'Same level of study'].includes(suggestedReason);
-    return { ...person, state: states.get(candidate.id) ?? 'NONE', reason: academicReason && !person.headline ? 'Discover someone on GuildOS' : suggestedReason };
+    return { ...person, state: states.get(candidate.id) ?? 'NONE', reason: academicReason && !person.headline ? 'Discover someone on Kintriva' : suggestedReason };
   }));
   return people.filter((person): person is NonNullable<typeof person> => Boolean(person));
 }

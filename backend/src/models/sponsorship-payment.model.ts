@@ -3,7 +3,7 @@ import mongoose, { Schema, model, type HydratedDocument, type Model } from 'mong
 export type SponsorshipPaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED' | 'REFUND_DUE';
 
 /**
- * One sponsorship deal paid through the platform gateway. GuildOS collects the
+ * One sponsorship deal paid through the platform gateway. Kintriva collects the
  * full amount, keeps `commissionAmount` (the sponsorship platform fee), and owes
  * the organizer's community `organizerAmount` — released via the community wallet
  * once the event completes (same escrow rule as ticket money).
@@ -25,7 +25,7 @@ export type SponsorshipPaymentDocument = {
   baseAmount: number;
   /** Gateway fee passed to the sponsor, kobo. */
   feeAmount: number;
-  /** GuildOS sponsorship fee (percentage of the deal), kobo. */
+  /** Kintriva sponsorship fee (percentage of the deal), kobo. */
   commissionAmount: number;
   /** What the organizer's community earns (base - commission), kobo. */
   organizerAmount: number;

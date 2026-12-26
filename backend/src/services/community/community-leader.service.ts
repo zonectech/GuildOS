@@ -172,7 +172,7 @@ export async function listCommunityLeaderSessions(communityId: string) {
  * one person who left early). Once nothing is ACTIVE in that session anymore,
  * the next session with active leaders (or a freshly-added one) takes over as
  * "Current". Optionally issues verifiable LEADERSHIP certificates ("thank you
- * for your service") to everyone being dissolved — GuildOS standard design or
+ * for your service") to everyone being dissolved — Kintriva standard design or
  * the community's own uploaded template.
  */
 export async function dissolveCommunityLeaderSession(
@@ -258,7 +258,7 @@ export type CommunityLeaderInput = {
   linkedUserId?: string | null;
   status?: 'ACTIVE' | 'ARCHIVED' | 'PAST';
   /**
-   * Handover bridge: when the leader is linked to a GuildOS account, optionally give
+   * Handover bridge: when the leader is linked to a Kintriva account, optionally give
    * that account a real Membership role at the same time (so the incoming Amirah is
    * not just LISTED as VP — she can actually manage). Runs through updateMemberRole,
    * so all the usual rank guards, leadership-history records and audit logs apply.
@@ -289,7 +289,7 @@ export async function addCommunityLeader(communityId: string, actorId: string, i
   if (input.linkedUserId) {
     const linked = await UserModel.findById(input.linkedUserId).select('_id').lean();
     if (!linked) {
-      throw new Error('Linked GuildOS account not found');
+      throw new Error('Linked Kintriva account not found');
     }
     linkedUserId = input.linkedUserId;
   }
@@ -366,7 +366,7 @@ export async function updateCommunityLeader(leaderId: string, actorId: string, i
     if (input.linkedUserId) {
       const linked = await UserModel.findById(input.linkedUserId).select('_id').lean();
       if (!linked) {
-        throw new Error('Linked GuildOS account not found');
+        throw new Error('Linked Kintriva account not found');
       }
       leader.linkedUserId = input.linkedUserId as any;
     } else {

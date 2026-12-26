@@ -5,9 +5,9 @@ import mongoose, { Schema, model, type HydratedDocument, type Model } from 'mong
  * `Membership` (which gates real permissions and requires a registered
  * account), a CommunityLeader is a free-text roster entry a VP+ writes in —
  * school societies elect officers every session and want to list them by
- * name even when that person has never signed up for GuildOS. If the person
- * *does* have a GuildOS account, `linkedUserId` optionally tags/links it so
- * viewers can see "On GuildOS" and open their public profile.
+ * name even when that person has never signed up for Kintriva. If the person
+ * *does* have a Kintriva account, `linkedUserId` optionally tags/links it so
+ * viewers can see "On Kintriva" and open their public profile.
  */
 export type CommunityLeaderDocument = {
   communityId: mongoose.Types.ObjectId;

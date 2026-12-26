@@ -333,7 +333,7 @@ export async function createMilestonePost(
   } catch (error) {
     // Duplicate milestone (already posted) — ignore.
     if ((error as { code?: number }).code !== 11000) {
-      console.warn('[GuildOS] milestone post failed', error instanceof Error ? error.message : error);
+      console.warn('[Kintriva] milestone post failed', error instanceof Error ? error.message : error);
     }
   }
 }

@@ -140,7 +140,7 @@ export async function v4InitializeCharge(input: {
   // Sandbox-mocked card, properly encrypted so the API accepts it. In production
   // this path would instead collect real card details (or use payment links).
   const nonce = makeNonce();
-  const [first, ...rest] = (input.fullName || 'GuildOS Attendee').split(/\s+/);
+  const [first, ...rest] = (input.fullName || 'Kintriva Attendee').split(/\s+/);
 
   const json = await v4Fetch('/orchestration/direct-charges', {
     method: 'POST',

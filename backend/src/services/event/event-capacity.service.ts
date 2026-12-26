@@ -11,7 +11,7 @@ export class EventCapacityError extends Error {}
 export const TICKET_HOLD_MS=15*60_000;
 export function afterEventCommit(effect:()=>unknown) {
  const current=context.getStore(); if(current){current.effects.push(effect);return Promise.resolve();}
- return Promise.resolve().then(effect).then(()=>undefined).catch(()=>console.warn('[GuildOS] event follow-up failed'));
+ return Promise.resolve().then(effect).then(()=>undefined).catch(()=>console.warn('[Kintriva] event follow-up failed'));
 }
 export async function withEventMutation<T>(eventId:string,work:()=>Promise<T>,capacity=false,allowInactive=false):Promise<T> {
  const nested=context.getStore();
@@ -24,7 +24,7 @@ export async function withEventMutation<T>(eventId:string,work:()=>Promise<T>,ca
   if(!allowInactive)await assertCommunityActive(locked.communityId);
   return context.run({eventId,effects},async()=>{const value=await work();if(capacity)await assertEventCapacity(eventId);return value;});
  });
- for(const effect of effects)await Promise.resolve().then(effect).catch(()=>console.warn('[GuildOS] event follow-up failed'));
+ for(const effect of effects)await Promise.resolve().then(effect).catch(()=>console.warn('[Kintriva] event follow-up failed'));
  return result;
 }
 const ACTIVE=new Set(['CONFIRMED','CHECKED_IN','CHECKED_OUT','COMPLETED','PARTIAL_ATTENDANCE']);

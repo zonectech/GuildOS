@@ -15,14 +15,14 @@ import { createNotification } from './notification.service';
 import { congratulationsEmail, warningEmail, sendEmail } from '../utils/email';
 
 /**
- * Sponsor-pays-through-GuildOS flow (`SPN-…` references).
+ * Sponsor-pays-through-Kintriva flow (`SPN-…` references).
  *
  * This is the structural fix for fee leakage: the platform fee is deducted at
  * source (the organizer never handles it), the community's share sits in the
  * wallet under the same held-until-event-completes escrow rule as ticket money,
  * and event cancellation refunds sponsors automatically. Deals settled off-
  * platform stay possible but earn none of the paid perks (certificate branding,
- * "Paid via GuildOS" badge, unlocked reach report).
+ * "Paid via Kintriva" badge, unlocked reach report).
  *
  * NOTE: this module must not import from event-core/event.service (it is
  * imported BY event-core for cancellation refunds) — organizer auth goes
@@ -78,7 +78,7 @@ export async function startSponsorshipCheckout(eventId: string, inquiryId: strin
 
   const gateway = await getPaymentGateway();
   if (!isGatewayConfigured(gateway)) {
-    throw new Error('Online payment is not configured. The GuildOS team will share bank details instead');
+    throw new Error('Online payment is not configured. The Kintriva team will share bank details instead');
   }
 
   // Gateways reject duplicate references, so every link generation mints a fresh
@@ -130,7 +130,7 @@ export async function startSponsorshipCheckout(eventId: string, inquiryId: strin
 
 /**
  * Verify a `SPN-…` reference with the gateway and, on success, settle the deal:
- * fee PAID, sponsor upgraded to "Paid via GuildOS" (certificate branding perk
+ * fee PAID, sponsor upgraded to "Paid via Kintriva" (certificate branding perk
  * applied), organizer notified. Late payments to dead events are refunded.
  */
 export async function verifySponsorshipPayment(reference: string) {
@@ -168,7 +168,7 @@ export async function verifySponsorshipPayment(reference: string) {
   if (!currencyOk || !amountOk) {
     payment.status = 'FAILED';
     await payment.save();
-    console.warn(`[GuildOS Sponsorship] Rejected ${reference}: paid ${amountNgn} ${currency}, expected ${expectedNgn} ${payment.currency}`);
+    console.warn(`[Kintriva Sponsorship] Rejected ${reference}: paid ${amountNgn} ${currency}, expected ${expectedNgn} ${payment.currency}`);
     return { status: 'FAILED' as const, reason: 'amount_mismatch' as const };
   }
 
@@ -227,7 +227,7 @@ export async function settleSponsorshipPayment(
     userId: String(event.createdBy),
     type: 'SYSTEM',
     title: `Sponsorship payment received for "${event.title}"`,
-    body: `${payment.companyName} paid ₦${Math.round(payment.baseAmount / 100).toLocaleString('en-NG')} via GuildOS. The platform fee is settled and their verified report is unlocked.`,
+    body: `${payment.companyName} paid ₦${Math.round(payment.baseAmount / 100).toLocaleString('en-NG')} via Kintriva. The platform fee is settled and their verified report is unlocked.`,
     link: `/dashboard/events/create?slug=${event.slug}`,
   });
 
@@ -237,7 +237,7 @@ export async function settleSponsorshipPayment(
     congratulationsEmail(
       inquiry?.contactName ?? payment.companyName,
       `Payment received: your sponsorship of "${event.title}" is confirmed`,
-      `We received ₦${Math.round(payment.amount / 100).toLocaleString('en-NG')} for ${payment.companyName}'s sponsorship of "${event.title}" (ref ${payment.reference}). The deal is settled through GuildOS (refund-protected if the event is cancelled), and your verified reach report is unlocked.`,
+      `We received ₦${Math.round(payment.amount / 100).toLocaleString('en-NG')} for ${payment.companyName}'s sponsorship of "${event.title}" (ref ${payment.reference}). The deal is settled through Kintriva (refund-protected if the event is cancelled), and your verified reach report is unlocked.`,
       'Open your verified report',
       siteLink(`/events/${encodeURIComponent(event.slug)}/sponsor-report`),
     ),
@@ -255,7 +255,7 @@ async function refundOneSponsorshipPayment(payment: SponsorshipPaymentHydratedDo
   } catch (error) {
     payment.status = 'REFUND_DUE';
     payment.refundRef = '';
-    console.warn(`[GuildOS Sponsorship] refund failed for ${payment.reference}:`, error instanceof Error ? error.message : error);
+    console.warn(`[Kintriva Sponsorship] refund failed for ${payment.reference}:`, error instanceof Error ? error.message : error);
     // Guardrail: a sponsor is owed money the gateway couldn't return — every admin
     // hears about it immediately (settled via the admin payments queue).
     void (async () => {
@@ -284,7 +284,7 @@ async function refundOneSponsorshipPayment(payment: SponsorshipPaymentHydratedDo
       `Refund for your sponsorship of "${refundedEvent?.title ?? 'the event'}"`,
       payment.status === 'REFUNDED'
         ? `Your sponsorship payment of ₦${refundNgn.toLocaleString('en-NG')} (ref ${payment.reference}) has been refunded to your original payment method because: ${reason}. Depending on your bank it may take a few days to reflect.`
-        : `Your sponsorship payment of ₦${refundNgn.toLocaleString('en-NG')} (ref ${payment.reference}) is being refunded because: ${reason}. The automatic refund could not be completed, so the GuildOS team will settle it manually and follow up with you shortly.`,
+        : `Your sponsorship payment of ₦${refundNgn.toLocaleString('en-NG')} (ref ${payment.reference}) is being refunded because: ${reason}. The automatic refund could not be completed, so the Kintriva team will settle it manually and follow up with you shortly.`,
     ),
   ).catch(() => undefined);
 

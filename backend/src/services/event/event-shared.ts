@@ -175,7 +175,7 @@ export async function repairAllCommunityEventCounts() {
       repaired += 1;
     }
   }
-  if (repaired > 0) console.log(`[GuildOS] repaired eventCount on ${repaired} communit${repaired === 1 ? 'y' : 'ies'}`);
+  if (repaired > 0) console.log(`[Kintriva] repaired eventCount on ${repaired} communit${repaired === 1 ? 'y' : 'ies'}`);
   return { repaired };
 }
 
@@ -213,7 +213,7 @@ export async function repairAllEventRegistrationCounters() {
       repaired += 1;
     }
   }
-  if (repaired > 0) console.log(`[GuildOS] repaired registration counters on ${repaired} event${repaired === 1 ? '' : 's'}`);
+  if (repaired > 0) console.log(`[Kintriva] repaired registration counters on ${repaired} event${repaired === 1 ? '' : 's'}`);
   return { repaired };
 }
 

@@ -94,11 +94,11 @@ describe('external report identity and eligibility', () => {
   it('rejects out-of-schedule dates again at apply time', async () => {
     state.rows[0].day = '2026-01-12'; expect((await applyExternalReport('event', 'actor', 'report')).applied).toBe(0);
   });
-  it('does not modify issued certificates or existing GuildOS attendance', async () => {
+  it('does not modify issued certificates or existing Kintriva attendance', async () => {
     state.regs[0].certificateIssued = true; expect((await applyExternalReport('event', 'actor', 'report')).applied).toBe(0);
     state.regs[0].certificateIssued = false; state.regs[0].checkInAt = new Date(); expect((await applyExternalReport('event', 'actor', 'report')).applied).toBe(0);
   });
-  it('blocks attendance imports before event end and on GuildOS attendance events', async () => {
+  it('blocks attendance imports before event end and on Kintriva attendance events', async () => {
     state.event.endDate = new Date(Date.now() + 60000); await expect(applyExternalReport('event', 'actor', 'report')).rejects.toThrow(/after the event/);
     state.event.endDate = new Date('2026-01-10'); state.event.attendanceSource = 'GUILDOS'; await expect(previewExternalReport('event', 'actor', { kind: 'ATTENDANCE', text: 'email,minutes\nada@school.edu,45' })).rejects.toThrow(/external attendance/);
   });

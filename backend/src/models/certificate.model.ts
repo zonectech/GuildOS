@@ -9,7 +9,7 @@ export type CertificateDocument = {
   /** Null for certificates not tied to an event (e.g. leadership-session service certificates). */
   eventId: mongoose.Types.ObjectId | null;
   communityId: mongoose.Types.ObjectId;
-  /** Null when the recipient has no GuildOS account (e.g. a listed community leader) — they're reached via the public verification link instead. */
+  /** Null when the recipient has no Kintriva account (e.g. a listed community leader) — they're reached via the public verification link instead. */
   userId: mongoose.Types.ObjectId | null;
   registrationId: mongoose.Types.ObjectId | null;
   /** Set for leadership-session certificates — the CommunityLeader roster entry this was issued for (idempotency anchor). */

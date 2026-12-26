@@ -26,7 +26,7 @@ export async function seedAdminIfConfigured() {
     }
     if (changed) {
       await existing.save();
-      console.log(`[GuildOS] Promoted ${email} to ADMIN`);
+      console.log(`[Kintriva] Promoted ${email} to ADMIN`);
     }
     return;
   }
@@ -39,5 +39,5 @@ export async function seedAdminIfConfigured() {
   });
   user.emailVerified = true;
   await user.save();
-  console.log(`[GuildOS] Created ADMIN account ${email}`);
+  console.log(`[Kintriva] Created ADMIN account ${email}`);
 }

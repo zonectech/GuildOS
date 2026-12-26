@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /**
- * Minimal, safe markdown rendering shared across GuildOS (Knowledge Hub articles,
+ * Minimal, safe markdown rendering shared across Kintriva (Knowledge Hub articles,
  * event About sections). Supports: # headings, **bold**, *italic* or _italic_, `code`, - / 1. lists,
  * [links](url), and bare http(s) URLs. Everything is rendered as React nodes —
  * no HTML injection.

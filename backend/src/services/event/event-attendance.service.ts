@@ -841,7 +841,7 @@ export async function finalizeEventAttendance(eventId: string, actorId?: string)
         description: `Co-hosted ${event.title}${partnerCommunity ? ` with ${partnerCommunity.name}` : ''}`,
       });
     } catch (error) {
-      console.warn('[GuildOS] partnership award failed:', error instanceof Error ? error.message : error);
+      console.warn('[Kintriva] partnership award failed:', error instanceof Error ? error.message : error);
     }
   }
 
@@ -860,7 +860,7 @@ export async function finalizeEventAttendance(eventId: string, actorId?: string)
           description: `Secured sponsorship from ${sponsor.name} for ${event.title}`,
         });
       } catch (error) {
-        console.warn('[GuildOS] sponsorship award failed:', error instanceof Error ? error.message : error);
+        console.warn('[Kintriva] sponsorship award failed:', error instanceof Error ? error.message : error);
       }
     }
   }
@@ -882,7 +882,7 @@ export async function finalizeEventAttendance(eventId: string, actorId?: string)
 
   // Catches multi-day attendees, who only qualify here, and any certificate a check-out missed.
   await autoIssueEventCertificates(eventId).catch((error) => {
-    console.warn('[GuildOS] auto certificate issue failed:', error instanceof Error ? error.message : error);
+    console.warn('[Kintriva] auto certificate issue failed:', error instanceof Error ? error.message : error);
   });
 
   // Post-event follow-ups (each one-time via its own stamp): thank everyone it counts for,
@@ -909,7 +909,7 @@ export async function finalizeDueEvents(graceMs = config.eventFinalizeGraceMs) {
       await finalizeEventAttendance(event._id.toString());
       finalized += 1;
     } catch (error) {
-      console.warn('[GuildOS] finalize failed for event', event._id.toString(), error instanceof Error ? error.message : error);
+      console.warn('[Kintriva] finalize failed for event', event._id.toString(), error instanceof Error ? error.message : error);
     }
   }
   return finalized;

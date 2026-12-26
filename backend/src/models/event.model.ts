@@ -72,7 +72,7 @@ export const TICKET_QR_PLACEMENTS: TicketQrPlacement[] = ['BOTTOM_RIGHT', 'BOTTO
 /** Exact QR spot on custom ticket artwork (percentages; see ticket-canvas TicketQrBox). Wins over ticketQrPlacement. */
 export type TicketQrBoxValue = { x: number; y: number; size: number };
 
-/** Named looks for the GuildOS standard ticket (custom artwork ignores these). */
+/** Named looks for the Kintriva standard ticket (custom artwork ignores these). */
 export type TicketStyle = 'MIDNIGHT' | 'DAYLIGHT' | 'BOLD' | 'MINIMAL';
 export const TICKET_STYLES: TicketStyle[] = ['MIDNIGHT', 'DAYLIGHT', 'BOLD', 'MINIMAL'];
 
@@ -314,9 +314,9 @@ export type EventDocument = {
   ticketPromoCodes: TicketPromoCode[];
   /** Group-buy discount rule (minQuantity 0 = disabled). */
   ticketGroupDiscount: TicketGroupDiscount;
-  /** Organizer-uploaded ticket artwork (/uploads path). '' = GuildOS standard ticket design. */
+  /** Organizer-uploaded ticket artwork (/uploads path). '' = Kintriva standard ticket design. */
   ticketTemplate: string;
-  /** Which GuildOS standard ticket look to render (ignored when ticketTemplate is set). */
+  /** Which Kintriva standard ticket look to render (ignored when ticketTemplate is set). */
   ticketStyle: TicketStyle;
   /** Accent colour (hex) for the standard ticket's bar/chips/decor. */
   ticketAccent: string;
@@ -336,7 +336,7 @@ export type EventDocument = {
   /** When the organizers were told the event ended and attendance will be finalized automatically. */
   finalizeReminderSentAt: Date | null;
   /** Official partner/parent-org registration form (e.g. Microsoft's for MLSA events) attendees
-   * must ALSO complete — shown as a follow-up step after registering on GuildOS. */
+   * must ALSO complete — shown as a follow-up step after registering on Kintriva. */
   attendanceSource: 'GUILDOS' | 'EXTERNAL';
   /** Who may register: everyone, or only students of the host community's school. */
   audience: 'EVERYONE' | 'SCHOOL';

@@ -23,7 +23,7 @@ export const joobleProvider: OpportunityProvider = {
     try {
       const res = await fetch(`https://jooble.org/api/${encodeURIComponent(config.joobleApiKey)}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'GuildOS/1.0 (+opportunity-sync)' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'Kintriva/1.0 (+opportunity-sync)' },
         body: JSON.stringify({ keywords: config.joobleKeywords, location: config.joobleLocation }),
       });
       if (!res.ok) return [];

@@ -78,14 +78,14 @@ export async function recordProfileView(input: {
       }
     }
   } catch (error) {
-    console.warn('[GuildOS] profile view record failed', error instanceof Error ? error.message : error);
+    console.warn('[Kintriva] profile view record failed', error instanceof Error ? error.message : error);
   }
 }
 
 export async function recordCertificateView(serial: string, viewerId: string | null, viewerRole: ViewerRole, ip?: string) {
   try {
     const cert = await CertificateModel.findOne({ serial }).select('userId').lean();
-    // Leadership certificates for people without GuildOS accounts have no userId — nothing to record.
+    // Leadership certificates for people without Kintriva accounts have no userId — nothing to record.
     if (!cert?.userId) return;
     await recordProfileView({ targetUserId: cert.userId.toString(), viewerId, viewerRole, source: 'CERTIFICATE', refId: serial, ip });
   } catch {

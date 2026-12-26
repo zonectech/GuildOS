@@ -9,14 +9,14 @@ export function startEventFinalizeScheduler(intervalMs = config.eventFinalizeInt
     if (running) return;
     running = true;
     try {
-      const reminded = await notifyOrganizersToReviewAttendance().catch((error) => { console.warn('[GuildOS] finalize reminders failed:', error instanceof Error ? error.message : error); return 0; });
-      if (reminded) console.log(`[GuildOS] Asked organizers to review attendance for ${reminded} event(s)`);
+      const reminded = await notifyOrganizersToReviewAttendance().catch((error) => { console.warn('[Kintriva] finalize reminders failed:', error instanceof Error ? error.message : error); return 0; });
+      if (reminded) console.log(`[Kintriva] Asked organizers to review attendance for ${reminded} event(s)`);
       const count = await finalizeDueEvents();
       if (count) {
-        console.log(`[GuildOS] Finalized attendance for ${count} event(s)`);
+        console.log(`[Kintriva] Finalized attendance for ${count} event(s)`);
       }
     } catch (error) {
-      console.warn('[GuildOS] finalize sweep failed:', error instanceof Error ? error.message : error);
+      console.warn('[Kintriva] finalize sweep failed:', error instanceof Error ? error.message : error);
     } finally {
       running = false;
     }
@@ -25,6 +25,6 @@ export function startEventFinalizeScheduler(intervalMs = config.eventFinalizeInt
   setTimeout(() => void tick(), 20_000);
   const handle = setInterval(() => void tick(), intervalMs);
   if (typeof handle.unref === 'function') handle.unref();
-  console.log(`[GuildOS] Event finalize scheduler started (every ${Math.round(intervalMs / 60000)} min)`);
+  console.log(`[Kintriva] Event finalize scheduler started (every ${Math.round(intervalMs / 60000)} min)`);
   return handle;
 }

@@ -67,7 +67,7 @@ export async function publicMembers(ids: Array<mongoose.Types.ObjectId | string>
   const users = await Promise.all(ids.map((id) => authStore.getPublicUserById(id.toString()).catch(() => null)));
   return users.map((user, i) => ({
     id: ids[i].toString(),
-    fullName: user?.fullName ?? 'GuildOS member',
+    fullName: user?.fullName ?? 'Kintriva member',
     username: user?.profile?.username ?? '',
     avatar: user?.profile?.avatar ?? '',
   }));

@@ -14,7 +14,7 @@ import { normalizeTicketQrBox } from '../event/event-shared';
 
 /**
  * End-of-term certificate options chosen in the dissolve dialog:
- * - STANDARD = the GuildOS-designed certificate (optionally themed/styled/worded)
+ * - STANDARD = the Kintriva-designed certificate (optionally themed/styled/worded)
  * - CUSTOM   = the community's own uploaded template image, with the leader's
  *              name drawn on top (same mechanism as custom event certificates)
  */
@@ -70,7 +70,7 @@ export function sanitizeNamePlacement(p: Partial<CertificateNamePlacement> | und
 /**
  * Issues verifiable LEADERSHIP certificates ("certificate of service") to a set
  * of roster entries as their session is dissolved. Works for leaders WITHOUT
- * GuildOS accounts too — their certificate is reachable through the returned
+ * Kintriva accounts too — their certificate is reachable through the returned
  * public verification link (share it manually); linked accounts additionally
  * get the certificate in their gallery plus a bell notification and email.
  * Idempotent per roster entry (unique leaderId index).

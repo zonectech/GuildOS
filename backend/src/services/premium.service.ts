@@ -171,7 +171,7 @@ export async function startPremiumCheckout(communityId: string, userId: string) 
       amountNgn: totalNgn,
       reference,
       callbackUrl,
-      title: `GuildOS Premium: ${community.name}`,
+      title: `Kintriva Premium: ${community.name}`,
       metadata: { communityId: community._id.toString(), type: 'PREMIUM', initiatedBy: userId },
     });
     return { authorizationUrl, reference };
@@ -296,7 +296,7 @@ export async function verifyPremiumPayment(reference: string) {
   if (!currencyOk || !amountOk) {
     payment.status = 'FAILED';
     await payment.save();
-    console.warn(`[GuildOS Premium] Rejected ${reference}: paid ${amountNgn} ${currency}, expected ${expectedNgn} ${payment.currency}`);
+    console.warn(`[Kintriva Premium] Rejected ${reference}: paid ${amountNgn} ${currency}, expected ${expectedNgn} ${payment.currency}`);
     return { status: 'FAILED' as const, reason: 'amount_mismatch' as const };
   }
 

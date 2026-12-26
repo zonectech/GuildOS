@@ -104,7 +104,7 @@ async function fetchWithLimits(url: URL): Promise<string | null> {
         signal: controller.signal,
         headers: {
           // Some sites only serve OG tags to crawlers with a UA.
-          'User-Agent': 'Mozilla/5.0 (compatible; GuildOSLinkPreview/1.0)',
+          'User-Agent': 'Mozilla/5.0 (compatible; KintrivaLinkPreview/1.0)',
           Accept: 'text/html,application/xhtml+xml',
         },
       });

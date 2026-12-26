@@ -371,7 +371,7 @@ async function mintEventCertificates(
         appreciationSent = true;
       })
       .catch((error) => {
-        console.warn('[GuildOS] auto appreciation failed:', error instanceof Error ? error.message : error);
+        console.warn('[Kintriva] auto appreciation failed:', error instanceof Error ? error.message : error);
       });
   }
 

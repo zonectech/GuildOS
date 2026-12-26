@@ -7,7 +7,7 @@ import { localUploadsDir } from './storage.service';
 /**
  * Server-side ticket PNG — attached to the purchase-receipt email so the buyer
  * has their ticket in their inbox (Selar-style delivery). Mirrors the frontend
- * ticket-canvas design: GuildOS standard landscape ticket, or the organizer's
+ * ticket-canvas design: Kintriva standard landscape ticket, or the organizer's
  * uploaded artwork with the personal QR composited onto it.
  *
  * The QR encodes the registration's qrToken — identical to the on-page pass,
@@ -81,7 +81,7 @@ function roundRect(ctx: SKRSContext2D, x: number, y: number, w: number, h: numbe
   ctx.closePath();
 }
 
-/** GuildOS brand mark (purple rounded square + white G, matching the app icon) —
+/** Kintriva brand mark (purple rounded square + white G, matching the app icon) —
  * drawn with canvas primitives so the render never depends on an image asset. */
 function drawGuildosMark(ctx: SKRSContext2D, x: number, y: number, size: number) {
   const g = ctx.createLinearGradient(x, y, x + size, y + size);
@@ -291,7 +291,7 @@ async function renderStandardTicket(input: TicketRenderInput): Promise<Buffer> {
       chipX += chipW + 14;
     }
   }
-  // GuildOS brand lockup: drawn logo mark + wordmark, right-aligned at the perforation.
+  // Kintriva brand lockup: drawn logo mark + wordmark, right-aligned at the perforation.
   ctx.textAlign = 'right';
   ctx.fillStyle = p.footerMark;
   ctx.font = 'bold 26px sans-serif';

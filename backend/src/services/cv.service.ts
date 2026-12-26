@@ -132,7 +132,7 @@ async function buildBaselineContent(userId: string, projects: GenerateInput['pro
       bullets: [`Supported "${title}"${custom ? ` as ${vol.role}` : ' as a volunteer'}, contributing to smooth delivery.`],
     });
   }
-  // Hackathon projects are recorded by GuildOS (team + submission), unlike self-declared projects.
+  // Hackathon projects are recorded by Kintriva (team + submission), unlike self-declared projects.
   for (const hp of hackathonProjects) {
     experience.push({
       kind: 'PROJECT',
@@ -167,7 +167,7 @@ async function buildBaselineContent(userId: string, projects: GenerateInput['pro
       status: c.status,
     })),
     // Self-reported external credentials (Coursera, internships, etc) — no serial/verify link,
-    // status marks them as unverified so the renderer never implies GuildOS verified them.
+    // status marks them as unverified so the renderer never implies Kintriva verified them.
     ...externalCredentials.map((c) => ({
       title: c.title,
       issuer: c.issuer,

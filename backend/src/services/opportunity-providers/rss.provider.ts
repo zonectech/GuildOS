@@ -46,7 +46,7 @@ export const rssProvider: OpportunityProvider = {
     const results: NormalizedOpportunity[] = [];
     for (const feedUrl of config.opportunityRssFeeds) {
       try {
-        const res = await fetch(feedUrl, { headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml', 'User-Agent': 'GuildOS/1.0 (+opportunity-sync)' } });
+        const res = await fetch(feedUrl, { headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml', 'User-Agent': 'Kintriva/1.0 (+opportunity-sync)' } });
         if (!res.ok) continue;
         const xml = await res.text();
         for (const item of parseFeed(xml)) {

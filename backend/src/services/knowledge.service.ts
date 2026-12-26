@@ -238,7 +238,7 @@ const STARTER_PACK_BASE: { category: KnowledgeCategory; title: string; summary: 
     title: 'Frequently asked questions',
     summary: 'The questions every new member asks, answered once.',
     content:
-      '# FAQ\n\n**How do I become a member?**\n*(Explain your join process: open join, request, or access code.)*\n\n**Are there dues or fees?**\n*(Answer honestly, and say what the money is used for.)*\n\n**How often do you meet?**\n*(Weekly? Monthly? Where?)*\n\n**How do I earn a certificate?**\nAttend our events and check in/out with the QR pass. Attendance is verified automatically and certificates are issued through GuildOS.',
+      '# FAQ\n\n**How do I become a member?**\n*(Explain your join process: open join, request, or access code.)*\n\n**Are there dues or fees?**\n*(Answer honestly, and say what the money is used for.)*\n\n**How often do you meet?**\n*(Weekly? Monthly? Where?)*\n\n**How do I earn a certificate?**\nAttend our events and check in/out with the QR pass. Attendance is verified automatically and certificates are issued through Kintriva.',
   },
   {
     category: 'DOCUMENTATION',

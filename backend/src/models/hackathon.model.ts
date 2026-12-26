@@ -3,7 +3,7 @@ import mongoose, { Schema, model, type HydratedDocument, type Model } from 'mong
 export type HackathonTrack = { key: string; name: string; description: string; prize: string };
 export type HackathonCriterion = { key: string; name: string; weight: number };
 
-/** Judges reach their scoring page through a private token link — no GuildOS account required. */
+/** Judges reach their scoring page through a private token link — no Kintriva account required. */
 export type HackathonJudge = {
   _id: mongoose.Types.ObjectId;
   name: string;

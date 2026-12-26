@@ -3,7 +3,7 @@ import mongoose, { Schema, model, type HydratedDocument, type Model } from 'mong
 export type TicketPaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED' | 'REFUND_DUE';
 
 /**
- * One paid-event ticket purchase. GuildOS collects the full amount through the
+ * One paid-event ticket purchase. Kintriva collects the full amount through the
  * platform gateway, keeps `commissionAmount`, and owes the organizer's community
  * `organizerAmount` (settled off-platform for now — the payout ledger is these
  * PAID rows). All amounts are in KOBO like PremiumPayment.
@@ -35,7 +35,7 @@ export type TicketPaymentDocument = {
   baseAmount: number;
   /** Gateway fee passed to the buyer, kobo. */
   feeAmount: number;
-  /** GuildOS commission (percentage of the ticket price), kobo. */
+  /** Kintriva commission (percentage of the ticket price), kobo. */
   commissionAmount: number;
   /** What the organizer's community earns (base - commission), kobo. */
   organizerAmount: number;

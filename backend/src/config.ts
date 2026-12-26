@@ -78,7 +78,7 @@ export const config = {
   /** Where "Send feedback" messages are copied. Empty: they are only stored (see scripts/weekly-report.ts). */
   feedbackEmail: process.env.FEEDBACK_EMAIL ?? '',
   adminPassword: process.env.ADMIN_PASSWORD,
-  adminName: process.env.ADMIN_NAME ?? 'GuildOS Admin',
+  adminName: process.env.ADMIN_NAME ?? 'Kintriva Admin',
   paystackSecretKey: process.env.PAYSTACK_SECRET_KEY ?? '',
   paystackPublicKey: process.env.PAYSTACK_PUBLIC_KEY ?? '',
   flutterwaveSecretKey: process.env.FLUTTERWAVE_SECRET_KEY ?? '',
