@@ -194,7 +194,7 @@ export async function reportEventMemory(memoryId: string, reporterId: string) {
         type: 'SYSTEM',
         title: `A photo in the ${event.title ?? 'event'} album was hidden after reports`,
         body: 'Look at it in the album and bring it back if it is fine.',
-        link: `/events/${event.slug ?? ''}?tab=memories`,
+        link: `/events/${event.slug ?? ''}#memories`,
       });
     }
   }

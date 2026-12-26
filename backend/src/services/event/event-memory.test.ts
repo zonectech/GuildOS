@@ -101,7 +101,7 @@ describe('event album', () => {
     const result = await reportEventMemory(MEM, USER);
     expect(result).toEqual({ reported: true, hidden: true });
     expect(save).toHaveBeenCalled();
-    expect(state.notify).toHaveBeenCalledWith(expect.objectContaining({ userId: USER, link: '/events/night?tab=memories' }));
+    expect(state.notify).toHaveBeenCalledWith(expect.objectContaining({ userId: USER, link: '/events/night#memories' }));
   });
 
   it("doesn't let people report their own photo", async () => {
