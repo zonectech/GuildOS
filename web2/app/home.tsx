@@ -9,6 +9,7 @@ import { myStamps } from '@/lib/api/session';
 import { phaseOf, placeLabel, shortWhen, sortEvents } from '@/lib/events';
 import { fmtDate } from '@/lib/format';
 import { useSession } from '@/lib/session';
+import { recall } from '@/lib/remember';
 import { Btn } from '@/components/ui/bits';
 import { CommunityLogo } from '@/components/communities/bits';
 import { Skyline, type Spot } from '@/components/home/skyline';
@@ -49,9 +50,9 @@ export function Home({ events, communities }: { events: Event[] | null; communit
 
   useEffect(() => {
     if (!user) return;
-    goingEvents().then((rows) => setGoing(new Set(rows.map((r) => r.event.id)))).catch(() => undefined);
-    myMemberships(user.id).then((ms) => setJoined(new Set(ms.map((m) => m.communityId)))).catch(() => undefined);
-    myStamps(user.username).then(setStamps).catch(() => setStamps([]));
+    recall(`going:${user.id}`, () => goingEvents().then((rows) => rows.map((r) => r.event.id)), (ids) => setGoing(new Set(ids))).catch(() => undefined);
+    recall(`joined:${user.id}`, () => myMemberships(user.id).then((ms) => ms.map((m) => m.communityId)), (ids) => setJoined(new Set(ids))).catch(() => undefined);
+    recall(`stamps:${user.id}`, () => myStamps(user.username), setStamps).catch(() => setStamps([]));
   }, [user]);
 
   const school = user?.school ?? '';

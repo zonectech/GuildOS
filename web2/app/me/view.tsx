@@ -6,6 +6,7 @@ import { Eye, Link2, Pencil } from 'lucide-react';
 import { myCertificates, myIssues, myProfile, myRegistrations, myStamps, privateDetails } from '@/lib/api/profile';
 import { myMemberships } from '@/lib/api/communities';
 import { useLoginGate, useSession } from '@/lib/session';
+import { remember, remembered } from '@/lib/remember';
 import { Passport, type PassportData } from '@/components/profile/passport';
 import { Btn } from '@/components/ui/bits';
 import { Band, PageHero, Rail } from '@/components/layout/page';
@@ -25,6 +26,8 @@ export function MyPassport() {
   const [error, setError] = useState<unknown>(null);
   const load = useCallback(async () => {
     if (!user) return;
+    const kept = remembered<PassportData>(`passport:${user.id}`);
+    if (kept) setData((d) => d ?? kept);
     try {
       const [base, priv] = await Promise.all([myProfile(), privateDetails().catch(() => null)]);
       const profile = { ...base, pronouns: priv?.pronouns || undefined };
@@ -33,8 +36,9 @@ export function MyPassport() {
         myStamps(profile.username || undefined).catch(() => []),
         myCertificates().catch(() => []), myMemberships(user.id).catch(() => []), myRegistrations().catch(() => []), myIssues().catch(() => []),
       ]);
-      setData({ profile, stamps, certificates, communities, registrations, issues });
-    } catch (e) { setError(e); }
+      const next = { profile, stamps, certificates, communities, registrations, issues };
+      setData(next); remember(`passport:${user.id}`, next);
+    } catch (e) { if (!kept) setError(e); }
   }, [user]);
   const gate = useLoginGate('/me');
   useEffect(() => { void load(); }, [load]);

@@ -8,6 +8,7 @@ import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Award, Bell, House, CalendarDays, ChevronDown, MessageCircle, CalendarPlus, Link2, LogOut, MessageSquare, Monitor, Moon, Plus, Settings, Sun, User as UserIcon, Users } from 'lucide-react';
 import { useSession } from '@/lib/session';
+import { recall } from '@/lib/remember';
 import { myStamps, signOut } from '@/lib/api/session';
 import { capCount, LiveContext, useLive } from '@/components/shell/live';
 import { useTheme, type Theme } from '@/lib/theme';
@@ -145,7 +146,7 @@ function RecordChip() {
   const { user } = useSession();
   const [record, setRecord] = useState<{ count: number; latest: string } | null>(null);
   useEffect(() => {
-    if (user) myStamps(user.username).then((s) => setRecord({ count: s.length, latest: s[0]?.eventTitle ?? '' })).catch(() => undefined);
+    if (user) recall(`stamps:${user.id}`, () => myStamps(user.username), (s) => setRecord({ count: s.length, latest: s[0]?.eventTitle ?? '' })).catch(() => undefined);
   }, [user]);
   if (!user) return null;
   const count = record?.count ?? 0;
