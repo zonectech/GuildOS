@@ -4,6 +4,7 @@ import { Archivo, Barlow_Semi_Condensed, Inter } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
+import { ErrorAlerts } from '@/components/error-alerts';
 import { Shell } from '@/components/shell/shell';
 import { PreconnectApi } from '@/components/shell/preconnect';
 import { Pwa } from '@/components/shell/pwa';
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:border-2 focus:border-night focus:bg-coral focus:px-4 focus:py-2.5 focus:font-mono focus:text-[13px] focus:font-bold focus:text-night">Skip to content</a>
         <PreconnectApi />
+        <ErrorAlerts />
         <Providers>
           <Shell>
             <main id="main" tabIndex={-1} className="min-h-dvh outline-none pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>

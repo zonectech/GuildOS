@@ -93,6 +93,8 @@ export const config = {
   vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? '',
   vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? '',
   vapidSubject: process.env.VAPID_SUBJECT ?? 'mailto:no-reply@guildos.local',
+  /** Error alerts (Sentry). Empty keeps them off. */
+  sentryDsn: process.env.SENTRY_DSN ?? '',
   r2: {
     accountId: process.env.R2_ACCOUNT_ID ?? '',
     accessKeyId: process.env.R2_ACCESS_KEY_ID ?? '',
