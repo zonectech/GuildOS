@@ -354,6 +354,10 @@ export type EventDocument = {
   certificateMode: CertificateMode;
   certificateType: CertificateType;
   certificateTemplate: string;
+  /** Optional artwork for the event team's volunteer certificates; '' means the Kintriva design. */
+  certificateTeamTemplate: string;
+  /** Who gets certificates: everyone, only attendees, or only the event team marked as here. */
+  certificateAudience: 'ALL' | 'ATTENDEES' | 'TEAM';
   certificateNamePlacement: CertificateNamePlacement;
   /** Verification QR spot on a custom certificate template (percent of the artwork); null = no QR. */
   certificateQrBox: TicketQrBoxValue | null;
@@ -560,6 +564,8 @@ const eventSchema = new Schema<EventDocument>(
     certificateMode: { type: String, enum: ['STANDARD', 'CUSTOM'], default: 'STANDARD' },
     certificateType: { type: String, enum: ['ATTENDANCE', 'COMPLETION', 'LEADERSHIP', 'VOLUNTEER'], default: 'ATTENDANCE' },
     certificateTemplate: { type: String, default: '' },
+    certificateTeamTemplate: { type: String, default: '' },
+    certificateAudience: { type: String, enum: ['ALL', 'ATTENDEES', 'TEAM'], default: 'ALL' },
     certificateNamePlacement: {
       x: { type: Number, default: 50 },
       y: { type: Number, default: 55 },

@@ -85,7 +85,9 @@ export async function issueEventCertificates(eventId: string, actorId: string) {
     throw new Error('Finalize attendance before issuing certificates');
   }
   const mode = event.certificateMode ?? 'STANDARD';
-  if (mode === 'CUSTOM' && !event.certificateTemplate) {
+  const audience = event.certificateAudience ?? 'ALL';
+  const forAttendees = audience !== 'TEAM';
+  if (forAttendees && mode === 'CUSTOM' && !event.certificateTemplate) {
     throw new Error('Upload a certificate template before issuing');
   }
 
@@ -101,6 +103,10 @@ export async function issueEventCertificates(eventId: string, actorId: string) {
     throw new Error('Wait until the event ends before issuing attendance certificates');
   }
   const team = await mintTeamCertificates(eventId, actorId).catch(() => 0);
+  if (!forAttendees) {
+    const total = await CertificateModel.countDocuments({ eventId });
+    return { issued: team, totalCertificates: total, appreciationSent: 0 };
+  }
   const result = await mintEventCertificates(eventId, actorId, () => requireEventManager(eventId, actorId));
   return { ...result, issued: result.issued + team };
 }
@@ -121,11 +127,13 @@ export async function autoIssueEventCertificates(eventId: string, registrationId
   // Certificates only ever go to finalized attendance.
   if (!event.attendanceFinalizedAt) return null;
   if (event.attendanceSource !== 'EXTERNAL' && !event.qrEnabled) return null;
-  if ((event.certificateMode ?? 'STANDARD') === 'CUSTOM' && !event.certificateTemplate) return null;
+  const forAttendees = (event.certificateAudience ?? 'ALL') !== 'TEAM';
+  if (forAttendees && (event.certificateMode ?? 'STANDARD') === 'CUSTOM' && !event.certificateTemplate) return null;
   const community = await CommunityModel.findById(event.communityId).select('verificationStatus archivedAt adminSuspended').lean();
   if (!community || community.verificationStatus !== 'VERIFIED' || community.archivedAt || community.adminSuspended) return null;
   // The event team first, so a helper who also attended gets the volunteer certificate as their one.
   const team = registrationId ? 0 : await mintTeamCertificates(eventId, String(event.createdBy)).catch(() => 0);
+  if (!forAttendees) return { issued: team, totalCertificates: await CertificateModel.countDocuments({ eventId }), appreciationSent: 0 };
   const result = await mintEventCertificates(eventId, String(event.createdBy), load, registrationId);
   return { ...result, issued: result.issued + team };
 }
@@ -152,12 +160,27 @@ const teamContent = (content: typeof DEFAULT_CERTIFICATE_CONTENT | undefined | n
  * by scanning at the door). One certificate per person per event still holds: someone who also attended
  * and already has the attendance certificate has it turned into the volunteer one (same serial and link).
  */
+/**
+ * How a volunteer certificate is drawn. Attendee artwork usually says "for attending", so it is never
+ * reused for the team: the team gets its own uploaded artwork (same name, QR and signature spots), or
+ * the Kintriva design when the organizer added none.
+ */
+function teamDesign(event: { certificateMode?: string; certificateTeamTemplate?: string; certificateQrBox?: unknown; certificateSignatureBox?: unknown }) {
+  const custom = event.certificateMode === 'CUSTOM' && Boolean(event.certificateTeamTemplate);
+  return {
+    mode: (custom ? 'CUSTOM' : 'STANDARD') as 'CUSTOM' | 'STANDARD',
+    templateImage: custom ? String(event.certificateTeamTemplate) : '',
+    qrBox: custom ? (event.certificateQrBox ?? null) : null,
+    signatureBox: custom ? (event.certificateSignatureBox ?? null) : null,
+  };
+}
+
 async function mintTeamCertificates(eventId: string, actorId: string, onlyUserId?: string) {
   if (!mongoose.isValidObjectId(eventId)) return 0;
   const event = await EventModel.findOne({ _id: eventId, deletedAt: null });
   if (!event?.certificateEnabled || !event.attendanceFinalizedAt) return 0;
-  const mode = event.certificateMode ?? 'STANDARD';
-  if (mode === 'CUSTOM' && !event.certificateTemplate) return 0;
+  if ((event.certificateAudience ?? 'ALL') === 'ATTENDEES') return 0;
+  const design = teamDesign(event);
   const community = await CommunityModel.findById(event.communityId).lean();
   if (!community || community.verificationStatus !== 'VERIFIED' || community.archivedAt || community.adminSuspended) return 0;
   const team = await EventVolunteerModel.find({ eventId, presentAt: { $ne: null }, ...(onlyUserId ? { userId: onlyUserId } : {}) }).lean();
@@ -172,6 +195,11 @@ async function mintTeamCertificates(eventId: string, actorId: string, onlyUserId
         existing.type = 'VOLUNTEER';
         existing.sectionName = row.duty ?? '';
         existing.content = teamContent(existing.content as typeof DEFAULT_CERTIFICATE_CONTENT);
+        // Swap the attendee artwork for the team's design, so it never says "for attending".
+        existing.mode = design.mode;
+        existing.templateImage = design.templateImage;
+        existing.qrBox = design.qrBox as typeof existing.qrBox;
+        existing.signatureBox = design.signatureBox as typeof existing.signatureBox;
         await existing.save();
       }
       continue;
@@ -191,11 +219,11 @@ async function mintTeamCertificates(eventId: string, actorId: string, onlyUserId
         communityName: community.name,
         university: user.profile?.university ?? '',
         type: 'VOLUNTEER',
-        mode,
-        templateImage: mode === 'CUSTOM' ? event.certificateTemplate : '',
+        mode: design.mode,
+        templateImage: design.templateImage,
         namePlacement: event.certificateNamePlacement,
-        qrBox: mode === 'CUSTOM' ? (event.certificateQrBox ?? null) : null,
-        signatureBox: mode === 'CUSTOM' ? (event.certificateSignatureBox ?? null) : null,
+        qrBox: design.qrBox,
+        signatureBox: design.signatureBox,
         theme: event.certificateTheme ?? DEFAULT_CERTIFICATE_THEME,
         content: teamContent(event.certificateContent),
         style: event.certificateStyle ?? 'CLASSIC',

@@ -504,6 +504,8 @@ export async function cloneEvent(eventId: string, actorId: string) {
     certificateMode: source.certificateMode,
     certificateType: source.certificateType,
     certificateTemplate: source.certificateTemplate,
+    certificateTeamTemplate: source.certificateTeamTemplate ?? '',
+    certificateAudience: source.certificateAudience ?? 'ALL',
     certificateNamePlacement: source.certificateNamePlacement,
     certificateQrBox: source.certificateQrBox ?? null,
     certificateSignatureBox: source.certificateSignatureBox ?? null,

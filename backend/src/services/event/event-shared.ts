@@ -404,6 +404,8 @@ export type EventInput = Partial<{
   certificateMode: 'STANDARD' | 'CUSTOM';
   certificateType: 'ATTENDANCE' | 'COMPLETION' | 'LEADERSHIP' | 'VOLUNTEER';
   certificateTemplate: string;
+  certificateTeamTemplate: string;
+  certificateAudience: 'ALL' | 'ATTENDEES' | 'TEAM';
   certificateNamePlacement: Partial<CertificateNamePlacement>;
   certificateTheme: Partial<CertificateTheme>;
   certificateStyle: CertificateStyle;
@@ -740,6 +742,11 @@ export function applyEventInput(target: any, input: EventInput) {
     target.certificateType = input.certificateType;
   }
   if (input.certificateTemplate !== undefined) target.certificateTemplate = input.certificateTemplate.trim();
+  if (input.certificateTeamTemplate !== undefined) target.certificateTeamTemplate = String(input.certificateTeamTemplate).trim();
+  if (input.certificateAudience !== undefined) {
+    if (!['ALL', 'ATTENDEES', 'TEAM'].includes(input.certificateAudience)) throw new Error('Invalid certificate audience');
+    target.certificateAudience = input.certificateAudience;
+  }
   if (input.certificateTheme !== undefined) {
     const current = target.certificateTheme ?? {};
     const t = input.certificateTheme;
@@ -913,10 +920,12 @@ export type CertificateOffer = 'INSTANT' | 'AFTER_EVENT' | 'NONE';
  * finalizes attendance, so this is AFTER_EVENT or NONE. ('INSTANT' stays in the type for older clients.)
  */
 export function certificateOffer(
-  event: MultiDayEventLike & { certificateEnabled?: boolean; attendanceSource?: string; qrEnabled?: boolean },
+  event: MultiDayEventLike & { certificateEnabled?: boolean; attendanceSource?: string; qrEnabled?: boolean; certificateAudience?: string },
   communityVerified: boolean,
 ): CertificateOffer {
   if (!event.certificateEnabled || !communityVerified) return 'NONE';
+  // Certificates only for the event team: attendees aren't promised one.
+  if (event.certificateAudience === 'TEAM') return 'NONE';
   if (event.attendanceSource === 'EXTERNAL') return 'AFTER_EVENT';
   if (!event.qrEnabled) return 'NONE';
   return 'AFTER_EVENT';
