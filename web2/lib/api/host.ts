@@ -47,6 +47,10 @@ export interface EventDraft {
   certificateMode: 'STANDARD' | 'CUSTOM';
   /** The uploaded artwork (/uploads path); '' when none. */
   certificateTemplate: string;
+  /** Artwork for the event team's volunteer certificates; '' means they get the Kintriva design. */
+  certificateTeamTemplate: string;
+  /** Who gets certificates: attendees and the team, attendees only, or the team only. */
+  certificateAudience: 'ALL' | 'ATTENDEES' | 'TEAM';
   /** Where the attendee's name goes on the artwork: centre x/y in percent, size as percent of the height. */
   certificateNamePlacement: CertificateNamePlacement;
   /** The check QR on the artwork: top-left x/y in percent, size as percent of the shorter side. null = none. */
@@ -74,7 +78,7 @@ export const emptyDraft = (): EventDraft => {
     title: '', type: 'WORKSHOP', typeLabel: '', shortDescription: '', description: '', bannerImage: '', startDate: start.toISOString(), endDate: end.toISOString(), timezone: 'Africa/Lagos',
     mode: 'PHYSICAL', venue: '', address: '', meetingLink: '', attendanceSource: 'GUILDOS', partnerRegistrationUrl: '', partnerRegistrationLabel: '', capacity: 0, registrationDeadline: null,
     audience: 'EVERYONE', registrationPolicy: 'OPEN', registrationClosed: false, guestListVisible: true, qrEnabled: true, checkOutRequired: true, certificateEnabled: false,
-    certificateMode: 'STANDARD', certificateTemplate: '', certificateNamePlacement: defaultNamePlacement(), certificateQrBox: null, certificateSignatureBox: null, certificateSigner: { name: '', title: '', image: '' },
+    certificateMode: 'STANDARD', certificateTemplate: '', certificateTeamTemplate: '', certificateAudience: 'ALL', certificateNamePlacement: defaultNamePlacement(), certificateQrBox: null, certificateSignatureBox: null, certificateSigner: { name: '', title: '', image: '' },
     visibility: 'PUBLIC',
   };
 };
@@ -97,6 +101,7 @@ const toHostEvent = (e: RawHostEvent): HostEvent => {
       attendanceSource: pick('attendanceSource'), partnerRegistrationUrl: pick('partnerRegistrationUrl'), partnerRegistrationLabel: pick('partnerRegistrationLabel'), capacity: pick('capacity'),
       registrationDeadline: e.registrationDeadline ?? null, registrationClosed: pick('registrationClosed'), visibility: e.visibility === 'UNLISTED' ? 'UNLISTED' : 'PUBLIC', audience: pick('audience'), registrationPolicy: pick('registrationPolicy'), guestListVisible: pick('guestListVisible'), qrEnabled: pick('qrEnabled'), checkOutRequired: pick('checkOutRequired'), certificateEnabled: pick('certificateEnabled'),
       certificateMode: e.certificateMode === 'CUSTOM' ? 'CUSTOM' : 'STANDARD', certificateTemplate: e.certificateTemplate ?? '',
+      certificateTeamTemplate: e.certificateTeamTemplate ?? '', certificateAudience: e.certificateAudience === 'ATTENDEES' || e.certificateAudience === 'TEAM' ? e.certificateAudience : 'ALL',
       certificateNamePlacement: { ...defaultNamePlacement(), ...(e.certificateNamePlacement ?? {}) }, certificateQrBox: e.certificateQrBox ?? null, certificateSignatureBox: e.certificateSignatureBox ?? null,
       certificateSigner: (() => { const s = e.certificateContent?.signatories?.[0]; return { name: s?.name ?? '', title: s?.title ?? '', image: s?.image ?? '' }; })(),
     },
@@ -129,7 +134,7 @@ export function uploadCover(file: File) {
   return api<{ banner: string }>('/api/events/upload', { method: 'POST', body: form }).then((r) => r.banner);
 }
 /** Certificate artwork or a signature picture, uploaded for an event. Returns the stored /uploads path. */
-export function uploadCertificateFile(field: 'certificateTemplate' | 'signature', file: File) {
+export function uploadCertificateFile(field: 'certificateTemplate' | 'certificateTeamTemplate' | 'signature', file: File) {
   const form = new FormData(); form.append(field, file);
   return api<Record<string, string>>('/api/events/upload', { method: 'POST', body: form }).then((r) => r[field] ?? '');
 }

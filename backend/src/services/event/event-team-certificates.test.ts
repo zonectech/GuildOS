@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const s = vi.hoisted(() => ({
-  event: { _id: '6b2d89643e621eab2457dea1', title: 'DevFest', communityId: 'c1', createdBy: 'host', certificateEnabled: true, attendanceFinalizedAt: new Date() as Date | null, certificateMode: 'STANDARD', certificateContent: { title: 'Certificate of Participation', presentation: 'This certifies that', message: 'for attending DevFest', signatories: [], logo: '', logoAlign: 'CENTER' }, startDate: new Date() },
+  event: { _id: '6b2d89643e621eab2457dea1', title: 'DevFest', communityId: 'c1', createdBy: 'host', certificateEnabled: true, attendanceFinalizedAt: new Date() as Date | null, certificateMode: 'STANDARD', certificateTemplate: '', certificateTeamTemplate: '', certificateAudience: 'ALL', certificateQrBox: null as any, certificateSignatureBox: null as any, certificateContent: { title: 'Certificate of Participation', presentation: 'This certifies that', message: 'for attending DevFest', signatories: [], logo: '', logoAlign: 'CENTER' }, startDate: new Date() },
   team: [{ userId: 'u1', duty: 'Registration desk' }] as { userId: string; duty: string }[],
   existing: null as null | Record<string, any>,
   created: [] as any[],
@@ -27,7 +27,7 @@ vi.mock('../../utils/email', () => ({ sendEmail: vi.fn(async () => ({})), certif
 import { issueTeamCertificates } from './event-certificate.service';
 
 describe('volunteer certificates for the event team', () => {
-  beforeEach(() => { vi.clearAllMocks(); s.created = []; s.existing = null; s.event.certificateEnabled = true; s.event.attendanceFinalizedAt = new Date(); });
+  beforeEach(() => { vi.clearAllMocks(); s.created = []; s.existing = null; s.event.certificateEnabled = true; s.event.attendanceFinalizedAt = new Date(); s.event.certificateMode = 'STANDARD'; s.event.certificateTemplate = ''; s.event.certificateTeamTemplate = ''; s.event.certificateAudience = 'ALL'; });
 
   it('gives a volunteer certificate with the duty and without the attendance wording', async () => {
     expect(await issueTeamCertificates('6b2d89643e621eab2457dea1')).toBe(1);
@@ -57,6 +57,32 @@ describe('volunteer certificates for the event team', () => {
     s.event.certificateEnabled = false;
     expect(await issueTeamCertificates('6b2d89643e621eab2457dea1')).toBe(0);
     s.event.certificateEnabled = true; s.event.attendanceFinalizedAt = null;
+    expect(await issueTeamCertificates('6b2d89643e621eab2457dea1')).toBe(0);
+    expect(s.created).toHaveLength(0);
+  });
+
+  it('never puts the attendee artwork on a volunteer certificate', async () => {
+    s.event.certificateMode = 'CUSTOM'; s.event.certificateTemplate = '/uploads/attendees.png';
+    await issueTeamCertificates('6b2d89643e621eab2457dea1');
+    expect(s.created[0]).toMatchObject({ mode: 'STANDARD', templateImage: '' });
+  });
+
+  it('uses the team artwork when the organizer uploaded one', async () => {
+    s.event.certificateMode = 'CUSTOM'; s.event.certificateTemplate = '/uploads/attendees.png'; s.event.certificateTeamTemplate = '/uploads/team.png';
+    await issueTeamCertificates('6b2d89643e621eab2457dea1');
+    expect(s.created[0]).toMatchObject({ mode: 'CUSTOM', templateImage: '/uploads/team.png' });
+  });
+
+  it('swaps the design when an attendance certificate becomes the volunteer one', async () => {
+    const save = vi.fn(async () => undefined);
+    s.event.certificateMode = 'CUSTOM'; s.event.certificateTemplate = '/uploads/attendees.png';
+    s.existing = { type: 'ATTENDANCE', status: 'VERIFIED', mode: 'CUSTOM', templateImage: '/uploads/attendees.png', content: s.event.certificateContent, save };
+    await issueTeamCertificates('6b2d89643e621eab2457dea1');
+    expect(s.existing).toMatchObject({ type: 'VOLUNTEER', mode: 'STANDARD', templateImage: '' });
+  });
+
+  it('gives the team nothing when certificates are for attendees only', async () => {
+    s.event.certificateAudience = 'ATTENDEES';
     expect(await issueTeamCertificates('6b2d89643e621eab2457dea1')).toBe(0);
     expect(s.created).toHaveLength(0);
   });

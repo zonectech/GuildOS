@@ -19,6 +19,7 @@ export function eventFormProblems(draft: EventDraft, options: { questionError?: 
   add(draft.mode !== 'VIRTUAL' && !draft.venue.trim(), 'Add the venue');
   add(draft.mode !== 'PHYSICAL' && !draft.meetingLink.trim(), 'Add the online link');
   add(draft.attendanceSource === 'EXTERNAL' && !/^https:\/\//.test(draft.partnerRegistrationUrl), 'Add the official registration link (https://)', 1);
-  add(draft.certificateEnabled && draft.attendanceSource !== 'EXTERNAL' && draft.certificateMode === 'CUSTOM' && !draft.certificateTemplate, 'Upload your certificate artwork, or switch to the Kintriva design', 2);
+  add(draft.certificateEnabled && draft.attendanceSource !== 'EXTERNAL' && draft.certificateMode === 'CUSTOM' && draft.certificateAudience === 'TEAM' && !draft.certificateTeamTemplate, 'Upload the event team\u2019s certificate artwork, or switch to the Kintriva design', 2);
+  add(draft.certificateEnabled && draft.attendanceSource !== 'EXTERNAL' && draft.certificateMode === 'CUSTOM' && draft.certificateAudience !== 'TEAM' && !draft.certificateTemplate, 'Upload your certificate artwork, or switch to the Kintriva design', 2);
   return problems;
 }

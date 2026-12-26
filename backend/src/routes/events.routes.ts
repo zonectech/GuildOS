@@ -243,7 +243,7 @@ function eventInputFromBody(body: Record<string, unknown>): EventInput {
   const {
     title, type, shortDescription, description, whatToBring, theme, features, days, minimumAttendanceDays, sections, contacts, bannerImage, mode, venue, state, address, meetingLink, attendeeChatLink, tags, refreshments, gallery, appreciationMode, appreciationDesign,
     startDate, endDate, timezone, registrationPolicy, registrationDeadline, registrationQuestions, capacity, waitlistEnabled, ticketPrice, ticketTiers, ticketPromoCodes, ticketGroupDiscount, ticketTemplate, ticketStyle, ticketAccent, ticketQrPlacement, ticketQrBox,
-    allowWalkIns, qrEnabled, certificateEnabled, certificateMode, certificateType, certificateTemplate,
+    allowWalkIns, qrEnabled, certificateEnabled, certificateMode, certificateType, certificateTemplate, certificateTeamTemplate, certificateAudience,
     certificateNamePlacement, certificateQrBox, certificateSignatureBox, certificateTheme, certificateStyle, certificateContent, minimumAttendanceDuration,
     checkOutRequired, visibility, sponsorshipOpen, sponsorshipPitch, sponsorshipPackages, partners,
     attendanceSource, partnerRegistrationUrl, partnerRegistrationLabel, audience, guestListVisible, typeLabel,
@@ -251,7 +251,7 @@ function eventInputFromBody(body: Record<string, unknown>): EventInput {
   return {
     title, type, shortDescription, description, whatToBring, theme, features, days, minimumAttendanceDays, sections, contacts, bannerImage, mode, venue, state, address, meetingLink, attendeeChatLink, tags, refreshments, gallery, appreciationMode, appreciationDesign,
     startDate, endDate, timezone, registrationPolicy, registrationDeadline, registrationQuestions, capacity, waitlistEnabled, ticketPrice, ticketTiers, ticketPromoCodes, ticketGroupDiscount, ticketTemplate, ticketStyle, ticketAccent, ticketQrPlacement, ticketQrBox: sanitizeQrBox(ticketQrBox),
-    allowWalkIns, qrEnabled, certificateEnabled, certificateMode, certificateType, certificateTemplate,
+    allowWalkIns, qrEnabled, certificateEnabled, certificateMode, certificateType, certificateTemplate, certificateTeamTemplate, certificateAudience,
     certificateNamePlacement, certificateQrBox: sanitizeQrBox(certificateQrBox), certificateSignatureBox: sanitizeQrBox(certificateSignatureBox), certificateTheme, certificateStyle, certificateContent, minimumAttendanceDuration,
     checkOutRequired, visibility, sponsorshipOpen, sponsorshipPitch, sponsorshipPackages, partners,
     // Register-elsewhere events: these were dropped here before, so the setting never saved.
@@ -644,6 +644,7 @@ eventsRouter.post('/upload', requireCommunityAuth, uploadLimiter, upload.fields(
   { name: 'sponsorLogo', maxCount: 1 },
   { name: 'partnerLogo', maxCount: 1 },
   { name: 'certificateTemplate', maxCount: 1 },
+  { name: 'certificateTeamTemplate', maxCount: 1 },
   { name: 'signature', maxCount: 1 },
   { name: 'certificateLogo', maxCount: 1 },
   { name: 'ticketTemplate', maxCount: 1 },
@@ -657,6 +658,7 @@ eventsRouter.post('/upload', requireCommunityAuth, uploadLimiter, upload.fields(
       sponsorLogo: files?.sponsorLogo?.[0] ? `/uploads/${files.sponsorLogo[0].filename}` : '',
       partnerLogo: files?.partnerLogo?.[0] ? `/uploads/${files.partnerLogo[0].filename}` : '',
       certificateTemplate: files?.certificateTemplate?.[0] ? `/uploads/${files.certificateTemplate[0].filename}` : '',
+      certificateTeamTemplate: files?.certificateTeamTemplate?.[0] ? `/uploads/${files.certificateTeamTemplate[0].filename}` : '',
       signature: files?.signature?.[0] ? `/uploads/${files.signature[0].filename}` : '',
       certificateLogo: files?.certificateLogo?.[0] ? `/uploads/${files.certificateLogo[0].filename}` : '',
       ticketTemplate: files?.ticketTemplate?.[0] ? `/uploads/${files.ticketTemplate[0].filename}` : '',

@@ -14,7 +14,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
 /** Uploads one image (artwork or signature) and hands back its stored path. */
-function useUpload(kind: 'certificateTemplate' | 'signature', onDone: (path: string) => void) {
+function useUpload(kind: 'certificateTemplate' | 'certificateTeamTemplate' | 'signature', onDone: (path: string) => void) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   async function pick(file: File | null) {
@@ -29,8 +29,23 @@ function useUpload(kind: 'certificateTemplate' | 'signature', onDone: (path: str
 /** The certificate's design (Kintriva's or the organizer's artwork) and its one signer. */
 export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Set }) {
   const custom = draft.certificateMode === 'CUSTOM';
+  const audience = draft.certificateAudience;
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <b className="text-[15.5px]">Who gets a certificate</b>
+        <div role="radiogroup" aria-label="Who gets a certificate" className="grid gap-2 sm:grid-cols-3">
+          {([
+            ['ALL', 'Everyone', 'Attendees you verify, and helpers you mark as here.'],
+            ['ATTENDEES', 'Attendees only', 'Helpers still get their team stamp.'],
+            ['TEAM', 'Event team only', 'Only helpers marked as here. Attendees get their stamp.'],
+          ] as const).map(([v, t, sub]) => (
+            <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => set('certificateAudience', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${audience === v ? 'border-green-text bg-tint' : 'border-line bg-surface hover:bg-mist'}`}>
+              <b className="text-[15px]">{t}</b><small className="text-[13px] text-muted">{sub}</small>
+            </button>
+          ))}
+        </div>
+      </div>
       <div role="radiogroup" aria-label="Certificate design" className="grid gap-2 sm:grid-cols-2">
         {([['STANDARD', 'Kintriva design', 'Cream certificate with a seal, the signer and a QR code that opens its check page.'], ['CUSTOM', 'Upload your own', 'Your artwork. You place the name, the QR code and the signature on it.']] as const).map(([v, t, s]) => (
           <button key={v} type="button" role="radio" aria-checked={draft.certificateMode === v} onClick={() => set('certificateMode', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateMode === v ? 'border-green-text bg-tint' : 'border-line'}`}>
@@ -39,7 +54,8 @@ export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Se
         ))}
       </div>
       <Signer draft={draft} set={set} />
-      {custom ? <Artwork draft={draft} set={set} /> : null}
+      {custom && audience !== 'TEAM' ? <Artwork draft={draft} set={set} which="attendee" /> : null}
+      {custom && audience !== 'ATTENDEES' ? <Artwork draft={draft} set={set} which="team" required={audience === 'TEAM'} /> : null}
     </div>
   );
 }
@@ -72,8 +88,12 @@ function Signer({ draft, set }: { draft: EventDraft; set: Set }) {
   );
 }
 
-function Artwork({ draft, set }: { draft: EventDraft; set: Set }) {
-  const up = useUpload('certificateTemplate', (path) => set('certificateTemplate', path));
+function Artwork({ draft, set, which, required = true }: { draft: EventDraft; set: Set; which: 'attendee' | 'team'; required?: boolean }) {
+  const key = which === 'team' ? 'certificateTeamTemplate' : 'certificateTemplate';
+  const art = draft[key];
+  const up = useUpload(key, (path) => set(key, path));
+  /** With both artworks on screen, the second one shares the first one's spots. */
+  const shared = which === 'team' && draft.certificateAudience === 'ALL';
   const [target, setTarget] = useState<Target>('name');
   const frame = useRef<HTMLButtonElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -83,7 +103,7 @@ function Artwork({ draft, set }: { draft: EventDraft; set: Set }) {
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [draft.certificateTemplate]);
+  }, [art]);
 
   const name = draft.certificateNamePlacement;
   const qr = draft.certificateQrBox;
@@ -126,14 +146,24 @@ function Artwork({ draft, set }: { draft: EventDraft; set: Set }) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl border-2 border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><b className="text-[15.5px]">Your artwork</b><p className="mt-1 text-[13.5px] text-muted">Landscape A4 works best: JPG, PNG or WebP, up to 5 MB. Leave the name area blank.</p></div>
+        <div>
+          <b className="text-[15.5px]">{which === 'team' ? <>Artwork for the event team {required ? null : <Opt />}</> : draft.certificateAudience === 'ALL' ? 'Artwork for attendees' : 'Your artwork'}</b>
+          <p className="mt-1 text-[13.5px] text-muted">
+            {which === 'team' && !required ? 'Helpers get the Kintriva design without it, since attendee artwork would say the wrong thing. ' : ''}
+            {shared ? 'Name, QR code and signature go in the same spots as on the attendee artwork. ' : ''}
+            Landscape A4 works best: JPG, PNG or WebP, up to 5 MB. Leave the name area blank.
+          </p>
+        </div>
         <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-4 font-semibold hover:bg-mist">
-          <ImagePlus size={17} className="text-green-text" />{up.busy ? 'Uploading…' : draft.certificateTemplate ? 'Change artwork' : 'Upload artwork'}
+          <ImagePlus size={17} className="text-green-text" />{up.busy ? 'Uploading…' : art ? 'Change artwork' : 'Upload artwork'}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={up.busy} onChange={(e) => void up.pick(e.target.files?.[0] ?? null)} />
         </label>
       </div>
 
-      {draft.certificateTemplate ? (
+      {art && which === 'team' && !required ? (
+        <button type="button" onClick={() => set(key, '')} className="self-start text-[14px] font-semibold underline">Remove the team artwork</button>
+      ) : null}
+      {art ? (
         <>
           <div role="radiogroup" aria-label="What to place" className="flex flex-wrap gap-2">
             {targets.map((t) => (
@@ -144,7 +174,7 @@ function Artwork({ draft, set }: { draft: EventDraft; set: Set }) {
           <p className="text-[13.5px] text-muted">Tap the artwork where the {target === 'qr' ? 'QR code' : target === 'signature' ? 'signature' : 'name'} should go, or move it with the arrows.{target === 'signature' && !hasSigPicture ? ' Add a signature picture above first.' : ''}</p>
 
           <button ref={frame} type="button" onClick={tap} aria-label={`Artwork preview. Tap to place the ${target === 'qr' ? 'QR code' : target}`} className="relative block w-full cursor-crosshair overflow-hidden border-2 border-[#190A38] bg-white">
-            <img src={mediaUrl(draft.certificateTemplate)} alt="" className="block h-auto w-full select-none" draggable={false} />
+            <img src={mediaUrl(art)} alt="" className="block h-auto w-full select-none" draggable={false} />
             <span aria-hidden="true" className={`pointer-events-none absolute whitespace-nowrap font-semibold leading-none ${target === 'name' ? 'outline-2 outline-offset-4 outline-dashed outline-[#7B5BD6]' : ''}`}
               style={{ left: `${name.x}%`, top: `${name.y}%`, transform: `translate(${name.align === 'left' ? '0' : name.align === 'right' ? '-100%' : '-50%'}, -50%)`, fontSize: `${(name.fontSize / 100) * size.h}px`, color: name.color, fontFamily: 'Georgia, "Times New Roman", serif' }}>
               Amina Yusuf

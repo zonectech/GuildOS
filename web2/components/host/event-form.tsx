@@ -461,7 +461,7 @@ function CertificateStep({ draft, set }: { draft: EventDraft; set: <K extends ke
   return (
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label="Certificate" className="grid gap-2 sm:grid-cols-2">
-        {([[true, 'Participation certificate', 'For attendees you verify. Use the Kintriva design or your own artwork.'], [false, 'No certificate', 'Attendees still get their stamp.']] as const).map(([v, t, s]) => (
+        {([[true, 'Give certificates', 'For attendees you verify, your event team, or both. Use the Kintriva design or your own artwork.'], [false, 'No certificate', 'Attendees still get their stamp.']] as const).map(([v, t, s]) => (
           <button key={t} type="button" role="radio" aria-checked={draft.certificateEnabled === v} onClick={() => set('certificateEnabled', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateEnabled === v ? 'border-green-text bg-tint' : 'border-line'}`}>
             {v ? <Award size={20} className="text-[var(--stamp-gold)]" /> : <X size={20} className="text-muted" />}<b className="text-[15.5px]">{t}</b><small className="text-[13px] text-muted">{s}</small>
           </button>
@@ -470,9 +470,9 @@ function CertificateStep({ draft, set }: { draft: EventDraft; set: <K extends ke
       {draft.certificateEnabled ? <CertificateDesigner draft={draft} set={set} /> : null}
       {draft.certificateEnabled ? (
         <div className="rounded-2xl border-2 border-line bg-surface p-5 text-[14.5px]">
-          <b>Who gets one</b>
+          <b>{draft.certificateAudience === 'TEAM' ? 'How helpers qualify' : 'How attendees qualify'}</b>
           <ul className="mt-2 flex flex-col gap-1.5">
-            {(draft.attendanceSource === 'EXTERNAL' ? ['Matched by verified email from the attendance list you upload after the event', 'You finalize attendance'] : [draft.qrEnabled ? 'Scanned in at the door' : 'Checked in (turn on QR check-in in the previous step)', ...(draft.qrEnabled && draft.checkOutRequired ? ['Scanned out at or after the end time'] : []), 'You finalize attendance after the event']).map((r) => <li key={r} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green-text" />{r}</li>)}
+            {(draft.certificateAudience === 'TEAM' ? ['On the event team for this event', 'Marked as here on the day', 'You finalize attendance after the event'] : draft.attendanceSource === 'EXTERNAL' ? ['Matched by verified email from the attendance list you upload after the event', 'You finalize attendance'] : [draft.qrEnabled ? 'Scanned in at the door' : 'Checked in (turn on QR check-in in the previous step)', ...(draft.qrEnabled && draft.checkOutRequired ? ['Scanned out at or after the end time'] : []), 'You finalize attendance after the event', ...(draft.certificateAudience === 'ALL' ? ['Helpers qualify when you mark them as here'] : [])]).map((r) => <li key={r} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green-text" />{r}</li>)}
           </ul>
         </div>
       ) : null}
