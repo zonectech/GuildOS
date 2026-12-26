@@ -78,6 +78,31 @@ async function page(req) {
   }
 }
 
+// Notifications sent by the API (Web Push): { title, body, link, tag }.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Kintriva', {
+    body: d.body || '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    tag: d.tag || undefined,
+    data: { link: d.link || '/notifications' },
+  }));
+});
+
+// Tapping a notification: open its page in a Kintriva tab that's already open, or a new one.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const target = new URL((e.notification.data && e.notification.data.link) || '/notifications', self.location.origin);
+  if (target.origin !== self.location.origin) target.href = new URL('/notifications', self.location.origin).href;
+  e.waitUntil((async () => {
+    const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const t of tabs) if (new URL(t.url).origin === self.location.origin) { await t.focus(); return t.navigate(target.href); }
+    return self.clients.openWindow(target.href);
+  })());
+});
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;

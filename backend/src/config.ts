@@ -44,7 +44,7 @@ export const config = {
   openAiModel: process.env.OPENAI_MODEL ?? 'gpt-4o-mini',
   // Google Gemma (via the Gemini API's OpenAI-compatible endpoint). GEMINI_API_KEY = the "Gemma token".
   geminiApiKey: process.env.GEMINI_API_KEY,
-  gemmaModel: process.env.GEMMA_MODEL ?? 'gemma-3-27b-it',
+  gemmaModel: process.env.GEMMA_MODEL ?? 'gemini-flash-lite-latest',
   // Which provider the AI features use. Defaults to whichever key is present (OpenAI wins ties).
   aiProvider: (process.env.AI_PROVIDER
     ?? (process.env.OPENAI_API_KEY ? 'openai' : process.env.GEMINI_API_KEY ? 'gemma' : 'openai')) as 'openai' | 'gemma',

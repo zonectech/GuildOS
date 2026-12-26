@@ -5,6 +5,7 @@
 import type { User } from './api/types';
 import type { GoingRow } from './api/events';
 import { forgetPages } from './remember';
+import { forgetPushOnDevice } from './push';
 
 const USER_KEY = 'otr-user';
 const PREFIX = 'otr-offline:';
@@ -39,6 +40,7 @@ export function clearOffline() {
   forgetPages();
   // Saved pages are public, but a shared phone shouldn't keep a trail of what you opened either.
   try { navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_PAGES' }); } catch { /* no service worker */ }
+  forgetPushOnDevice();
 }
 
 /** True when the request never reached the server (as opposed to the server saying no). */

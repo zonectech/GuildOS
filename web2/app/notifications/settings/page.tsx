@@ -9,6 +9,7 @@ import { useLoginGate, useSession } from '@/lib/session';
 import { readAlertPrefs, saveAlertPrefs, type AlertPrefs } from '@/components/shell/live';
 import { useToast } from '@/components/ui/toast';
 import { Band, PageHero, Rail } from '@/components/layout/page';
+import { pushState, turnPushOff, turnPushOn, type PushState } from '@/lib/push';
 
 function Switch({ on, onChange, title, body }: { on: boolean; onChange: (v: boolean) => void; title: string; body: string }) {
   return (
@@ -29,6 +30,17 @@ export default function NotificationSettings() {
   const [savingRecommendations, setSavingRecommendations] = useState(false);
   const [alerts, setAlerts] = useState<AlertPrefs | null>(null);
   const gate = useLoginGate('/notifications/settings');
+  const [push, setPush] = useState<PushState | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  useEffect(() => { if (user) pushState().then(setPush).catch(() => setPush('unsupported')); }, [user]);
+  const togglePush = (v: boolean) => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    (v ? turnPushOn() : turnPushOff())
+      .then((st) => { setPush(st); toast(st === 'on' ? 'Notifications are on for this device' : st === 'blocked' ? 'Your browser is blocking notifications for Kintriva' : 'Notifications are off for this device'); })
+      .catch(() => toast('Unable to change notifications'))
+      .finally(() => setPushBusy(false));
+  };
   const [failed, setFailed] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => { if (user) { setFailed(null); emailPrefs().then((p) => {setEmail(p.newEventEmailEnabled);setRecommendations(p.recommendationEmailEnabled === true);}).catch(setFailed); setAlerts(readAlertPrefs()); } }, [user, attempt]);
@@ -38,7 +50,7 @@ export default function NotificationSettings() {
   if (!user || email === null || !alerts) return <div className="mx-auto max-w-[640px] px-4 pt-10"><div className="shimmer h-[320px] rounded-none" /></div>;
   return (
     <>
-    <PageHero compact width="medium" id="alert-settings-h" eyebrow="Inbox · Settings" title={<>Alert <em>settings.</em></>} lead="Choose what reaches your email and what pops up on this device." />
+    <PageHero compact width="medium" id="alert-settings-h" eyebrow="Inbox · Settings" title={<>Alert <em>settings.</em></>} lead="Choose what reaches your email and what reaches this device." />
     <Rail width="medium" group="inbox" />
     <Band width="medium" tight inner="flex flex-col gap-6 pb-24">
       <section className="flex flex-col gap-3">
@@ -48,7 +60,20 @@ export default function NotificationSettings() {
         <p className="text-[13px] text-muted">Registration confirmations, reminders, venue changes and cancellations are always emailed, because you may need them at the door.</p>
       </section>
       <section className="flex flex-col gap-3">
-        <h2 className="text-[18px] font-extrabold">Pop-up alerts on this device</h2>
+        <h2 className="text-[18px] font-extrabold">Notifications when Kintriva is closed</h2>
+        {push === 'on' || push === 'off' ? (
+          <Switch on={push === 'on'} onChange={togglePush} title="Notify me on this device" body="Event changes, reminders, chat replies, duties, stamps and certificates, like any other app on your phone or computer." />
+        ) : (
+          <p className="rounded-2xl border-2 border-line p-4 text-[14px] text-muted">
+            {push === null ? 'Checking this device…'
+              : push === 'blocked' ? 'Your browser is blocking notifications from Kintriva. Allow them in the site settings (the icon left of the address), then come back.'
+              : push === 'off-server' ? 'Notifications aren’t switched on for Kintriva yet.'
+              : 'This browser can’t show notifications. On an iPhone, add Kintriva to your Home Screen first (Share, then Add to Home Screen) and open it from there.'}
+          </p>
+        )}
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-[18px] font-extrabold">Pop-ups while Kintriva is open</h2>
         <Switch on={alerts.chats} onChange={(v) => setAlert('chats', v)} title="Chat replies" body="When a community replies and you're not already in that chat." />
         <Switch on={alerts.eventUpdates} onChange={(v) => setAlert('eventUpdates', v)} title="Event updates" body="Venue or time changes and cancellations for events you registered for." />
         <Switch on={alerts.stamps} onChange={(v) => setAlert('stamps', v)} title="Stamps and certificates" body="When a stamp lands on your passport or a certificate is ready." />
