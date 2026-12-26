@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { Check, Clock, ExternalLink, MessageCircle, Search, Settings2, Share2, Star, AtSign } from 'lucide-react';
+import { Check, Clock, ExternalLink, MessageCircle, Search, Settings2, Share2, Star } from 'lucide-react';
 import type { Event, Stamp as StampT } from '@/lib/api/types';
 import { ACCENTS, canManage, getCommunity, join, leave, memberPreview, people, ratings, ROLE_LABEL, type CommunityPage, type Person } from '@/lib/api/communities';
 import { listEvents } from '@/lib/api/events';
@@ -30,6 +30,7 @@ import { Stamp } from '@/components/brand/stamp';
 import { Crest } from '@/components/brand/crest';
 import { useToast } from '@/components/ui/toast';
 import { CoverArt } from '@/components/communities/cover-art';
+import { SOCIAL_SITES, SocialIcon } from '@/components/brand/social-icon';
 
 type Tab = 'upcoming' | 'past' | 'about' | 'members';
 const TABS: { value: Tab; label: string }[] = [{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }, { value: 'about', label: 'About' }, { value: 'members', label: 'Members' }];
@@ -182,7 +183,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         const showRating = Boolean(rating?.totalRatings) || canManage(ctx.viewerRole);
         const links = [
           ...c.chatLinks.map((l) => ({ key: l.url, href: l.url, icon: <ChatIcon platform={l.platform} url={l.url} size={18} />, label: l.label || chatLabel(l.platform, l.url) })),
-          ...([['instagram', 'Instagram'], ['x', 'X']] as const).flatMap(([k, label]) => c.socials[k] ? [{ key: k, href: socialUrl(k, c.socials[k]), icon: <AtSign size={17} style={{ color: ACCENTS[c.accent] }} />, label }] : []),
+          ...SOCIAL_SITES.flatMap(({ site, label }) => c.socials[site] ? [{ key: site, href: socialUrl(site, c.socials[site]), icon: <SocialIcon site={site} size={18} />, label }] : []),
         ];
         return (
           <m.aside variants={rise} className="order-2 flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--nav-h)+24px)]">
@@ -418,10 +419,10 @@ function Members({ id, signedIn, canSee }: { id: string; signedIn: boolean; canS
 }
 
 /** A saved handle ("@club", "club") or a full link, as a link that opens the right site. */
-function socialUrl(site: 'instagram' | 'x', value: string) {
+function socialUrl(site: string, value: string) {
   const v = value.trim();
   if (/^https?:\/\//i.test(v)) return v;
-  if (/^(www\.)?(instagram\.com|x\.com|twitter\.com)\//i.test(v)) return `https://${v}`;
+  if (site === 'website' || v.includes('/')) return `https://${v}`;
   const handle = v.replace(/^@/, '');
   return site === 'instagram' ? `https://instagram.com/${handle}` : `https://x.com/${handle}`;
 }

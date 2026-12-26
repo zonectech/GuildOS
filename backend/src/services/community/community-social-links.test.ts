@@ -32,3 +32,21 @@ describe('community accent colour', () => {
     expect(COMMUNITY_ACCENTS).toContain('coral');
   });
 });
+
+describe('more social sites', () => {
+  it('turns handles into links for TikTok, YouTube and Facebook', () => {
+    expect(normalizeSocialLink('@gdgminna', 'tiktok')).toBe('https://tiktok.com/@gdgminna');
+    expect(normalizeSocialLink('gdgminna', 'youtube')).toBe('https://youtube.com/@gdgminna');
+    expect(normalizeSocialLink('gdgminna', 'facebook')).toBe('https://facebook.com/gdgminna');
+  });
+  it('takes LinkedIn only as a link, and checks the site', () => {
+    expect(normalizeSocialLink('https://www.linkedin.com/company/gdg-minna/', 'linkedin')).toBe('https://linkedin.com/company/gdg-minna');
+    expect(() => normalizeSocialLink('gdgminna', 'linkedin')).toThrow();
+    expect(() => normalizeSocialLink('https://evil.example/company/x', 'linkedin')).toThrow();
+  });
+  it('keeps a website as a clean https link and refuses local addresses', () => {
+    expect(normalizeSocialLink('gdgminna.dev/about/', 'website')).toBe('https://gdgminna.dev/about');
+    expect(() => normalizeSocialLink('http://localhost:3000', 'website')).toThrow();
+    expect(() => normalizeSocialLink('javascript:alert(1)', 'website')).toThrow();
+  });
+});

@@ -33,6 +33,7 @@ import { fmtDate } from '@/lib/format';
 import { LogoCropper } from '@/components/ui/logo-cropper';
 import { Opt, Req } from '@/components/ui/req';
 import { CoverArt } from '@/components/communities/cover-art';
+import { SOCIAL_SITES, SocialIcon } from '@/components/brand/social-icon';
 
 type Tab = 'overview' | 'members' | 'events' | 'settings';
 
@@ -136,7 +137,7 @@ function Overview({ ctx, events, pending, go }: { ctx: CommunityPage; events: Ev
     { done: Boolean(c.logo), text: 'Add a logo', act: () => go('settings') },
     { done: Boolean(c.cover), text: 'Add a cover image', act: () => go('settings') },
     { done: Boolean(c.description?.trim()), text: 'Write an About section', act: () => go('settings') },
-    { done: c.chatLinks.length > 0 || Boolean(c.socials.instagram || c.socials.x), text: 'Add your group chat or socials', act: () => go('settings') },
+    { done: c.chatLinks.length > 0 || Object.values(c.socials).some(Boolean), text: 'Add your group chat or socials', act: () => go('settings') },
     { done: c.rules.length > 0, text: 'Set community rules', act: () => go('settings') },
     { done: list.some((e) => e.status !== 'DRAFT'), text: 'Publish your first event', href: `/events/new?community=${c.slug}` },
   ];
@@ -445,8 +446,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
   const [replyIdentity, setReplyIdentity] = useState(c.replyIdentity);
   const [chat, setChat] = useState(c.chatLinks[0]?.url ?? '');
   const [accent, setAccent] = useState<Accent>(c.accent);
-  const [insta, setInsta] = useState(c.socials.instagram);
-  const [xLink, setXLink] = useState(c.socials.x);
+  const [socials, setSocials] = useState(c.socials);
   const [logo, setLogo] = useState<File | null>(null);
   const [logoUrl, setLogoUrl] = useState(c.logo);
   const [coverUrl, setCoverUrl] = useState(c.cover);
@@ -471,7 +471,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
         ...(name.trim() !== c.name ? { name: name.trim() } : {}),
         shortDescription: summary.trim(), description: description.trim(),
         rules: rules.split('\n').map((r) => r.trim()).filter(Boolean),
-        visibility: c.visibility, autoApprove: open, accentColor: accent, replyIdentity, socialLinks: { instagram: insta.trim(), x: xLink.trim() },
+        visibility: c.visibility, autoApprove: open, accentColor: accent, replyIdentity, socialLinks: Object.fromEntries(Object.entries(socials).map(([k, v]) => [k, v.trim()])),
         ...(chat.trim() ? { chatLinks: [{ platform, url: chat.trim() }] } : {}),
         ...(images?.logo ? { logo: images.logo } : {}), ...(images?.coverImage ? { coverImage: images.coverImage } : {}),
       });
@@ -523,8 +523,9 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
         <h2 className="text-[18px] font-extrabold">Links</h2>
         <label className="flex flex-col gap-1.5"><span className="flex items-center gap-1.5 text-[14px] font-semibold">Group chat link{chat ? <ChatIcon url={chat} size={16} /> : null}</span><input className={field} inputMode="url" value={chat} onChange={(e) => setChat(e.target.value)} placeholder="https://chat.whatsapp.com/…" /></label>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Instagram</span><input className={field} value={insta} onChange={(e) => setInsta(e.target.value)} placeholder="@yourclub or profile link" /></label>
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">X</span><input className={field} value={xLink} onChange={(e) => setXLink(e.target.value)} placeholder="@yourclub or profile link" /></label>
+          {SOCIAL_SITES.map(({ site, label, hint }) => (
+            <label key={site} className="flex flex-col gap-1.5"><span className="flex items-center gap-2 text-[14px] font-semibold"><SocialIcon site={site} size={16} />{label}</span><input className={field} value={socials[site]} onChange={(e) => setSocials((cur) => ({ ...cur, [site]: e.target.value }))} placeholder={hint} /></label>
+          ))}
         </div>
       </section>
 
