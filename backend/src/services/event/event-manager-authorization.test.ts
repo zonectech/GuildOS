@@ -31,8 +31,14 @@ describe('event manager access after approval', () => {
   it('keeps ordinary members below manager permissions', async () => {
     state.role = 'MEMBER'; await expect(requireEventManager('event', 'user')).rejects.toThrow(/permissions/);
   });
-  it('lets an Event Helper scan only events they are assigned to', async () => {
+  it('lets a community Volunteer scan every event the community hosts, without being assigned', async () => {
     state.role = 'VOLUNTEER';
+    const door = await requireEventScanner('event', 'user', { helpers: true });
+    expect(door.helper).toBe(true); expect(door.communityVolunteer).toBe(true);
+    await expect(requireEventManager('event', 'user')).rejects.toThrow(/permissions/);
+  });
+  it('lets an event helper (an ordinary member) scan only events they are assigned to', async () => {
+    state.role = 'MEMBER';
     await expect(requireEventScanner('event', 'user', { helpers: true })).rejects.toThrow(/assigned/);
     state.assigned = true;
     const door = await requireEventScanner('event', 'user', { helpers: true });

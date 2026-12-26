@@ -121,13 +121,15 @@ async function buildBaselineContent(userId: string, projects: GenerateInput['pro
   }
   for (const vol of volunteerRecords) {
     const title = eventTitleById.get(vol.eventId.toString()) ?? 'Community Event';
+    // The default role names ("Volunteer", the older "Event Helper") add nothing to "Event Volunteer".
+    const custom = Boolean(vol.role && !['volunteer', 'community volunteer', 'event helper', 'event volunteer'].includes(vol.role.trim().toLowerCase()));
     experience.push({
       kind: 'VOLUNTEER',
-      title: vol.role ? `Volunteer, ${vol.role}` : 'Event Volunteer',
+      title: custom ? `Volunteer, ${vol.role}` : 'Event Volunteer',
       organization: title,
       period: '',
       url: '',
-      bullets: [`Supported "${title}"${vol.role ? ` as ${vol.role}` : ''}, contributing to smooth delivery.`],
+      bullets: [`Supported "${title}"${custom ? ` as ${vol.role}` : ' as a volunteer'}, contributing to smooth delivery.`],
     });
   }
   // Hackathon projects are recorded by GuildOS (team + submission), unlike self-declared projects.

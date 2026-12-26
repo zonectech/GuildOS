@@ -6,7 +6,7 @@
 import { API_BASE_URL, api, enc, mediaUrl } from './client';
 
 export type CommunityRole = 'OWNER' | 'ADMIN' | 'HELPER' | 'MEMBER';
-export const ROLE_LABEL: Record<CommunityRole, string> = { OWNER: 'Owner', ADMIN: 'Admin', HELPER: 'Helper', MEMBER: 'Member' };
+export const ROLE_LABEL: Record<CommunityRole, string> = { OWNER: 'Owner', ADMIN: 'Admin', HELPER: 'Volunteer', MEMBER: 'Member' };
 
 /** Backend role → the brief's role. Officers below Vice President still count as Admins for display. */
 export function roleOf(raw?: string | null): CommunityRole {

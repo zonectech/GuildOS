@@ -187,6 +187,8 @@ export interface EventDetail {
   canScan: boolean;
   /** This viewer is an Event Helper here (and not an organizer). */
   viewerIsHelper: boolean;
+  /** A Volunteer in a hosting community: on the door team of every event it hosts. */
+  viewerIsCommunityVolunteer: boolean;
   organizer: { id: string; name: string; username: string; avatar: string } | null;
   personCoHosts: { id: string; name: string; username: string; avatar: string }[];
   viewerPersonHostInvite: { id: string } | null;

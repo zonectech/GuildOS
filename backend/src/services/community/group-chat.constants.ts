@@ -11,7 +11,7 @@ const ROLE_LABELS: Record<string, string> = {
   COORDINATOR: 'Admin',
   ORGANIZER: 'Organizer',
   HOST: 'Host',
-  VOLUNTEER: 'Helper',
+  VOLUNTEER: 'Volunteer',
   MEMBER: 'Member',
 };
 

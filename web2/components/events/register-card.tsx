@@ -210,10 +210,10 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     );
   }
 
-  // Event Helpers: their way to the door, above whatever else the card says.
+  // The door team (community Volunteers and this event's helpers): their way to the door, above whatever else the card says.
   const helperDoor = detail.viewerIsHelper && (phase === 'BEFORE' || phase === 'LIVE') ? (
     <div className="flex flex-col gap-2 rounded-2xl bg-tint p-3">
-      <p className="text-[14px] font-semibold text-green-text">You&apos;re an Event Helper for this event.</p>
+      <p className="text-[14px] font-semibold text-green-text">{detail.viewerIsCommunityVolunteer ? <>You&apos;re a Volunteer in {event.community.name}, so you can scan this event.</> : <>You&apos;re an event helper for this event.</>}</p>
       <Btn wide href={`/events/${event.slug}/manage`}>Open the door scanner</Btn>
     </div>
   ) : null;

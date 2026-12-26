@@ -91,6 +91,8 @@ export const TYPE_STYLE: Record<string, { label: string; bg: string; fg: string;
   CAREER_FAIR: { label: 'Career fair', bg: '#1D3B8B', fg: '#FAFAF7', accent: '#FFC233', pattern: 'stripes' },
   HACKATHON: { label: 'Hackathon', bg: '#111714', fg: '#FAFAF7', accent: '#2FBF7F', pattern: 'grid' },
   TRAINING: { label: 'Training', bg: '#E3F4EA', fg: '#0A7A50', accent: '#0A7A50', pattern: 'stripes' },
+  // A volunteering event (community service), not the door helpers, who are always called Helpers.
+  VOLUNTEER: { label: 'Community service', bg: '#E3F4EA', fg: '#0A7A50', accent: '#2FBF7F', pattern: 'waves' },
   BOOTCAMP: { label: 'Bootcamp', bg: '#FFD9CC', fg: '#111714', accent: '#F2603A', pattern: 'burst' },
 };
 export const typeStyle = (type: string) => TYPE_STYLE[type] ?? { label: type ? type.charAt(0) + type.slice(1).toLowerCase().replace(/_/g, ' ') : 'Event', bg: '#E3F4EA', fg: '#0A7A50', accent: '#0A7A50', pattern: 'dots' as const };

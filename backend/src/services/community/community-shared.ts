@@ -20,7 +20,7 @@ export const LEADERSHIP_ROLES: CommunityRole[] = ['VOLUNTEER', 'COORDINATOR', 'O
 
 const ROLE_DESCRIPTIONS: Record<CommunityRole, string> = {
   MEMBER: 'Default role. View community, join events, download certificates, leave community.',
-  VOLUNTEER: 'Assist with event check-in and view attendance statistics.',
+  VOLUNTEER: 'Scan attendees in and out at every event the community hosts, and see the door counts.',
   COORDINATOR: 'Create draft events and edit assigned events.',
   ORGANIZER: 'Plan and run events end-to-end: create, edit, and manage event operations.',
   SECRETARY: 'Manage announcements and export reports.',

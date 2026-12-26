@@ -24,6 +24,7 @@ type RawDetail = {
   canManage: boolean;
   canScan?: boolean;
   viewerIsHelper?: boolean;
+  viewerIsCommunityVolunteer?: boolean;
   organizer?: { id: string; name: string; username: string; avatar?: string } | null;
   personCoHosts?: { id: string; name: string; username: string; avatar?: string }[];
   viewerPersonHostInvite?: { id: string } | null;
@@ -86,6 +87,7 @@ export async function getEvent(slug: string): Promise<EventDetail> {
     canManage: r.canManage,
     canScan: Boolean(r.canScan),
     viewerIsHelper: Boolean(r.viewerIsHelper),
+    viewerIsCommunityVolunteer: Boolean(r.viewerIsCommunityVolunteer),
     organizer: r.organizer ? { ...r.organizer, avatar: mediaUrl(r.organizer.avatar) } : null,
     personCoHosts: (r.personCoHosts ?? []).map((p) => ({ ...p, avatar: mediaUrl(p.avatar) })),
     viewerPersonHostInvite: r.viewerPersonHostInvite ?? null,

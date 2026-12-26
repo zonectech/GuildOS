@@ -10,5 +10,5 @@ export const GROUP_CHAT_ROLE_NAMES: Record<string, string> = {
   ORGANIZER: 'Organizer',
   HOST: 'Host',
   MEMBER: 'Member',
-  VOLUNTEER: 'Helper',
+  VOLUNTEER: 'Volunteer',
 };

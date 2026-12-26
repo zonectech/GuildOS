@@ -16,7 +16,7 @@ const REGISTERED = ['CONFIRMED', 'WAITLISTED', 'CHECKED_IN', 'CHECKED_OUT', 'COM
 export const LIMITS = { announceGapMs: 10 * 60_000, announcePerDay: 10, studentPerHour: 20 };
 
 /** A team member's title when they haven't been given one. */
-const ROLE_TITLE: Record<string, string> = { FOUNDER: 'Owner', PRESIDENT: 'Admin', VICE_PRESIDENT: 'Admin', SECRETARY: 'Admin', TREASURER: 'Admin', ORGANIZER: 'Admin', COORDINATOR: 'Admin', VOLUNTEER: 'Helper', MEMBER: 'Member' };
+const ROLE_TITLE: Record<string, string> = { FOUNDER: 'Owner', PRESIDENT: 'Admin', VICE_PRESIDENT: 'Admin', SECRETARY: 'Admin', TREASURER: 'Admin', ORGANIZER: 'Admin', COORDINATOR: 'Admin', VOLUNTEER: 'Volunteer', MEMBER: 'Member' };
 type Membershipish = { _id: unknown; role: string; title?: string; status?: string };
 const titleOf = (m: Membershipish | null | undefined) => (m ? m.title || ROLE_TITLE[m.role] || '' : '');
 

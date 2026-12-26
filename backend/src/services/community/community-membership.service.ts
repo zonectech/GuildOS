@@ -425,7 +425,7 @@ export async function setMemberTitle(communityId: string, membershipId: string, 
   if (!actor || actor.role !== 'FOUNDER') throw new Error('Only the Owner can set titles');
   const membership = await MembershipModel.findOne({ _id: membershipId, communityId, status: 'ACTIVE' });
   if (!membership) throw new Error('Membership not found');
-  if (membership.role === 'MEMBER') throw new Error('Give them a team role first (Admin or Helper)');
+  if (membership.role === 'MEMBER') throw new Error('Give them a team role first (Admin or Volunteer)');
   membership.title = title;
   await membership.save();
   return membership;

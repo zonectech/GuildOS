@@ -97,7 +97,7 @@ export function Workspace({ slug }: { slug: string }) {
   if (!ev) return <div className="mx-auto max-w-[1100px] px-4 pt-10"><SkeletonCard /></div>;
   // Event Helpers get the door and nothing else.
   if (!ev.canManage && ev.canScan) return <DoorWorkspace ev={ev} />;
-  if (!ev.canManage) return <Notice eyebrow="Organize · Event workspace" title="Only the hosts can run this event." body="Helpers get the door scanner on event day. Everything else is for the hosting community’s team." actions={<Btn href={`/events/${slug}`}>Back to the event</Btn>} />;
+  if (!ev.canManage) return <Notice eyebrow="Organize · Event workspace" title="Only the hosts can run this event." body="Community Volunteers and event helpers get the door scanner on event day. Everything else is for the hosting community’s team." actions={<Btn href={`/events/${slug}`}>Back to the event</Btn>} />;
 
   const phase = phaseOf(ev);
   const external = ev.draft.attendanceSource === 'EXTERNAL';
@@ -152,7 +152,7 @@ export function Workspace({ slug }: { slug: string }) {
       {phase !== 'DRAFT' && phase !== 'CANCELLED' ? <AutomationStatus ev={ev} phase={phase} /> : null}
       </> : null}
       {tab === 'team' ? <>
-      {(phase === 'BEFORE' || phase === 'LIVE') && !external ? <Helpers ev={ev} /> : null}
+      {(phase === 'BEFORE' || phase === 'LIVE' || phase === 'AFTER') && !external ? <Helpers ev={ev} ended={phase === 'AFTER'} /> : null}
       {phase !== 'CANCELLED' ? <EventTeamTools eventId={ev.id} /> : null}
       </> : null}
       {tab === 'people' ? <>
@@ -760,8 +760,11 @@ function ReportsTab({ ev, reports, people, reload, reloadPeople, openPeople }: {
 }
 
 /* ── Helpers (Event Helper access for this event) ───────────────── */
-/** Anyone in the hosting community can be a helper for one event: pick them here, no role change needed. */
-function Helpers({ ev }: { ev: Loaded }) {
+/**
+ * Anyone in the hosting community can be a helper for one event: pick them here, no role change needed.
+ * After the event the list stays, read-only, so organizers can see (and thank) who helped.
+ */
+function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
   const toast = useToast();
   const [list, setList] = useState<Helper[]>([]);
   const [q, setQ] = useState('');
@@ -770,18 +773,17 @@ function Helpers({ ev }: { ev: Loaded }) {
   const load = useCallback(() => helpers(ev.id).then(setList).catch(() => undefined), [ev.id]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    if (!ev.community) return;
+    if (!ev.community || ended) return;
     const id = ev.community.id;
     const t = setTimeout(() => {
       members(id, { q: q.trim() || undefined })
-        .then((r) => setPool(r.people.map((p) => ({ userId: p.id, name: p.name, role: p.role }))
-          // People who already hold the Helper role in the community come first.
-          .sort((a, b) => Number(b.role === 'HELPER') - Number(a.role === 'HELPER'))))
+        .then((r) => setPool(r.people.map((p) => ({ userId: p.id, name: p.name, role: p.role }))))
         .catch(() => undefined);
     }, q ? 300 : 0);
     return () => clearTimeout(t);
-  }, [ev.community, q]);
-  const free = pool.filter((p) => !list.some((h) => h.userId === p.userId)).slice(0, 12);
+  }, [ev.community, q, ended]);
+  // Volunteers, Admins and the Owner can already scan, so only ordinary members are offered as helpers.
+  const free = pool.filter((p) => p.role === 'MEMBER' && !list.some((h) => h.userId === p.userId)).slice(0, 12);
   async function add(p: { userId: string; name: string }) {
     setBusy(p.userId);
     try { await addHelper(ev.id, p.userId); toast(`${p.name} can scan this event`); await load(); }
@@ -790,23 +792,25 @@ function Helpers({ ev }: { ev: Loaded }) {
   }
   return (
     <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <div className="flex items-baseline justify-between gap-3"><h2 className="text-[18px] font-extrabold">Event Helpers</h2><span className="font-mono text-[12px] text-muted">{list.length} on this event</span></div>
-      <p className="text-[14px] text-muted">Helpers check people in and out at the door for this event only. They can&apos;t edit it or finalize attendance. Each one gets an alert with the way to the scanner.</p>
+      <div className="flex items-baseline justify-between gap-3"><h2 className="text-[18px] font-extrabold">Door team</h2><span className="font-mono text-[12px] text-muted">{list.length} {ended ? 'worked the door' : 'on this event'}</span></div>
+      <p className="text-[14px] text-muted">{ended
+        ? 'The people who worked the door. Once attendance is finalized, it shows on their profile.'
+        : <>Your community&apos;s <b>Volunteers</b> can scan every event it hosts: they join this list the first time they scan someone. Add <b>event helpers</b> here for anyone else working this door. The door team checks people in and out only: they can&apos;t edit the event or finalize attendance.</>}</p>
       <div className="flex flex-wrap gap-2">
-        {list.map((h) => <span key={h.id} className="inline-flex items-center gap-2 rounded-full bg-tint py-1 pr-1.5 pl-1 text-[14px] font-semibold"><Avatar name={h.name} size={26} ring={false} />{h.name}<button type="button" aria-label={`Remove ${h.name}`} onClick={() => void removeHelper(ev.id, h.id).then(load).catch((e: Error) => toast(e.message))} className="grid size-6 place-items-center rounded-full hover:bg-surface"><X size={13} /></button></span>)}
-        {!list.length ? <span className="text-[14px] text-muted">No helpers yet. Two or three is enough for most doors.</span> : null}
+        {list.map((h) => <span key={h.id} className="inline-flex items-center gap-2 rounded-full bg-tint py-1 pr-1.5 pl-1 text-[14px] font-semibold"><Avatar name={h.name} size={26} ring={false} />{h.name}<span className="font-mono text-[10.5px] font-bold text-muted uppercase">{h.volunteer ? 'Volunteer' : 'Helper'}</span>{ended || h.volunteer ? null : <button type="button" aria-label={`Remove ${h.name}`} onClick={() => void removeHelper(ev.id, h.id).then(load).catch((e: Error) => toast(e.message))} className="grid size-6 place-items-center rounded-full hover:bg-surface"><X size={13} /></button>}</span>)}
+        {!list.length ? <span className="text-[14px] text-muted">{ended ? 'Nobody worked the door for this event.' : 'No one yet. Your Volunteers appear once they scan; add helpers for anyone else. Two or three people is enough for most doors.'}</span> : null}
       </div>
-      {ev.community ? (
+      {ev.community && !ended ? (
         <div className="flex flex-col gap-2 border-t border-line pt-3">
           <label className="flex items-center gap-2 border-2 border-line bg-surface px-3 py-2 focus-within:border-night">
             <Search size={16} className="text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a member to add" aria-label="Find a community member to add as a helper" className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a member to add as a helper" aria-label="Find a community member to add as an event helper" className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none" />
           </label>
           {free.length ? (
             <div className="flex flex-wrap items-center gap-2"><UserPlus size={16} className="text-muted" />
-              {free.map((p) => <button key={p.userId} type="button" disabled={busy === p.userId} onClick={() => void add(p)} className="rounded-none border-2 border-line px-3 py-1 text-[13.5px] font-semibold hover:bg-mist disabled:opacity-50">+ {p.name}{p.role === 'HELPER' ? <span className="ml-1.5 font-mono text-[11px] text-muted">Helper</span> : null}</button>)}
+              {free.map((p) => <button key={p.userId} type="button" disabled={busy === p.userId} onClick={() => void add(p)} className="rounded-none border-2 border-line px-3 py-1 text-[13.5px] font-semibold hover:bg-mist disabled:opacity-50">+ {p.name}</button>)}
             </div>
-          ) : <p className="text-[13px] text-muted">{q ? 'No member by that name. They need to join your community first.' : 'Everyone in your community is already a helper here.'}</p>}
+          ) : <p className="text-[13px] text-muted">{q ? 'No member by that name. They need to join your community first.' : 'Everyone else in your community can already scan, or is already a helper here.'}</p>}
         </div>
       ) : null}
     </section>

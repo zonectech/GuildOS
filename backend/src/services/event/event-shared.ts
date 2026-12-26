@@ -107,11 +107,12 @@ export async function requireEventManager(eventId: string, actorId: string) {
 /**
  * Who may work the door of an event.
  *
- * Organizers (Coordinator and above, with Community Mode approval) may do everything here. Event
- * Helpers are students an organizer assigned to this one event: they may check people in and out
- * (and fetch what the door needs to do that offline) and nothing else, so callers opt them in with
- * `{ helpers: true }`. Helpers need no Community Mode approval, but must still be active members of a
- * hosting community: leaving the club or being removed ends their access.
+ * Organizers (Coordinator and above, with Community Mode approval) may do everything here. The door
+ * team may check people in and out (and fetch what the door needs to do that offline) and nothing
+ * else, so callers opt them in with `{ helpers: true }`. The door team is a hosting community's
+ * Volunteers (every event it hosts, no setup) plus the event helpers an organizer added to this one
+ * event. Neither needs Community Mode approval, but both must still be active members of a hosting
+ * community: leaving the club or being removed ends their access.
  */
 export async function requireEventScanner(eventId: string, actorId: string, opts: { helpers?: boolean } = {}) {
   const event = await EventModel.findOne({ _id: eventId, deletedAt: null });
@@ -125,13 +126,14 @@ export async function requireEventScanner(eventId: string, actorId: string, opts
     await assertApprovedCommunityAccess(actorId);
     return { event, membership: organizer, helper: false };
   }
-  const member = membershipWith(memberships, 'MEMBER');
+  const volunteer = membershipWith(memberships, 'VOLUNTEER');
+  const member = volunteer ?? membershipWith(memberships, 'MEMBER');
   if (!member) throw new Error('Insufficient permissions');
   if (!opts.helpers) throw new Error('Insufficient permissions: only the organizers can do this');
-  if (!(await EventVolunteerModel.exists({ eventId: event._id, userId: actorId }))) {
-    throw new Error('Insufficient permissions: helpers can only scan events they are assigned to');
+  if (!volunteer && !(await EventVolunteerModel.exists({ eventId: event._id, userId: actorId }))) {
+    throw new Error('Insufficient permissions: only community Volunteers and helpers assigned to this event can scan');
   }
-  return { event, membership: { ...member, role: 'VOLUNTEER' as const }, helper: true };
+  return { event, membership: { ...member, role: 'VOLUNTEER' as const }, helper: true, communityVolunteer: Boolean(volunteer) };
 }
 
 export async function recalcEventCounters(eventId: string) {

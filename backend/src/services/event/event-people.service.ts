@@ -143,7 +143,7 @@ export async function addEventVolunteer(
 ) {
   const event = await requireEditableEvent(eventId, actorId);
   if (!input.userId) {
-    throw new Error('Choose a Kintriva member to add as a helper');
+    throw new Error('Choose a Kintriva member to add as an event helper');
   }
   const user = await authStore.getPublicUserById(input.userId);
   if (!user) {
@@ -157,7 +157,7 @@ export async function addEventVolunteer(
   }
   const existing = await EventVolunteerModel.findOne({ eventId, userId: input.userId });
   if (existing) {
-    throw new Error(`${user.fullName || 'This person'} is already a helper for this event`);
+    throw new Error(`${user.fullName || 'This person'} is already on the door team for this event`);
   }
 
   const volunteer = await EventVolunteerModel.create({
@@ -173,7 +173,7 @@ export async function addEventVolunteer(
     await awardEventVolunteer(volunteer, event);
   } else {
     // Tell them, so they know where the scanner is before the day.
-    await createNotification({ userId: String(input.userId), type: 'SYSTEM', actorId, title: `You're an Event Helper for ${event.title}`,
+    await createNotification({ userId: String(input.userId), type: 'SYSTEM', actorId, title: `You're an event helper for ${event.title}`,
       body: 'You can check people in and out at the door. Open the event page and tap "Open the door scanner".', link: `/events/${event.slug}`, deliveryKey: `helper:${String(volunteer._id)}` });
   }
 
@@ -185,6 +185,19 @@ export async function addEventVolunteer(
     role: volunteer.role,
     createdAt: volunteer.createdAt,
   };
+}
+
+/**
+ * A community Volunteer who scans someone at an event joins that event's door team, so the organizer
+ * sees who worked the door and the Volunteer is credited when attendance is finalized. Only scans
+ * count: opening the scanner alone doesn't.
+ */
+export async function noteDoorVolunteer(eventId: unknown, userId: string) {
+  const exists = await EventVolunteerModel.exists({ eventId, userId });
+  if (exists) return;
+  const user = await authStore.getUserById(userId).catch(() => null);
+  await EventVolunteerModel.create({ eventId, userId, fullName: user?.fullName ?? '', role: 'Community volunteer', addedBy: null })
+    .catch(() => undefined); // a scan on another device may have added them a moment ago
 }
 
 export async function removeEventVolunteer(eventId: string, volunteerId: string, actorId: string) {
@@ -202,6 +215,9 @@ export async function searchVolunteerUsers(eventId: string, actorId: string, que
   return authStore.searchUsersForOrganizer(query, 10, { userIds: await hostMemberIds(event) });
 }
 
+/** The default role names (old and new) say nothing beyond "volunteer", so they are not repeated. */
+const customRole = (role?: string) => Boolean(role && !['volunteer', 'community volunteer', 'event helper', 'event volunteer'].includes(role.trim().toLowerCase()));
+
 export async function awardEventVolunteer(
   volunteer: { _id: mongoose.Types.ObjectId; userId: mongoose.Types.ObjectId; role: string },
   event: { _id: mongoose.Types.ObjectId; title: string; communityId: mongoose.Types.ObjectId },
@@ -213,7 +229,7 @@ export async function awardEventVolunteer(
     referenceId: volunteer._id.toString(),
     communityId: event.communityId.toString(),
     scoreAwarded: 20,
-    description: volunteer.role ? `Volunteered (${volunteer.role}) at ${event.title}` : `Volunteered at ${event.title}`,
+    description: customRole(volunteer.role) ? `Volunteered (${volunteer.role}) at ${event.title}` : `Volunteered at ${event.title}`,
   });
 }
 

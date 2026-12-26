@@ -266,9 +266,9 @@ export const applyReport = (eventId: string, reportId: string) =>
   api<{ applied: number }>(`/api/events/${enc(eventId)}/external-reports/${enc(reportId)}/apply`, { method: 'POST', body: '{}' });
 
 /** HelperAccess: Event Helpers for one event (they can scan; nothing else). */
-export interface Helper { id: string; name: string; userId: string }
-export const helpers = (eventId: string) => api<{ volunteers: { _id: string; userId: string; fullName: string }[] }>(`/api/events/${enc(eventId)}/volunteers`)
-  .then((r): Helper[] => r.volunteers.map((v) => ({ id: v._id, userId: v.userId, name: v.fullName || 'Helper' })));
+export interface Helper { id: string; name: string; userId: string; /** Joined by scanning, as one of the community's Volunteers (not added here). */ volunteer: boolean }
+export const helpers = (eventId: string) => api<{ volunteers: { _id: string; userId: string; fullName: string; role?: string }[] }>(`/api/events/${enc(eventId)}/volunteers`)
+  .then((r): Helper[] => r.volunteers.map((v) => ({ id: v._id, userId: v.userId, name: v.fullName || 'Door team', volunteer: (v.role ?? '').toLowerCase() === 'community volunteer' })));
 export const addHelper = (eventId: string, userId: string) => api(`/api/events/${enc(eventId)}/volunteers`, { method: 'POST', body: JSON.stringify({ userId, role: 'Event Helper' }) });
 export const removeHelper = (eventId: string, helperId: string) => api(`/api/events/${enc(eventId)}/volunteers/${enc(helperId)}`, { method: 'DELETE' });
 

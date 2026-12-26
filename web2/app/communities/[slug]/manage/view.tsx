@@ -216,7 +216,7 @@ function Bars({ data, color = 'bg-green-text' }: { data: { label: string; value:
 }
 
 /* ── Members ──────────────────────────────────────────────────────── */
-const ROLE_FILTER: { value: string; label: string; raw?: string }[] = [{ value: '', label: 'Everyone' }, { value: 'OWNER', label: 'Owner', raw: 'FOUNDER' }, { value: 'ADMIN', label: 'Admins' }, { value: 'HELPER', label: 'Helpers', raw: 'VOLUNTEER' }, { value: 'MEMBER', label: 'Members', raw: 'MEMBER' }];
+const ROLE_FILTER: { value: string; label: string; raw?: string }[] = [{ value: '', label: 'Everyone' }, { value: 'OWNER', label: 'Owner', raw: 'FOUNDER' }, { value: 'ADMIN', label: 'Admins' }, { value: 'HELPER', label: 'Volunteers', raw: 'VOLUNTEER' }, { value: 'MEMBER', label: 'Members', raw: 'MEMBER' }];
 
 function MembersTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promise<unknown> }) {
   const toast = useToast();
@@ -327,7 +327,7 @@ function MembersTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promise
                   <span className="flex items-center gap-1.5">
                     <select aria-label={`Role for ${p.name}`} value={p.role} disabled={busy === p.membershipId} onChange={(e) => void changeRole(p, e.target.value as Exclude<CommunityRole, 'OWNER'>)}
                       className="h-9 rounded-xl border-2 border-line bg-surface px-2.5 text-[13.5px] font-semibold outline-none focus:border-green-text">
-                      <option value="ADMIN">Admin</option><option value="HELPER">Helper</option><option value="MEMBER">Member</option>
+                      <option value="ADMIN">Admin</option><option value="HELPER">Volunteer</option><option value="MEMBER">Member</option>
                     </select>
                     <button type="button" onClick={() => setRemoving(p)} aria-label={`Remove ${p.name}`} className="grid size-9 place-items-center rounded-xl text-muted hover:bg-mist hover:text-coral-text"><UserMinus size={17} /></button>
                   </span>
