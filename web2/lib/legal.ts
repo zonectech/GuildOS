@@ -119,13 +119,13 @@ export const PRIVACY: readonly LegalSection[] = [
       'Anyone with the link: your public profile, if you keep it public, and the check page of each certificate (the name on it, the event, the community and the date). You choose what your profile shows in Settings, under Privacy.',
       'Other students: guest lists show you as you chose (everyone, your department only, or hidden). Album photos show to everyone or only to people who attended, as the person who added them chose.',
       'Community leaders and their event team: your name, email, department and attendance for their own events, so they can run the door and issue certificates. A team list link shows names shortened.',
-      'Services that run Kintriva for us, only for that job: MongoDB Atlas (database), Render or Heroku (server), Vercel (website), Cloudflare R2 (pictures), Brevo (emails), Sentry (error reports), Google (sign-in with Google, and writing event captions when an organizer asks), and our payment provider for paid tickets.',
+      'Services that run Kintriva for us, each only for its own job: hosting and database providers that run the site and store its data, a storage service for photos and logos, an email service that sends verification and event emails, an error-reporting service that tells us when something breaks, Google (for "Continue with Google", and for writing event captions when an organizer asks), and a payment company for paid tickets. They may only use your data to do that job for us.',
     ],
   },
   {
     title: '5. Data stored outside Nigeria',
     paragraphs: [
-      'Some of these services store data outside Nigeria, for example in Europe or the United States. We only use providers that protect personal data to a standard the Nigeria Data Protection Act accepts, and share only what each one needs.',
+      'Some of these services store data outside Nigeria, for example in Europe or the United States. We only use providers that protect personal data to a standard the Nigeria Data Protection Act accepts, and share only what each one needs. To ask which services we use at the moment, contact us.',
     ],
   },
   {
