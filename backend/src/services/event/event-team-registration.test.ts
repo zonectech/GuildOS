@@ -13,7 +13,7 @@ vi.mock('../../models/event-registration.model', () => ({ EventRegistrationModel
   findOne: vi.fn(async () => s.existing), create: s.create, updateOne: s.updateOne, deleteOne: s.deleteOne,
 } }));
 vi.mock('../../models/event-volunteer.model', () => ({ EventVolunteerModel: { find: vi.fn(() => ({ select: () => ({ lean: async () => s.team }) })) } }));
-vi.mock('./event-shared', () => ({ recalcEventCounters: s.recalc }));
+vi.mock('./event-shared', async (orig) => ({ ...(await orig<typeof import('./event-shared')>()), recalcEventCounters: s.recalc }));
 
 import { dropTeamRegistration, ensureTeamRegistration, settleTeamAttendance, teamCheckIn, undoTeamCheckIn } from './event-team-registration.service';
 

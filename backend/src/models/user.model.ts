@@ -7,6 +7,8 @@ export type AccountStatus = 'ACTIVE' | 'BLOCKED';
 
 export type UserDocument = {
   fullName: string;
+  /** The name printed on certificates, when it differs from the account name (e.g. full official name). */
+  certificateName?: string;
   email: string;
   passwordHash: string;
   passwordSalt: string;
@@ -83,6 +85,7 @@ const profileSchema = new Schema<ProfileData>(
 const userSchema = new Schema<UserDocument>(
   {
     fullName: { type: String, required: true, trim: true },
+    certificateName: { type: String, default: '', trim: true, maxlength: 100 },
     email: { type: String, required: true, trim: true, lowercase: true, unique: true, index: true },
     passwordHash: { type: String, required: true },
     passwordSalt: { type: String, required: true },

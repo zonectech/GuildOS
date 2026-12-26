@@ -10,6 +10,7 @@ import { certificateVerificationUrl, generateCertificateSerial } from '../event/
 import { createNotification } from '../notification.service';
 import { type CommunityRole } from '../../models/community.model';
 import { hasCommunityPermission } from './community-shared';
+import { certificateNameForId } from '../../utils/certificate-name';
 
 const INACTIVE_MEMBER_STATUSES = ['REMOVED', 'LEFT', 'SUSPENDED'];
 const ISSUABLE_TYPES: CertificateType[] = ['COMPLETION', 'LEADERSHIP', 'VOLUNTEER', 'ATTENDANCE'];
@@ -116,7 +117,7 @@ export async function issueCommunityCertificates(input: {
       registrationId: null,
       communityId: input.communityId,
       userId,
-      attendeeName: user.fullName,
+      attendeeName: await certificateNameForId(userId, user.fullName),
       eventTitle: title,
       communityName: community.name,
       university: user.profile?.university ?? '',

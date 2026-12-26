@@ -16,6 +16,7 @@ import { createNotification } from '../notification.service';
 import { REPUTATION_POINTS, awardReputation } from '../reputation.service';
 import { publicMembers, requireHackathonManager, serializeAwards, type HackathonEvent } from './hackathon-shared';
 import { hackathonRewardPolicy, placeLabel } from './hackathon-rules';
+import { certificateNameForId } from '../../utils/certificate-name';
 
 type AwardInput = { submissionId?: string; place?: number | null; trackKey?: string };
 
@@ -79,7 +80,7 @@ async function issueCertificate(
     communityId: community._id,
     userId,
     registrationId: null,
-    attendeeName: user.fullName,
+    attendeeName: await certificateNameForId(userId, user.fullName),
     eventTitle: event.title,
     communityName: community.name,
     university: user.profile?.university ?? '',

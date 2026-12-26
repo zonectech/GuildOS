@@ -14,6 +14,8 @@ export type EventVolunteerDocument = {
   addedBy: mongoose.Types.ObjectId | null;
   /** When they showed up for their duty: marked by an organizer (for example when handing over a tag), or by their first scan at the door. Only people marked here get credit. */
   presentAt: Date | null;
+  /** Multi-day events: the days (YYYY-MM-DD, event time zone) they were marked as here. */
+  presentDays: string[];
   presentBy: mongoose.Types.ObjectId | null;
   createdAt: Date;
 };
@@ -29,6 +31,7 @@ const eventVolunteerSchema = new Schema<EventVolunteerDocument>(
     reportAt: { type: Date, default: null },
     addedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     presentAt: { type: Date, default: null },
+    presentDays: { type: [String], default: [] },
     presentBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     createdAt: { type: Date, default: () => new Date() },
   },

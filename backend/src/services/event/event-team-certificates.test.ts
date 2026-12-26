@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const s = vi.hoisted(() => ({
   event: { _id: '6b2d89643e621eab2457dea1', title: 'DevFest', communityId: 'c1', createdBy: 'host', certificateEnabled: true, attendanceFinalizedAt: new Date() as Date | null, certificateMode: 'STANDARD', certificateTemplate: '', certificateTeamTemplate: '', certificateAudience: 'ALL', certificateQrBox: null as any, certificateSignatureBox: null as any, certificateContent: { title: 'Certificate of Participation', presentation: 'This certifies that', message: 'for attending DevFest', signatories: [], logo: '', logoAlign: 'CENTER' }, startDate: new Date() },
-  team: [{ userId: 'u1', duty: 'Registration desk' }] as { userId: string; duty: string }[],
+  team: [{ userId: 'u1', duty: 'Registration desk', presentAt: new Date() }] as { userId: string; duty: string; presentAt: Date }[],
   existing: null as null | Record<string, any>,
   created: [] as any[],
   regUpdate: vi.fn(async () => ({})),
