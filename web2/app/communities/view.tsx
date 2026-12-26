@@ -164,7 +164,8 @@ export function CommunitiesView() {
           <m.div variants={page} initial="hidden" animate="show" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
             {shown.map((c) => <m.div key={c.id} variants={rise}><CommunityCard c={c} next={next.get(c.id)} live={live.has(c.id)} /></m.div>)}
           </m.div>
-        ) : <p className="py-12 text-center text-[15.5px] text-muted">No communities match. <button type="button" onClick={clear} className="font-semibold text-green-text hover:underline">Clear filters</button></p>}
+        ) : filtering ? <p className="py-12 text-center text-[15.5px] text-muted">No communities match. <button type="button" onClick={clear} className="font-semibold text-green-text hover:underline">Clear filters</button></p>
+          : <p className="py-12 text-center text-[15.5px] text-muted">No communities yet. Be the first to bring your club to Kintriva.</p>}
       </section>
 
       <Link href="/communities/request" className="group flex flex-wrap items-center gap-5 rounded-none border-2 border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-6 shadow-card">
