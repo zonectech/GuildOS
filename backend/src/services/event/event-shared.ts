@@ -878,9 +878,16 @@ export function eventTotalDays(event: MultiDayEventLike) {
   const agendaDays = event.days?.length ?? 0;
   let spanDays = 0;
   if (event.startDate && event.endDate) {
-    const start = Date.parse(dayKeyOf(new Date(event.startDate), event.timezone));
-    const end = Date.parse(dayKeyOf(new Date(event.endDate), event.timezone));
-    spanDays = Math.round((end - start) / 86400000) + 1;
+    const startMs = new Date(event.startDate).getTime();
+    const endMs = new Date(event.endDate).getTime();
+    // An evening event that runs past midnight (say 9 PM to 1 AM) is still one event, not two days.
+    if (endMs - startMs < 86400000) {
+      spanDays = 1;
+    } else {
+      const start = Date.parse(dayKeyOf(new Date(event.startDate), event.timezone));
+      const end = Date.parse(dayKeyOf(new Date(event.endDate), event.timezone));
+      spanDays = Math.round((end - start) / 86400000) + 1;
+    }
   }
   return Math.max(agendaDays, spanDays, 1);
 }

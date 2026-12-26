@@ -120,6 +120,7 @@ export function Workspace({ slug }: { slug: string }) {
           {phase !== 'AFTER' && phase !== 'CANCELLED' ? <Btn kind="secondary" href={`/events/${ev.slug}/edit`}><Pencil size={15} />Edit</Btn> : null}
           <CloneButton eventId={ev.id} />
           <CopyLink slug={ev.slug} />
+          {ev.status !== 'DRAFT' ? <WhatsAppShare ev={ev} /> : null}
       </>} />
     <Rail group="organize" active="/events/hosting" />
     {/* Tabs, like the community workspace: each part of running an event has its own page. */}
@@ -164,6 +165,16 @@ export function Workspace({ slug }: { slug: string }) {
     </div>
     </>
   );
+}
+
+/** Most campus announcements go out on WhatsApp: a ready-made message with the date, place and link. */
+function WhatsAppShare({ ev }: { ev: Loaded }) {
+  const href = () => {
+    const where = ev.draft.mode === 'VIRTUAL' ? 'Online' : ev.draft.venue;
+    const text = [`*${ev.draft.title}*`, [fmtWhen(ev.draft.startDate, ev.draft.timezone), where].filter(Boolean).join(' · '), `Register free on Kintriva: ${window.location.origin}/events/${ev.slug}`].join('\n');
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  };
+  return <Btn kind="secondary" size="sm" onClick={() => window.open(href(), '_blank', 'noopener,noreferrer')}><Megaphone size={15} />Share on WhatsApp</Btn>;
 }
 
 function CopyLink({ slug }: { slug: string }) {
@@ -402,7 +413,9 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
   // Same rule as the server: an event over more than one calendar day (in its own time zone) runs day by day.
   const tz = ev.draft.timezone || undefined;
   const dayKey = (v: string) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(v)); } catch { return new Date(v).toDateString(); } };
-  const multiDay = ((ev.draft as { days?: unknown[] }).days?.length ?? 0) > 1 || (Boolean(ev.draft.startDate && ev.draft.endDate) && dayKey(ev.draft.startDate) !== dayKey(ev.draft.endDate));
+  const spanMs = ev.draft.startDate && ev.draft.endDate ? new Date(ev.draft.endDate).getTime() - new Date(ev.draft.startDate).getTime() : 0;
+  // Past midnight but under 24 hours is still one event (same rule as the server).
+  const multiDay = ((ev.draft as { days?: unknown[] }).days?.length ?? 0) > 1 || (spanMs >= 86_400_000 && dayKey(ev.draft.startDate) !== dayKey(ev.draft.endDate));
   const endMs = new Date(ev.draft.endDate).getTime();
   const running = ['CHECK_IN', 'CHECK_OUT'].includes(ev.status);
   const beforeEnd = now < endMs;
