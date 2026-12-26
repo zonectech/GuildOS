@@ -141,6 +141,12 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
   const ext = event.external ? (event.externalRegistration?.label ?? 'another site') : '';
   const when = whenLabel(event, past);
   const st = typeStyle(event.type);
+  const startFromBar = () => {
+    const card = document.getElementById('register');
+    const start = card?.querySelector<HTMLElement>('[data-register-start]') ?? card?.querySelector<HTMLElement>('a[href^="/login"]');
+    if (start && !start.hasAttribute('disabled')) { start.click(); return; }
+    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
   const merge = (patch: Partial<EventDetail>) => { setDetail((d) => (d ? { ...d, ...patch } : d)); if ('viewerRegistration' in patch) setMe(Boolean(patch.viewerRegistration && ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'].includes(patch.viewerRegistration.status))); };
   const eligibility = past ? [] : [
     event.registrationPolicy === 'APPROVAL' ? 'The organizer approves each registration.' : '',
@@ -291,12 +297,13 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
         </aside>
       </div>
 
-      {/* Phones: a bar that stays in reach, with the going count and one tap to the register card. */}
+      {/* Phones: a bar that stays in reach, with the going count. Its button starts registering straight away
+          (the same as the card's own Register), and only scrolls to the card when there's nothing to start. */}
       {viewerReady && !detail.canManage && !me && detail.viewerRegistration?.status !== 'REJECTED' && (phase === 'BEFORE' || phase === 'LIVE') && registrationOpen(event) ? (
         <div className={`glass sticky z-10 mt-6 flex items-center justify-between gap-3 rounded-2xl border-2 border-line p-2.5 pl-4 shadow-lift lg:hidden ${scroller ? 'bottom-3' : 'bottom-[calc(92px+env(safe-area-inset-bottom))]'}`}>
           {detail.viewerRegistration?.status === 'WAITLISTED' ? <span className="text-[14px] font-semibold">On the waitlist</span> : detail.viewerRegistration?.status === 'PENDING_APPROVAL' ? <span className="text-[14px] font-semibold">Awaiting approval</span> : ext ? <span className="min-w-0 truncate text-[14px] font-semibold">Registration on {ext}</span>
             : <span className="min-w-0 text-[14px]"><b className="tabular-nums">{event.goingCount}</b> going{event.capacity ? <span className="text-muted"> · {Math.max(0, event.capacity - event.goingCount)} spots left</span> : null}</span>}
-          <button type="button" onClick={() => document.getElementById('register')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="h-11 shrink-0 rounded-xl bg-green px-5 text-[15px] font-bold text-white">{detail.viewerRegistration?.status === 'WAITLISTED' ? 'Waitlist status' : detail.viewerRegistration?.status === 'PENDING_APPROVAL' ? 'Request status' : event.capacity > 0 && event.goingCount >= event.capacity ? event.waitlistEnabled && !event.external ? 'Join waitlist' : 'View status' : 'Register'}</button>
+          <button type="button" onClick={startFromBar} className="h-11 shrink-0 rounded-xl bg-green px-5 text-[15px] font-bold text-white">{detail.viewerRegistration?.status === 'WAITLISTED' ? 'Waitlist status' : detail.viewerRegistration?.status === 'PENDING_APPROVAL' ? 'Request status' : event.capacity > 0 && event.goingCount >= event.capacity ? event.waitlistEnabled && !event.external ? 'Join waitlist' : 'View status' : 'Register'}</button>
         </div>
       ) : null}
     </m.div>
