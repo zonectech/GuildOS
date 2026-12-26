@@ -39,6 +39,12 @@ export const config = {
   cookieDomain: process.env.COOKIE_DOMAIN,
   // 'none' is required when the frontend and backend live on different sites
   // (e.g. *.vercel.app + *.azurewebsites.net); browsers then demand Secure too.
+  /**
+   * How many proxies sit in front of the server and add to X-Forwarded-For. 1 is the host's own
+   * router (Heroku, Render). Set TRUST_PROXY=2 when the website passes API calls through Vercel,
+   * so each visitor is counted by their own address and not by Vercel's.
+   */
+  trustProxyHops: Math.min(3, Math.max(1, Number.parseInt(process.env.TRUST_PROXY ?? '1', 10) || 1)),
   cookieSameSite: (process.env.COOKIE_SAMESITE === 'none' ? 'none' : 'lax') as 'none' | 'lax',
   openAiApiKey: process.env.OPENAI_API_KEY,
   openAiModel: process.env.OPENAI_MODEL ?? 'gpt-4o-mini',

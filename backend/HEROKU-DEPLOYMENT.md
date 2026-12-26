@@ -11,7 +11,12 @@ proxy for secure cookies, and keeps WebSockets alive with a ping.
    send everything twice.
 2. **Config vars**: copy every variable from Render (Settings, Environment), especially:
    - `MONGODB_URI`, `JWT_SECRET` (the same value keeps everyone signed in), `NODE_ENV=production`
-   - `FRONTEND_URL`, `CORS_ORIGIN` (the Vercel address), `COOKIE_SAMESITE=none`, `BRAND_NAME=Kintriva`
+   - `FRONTEND_URL`, `CORS_ORIGIN` (the Vercel address), `BRAND_NAME=Kintriva`
+   - `TRUST_PROXY=2`. The website passes API calls through Vercel, so two proxies (Vercel, then
+     Heroku's router) sit in front of the server. Without it, every visitor is counted as Vercel's
+     address and the rate limits start refusing everyone at once.
+   - `COOKIE_DOMAIN` must be absent. `COOKIE_SAMESITE` can be removed (the default, `lax`, is now right,
+     because sign-in cookies belong to the website's own address); `none` still works.
    - `PUBLIC_API_URL` = the new Heroku address (for example `https://kintriva-api.herokuapp.com`)
    - Email: `BREVO_API_KEY` and `EMAIL_FROM` (without them no verification, reset or certificate email goes out)
    - Uploads: all five `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL`.
@@ -23,7 +28,8 @@ proxy for secure cookies, and keeps WebSockets alive with a ping.
    - Optional, smaller and faster builds: `NPM_CONFIG_WORKSPACE=backend` installs only the backend.
 3. **MongoDB Atlas**: Network Access must allow Heroku. Heroku has no fixed addresses, so this means
    `0.0.0.0/0` with a strong database password.
-4. **Google sign-in**: add the new Heroku callback address in Google Cloud Console.
+4. **Google sign-in**: Google returns people to the website (`https://kintriva.vercel.app/oauth/google/callback`),
+   which must stay listed in Google Cloud Console and in `GOOGLE_REDIRECT_URI`.
 5. **Payments**: point the Flutterwave webhook to the Heroku address.
 
 ## The switch

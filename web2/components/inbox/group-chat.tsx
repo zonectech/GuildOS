@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Copy, ExternalLink, Flag, MoreHorizontal, Pencil, Pin, PinOff, Reply, Search, SendHorizontal, Settings2, Trash2, Users } from 'lucide-react';
 import { editGroupMessage, groupRooms, openGroupRoom, pinGroupMessage, reactGroupMessage, removeGroupMessage, reportGroupMessage, sendGroupMessage, unpinGroupMessage, type GroupMessage, type GroupRoom, type OpenGroupRoom } from '@/lib/api/inbox';
-import { API_BASE_URL } from '@/lib/api/client';
+import { API_BASE_URL, api } from '@/lib/api/client';
 import { canManage, getCommunity, updateCommunity, type CommunityPage } from '@/lib/api/communities';
 import { chatLabel, ChatIcon } from '@/components/brand/chat-icon';
 import { Avatar } from '@/components/ui/avatar';
@@ -165,9 +165,14 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
     let closed = false;
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
-    const connect = () => {
+    const connect = async () => {
       if (closed) return;
-      socket = new WebSocket(url);
+      // The live connection goes straight to the backend, which can't see this site's sign-in
+      // cookies, so it signs in with a one-minute ticket asked for through this site's own address.
+      const ticket = await api<{ ticket: string }>('/api/auth/realtime-ticket').then((r) => r.ticket).catch(() => null);
+      if (closed) return;
+      if (!ticket) { retry = setTimeout(() => void connect(), 15_000); return; }
+      socket = new WebSocket(`${url}?ticket=${encodeURIComponent(ticket)}`);
       socket.onmessage = (event) => {
         try {
           const payload = JSON.parse(String(event.data ?? '')) as { type?: string; communityId?: string; roomId?: string };
@@ -179,13 +184,13 @@ export function GroupChats({ communityId, communitySlug, preferredEventId }: { c
       };
       socket.onclose = () => {
         if (closed) return;
-        retry = setTimeout(connect, 1500);
+        retry = setTimeout(() => void connect(), 1500);
       };
       socket.onerror = () => {
         try { socket?.close(); } catch { /* ignore */ }
       };
     };
-    connect();
+    void connect();
     return () => {
       closed = true;
       if (retry) clearTimeout(retry);

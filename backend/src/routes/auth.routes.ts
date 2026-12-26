@@ -16,6 +16,7 @@ import {
   setOrChangePassword,
   ensureAccountUsername,
 } from '../services/auth.service';
+import { createRealtimeTicket } from '../realtime';
 import { optionalAuth, requireAuth, requireDashboardAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { authStore } from '../store/auth-store';
 import { issuePendingCertificates } from '../services/event/event-certificate.service';
@@ -183,6 +184,11 @@ authRouter.post('/change-email', requireAuth, emailSenderLimiter, async (req: Au
   } catch (error) {
     return handleError(res, error, 'Unable to change email');
   }
+});
+
+authRouter.get('/realtime-ticket', requireAuth, (req: AuthenticatedRequest, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ ticket: createRealtimeTicket(req.userId as string) });
 });
 
 authRouter.get('/password', requireAuth, async (req: AuthenticatedRequest, res) => {
