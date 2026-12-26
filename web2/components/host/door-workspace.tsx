@@ -5,6 +5,7 @@ import { ArrowLeft, DoorOpen, ShieldCheck } from 'lucide-react';
 import { readDoor, refreshRoster } from '@/lib/door';
 import { fmtWhen } from '@/lib/format';
 import { Scanner } from '@/components/host/scanner';
+import { DeskGuestList, type DeskEntry } from '@/components/host/desk-guest-list';
 import { Btn, Chip } from '@/components/ui/bits';
 
 /** What the door needs about the event: from the event itself, or from the list saved on the device. */
@@ -12,15 +13,22 @@ export type DoorEvent = { id: string; slug: string; status: string; draft: { tit
 
 /**
  * What an Event Helper sees: the door and nothing else. Check people in and out (camera or typed
- * code), and the count at the door. No attendee list, no editing, no finalizing, no messages.
- * The attendee list is still saved on the device, so the door keeps working if the connection drops.
+ * code), the count at the door, and the desk's guest list (names only, to tick or print). No editing,
+ * no finalizing, no messages. The attendee list is saved on the device, so the door keeps working
+ * if the connection drops.
  */
 export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?: boolean }) {
   const [mode, setMode] = useState<'in' | 'out'>('in');
   const [counts, setCounts] = useState<{ total: number; inside: number; out: number; open: boolean; finalized: boolean } | null>(null);
+  const [guests, setGuests] = useState<DeskEntry[]>([]);
+  const [deskFirst, setDeskFirst] = useState(false);
+  useEffect(() => { setDeskFirst(window.location.hash === '#guests'); }, []);
   const read = useCallback(() => {
     const r = readDoor(ev.id).roster;
-    if (r) setCounts({ total: r.entries.length, inside: r.entries.filter((e) => e.in).length, out: r.entries.filter((e) => e.out).length, open: r.event.doorsOpen, finalized: r.event.finalized });
+    if (r) {
+      setCounts({ total: r.entries.length, inside: r.entries.filter((e) => e.in).length, out: r.entries.filter((e) => e.out).length, open: r.event.doorsOpen, finalized: r.event.finalized });
+      setGuests(r.entries.map((e) => ({ id: e.id, name: e.name, in: e.in, out: e.out })));
+    }
   }, [ev.id]);
   useEffect(() => { read(); void refreshRoster(ev.id).then(read); }, [ev.id, read]);
   const open = counts ? counts.open : ['CHECK_IN', 'CHECK_OUT'].includes(ev.status);
@@ -39,6 +47,8 @@ export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?
           ))}
         </div>
       ) : null}
+
+      {counts && !counts.finalized ? <DeskGuestList key={deskFirst ? 'desk' : 'door'} title={ev.draft.title} startDate={ev.draft.startDate} timezone={ev.draft.timezone} entries={guests} startOpen={deskFirst} /> : null}
 
       {counts?.finalized ? (
         <p className="rounded-none bg-mist px-4 py-3 text-[14.5px]">Attendance for this event is finalized. The door is closed.</p>
