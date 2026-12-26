@@ -1,3 +1,4 @@
+import { config } from '../config';
 import {setCheckoutCode} from '../services/event/event-checkout-code';
 import {makeRateLimit, registrationLimiter, reportLimiter, broadcastLimiter, doorLinkLimiter} from '../middleware/rate-limit';
 import { stripPrivateEventFields } from '../utils/public-shapes';
@@ -21,6 +22,7 @@ import { requireAuth, optionalAuth, type AuthenticatedRequest } from '../middlew
 import { aiLimiter, uploadLimiter, viewPingLimiter, communityEmailSenderLimiter, communityEmailVerifyLimiter } from '../middleware/rate-limit';
 import { upload, persistUploads } from '../middleware/upload';
 import { generateEventDraft, generateCertificateWording, parseDocumentForEvent, isAllowedDocMime } from '../services/event-ai.service';
+import { eventCaptions, manageTeamShareLink, publicTeamList } from '../services/event/event-team-share.service';
 import multer from 'multer';
 
 const docUpload = multer({
@@ -742,6 +744,12 @@ eventsRouter.get('/:id/attendance-issues', requireCommunityAuth, async (req: Aut
 eventsRouter.patch('/:id/attendance-issues/:issueId', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
   try { return res.json({ issue: await reviewAttendanceIssue(req.params.id, req.params.issueId, req.userId as string, req.body ?? {}) }); }
   catch (error) { const message = error instanceof Error ? error.message : 'Unable to review the report'; return res.status(statusFor(message)).json({ error: message }); }
+});
+
+// The shareable team list: anyone holding the secret link sees shortened names and duties.
+eventsRouter.get('/team-list/:slug', viewPingLimiter, async (req, res) => {
+  try { return res.json(await publicTeamList(req.params.slug, req.query?.k)); }
+  catch (error) { return res.status(404).json({ error: error instanceof Error ? error.message : 'Team list not found' }); }
 });
 
 eventsRouter.get('/:slug', optionalAuth, async (req: AuthenticatedRequest, res) => {
@@ -1528,6 +1536,26 @@ eventsRouter.delete('/:id/volunteers/:volunteerId', requireCommunityAuth, async 
     return res.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to remove volunteer';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.post('/:id/team-link', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json(await manageTeamShareLink(req.params.id, req.userId as string, (req.body as { action?: unknown })?.action)); }
+  catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to change the team link';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.post('/:id/captions', requireCommunityAuth, aiLimiter, async (req: AuthenticatedRequest, res) => {
+  try {
+    // The site's own address from config; the page's origin only stands in when config has no public https address.
+    const bodyOrigin = typeof req.body?.origin === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(req.body.origin) ? req.body.origin : '';
+    const origin = config.frontendUrl.startsWith('https://') ? config.frontendUrl.split(',')[0].trim() : (bodyOrigin || 'https://kintriva.vercel.app');
+    return res.json({ captions: await eventCaptions(req.params.id, req.userId as string, origin) });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to write captions';
     return res.status(statusFor(message)).json({ error: message });
   }
 });

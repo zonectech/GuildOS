@@ -11,7 +11,7 @@ import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, Ban, BellRing, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
   approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
-  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
+  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, eventCaptions, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
 import { members } from '@/lib/api/communities';
@@ -121,6 +121,7 @@ export function Workspace({ slug }: { slug: string }) {
           <CloneButton eventId={ev.id} />
           <CopyLink slug={ev.slug} />
           {ev.status !== 'DRAFT' ? <WhatsAppShare ev={ev} /> : null}
+          {ev.status !== 'DRAFT' ? <Captions ev={ev} /> : null}
       </>} />
     <Rail group="organize" active="/events/hosting" />
     {/* Tabs, like the community workspace: each part of running an event has its own page. */}
@@ -163,6 +164,44 @@ export function Workspace({ slug }: { slug: string }) {
       {tab === 'reports' ? <ReportsTab ev={ev} reports={reports ?? []} people={people} reload={loadReports} reloadPeople={loadPeople} openPeople={() => setTab('people')} /> : null}
       {tab === 'form' ? <RegistrationSettings key={ev.id} eventId={ev.id} initial={ev.draft.registrationQuestions} external={external} locked={phase === 'AFTER' || phase === 'CANCELLED'} onSaved={(questions) => setEv((current) => current ? { ...current, draft: { ...current.draft, registrationQuestions: questions } } : current)} /> : null}
     </div>
+    </>
+  );
+}
+
+/** "Write a caption": three ready-to-post texts from the event's details, written by the site's AI (or a template). */
+function Captions({ ev }: { ev: Loaded }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [caps, setCaps] = useState<EventCaptions | null>(null);
+  const [edit, setEdit] = useState<Record<'whatsapp' | 'x' | 'instagram', string>>({ whatsapp: '', x: '', instagram: '' });
+  async function write() {
+    setBusy(true);
+    try { const c = await eventCaptions(ev.id); setCaps(c); setEdit({ whatsapp: c.whatsapp, x: c.x, instagram: c.instagram }); }
+    catch (e) { toast(e instanceof Error ? e.message : 'The captions couldn\u2019t be written. Try again in a minute.'); }
+    finally { setBusy(false); }
+  }
+  const copy = (text: string) => void navigator.clipboard.writeText(text).then(() => toast('Caption copied'));
+  const rows: [keyof typeof edit, string, number][] = [['whatsapp', 'WhatsApp', 7], ['x', 'X (Twitter)', 4], ['instagram', 'Instagram', 7]];
+  return (
+    <>
+      <Btn kind="secondary" size="sm" onClick={() => { setOpen(true); if (!caps && !busy) void write(); }}><Sparkles size={15} />Write a caption</Btn>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Captions for your event" width={560}>
+        <div className="flex flex-col gap-4 px-5 pb-6">
+          <p className="text-[13.5px] text-muted">Written from your event&apos;s title, time, place and description. Check them and change anything before you post.{caps?.source === 'template' ? ' The AI writer isn\u2019t available right now, so these are simple ready-made versions.' : ''}</p>
+          {busy && !caps ? [0, 1, 2].map((i) => <div key={i} className="shimmer h-28 rounded-none" />) : caps ? rows.map(([k, label, lines]) => (
+            <div key={k} className="flex flex-col gap-2 border-2 border-line bg-surface p-3">
+              <div className="flex items-center justify-between gap-2"><b className="text-[14px]">{label}</b>{k === 'x' ? <small className={`font-mono text-[11.5px] ${edit.x.length > 280 ? 'text-coral-text' : 'text-muted'}`}>{edit.x.length}/280</small> : null}</div>
+              <textarea value={edit[k]} onChange={(e) => setEdit((x) => ({ ...x, [k]: e.target.value }))} rows={lines} aria-label={`${label} caption`} className="w-full resize-y border-2 border-line bg-paper px-3 py-2 text-[14px] outline-none focus:border-night" />
+              <div className="flex flex-wrap gap-2">
+                <Btn kind="secondary" size="sm" onClick={() => copy(edit[k])}><Copy size={14} />Copy</Btn>
+                {k === 'whatsapp' ? <Btn size="sm" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(edit.whatsapp)}`, '_blank', 'noopener,noreferrer')}><Megaphone size={14} />Post on WhatsApp</Btn> : null}
+              </div>
+            </div>
+          )) : null}
+          <Btn kind="secondary" onClick={() => void write()} disabled={busy}>{busy ? 'Writing…' : caps ? 'Write new ones' : 'Write captions'}</Btn>
+        </div>
+      </Sheet>
     </>
   );
 }
@@ -795,6 +834,33 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
   const [note, setNote] = useState('');
   const [arrive, setArrive] = useState('');
   const [sources, setSources] = useState<TeamSource[]>([]);
+  const [shareToken, setShareToken] = useState<string | null>(null);
+  useEffect(() => { teamLink(ev.id, 'get').then((r) => setShareToken(r.token)).catch(() => undefined); }, [ev.id]);
+  const teamUrl = (token: string) => `${window.location.origin}/events/${ev.slug}/team?k=${encodeURIComponent(token)}`;
+  const ensureToken = async () => shareToken ?? (await teamLink(ev.id, 'create').then((r) => { setShareToken(r.token); return r.token; }));
+  const shortOf = (full: string) => { const p = full.trim().split(/\s+/).filter(Boolean); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0].toUpperCase()}.` : (p[0] ?? 'Team member'); };
+  async function shareTeamOnWhatsApp() {
+    // Open the window first (inside the tap) so phones don't block it, then fill it once the link exists.
+    const win = window.open('', '_blank');
+    try {
+      const token = await ensureToken();
+      if (!token) throw new Error('No link');
+      const groups = new Map<string, Helper[]>();
+      for (const h of list) groups.set(h.duty || 'No duty yet', [...(groups.get(h.duty || 'No duty yet') ?? []), h]);
+      const lines = [`*Team for ${ev.draft.title}*${ev.draft.startDate ? ` (${fmtDate(ev.draft.startDate, ev.draft.timezone)})` : ''}`, ''];
+      for (const [d, people] of groups) {
+        const times = [...new Set(people.map((h) => (h.reportAt ? fmtTime(h.reportAt, ev.draft.timezone) : '')).filter(Boolean))];
+        const notes = [...new Set(people.map((h) => h.note).filter(Boolean))];
+        lines.push(`• *${d}*: ${people.map((h) => shortOf(h.name)).join(', ')}${times.length === 1 ? ` · arrive ${times[0]}` : ''}${notes.length === 1 ? ` · "${notes[0]}"` : ''}`);
+      }
+      lines.push('', `Find your name and duty: ${teamUrl(token)}`);
+      const href = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+      if (win) win.location.href = href; else window.location.href = href;
+    } catch (e) { win?.close(); toast(e instanceof Error && e.message !== 'No link' ? e.message : 'The team link couldn\u2019t be made. Try again.'); }
+  }
+  const copyTeamLink = () => run('teamlink', async () => { const token = await ensureToken(); if (!token) throw new Error('The team link couldn\u2019t be made'); await navigator.clipboard.writeText(teamUrl(token)); return 'Team link copied'; });
+  const resetTeamLink = () => run('teamlink', async () => { const r = await teamLink(ev.id, 'reset'); setShareToken(r.token); return 'New team link made. The old one no longer opens.'; });
+  const offTeamLink = () => run('teamlink', async () => { await teamLink(ev.id, 'off'); setShareToken(null); return 'Team link switched off'; });
   const load = useCallback(() => helpers(ev.id).then((l) => { setList(l); setPicked((p) => p.filter((id) => l.some((h) => h.id === id))); }).catch(() => undefined), [ev.id]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (!ended) teamSources(ev.id).then(setSources).catch(() => undefined); }, [ev.id, ended]);
@@ -896,6 +962,20 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
           ))}
         </div>
       ) : <p className="text-[14px] text-muted">{ended ? 'Nobody was on the team for this event.' : 'No one yet. Add all your Volunteers, copy a past team, or add helpers below.'}</p>}
+
+      {list.length ? (
+        <div className="flex flex-col gap-2 border-2 border-line bg-paper p-4">
+          <p className="text-[14px] font-bold">Share the team</p>
+          <p className="text-[13px] text-muted">Send everyone the list of who does what. The link shows first names and last initials, duties, notes and arrival times, and anyone can search their name or save it as a PDF.{shareToken ? ' The link is on.' : ''}</p>
+          <div className="flex flex-wrap gap-2">
+            <Btn size="sm" onClick={() => void shareTeamOnWhatsApp()}><Megaphone size={15} />Share on WhatsApp</Btn>
+            <Btn kind="secondary" size="sm" disabled={busy === 'teamlink'} onClick={() => void copyTeamLink()}><Copy size={15} />Copy team link</Btn>
+            {shareToken ? <a href={teamUrl(shareToken)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 border-2 border-line bg-surface px-3 text-[13.5px] font-semibold hover:bg-mist"><ExternalLink size={15} />Open</a> : null}
+            {shareToken ? <Btn kind="secondary" size="sm" disabled={busy === 'teamlink'} onClick={() => void resetTeamLink()}>New link</Btn> : null}
+            {shareToken ? <Btn kind="secondary" size="sm" disabled={busy === 'teamlink'} onClick={() => void offTeamLink()}>Switch off</Btn> : null}
+          </div>
+        </div>
+      ) : null}
 
       {!ended && picked.length ? (
         <div className="flex flex-col gap-3 border-2 border-night bg-tint p-4">
