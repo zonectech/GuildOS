@@ -563,7 +563,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
         <div className="overflow-hidden border-2 border-night bg-surface shadow-[6px_6px_0_var(--maroon)]">
           <div className="relative aspect-[8/3] overflow-hidden" style={coverUrl ? undefined : { background: ACCENTS[accent] }}>{coverUrl ? <CoverArt src={coverUrl} local /> : null}</div>
           <div className="flex flex-col gap-1.5 px-4 pb-4">
-            <span className="-mt-8 block size-16 overflow-hidden rounded-full border-4 bg-surface" style={{ borderColor: ACCENTS[accent] }}>{logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center font-display text-[18px] font-extrabold">{name.trim().slice(0, 2).toUpperCase() || '?'}</span>}</span>
+            <span className="relative z-10 -mt-8 block size-16 overflow-hidden rounded-full border-4 bg-surface" style={{ borderColor: ACCENTS[accent] }}>{logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center font-display text-[18px] font-extrabold">{name.trim().slice(0, 2).toUpperCase() || '?'}</span>}</span>
             <b className="font-display text-[19px] leading-tight font-extrabold break-words">{name.trim() || 'Community name'}</b>
             <span className="text-[13.5px] text-muted">{summary.trim() || 'Your short bio shows here.'}</span>
           </div>
