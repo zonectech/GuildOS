@@ -1,115 +1,212 @@
-// Copied word for word from the current site; the site name comes from lib/brand.ts.
+// The site's terms, privacy policy and community rules, in plain words. The site name comes from
+// lib/brand.ts. Have a lawyer read these before relying on them.
 import { BRAND as BRAND_NAME } from './brand';
 // Set NEXT_PUBLIC_SUPPORT_EMAIL in Vercel to the inbox you read. Until then no address shows,
 // so nobody writes to an inbox that isn't Kintriva's.
 export const SUPPORT_EMAIL = (process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? '').trim();
+// Who runs Kintriva, as the law should name it (a person or a registered business). Set
+// NEXT_PUBLIC_LEGAL_NAME in Vercel; until then the pages say "the Kintriva team".
+export const LEGAL_NAME = (process.env.NEXT_PUBLIC_LEGAL_NAME ?? '').trim() || `the ${BRAND_NAME} team`;
+const CONTACT = SUPPORT_EMAIL ? `email ${SUPPORT_EMAIL}` : 'use the Support page';
 export type LegalSection = { title: string; paragraphs: readonly string[] };
-export const TERMS_UPDATED = 'August 15, 2026';
+
+export const TERMS_UPDATED = 'December 26, 2026';
 export const TERMS: readonly LegalSection[] = [
   {
-    title: '1. Your account',
+    title: '1. Who we are',
     paragraphs: [
-      'You must provide accurate information when creating an account and keep your login credentials secure. You are responsible for activity on your account.',
-      `${BRAND_NAME} is built for students, community leaders, and recruiters. One person, one account. Duplicate or impersonation accounts may be removed.`,
+      `${BRAND_NAME} is run by ${LEGAL_NAME} in Nigeria. It helps students find campus events and communities, register, check in, and keep a record of what they took part in. These terms are the agreement between you and us when you use ${BRAND_NAME}.`,
     ],
   },
   {
-    title: '2. Verified records & certificates',
+    title: '2. Your account',
     paragraphs: [
-      `Certificates and attendance records on ${BRAND_NAME} are issued by communities, not by ${BRAND_NAME} itself. ${BRAND_NAME} provides the verification infrastructure.`,
-      'Attempting to forge attendance (for example, sharing QR check-in codes with people who are not present) is a violation of these terms and may result in revoked records or account suspension.',
-      'Issuing communities may revoke a certificate they issued. Verification pages always reflect the current status.',
+      'You need to be at least 16 to use Kintriva. If you are under 18, a parent or guardian must agree to these terms for you.',
+      'Use your real name and keep your password to yourself. You are responsible for what happens on your account. One person, one account: duplicate or fake accounts may be removed.',
+      'You can delete your account at any time in Settings, under Your data.',
     ],
   },
   {
-    title: '3. Communities & events',
+    title: '3. Communities and events',
     paragraphs: [
-      'Community leaders are responsible for the accuracy of the events they publish, the tickets they sell, and the certificates they issue.',
-      'Paid tickets and sponsorships are processed through our payment providers. Refunds follow the event\u2019s stated refund policy and applicable law.',
+      'Community leaders are responsible for their community, the events they publish, the people they add to their event team, and the certificates they issue. A new community is checked by our team once before it can run events.',
+      `Events are run by the communities, not by ${BRAND_NAME}. We are not responsible for what happens at an event, including changes, cancellations or safety at the venue.`,
+      'Paid tickets, where an event offers them, are processed by our payment provider. Refunds follow the event’s own refund policy and the law.',
     ],
   },
   {
-    title: '4. Acceptable use',
+    title: '4. Attendance and certificates',
     paragraphs: [
-      `Do not use ${BRAND_NAME} to post unlawful, harassing, or misleading content, spam other members, scrape data, or interfere with the platform\u2019s operation.`,
-      'We may moderate, restrict, or remove content and accounts that violate these terms or harm the community.',
+      `Certificates and attendance records are issued by the community that ran the event. ${BRAND_NAME} provides the tools and the page where anyone can check a certificate by its ID.`,
+      'Faking attendance, for example by sharing your ticket code with someone who isn’t there, or scanning for someone who left, breaks these terms. The community may revoke the record, and we may suspend the account.',
+      'A community may correct or revoke a certificate it issued. The certificate’s page always shows its current status.',
     ],
   },
   {
-    title: '5. Intellectual property',
+    title: '5. What you post',
     paragraphs: [
-      `You retain ownership of the content you post. By posting, you grant ${BRAND_NAME} a licence to host and display it as needed to operate the service.`,
-      `The ${BRAND_NAME} name, logo, and software are the property of ${BRAND_NAME} and may not be used without permission.`,
+      'You own what you post: your profile, photos in event albums, chat messages and posts. You give us permission to store it and show it to the people you chose, only as needed to run Kintriva.',
+      'Only post photos you took or have the right to share, and think before posting a photo with other people in it. Anyone in a photo can report it, and the organizer can remove it.',
+      'Follow the community rules. We may hide or remove content, and restrict or close accounts, that break them.',
     ],
   },
   {
-    title: '6. Disclaimers & liability',
+    title: '6. Things you may not do',
     paragraphs: [
-      `${BRAND_NAME} is provided "as is". We work hard to keep it reliable but do not guarantee uninterrupted availability.`,
-      `To the fullest extent permitted by law, ${BRAND_NAME} is not liable for indirect or consequential damages arising from your use of the platform.`,
+      `Don’t use ${BRAND_NAME} to harass people, post anything unlawful or misleading, send spam, pretend to be someone else, collect other people’s details, or interfere with how the site works.`,
     ],
   },
   {
-    title: '7. Termination',
+    title: '7. Our name and software',
     paragraphs: [
-      'You may delete your account at any time from settings. We may suspend or terminate accounts that violate these terms.',
-      'Sections that by their nature should survive termination (such as liability limits) will survive.',
+      `The ${BRAND_NAME} name, logo, designs and software belong to ${LEGAL_NAME} and may not be used without permission.`,
     ],
   },
   {
-    title: '8. Changes to these terms',
+    title: '8. Disclaimers and limits',
     paragraphs: [
-      `We may update these terms as ${BRAND_NAME} evolves. Material changes will be announced in-app or by email. Continued use after changes take effect means you accept the updated terms.`,
+      `${BRAND_NAME} is offered as it is. We work to keep it running, but we can’t promise it will never be down or never have mistakes.`,
+      'As far as the law allows, we are not responsible for indirect losses that come from using Kintriva. Nothing here limits rights you have under Nigerian consumer law.',
+    ],
+  },
+  {
+    title: '9. Ending your use',
+    paragraphs: [
+      'You can stop using Kintriva and delete your account whenever you like. We may suspend or close accounts that break these terms, and we will tell you why unless the law or safety stops us.',
+    ],
+  },
+  {
+    title: '10. Changes and contact',
+    paragraphs: [
+      `We may update these terms as ${BRAND_NAME} changes. We will tell you about important changes in the app or by email before they take effect. These terms are governed by the laws of Nigeria.`,
+      `Questions about these terms? ${CONTACT.charAt(0).toUpperCase()}${CONTACT.slice(1)}.`,
     ],
   },
 ] as const;
-export const PRIVACY_UPDATED = 'August 15, 2026';
+
+export const PRIVACY_UPDATED = 'December 26, 2026';
 export const PRIVACY: readonly LegalSection[] = [
   {
-    title: '1. Information we collect',
+    title: '1. Who looks after your data',
     paragraphs: [
-      'Account information: your name, email address, university, and profile details you choose to add (such as a username, avatar, or bio).',
-      'Activity records: events you register for, attendance verified via QR check-in, certificates issued to you, community memberships, and leadership roles.',
-      'Payment information: when you pay for tickets or premium features, payments are processed by our payment providers. We store transaction references and statuses, never your card details.',
-      'Technical data: basic device and log information (such as IP address and browser type) used to keep the platform secure and reliable.',
+      `${LEGAL_NAME} runs ${BRAND_NAME} and decides how your personal data is used. We follow the Nigeria Data Protection Act 2023. To ask anything about your data, ${CONTACT}.`,
     ],
   },
   {
-    title: '2. How we use your information',
+    title: '2. What we collect',
     paragraphs: [
-      `To operate ${BRAND_NAME}: creating your verified portfolio, issuing certificates, managing event registrations, and powering community features.`,
-      'To build your public reputation pages. Only the achievements and activity you earn are shown, and you control your public profile visibility in settings.',
-      'To communicate with you: transactional emails such as verification links, event reminders, and certificate notifications.',
-      'To keep the platform safe: detecting fraud, abuse, and fake attendance attempts.',
+      'Account details: your name, email, password (stored scrambled, never readable), and, if you sign up with Google, your Google name and email.',
+      'Profile details you choose to add: username, photo, bio, school, department, level, interests, skills, pronouns and gender (gender stays private unless you choose to show it), the name to print on certificates, and other emails you link.',
+      'What you do on Kintriva: communities you join, events you register for, your check-in and check-out times, certificates and passport stamps, event team duties, photos you add to event albums, chat messages and posts.',
+      'Attendance lists that organizers upload for events held on other sites, which can include your name and email. We use them only to match you to your account.',
+      'Payments: for paid tickets, our payment provider handles your card or bank details. We keep only the payment reference, amount and status.',
+      'Technical details: your device and browser type, IP address and error reports, used to keep the site secure and fix problems.',
     ],
   },
   {
-    title: '3. What we share',
+    title: '3. Why we use it',
     paragraphs: [
-      'Public by design: your public profile, portfolio, and certificate verification pages are visible to anyone with the link. That is the point of verifiable reputation. You control optional fields.',
-      'With communities: leaders of communities you join can see your membership details and attendance for their own events.',
-      'With recruiters: only if you apply to an opportunity or make your profile discoverable.',
-      'We never sell your personal data to third parties.',
+      'To run Kintriva for you (our agreement with you): your account, registrations, tickets, check-in, certificates, chats and alerts.',
+      'To keep Kintriva safe (our legitimate interest): stopping fake attendance, spam and abuse, and fixing errors.',
+      'With your consent, which you can withdraw in Settings at any time: emails about new events, recommendations, and "On this day" memories.',
+      'To meet the law: keeping payment records and answering lawful requests.',
+      'We never sell your personal data, and we don’t use it for advertising.',
     ],
   },
   {
-    title: '4. Data retention & your rights',
+    title: '4. Who can see it',
     paragraphs: [
-      'We keep your data for as long as your account is active. You may request a copy of your data or deletion of your account at any time by contacting us.',
-      'Certificates you earned may remain verifiable after account deletion, in anonymized form, to protect the integrity of records already shared with third parties.',
+      'Anyone with the link: your public profile, if you keep it public, and the check page of each certificate (the name on it, the event, the community and the date). You choose what your profile shows in Settings, under Privacy.',
+      'Other students: guest lists show you as you chose (everyone, your department only, or hidden). Album photos show to everyone or only to people who attended, as the person who added them chose.',
+      'Community leaders and their event team: your name, email, department and attendance for their own events, so they can run the door and issue certificates. A team list link shows names shortened.',
+      'Services that run Kintriva for us, only for that job: MongoDB Atlas (database), Render or Heroku (server), Vercel (website), Cloudflare R2 (pictures), Brevo (emails), Sentry (error reports), Google (sign-in with Google, and writing event captions when an organizer asks), and our payment provider for paid tickets.',
     ],
   },
   {
-    title: '5. Security',
+    title: '5. Data stored outside Nigeria',
     paragraphs: [
-      'Passwords are stored hashed and salted. Access to production data is restricted. Certificate verification uses unique, tamper-evident identifiers.',
-      'No system is perfectly secure. If we become aware of a breach affecting your data, we will notify you promptly.',
+      'Some of these services store data outside Nigeria, for example in Europe or the United States. We only use providers that protect personal data to a standard the Nigeria Data Protection Act accepts, and share only what each one needs.',
     ],
   },
   {
-    title: '6. Changes to this policy',
+    title: '6. How long we keep it',
     paragraphs: [
-      `We may update this policy as ${BRAND_NAME} evolves. Material changes will be announced in-app or by email. Continued use of ${BRAND_NAME} after changes take effect means you accept the updated policy.`,
+      'We keep your data while your account is open. When you delete your account, your profile, posts, photos, CVs, linked emails, alerts and settings are deleted straight away, and your places at events that haven’t started are cancelled.',
+      'Some records stay without your account: certificates already issued (still checkable by their ID, because others may rely on them), event attendance totals, messages you sent to other people (shown as from a deleted account), and payment records for as long as the law requires.',
+      'Backup copies of the database are kept only for a limited time, then deleted.',
+    ],
+  },
+  {
+    title: '7. Your rights',
+    paragraphs: [
+      'You can see and download a copy of your data (Settings, Your data, Download my data), correct it (Settings), delete your account (Settings, Your data, Delete my account), withdraw consent for optional emails and memories, and object to how we use your data.',
+      `For anything Settings can’t do, ${CONTACT} and we will answer within 30 days. If you’re not happy with our answer, you can complain to the Nigeria Data Protection Commission.`,
+    ],
+  },
+  {
+    title: '8. Security',
+    paragraphs: [
+      'Passwords are stored scrambled, connections are encrypted, and only the people who run Kintriva can reach the database. Certificates carry a signed record so a fake can be spotted.',
+      'No system is perfectly secure. If a breach puts your data at risk, we will tell you and the Nigeria Data Protection Commission as the law requires.',
+    ],
+  },
+  {
+    title: '9. Young people',
+    paragraphs: [
+      'Kintriva is for people aged 16 and over. If you are under 18, a parent or guardian should agree before you sign up. If we learn that someone under 16 has an account, we will delete it.',
+    ],
+  },
+  {
+    title: '10. Cookies and storage on your device',
+    paragraphs: [
+      'We use cookies only to keep you signed in. Kintriva also saves some pages on your device so they open quickly and work offline. We don’t use advertising or tracking cookies.',
+    ],
+  },
+  {
+    title: '11. Changes to this policy',
+    paragraphs: [
+      'We may update this policy as Kintriva changes. We will tell you about important changes in the app or by email, and the date at the top always shows the latest version.',
+    ],
+  },
+] as const;
+
+export const RULES_UPDATED = 'December 26, 2026';
+export const RULES: readonly LegalSection[] = [
+  {
+    title: 'Be kind and respectful',
+    paragraphs: [
+      'No harassment, bullying, threats, hate speech or insults about anyone’s tribe, religion, gender, disability or background. Disagree with ideas, not people.',
+    ],
+  },
+  {
+    title: 'Be real',
+    paragraphs: [
+      'Use your real name. Don’t pretend to be another student, a lecturer, a club or a school. Don’t create fake events or fake communities.',
+    ],
+  },
+  {
+    title: 'Keep attendance honest',
+    paragraphs: [
+      'Only check in for yourself, and only when you’re there. Don’t share your ticket code, and leaders, don’t mark people present who didn’t come. Fake attendance gets certificates revoked.',
+    ],
+  },
+  {
+    title: 'Photos and posts',
+    paragraphs: [
+      'Only add photos from the event that you took or may share. No nudity, violence or anything that embarrasses someone. If someone in a photo asks you to remove it, please do.',
+      'No spam, scams, pyramid schemes, or selling things nobody asked about in chats.',
+    ],
+  },
+  {
+    title: 'Respect privacy',
+    paragraphs: [
+      'Don’t share other people’s phone numbers, addresses or private messages without their permission. Team list links are for the team only.',
+    ],
+  },
+  {
+    title: 'Reporting',
+    paragraphs: [
+      'Use Report on a photo, post or message that breaks these rules. Community leaders and our team review reports. Breaking the rules can lead to removed content, a warning, or a closed account.',
     ],
   },
 ] as const;

@@ -7,6 +7,10 @@ import { EventRegistrationModel } from '../models/event-registration.model';
 import { MembershipModel } from '../models/membership.model';
 import { ConnectionModel } from '../models/connection.model';
 import { CvDocumentModel } from '../models/cv-document.model';
+import { EventModel } from '../models/event.model';
+import { CommunityModel } from '../models/community.model';
+import { EventMemoryModel } from '../models/event-memory.model';
+import { MemberEmailModel } from '../models/member-email.model';
 
 /**
  * Self-service GDPR-style data export — everything the platform holds that is directly
@@ -31,6 +35,20 @@ export async function exportUserData(userId: string) {
         .lean(),
       CvDocumentModel.find({ userId }).sort({ updatedAt: -1 }).lean(),
     ]);
+  const [memories, otherEmails] = await Promise.all([
+    EventMemoryModel.find({ userId }).sort({ createdAt: -1 }).lean(),
+    MemberEmailModel.find({ userId }).lean(),
+  ]);
+  // Names next to ids, so the file makes sense to the person reading it.
+  const eventIds = [...new Set([...eventRegistrations.map((r) => String(r.eventId)), ...memories.map((m) => String(m.eventId))])];
+  const communityIds = [...new Set(memberships.map((m) => String(m.communityId)))];
+  const [events, communities] = await Promise.all([
+    EventModel.find({ _id: { $in: eventIds } }).select('title startDate').lean(),
+    CommunityModel.find({ _id: { $in: communityIds } }).select('name').lean(),
+  ]);
+  const eventTitle = new Map(events.map((e) => [String(e._id), e.title]));
+  const eventDate = new Map(events.map((e) => [String(e._id), e.startDate]));
+  const communityName = new Map(communities.map((c) => [String(c._id), c.name]));
 
   return {
     exportedAt: new Date().toISOString(),
@@ -74,11 +92,14 @@ export async function exportUserData(userId: string) {
     })),
     eventRegistrations: eventRegistrations.map((r) => ({
       eventId: String(r.eventId),
+      eventTitle: eventTitle.get(String(r.eventId)) ?? '',
+      eventDate: eventDate.get(String(r.eventId)) ?? null,
       status: r.status,
       createdAt: r.createdAt,
     })),
     communityMemberships: memberships.map((m) => ({
       communityId: String(m.communityId),
+      communityName: communityName.get(String(m.communityId)) ?? '',
       role: m.role,
       status: m.status,
       createdAt: m.createdAt,
@@ -87,6 +108,14 @@ export async function exportUserData(userId: string) {
       otherUserId: String(c.requesterId) === userId ? String(c.addresseeId) : String(c.requesterId),
       connectedSince: c.createdAt,
     })),
+    albumPhotos: memories.map((m) => ({
+      eventTitle: eventTitle.get(String(m.eventId)) ?? '',
+      image: m.image,
+      caption: m.caption ?? '',
+      audience: m.audience,
+      createdAt: m.createdAt,
+    })),
+    otherEmails: otherEmails.filter((e) => e.verifiedAt).map((e) => ({ email: e.email, linkedAt: e.verifiedAt })),
     cvDocuments: cvDocuments.map((d) => ({
       id: String(d._id),
       cvId: d.cvId,

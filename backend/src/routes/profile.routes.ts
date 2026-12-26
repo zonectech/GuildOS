@@ -396,7 +396,7 @@ profileRouter.get('/export', requireAuth, dataExportLimiter, async (req: Authent
       return res.status(401).json({ error: 'Unauthorized' });
     }
     const data = await exportUserData(req.userId);
-    res.setHeader('Content-Disposition', `attachment; filename="guildos-data-export-${req.userId}.json"`);
+    res.setHeader('Content-Disposition', `attachment; filename="kintriva-my-data.json"`);
     return res.json(data);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to export data';
