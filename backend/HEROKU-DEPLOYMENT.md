@@ -18,6 +18,7 @@ proxy for secure cookies, and keeps WebSockets alive with a ping.
      Heroku wipes the disk on every restart (at least once a day), so without R2 every uploaded logo,
      cover and certificate artwork disappears.
    - Google sign-in, payments, AI (`GEMINI_API_KEY`) as on Render.
+   - Error alerts (optional): `SENTRY_DSN` from a free Sentry project. Sentry emails you the first time each error happens.
    - `DISABLE_BACKGROUND_JOBS` must be absent or `false` on Heroku.
    - Optional, smaller and faster builds: `NPM_CONFIG_WORKSPACE=backend` installs only the backend.
 3. **MongoDB Atlas**: Network Access must allow Heroku. Heroku has no fixed addresses, so this means

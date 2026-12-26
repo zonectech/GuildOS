@@ -30,7 +30,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:" + (api.protocol === 'http:' ? ` ${apiHttp}` : ''),
   "font-src 'self' data:",
-  `connect-src 'self' ${apiHttp} ${apiWs}`,
+  // Error alerts (Sentry) send reports only when NEXT_PUBLIC_SENTRY_DSN is set.
+  `connect-src 'self' ${apiHttp} ${apiWs}${process.env.NEXT_PUBLIC_SENTRY_DSN ? ' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io' : ''}`,
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "frame-src https://maps.google.com https://www.google.com",

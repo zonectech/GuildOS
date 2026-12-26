@@ -8,6 +8,7 @@ import cors from 'cors';
 import express from 'express';
 import { MulterError } from 'multer';
 import { config } from './config';
+import { errorAlertMiddleware, flushErrorAlerts, initErrorAlerts, reportError } from './utils/error-alerts';
 import { connectDatabase } from './db';
 import { rateLimit } from './middleware/rate-limit';
 import { UploadValidationError } from './middleware/upload';
@@ -100,7 +101,9 @@ async function startServer() {
   await connectDatabase();
   await seedCoreInstitutions();
 
+  initErrorAlerts(config.sentryDsn, config.isProduction ? 'production' : 'development');
   const app = express();
+  app.use(errorAlertMiddleware);
 
   // Behind a proxy/load balancer in production so secure cookies and req.ip work.
   if (config.isProduction) {
@@ -288,6 +291,7 @@ async function startServer() {
   app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`[GuildOS ERROR] ${new Date().toISOString()} ${req.method} ${req.path} | ${message}`, err instanceof Error ? err.stack : '');
+    if (!(err instanceof UploadValidationError || err instanceof MulterError)) reportError(err, { method: req.method, route: req.path.replace(/[0-9a-f]{24}/gi, ':id') });
     if (res.headersSent) return;
     // Multer's fileFilter/limits errors (rejected file type, file too large) are thrown
     // from upload middleware BEFORE the route handler's own try/catch ever runs — they'd
@@ -364,10 +368,12 @@ async function startServer() {
 // should restart us).
 process.on('unhandledRejection', (reason) => {
   console.error(`[GuildOS UNHANDLED REJECTION] ${new Date().toISOString()}`, reason);
+  reportError(reason, { kind: 'unhandledRejection' });
 });
 process.on('uncaughtException', (error) => {
   console.error(`[GuildOS UNCAUGHT EXCEPTION] ${new Date().toISOString()}`, error);
-  process.exit(1);
+  reportError(error, { kind: 'uncaughtException' });
+  void flushErrorAlerts().finally(() => process.exit(1));
 });
 
 void startServer().catch((error) => {
