@@ -96,7 +96,7 @@ export function RequestFlow() {
 
   async function chooseLetter(f?: File) {
     if (!f) return;
-    if (f.size > 8 * 1024 * 1024) { setError('That file is over 8 MB. Use a smaller PDF or photo.'); return; }
+    if (f.size > 4 * 1024 * 1024) { setError('That file is over 4 MB. Use a smaller PDF or photo.'); return; }
     setUploading(true); setError('');
     try { const r = await uploadLetter(f); setLetter({ file: f, path: r.letter }); }
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to upload the letter'); }
@@ -221,7 +221,7 @@ export function RequestFlow() {
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface text-green-text shadow-card">{uploading ? <Upload size={20} className="animate-pulse" /> : <FileText size={20} />}</span>
                     <span className="min-w-0 flex-1">
                       {letter ? <><b className="block truncate text-[15px]">{letter.file.name}</b><small className="text-[13px] text-muted">{kb(letter.file.size)} · uploaded · tap to replace</small></>
-                        : <><b className="block text-[15px]">{uploading ? 'Uploading…' : 'Choose the letter'}</b><small className="text-[13px] text-muted">PDF, JPG or PNG, up to 8 MB</small></>}
+                        : <><b className="block text-[15px]">{uploading ? 'Uploading…' : 'Choose the letter'}</b><small className="text-[13px] text-muted">PDF, JPG or PNG, up to 4 MB</small></>}
                     </span>
                     <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void chooseLetter(e.target.files?.[0]); e.target.value = ''; }} />
                   </label>

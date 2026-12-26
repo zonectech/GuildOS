@@ -261,6 +261,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                 <ul className="flex flex-col gap-2 rounded-none border-2 border-line bg-surface p-5 text-[14.5px]">
                   <li><b>{draft.type === 'OTHER' && draft.typeLabel.trim() ? draft.typeLabel.trim() : typeLabel(draft.type)}</b> · {draft.mode === 'PHYSICAL' ? draft.venue || 'Venue not set' : draft.mode === 'VIRTUAL' ? 'Online' : `${draft.venue || 'Venue not set'} + online`}</li>
                   <li>{draft.attendanceSource === 'EXTERNAL' ? <>Listing only: students register on <b>{draft.partnerRegistrationLabel || 'the partner site'}</b>. No Kintriva check-in at the door.</> : <>Register on Kintriva · {draft.capacity ? `${draft.capacity} places` : 'no limit'} · {draft.audience === 'SCHOOL' ? 'my school only' : 'open to everyone'} · guest list {draft.guestListVisible ? 'visible' : 'hidden'} · {draft.qrEnabled ? `QR check-in${draft.checkOutRequired ? ' and check-out' : ''}` : 'no check-in'}</>}</li>
+                  <li>{draft.visibility === 'UNLISTED' ? 'Only with the link: not in the events list, and nobody is told' : 'Listed in the events list, and your members are told'}</li>
                   <li>{draft.certificateEnabled ? (draft.certificateMode === 'CUSTOM' ? 'Your own certificate artwork' : 'Kintriva participation certificate') + ' for eligible, finalized attendees' : 'No certificate'}</li>
                 </ul>
                 {problems.length ? (

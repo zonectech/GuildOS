@@ -462,13 +462,30 @@ export async function listManagedCommunities(userId: string) {
     return [];
   }
 
-  return CommunityModel.find({
+  const communities = await CommunityModel.find({
     _id: { $in: ids },
     archivedAt: null,
     verificationStatus: { $in: ['UNVERIFIED', 'VERIFIED', 'PENDING'] },
   })
     .sort({ createdAt: -1 })
     .lean();
+  if (!communities.length) return communities;
+  // For the "Set up your community" checklist: how many leaders and events each one has.
+  const communityIds = communities.map((c) => c._id);
+  const [leaders, events] = await Promise.all([
+    MembershipModel.aggregate<{ _id: unknown; n: number }>([
+      { $match: { communityId: { $in: communityIds }, role: { $in: LEADER_ROLES }, status: 'ACTIVE' } },
+      { $group: { _id: '$communityId', n: { $sum: 1 } } },
+    ]),
+    EventModel.aggregate<{ _id: unknown; n: number }>([
+      { $match: { communityId: { $in: communityIds } } },
+      { $group: { _id: '$communityId', n: { $sum: 1 } } },
+    ]),
+  ]);
+  const count = (rows: { _id: unknown; n: number }[]) => new Map(rows.map((r) => [String(r._id), r.n]));
+  const leaderCounts = count(leaders);
+  const eventCounts = count(events);
+  return communities.map((c) => ({ ...c, leaderCount: leaderCounts.get(String(c._id)) ?? 0, eventCount: eventCounts.get(String(c._id)) ?? 0 }));
 }
 
 /**
