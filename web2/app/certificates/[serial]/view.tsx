@@ -31,7 +31,7 @@ export function CertificateView({ serial, initial = null }: { serial: string; in
     <PageHero width="medium" id="cert-h"
       eyebrow={c.verified ? <span className="inline-flex items-center gap-1.5 text-[#F5A060]"><BadgeCheck size={15} />Verified certificate</span> : <>Not valid: {c.status.toLowerCase()}</>}
       title={<>{c.attendeeName}<em>.</em></>}
-      lead={<>{c.type === 'ATTENDANCE' ? 'Participation' : c.type.charAt(0) + c.type.slice(1).toLowerCase()} in <b className="text-cream">{c.eventTitle}</b>. Issued by {c.communityName}{c.university ? ` · ${c.university}` : ''}{c.issuedAt ? ` · ${fmtDate(c.issuedAt, null, { year: true })}` : ''}.</>}
+      lead={<>{c.type === 'ATTENDANCE' ? 'Participation in' : c.type === 'VOLUNTEER' ? 'On the event team for' : `${c.type.charAt(0) + c.type.slice(1).toLowerCase()} in`} <b className="text-cream">{c.eventTitle}</b>. Issued by {c.communityName}{c.university ? ` · ${c.university}` : ''}{c.issuedAt ? ` · ${fmtDate(c.issuedAt, null, { year: true })}` : ''}.</>}
       actions={<>
         <Btn kind="secondary" href={`${API_BASE_URL}/api/certificates/${enc(c.serial)}/pdf`}><Download size={16} />Download PDF</Btn>
         <Btn kind="secondary" onClick={() => void share()}><Share2 size={16} />Share</Btn>

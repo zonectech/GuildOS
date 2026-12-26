@@ -81,7 +81,7 @@ function CertificateCard({ c }: { c: MyCertificate }) {
   return (
     <article className="flex h-full flex-col border-2 border-night bg-[#F8F7F0] text-[#190A38] shadow-[6px_6px_0_var(--maroon)]">
       <Link href={`/certificates/${c.serial}`} className="relative flex flex-1 flex-col gap-2 overflow-hidden p-5 pr-28 hover:bg-[#F1EEE2]">
-        <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[.08em] uppercase text-[#5A4A7A]"><Award size={14} className="text-[#C4682C]" />Certificate of participation</span>
+        <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[.08em] uppercase text-[#5A4A7A]"><Award size={14} className="text-[#C4682C]" />{c.type === 'VOLUNTEER' ? 'Certificate of volunteering' : c.type === 'COMPLETION' ? 'Certificate of completion' : 'Certificate of participation'}</span>
         <b className="font-display text-[21px] leading-tight font-extrabold">{c.eventTitle}</b>
         <span className="text-[14px] text-[#4A3D66]">Issued by {c.communityName}</span>
         <span className="mt-auto pt-3 font-mono text-[12px] text-[#5A4A7A]">{fmtDate(c.eventDate ?? c.issuedAt, null, { year: true })} · {c.serial}</span>

@@ -10,6 +10,7 @@ import { EventModel, DEFAULT_CERTIFICATE_THEME, DEFAULT_CERTIFICATE_CONTENT } fr
 import { EventSponsorModel } from '../../models/event-sponsor.model';
 import { EventPartnershipModel } from '../../models/event-partnership.model';
 import { EventRegistrationModel } from '../../models/event-registration.model';
+import { EventVolunteerModel } from '../../models/event-volunteer.model';
 import { CertificateModel } from '../../models/certificate.model';
 import { CommunityModel } from '../../models/community.model';
 import { PostModel } from '../../models/post.model';
@@ -99,7 +100,9 @@ export async function issueEventCertificates(eventId: string, actorId: string) {
   if (!event.endDate || event.endDate.getTime() > Date.now()) {
     throw new Error('Wait until the event ends before issuing attendance certificates');
   }
-  return mintEventCertificates(eventId, actorId, () => requireEventManager(eventId, actorId));
+  const team = await mintTeamCertificates(eventId, actorId).catch(() => 0);
+  const result = await mintEventCertificates(eventId, actorId, () => requireEventManager(eventId, actorId));
+  return { ...result, issued: result.issued + team };
 }
 
 /**
@@ -121,7 +124,109 @@ export async function autoIssueEventCertificates(eventId: string, registrationId
   if ((event.certificateMode ?? 'STANDARD') === 'CUSTOM' && !event.certificateTemplate) return null;
   const community = await CommunityModel.findById(event.communityId).select('verificationStatus archivedAt adminSuspended').lean();
   if (!community || community.verificationStatus !== 'VERIFIED' || community.archivedAt || community.adminSuspended) return null;
-  return mintEventCertificates(eventId, String(event.createdBy), load, registrationId);
+  // The event team first, so a helper who also attended gets the volunteer certificate as their one.
+  const team = registrationId ? 0 : await mintTeamCertificates(eventId, String(event.createdBy)).catch(() => 0);
+  const result = await mintEventCertificates(eventId, String(event.createdBy), load, registrationId);
+  return { ...result, issued: result.issued + team };
+}
+
+/**
+ * Gives the event team's certificates for one person, or for everyone marked as here, once the event
+ * gives certificates and attendance is finalized. Called when someone is marked after finalize and when
+ * a helper verifies their email. Never throws: anything not ready is skipped, as with attendance.
+ */
+export async function issueTeamCertificates(eventId: string, userId?: string) {
+  const event = await EventModel.findOne({ _id: eventId, deletedAt: null }).select('createdBy').lean();
+  if (!event) return 0;
+  return mintTeamCertificates(eventId, String(event.createdBy), userId).catch((error) => {
+    console.warn('[Kintriva] team certificate issue failed:', error instanceof Error ? error.message : error);
+    return 0;
+  });
+}
+
+/** The attendance wording doesn't fit a helper, so their certificate keeps only the design, logo and signer. */
+const teamContent = (content: typeof DEFAULT_CERTIFICATE_CONTENT | undefined | null) => ({ ...(content ?? DEFAULT_CERTIFICATE_CONTENT), title: '', message: '' });
+
+/**
+ * Volunteer certificates for the people on the event team who were marked as here (by an organizer or
+ * by scanning at the door). One certificate per person per event still holds: someone who also attended
+ * and already has the attendance certificate has it turned into the volunteer one (same serial and link).
+ */
+async function mintTeamCertificates(eventId: string, actorId: string, onlyUserId?: string) {
+  if (!mongoose.isValidObjectId(eventId)) return 0;
+  const event = await EventModel.findOne({ _id: eventId, deletedAt: null });
+  if (!event?.certificateEnabled || !event.attendanceFinalizedAt) return 0;
+  const mode = event.certificateMode ?? 'STANDARD';
+  if (mode === 'CUSTOM' && !event.certificateTemplate) return 0;
+  const community = await CommunityModel.findById(event.communityId).lean();
+  if (!community || community.verificationStatus !== 'VERIFIED' || community.archivedAt || community.adminSuspended) return 0;
+  const team = await EventVolunteerModel.find({ eventId, presentAt: { $ne: null }, ...(onlyUserId ? { userId: onlyUserId } : {}) }).lean();
+  let issued = 0;
+  for (const row of team) {
+    // Like attendance certificates, these need a verified email; issuePendingCertificates catches up later.
+    const user = await UserModel.findOne({ _id: row.userId, status: 'ACTIVE', deletedAt: null, emailVerified: true });
+    if (!user) continue;
+    const existing = await CertificateModel.findOne({ eventId, userId: row.userId });
+    if (existing) {
+      if (existing.type !== 'VOLUNTEER' && existing.status === 'VERIFIED') {
+        existing.type = 'VOLUNTEER';
+        existing.sectionName = row.duty ?? '';
+        existing.content = teamContent(existing.content as typeof DEFAULT_CERTIFICATE_CONTENT);
+        await existing.save();
+      }
+      continue;
+    }
+    const registration = await EventRegistrationModel.findOne({ eventId, userId: row.userId }).select('_id').lean();
+    let created;
+    try {
+      created = await CertificateModel.create({
+        serial: await generateCertificateSerial(),
+        verificationToken: randomUUID(),
+        eventId,
+        communityId: event.communityId,
+        userId: row.userId,
+        registrationId: registration?._id ?? null,
+        attendeeName: user.fullName,
+        eventTitle: event.title,
+        communityName: community.name,
+        university: user.profile?.university ?? '',
+        type: 'VOLUNTEER',
+        mode,
+        templateImage: mode === 'CUSTOM' ? event.certificateTemplate : '',
+        namePlacement: event.certificateNamePlacement,
+        qrBox: mode === 'CUSTOM' ? (event.certificateQrBox ?? null) : null,
+        signatureBox: mode === 'CUSTOM' ? (event.certificateSignatureBox ?? null) : null,
+        theme: event.certificateTheme ?? DEFAULT_CERTIFICATE_THEME,
+        content: teamContent(event.certificateContent),
+        style: event.certificateStyle ?? 'CLASSIC',
+        eventDate: event.startDate ?? null,
+        attendanceEvidence: 'GUILDOS',
+        attendanceMinutes: 0,
+        daysAttended: 0,
+        totalDays: 0,
+        // The duty they did (e.g. "Registration desk"), shown on the certificate.
+        sectionName: row.duty ?? '',
+        issuedBy: actorId,
+      });
+    } catch (error) {
+      if ((error as { code?: number }).code === 11000) continue; // issued a moment ago by another run
+      throw error;
+    }
+    if (registration) await EventRegistrationModel.updateOne({ _id: registration._id }, { $set: { certificateIssued: true } });
+    await createNotification({
+      userId: String(row.userId),
+      type: 'CERTIFICATE_EARNED',
+      title: `You earned a volunteer certificate for ${event.title}`,
+      body: community.name,
+      link: `/certificates/${created.serial}`,
+    });
+    if (user.email) {
+      void sendEmail(user.email, certificateEarnedEmail(user.fullName, event.title, community.name, certificateVerificationUrl(created.serial))).catch(() => undefined);
+    }
+    issued++;
+  }
+  if (issued) await EventModel.updateOne({ _id: eventId }, { certificatesIssued: await CertificateModel.countDocuments({ eventId }) });
+  return issued;
 }
 
 async function mintEventCertificates(
@@ -435,5 +540,8 @@ export async function issuePendingCertificates(userId: string) {
     const result = await autoIssueEventCertificates(String(r.eventId), String(r._id)).catch(() => null);
     if (result) issued += 1;
   }
+  // Event team certificates they earned while unverified.
+  const team = await EventVolunteerModel.find({ userId, presentAt: { $ne: null } }).select('eventId').lean();
+  for (const t of team) issued += await issueTeamCertificates(String(t.eventId), userId);
   return issued;
 }

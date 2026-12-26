@@ -46,7 +46,7 @@ export const guestVisibility = () => api<{ guestVisibility: GuestVisibility }>('
 export const setGuestVisibility = (v: GuestVisibility) => api<{ guestVisibility: GuestVisibility }>('/api/profile/me/guest-list', { method: 'PATCH', body: JSON.stringify({ guestVisibility: v }) });
 
 /** `eventDate` is the event's own date (the same one its stamp shows); `issuedAt` is when the certificate was issued. */
-export interface MyCertificate { serial: string; eventTitle: string; eventSlug: string; eventDate: string | null; communityName: string; issuedAt: string; status: string; verificationUrl: string }
+export interface MyCertificate { serial: string; eventTitle: string; eventSlug: string; eventDate: string | null; communityName: string; issuedAt: string; status: string; verificationUrl: string; type?: string }
 export const myCertificates = () => api<{ certificates: MyCertificate[] }>('/api/certificates/mine').then((r) => r.certificates);
 export const certificatesOf = (username: string) => api<{ certificates: MyCertificate[] }>(`/api/profile/${enc(username)}/certificates`).then((r) => r.certificates);
 export { myStamps, stampsOf };
