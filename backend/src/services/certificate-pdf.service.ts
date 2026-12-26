@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { siteLink } from '../utils/site-link';
 import { config } from '../config';
 import { CertificateModel } from '../models/certificate.model';
+import { CommunityModel } from '../models/community.model';
 import { buildCertificatePdf, buildSimpleTextPdf } from './pdf/simple-pdf';
 import { renderCertificateJpeg } from './certificate-render.service';
 
@@ -69,6 +70,9 @@ export async function generateSignedCertificatePdf(serial: string) {
 
   // Page one is the certificate itself (the organizer's artwork or the Kintriva design); page two
   // keeps the signed record, so the file can still be checked offline.
+  const community = certificate.communityId
+    ? await CommunityModel.findById(certificate.communityId).select('logo').lean().catch(() => null)
+    : null;
   const picture = await renderCertificateJpeg({
     serial: certificate.serial,
     status,
@@ -88,6 +92,7 @@ export async function generateSignedCertificatePdf(serial: string) {
     qrBox: certificate.qrBox ?? null,
     signatureBox: certificate.signatureBox ?? null,
     content: certificate.content ?? null,
+    communityLogo: (community as { logo?: string } | null)?.logo ?? '',
     brandName: config.brandName,
   }).catch(() => null);
   const record = { title: `${config.brandName} Signed Certificate Record`, lines, footer: `${config.brandName} · ${certificate.serial}` };
