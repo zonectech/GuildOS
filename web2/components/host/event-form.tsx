@@ -40,7 +40,7 @@ function previewEvent(d: EventDraft, c: MyMembership | undefined, cover: string)
     id: 'preview', slug: 'preview', title: d.title || 'Your event title', type: d.type === 'OTHER' && d.typeLabel.trim() ? d.typeLabel.trim() : d.type, status: 'PUBLISHED', mode: d.mode, summary: d.shortDescription, description: d.description,
     cover, startDate: d.startDate, endDate: d.endDate, timezone: d.timezone, venue: d.mode === 'VIRTUAL' ? '' : d.venue, state: '',
     community: { id: c?.communityId ?? '', name: c?.name ?? 'Your community', slug: c?.slug ?? '', logo: c?.logo ?? '', verified: true },
-    goingCount: 0, checkedInCount: 0, attendedCount: 0, capacity: d.capacity, certificate: d.certificateEnabled ? 'AFTER_EVENT' : 'NONE',
+    goingCount: 0, checkedInCount: 0, attendedCount: 0, capacity: d.capacity, certificate: d.certificateEnabled && d.certificateAudience !== 'TEAM' ? 'AFTER_EVENT' : 'NONE',
     cancellationReason: '', registrationPolicy: d.registrationPolicy, registrationClosed: false, registrationDeadline: d.registrationDeadline,
     externalRegistration: d.attendanceSource === 'EXTERNAL' && d.partnerRegistrationUrl ? { url: d.partnerRegistrationUrl, label: d.partnerRegistrationLabel || 'the partner site' } : null, multiDay: false, external: d.attendanceSource === 'EXTERNAL', finalized: false, finalizesAt: null,
   };
