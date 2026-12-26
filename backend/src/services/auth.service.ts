@@ -364,8 +364,9 @@ export async function resendVerification(email: string) {
   ensureNonEmpty(email, 'Email');
 
   const user = await authStore.getUserByEmail(normalizeEmail(email));
+  // Same answer whether or not the email has an account, so the form cannot be used to find out who is signed up.
   if (!user) {
-    throw new Error('Account not found');
+    return { message: 'Verification email queued' };
   }
 
   const verificationToken = await authStore.issueOpaqueToken(user.id, 'email-verification', config.verificationTokenTtlMs);
@@ -382,8 +383,9 @@ export async function requestPasswordReset(input: RequestPasswordResetInput) {
   ensureNonEmpty(input.email, 'Email');
 
   const user = await authStore.getUserByEmail(normalizeEmail(input.email));
+  // Same answer whether or not the email has an account (see resendVerification).
   if (!user) {
-    throw new Error('Account not found');
+    return { message: 'Password reset link queued' };
   }
 
   const resetToken = await authStore.issueOpaqueToken(user.id, 'password-reset', config.resetTokenTtlMs);

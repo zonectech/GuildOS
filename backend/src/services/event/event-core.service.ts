@@ -1093,3 +1093,34 @@ export async function listHostedEvents(actorId: string) {
     return { ...event, communityName: host?.name ?? '', communitySlug: host?.slug ?? '', communityLogo: host?.logo ?? '', certificateOffer: certificateOffer(event, host?.verificationStatus === 'VERIFIED') };
   });
 }
+
+/** How long before the start time check-in opens by itself. */
+export const AUTO_CHECK_IN_LEAD_MS = 30 * 60_000;
+
+/**
+ * Opens check-in on its own for events starting within AUTO_CHECK_IN_LEAD_MS, so the
+ * door can scan even if no organizer pressed "Open check-in". Organizers can still open
+ * it earlier by hand. Each event is moved with a status-guarded update, so a manual open
+ * at the same moment is harmless. Returns how many events were opened.
+ */
+export async function autoOpenCheckIn(now = new Date()) {
+  const due = await EventModel.find({
+    deletedAt: null,
+    status: 'PUBLISHED',
+    qrEnabled: true,
+    attendanceSource: { $ne: 'EXTERNAL' },
+    attendanceFinalizedAt: null,
+    startDate: { $ne: null, $lte: new Date(now.getTime() + AUTO_CHECK_IN_LEAD_MS) },
+    endDate: { $gt: now },
+  }).select('_id').lean();
+  let opened = 0;
+  for (const { _id } of due) {
+    const updated = await EventModel.findOneAndUpdate(
+      { _id, status: 'PUBLISHED', attendanceFinalizedAt: null, deletedAt: null },
+      { $set: { status: 'CHECK_IN' } },
+    );
+    if (updated) opened += 1;
+  }
+  if (opened) void sendDoorsOpenNudges(now).catch(() => undefined);
+  return opened;
+}

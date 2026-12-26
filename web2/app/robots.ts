@@ -9,5 +9,6 @@ export default function robots(): MetadataRoute.Robots {
   if (NOINDEX) return { rules: { userAgent: '*', disallow: '/' } };
   return {
     rules: { userAgent: '*', allow: '/', disallow: ['/me', '/inbox', '/notifications', '/review', '/onboarding', '/events/new', '/events/going', '/events/saved', '/events/hosting', '/design', '/offline', '/oauth'] },
+    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://kintriva.vercel.app'}/sitemap.xml`,
   };
 }

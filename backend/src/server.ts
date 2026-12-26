@@ -52,7 +52,7 @@ import { archiveSampleOpportunities, closeExpiredOpportunities } from './service
 import { seedAdminIfConfigured } from './services/admin-seed.service';
 import { startOpportunitySyncScheduler } from './services/opportunity-ingest.service';
 import { startEventReminderScheduler, remindAnticipators } from './services/event-notification.service';
-import { startEventFinalizeScheduler } from './services/event-scheduler';
+import { startAutoCheckInScheduler, startEventFinalizeScheduler } from './services/event-scheduler';
 import { startOnThisDayScheduler } from './services/event/on-this-day.service';
 import { processScheduledAnnouncements } from './services/community/community-inbox.service';
 import { groupChatRouter } from './routes/group-chat.routes';
@@ -317,6 +317,7 @@ async function startServer() {
     }
     startEventReminderScheduler();
     startEventFinalizeScheduler();
+    startAutoCheckInScheduler();
     // Yearly "On this day" alerts for events people attended (hourly check, sent from 8 AM Lagos, once each).
     startOnThisDayScheduler();
     setTimeout(() => { void processScheduledAnnouncements().catch(() => undefined); }, 45_000);

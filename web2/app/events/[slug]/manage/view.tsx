@@ -491,7 +491,7 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
         ))}
       </div>
       {notOpen ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[15px]">Check-in isn&apos;t open yet. Open it when the doors open.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in</Btn></div>
+        <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[15px]">Check-in opens by itself 30 minutes before the start. To let people in sooner, open it now.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in now</Btn></div>
       ) : (
         <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => { setMode(ev.status === 'CHECK_OUT' ? 'out' : 'in'); setScanning(true); }} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[20px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
       )}
