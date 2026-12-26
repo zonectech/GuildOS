@@ -89,7 +89,7 @@ export const PRIVACY: readonly LegalSection[] = [
   {
     title: '1. Who looks after your data',
     paragraphs: [
-      `${LEGAL_NAME} runs ${BRAND_NAME} and decides how your personal data is used. We follow the Nigeria Data Protection Act 2023. To ask anything about your data, ${CONTACT}.`,
+      `${BRAND_NAME} is run by ${LEGAL_NAME}, who decides how your personal data is used. We follow the Nigeria Data Protection Act 2023. To ask anything about your data, ${CONTACT}.`,
     ],
   },
   {
