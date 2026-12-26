@@ -14,7 +14,9 @@ async function load(serial: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { serial } = await params;
-  const cert = await load(serial);
+  // Never 404 from here: a notFound() thrown while building metadata skips this folder's own
+  // "No certificate has this ID" page and shows the site-wide one. The page below decides.
+  const cert = await verifyCertificate(serial).catch(() => null);
   return { title: cert ? `${cert.attendeeName} · ${cert.eventTitle}` : `Certificate ${serial}` };
 }
 
