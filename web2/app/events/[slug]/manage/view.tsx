@@ -121,8 +121,9 @@ export function Workspace({ slug }: { slug: string }) {
           {phase !== 'AFTER' && phase !== 'CANCELLED' ? <Btn kind="secondary" href={`/events/${ev.slug}/edit`}><Pencil size={15} />Edit</Btn> : null}
           <CloneButton eventId={ev.id} />
           <CopyLink slug={ev.slug} />
-          {ev.status !== 'DRAFT' ? <WhatsAppShare ev={ev} /> : null}
-          {ev.status !== 'DRAFT' ? <Captions ev={ev} /> : null}
+          {/* Promotion only makes sense while people can still come. */}
+          {ev.status !== 'DRAFT' && phase !== 'AFTER' && phase !== 'CANCELLED' ? <WhatsAppShare ev={ev} /> : null}
+          {ev.status !== 'DRAFT' && phase !== 'AFTER' && phase !== 'CANCELLED' ? <Captions ev={ev} /> : null}
       </>} />
     <Rail group="organize" active="/events/hosting" />
     {/* Tabs, like the community workspace: each part of running an event has its own page. */}
