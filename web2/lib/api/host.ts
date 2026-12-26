@@ -266,6 +266,18 @@ export const applyReport = (eventId: string, reportId: string) =>
   api<{ applied: number }>(`/api/events/${enc(eventId)}/external-reports/${enc(reportId)}/apply`, { method: 'POST', body: '{}' });
 
 /** HelperAccess: Event Helpers for one event (they can scan; nothing else). */
+/** The shareable team list's secret link: read it, make it, make a new one, or switch it off. */
+export const teamLink = (id: string, action: 'get' | 'create' | 'reset' | 'off') =>
+  api<{ slug: string; token: string | null }>(`/api/events/${enc(id)}/team-link`, { method: 'POST', body: JSON.stringify({ action }) });
+export interface TeamListRow { name: string; duty: string; note: string; reportAt: string | null }
+export interface TeamList { event: { title: string; startDate: string | null; endDate: string | null; timezone: string; venue: string; communityName: string }; team: TeamListRow[] }
+/** The team list behind a secret link (no sign-in needed). */
+export const publicTeamList = (slug: string, key: string) => api<TeamList>(`/api/events/team-list/${enc(slug)}?k=${encodeURIComponent(key)}`);
+export interface EventCaptions { whatsapp: string; x: string; instagram: string; source: 'ai' | 'template' }
+/** Three ready-to-post captions, written from the event's own details. */
+export const eventCaptions = (id: string) =>
+  api<{ captions: EventCaptions }>(`/api/events/${enc(id)}/captions`, { method: 'POST', body: JSON.stringify({ origin: typeof window !== 'undefined' ? window.location.origin : '' }) }).then((r) => r.captions);
+
 /** Ready-made duties for the event team; organizers can type their own. */
 export const TEAM_DUTIES = ['Door', 'Registration desk', 'Ushering', 'Tech and sound', 'Photos', 'Logistics'] as const;
 export interface Helper {

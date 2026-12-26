@@ -302,6 +302,7 @@ export type EventDocument = {
   registrationClosed: boolean;
   /** Shareable secret for INVITE-policy events ('' = none generated). NEVER exposed on public reads (select:false). */
   inviteToken: string;
+  teamShareToken: string;
   capacity: number;
   waitlistEnabled: boolean;
   /** Ticket price in NGN. 0 = free event. Paid events register through the ticket checkout. */
@@ -515,6 +516,8 @@ const eventSchema = new Schema<EventDocument>(
     },
     registrationClosed: { type: Boolean, default: false },
     inviteToken: { type: String, default: '', select: false },
+    /** Secret for the shareable team list (names shortened, duties). Empty = switched off. */
+    teamShareToken: { type: String, default: '', select: false },
     capacity: { type: Number, default: 0 },
     waitlistEnabled: { type: Boolean, default: false },
     ticketPrice: { type: Number, default: 0 },
