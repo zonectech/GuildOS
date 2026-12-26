@@ -12,6 +12,9 @@ export type EventVolunteerDocument = {
   /** When to arrive, if the organizer set it. */
   reportAt: Date | null;
   addedBy: mongoose.Types.ObjectId | null;
+  /** When they showed up for their duty: marked by an organizer (for example when handing over a tag), or by their first scan at the door. Only people marked here get credit. */
+  presentAt: Date | null;
+  presentBy: mongoose.Types.ObjectId | null;
   createdAt: Date;
 };
 
@@ -25,6 +28,8 @@ const eventVolunteerSchema = new Schema<EventVolunteerDocument>(
     dutyNote: { type: String, default: '', trim: true, maxlength: 200 },
     reportAt: { type: Date, default: null },
     addedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    presentAt: { type: Date, default: null },
+    presentBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     createdAt: { type: Date, default: () => new Date() },
   },
   {
