@@ -210,9 +210,9 @@ function AddPhotosSheet({ open, onClose, eventId, eventTitle, remaining, onAdded
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-[14px] font-bold">Who can see them</legend>
           {([['PUBLIC', 'Everyone who views the event', 'Shown in the public album'], ['ATTENDEES', 'Only people who attended', "Hidden from anyone who wasn't checked in"]] as [MemoryAudience, string, string][]).map(([k, label, hint]) => (
-            <label key={k} className={`flex cursor-pointer items-start gap-3 border-2 border-line p-3 ${audience === k ? 'bg-coral' : 'bg-surface'}`}>
+            <label key={k} className={`flex cursor-pointer items-start gap-3 border-2 border-line p-3 ${audience === k ? 'bg-coral text-night' : 'bg-surface'}`}>
               <input type="radio" name="memory-audience" checked={audience === k} onChange={() => setAudience(k)} className="mt-0.5 size-5 accent-[#190A38]" />
-              <span><b className="block text-[15px]">{label}</b><small className="block text-[13px] text-muted">{hint}</small></span>
+              <span><b className="block text-[15px]">{label}</b><small className={`block text-[13px] ${audience === k ? 'text-night/80' : 'text-muted'}`}>{hint}</small></span>
             </label>
           ))}
         </fieldset>

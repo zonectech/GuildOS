@@ -39,11 +39,11 @@ export function siteOf(url: string): SocialSite {
 
 /** The site's own mark next to a link, so people see at a glance where it goes. */
 export function SocialIcon({ site, size = 18 }: { site: SocialSite; size?: number }) {
-  if (site === 'linkedin') return <Briefcase size={size} className="shrink-0 text-[#0A66C2]" aria-label="LinkedIn" />;
-  if (site === 'website') return <Globe size={size} className="shrink-0 text-green-text" aria-label="Website" />;
+  if (site === 'linkedin') return <Briefcase size={size} className="shrink-0 text-[#0A66C2]" aria-hidden="true" />;
+  if (site === 'website') return <Globe size={size} className="shrink-0 text-green-text" aria-hidden="true" />;
   const icon = ICONS[site];
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={icon.title} className="shrink-0" fill={icon.color}>
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false" className="shrink-0" fill={icon.color}>
       <path d={icon.path} />
     </svg>
   );
