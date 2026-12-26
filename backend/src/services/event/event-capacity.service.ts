@@ -58,7 +58,7 @@ export function checkCapacity(event:any,allocations:Allocation[],tierUsage=new M
 export async function loadEventCapacity(eventId:string) {
  const event=await EventModel.findById(eventId).lean();if(!event)throw new Error('Event not found');
  // Transactions deliberately issue queries sequentially: no parallel operations on one session.
- const registrations=await EventRegistrationModel.find({eventId}).select('_id userId status sectionKey plannedDays').lean();
+ const registrations=await EventRegistrationModel.find({eventId,registrationType:{$ne:'TEAM'}}).select('_id userId status sectionKey plannedDays').lean(); // the event team has its own places
  const payments=await TicketPaymentModel.find({eventId,status:{$in:['PENDING','PAID']}}).select('_id userId registrationId status quantity tierName sectionKey createdAt capacityHoldExpiresAt').lean();
  const claims=await TicketClaimModel.find({eventId}).select('paymentId registrationId').lean();
  const usage=capacityAllocations(event,registrations,payments,claims);

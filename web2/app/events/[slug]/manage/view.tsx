@@ -924,11 +924,11 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
         <span className="font-mono text-[12px] text-muted">{dayOf && list.length ? `${hereCount} of ${list.length} here` : `${list.length} on this event`}</span>
       </div>
       <p className="text-[14px] text-muted">{ended
-        ? 'The people on the team for this event. Only people marked as here get the team stamp on their profile, so mark anyone who came and isn\u2019t marked yet.'
-        : <>Your community&apos;s <b>Volunteers</b> can scan every event it hosts, and join this list the first time they scan. Add <b>event helpers</b> for anyone else. Give each person a <b>duty</b>: they get an alert and an email saying what to do and when to arrive. Everyone on the team can scan if the door gets busy; nobody here can edit the event or finalize attendance.</>}</p>
+        ? 'The people on the team for this event. Only people marked as here count as attending and get the team stamp, so mark anyone who came and isn\u2019t marked yet.'
+        : <>Your community&apos;s <b>Volunteers</b> can scan every event it hosts, and join this list the first time they scan. Add <b>event helpers</b> for anyone else. Everyone you add is registered for the event without taking an attendee&apos;s seat. Give each person a <b>duty</b>: they get an alert and an email saying what to do and when to arrive. Everyone on the team can scan if the door gets busy; nobody here can edit the event or finalize attendance.</>}</p>
 
       {dayOf && list.length && !ended ? (
-        <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">As you hand each person their tag, tap <b>Mark here</b>. Anyone who scans at the door is marked by themselves. Only people marked here get the team stamp on their profile.</p>
+        <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">As you hand each person their tag, tap <b>Mark here</b>. That checks them in, and they&apos;re checked out when you finalize. Anyone who scans at the door is marked by themselves. Only people marked here get the team stamp and, if the event gives one, a volunteer certificate.</p>
       ) : null}
 
       {!ended ? (
@@ -1102,7 +1102,7 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
             return (
               <li key={p.id}><button type="button" onClick={() => setSelected(p)} aria-label={`View details for ${p.name}`} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-mist focus-visible:outline-green-text">
                 <Avatar name={p.name} size={38} />
-                <span className="min-w-0 flex-1"><b className="block truncate">{p.name}</b><small className="block truncate text-[12.5px] text-muted">{p.code ? <span className="font-mono">{p.code}</span> : null}{p.department ? ` · ${p.department}` : ''}{p.checkInAt ? ` · in ${time(p.checkInAt)}` : ''}{p.checkOutAt ? ` · out ${time(p.checkOutAt)}` : ''}</small>{progress.total ? <small className="mt-1 block text-[12px] text-muted">{progress.answered}/{progress.total} current questions answered{progress.earlier ? ` · ${progress.earlier} earlier answer${progress.earlier === 1 ? '' : 's'}` : ''}</small> : null}</span>
+                <span className="min-w-0 flex-1"><b className="flex items-center gap-2 truncate">{p.name}{p.team ? <span className="shrink-0 bg-mist px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-muted uppercase">Team</span> : null}</b><small className="block truncate text-[12.5px] text-muted">{p.code ? <span className="font-mono">{p.code}</span> : null}{p.department ? ` · ${p.department}` : ''}{p.checkInAt ? ` · in ${time(p.checkInAt)}` : ''}{p.checkOutAt ? ` · out ${time(p.checkOutAt)}` : ''}</small>{progress.total ? <small className="mt-1 block text-[12px] text-muted">{progress.answered}/{progress.total} current questions answered{progress.earlier ? ` · ${progress.earlier} earlier answer${progress.earlier === 1 ? '' : 's'}` : ''}</small> : null}</span>
                 <m.span layout key={p.status} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.snap} className={`shrink-0 rounded-none px-2.5 py-0.5 text-[12px] font-bold ${cls}`}>{chip}</m.span>
               </button></li>
             );

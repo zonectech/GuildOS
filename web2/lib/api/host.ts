@@ -199,13 +199,16 @@ export interface AttendanceRecord {
   id: string; userId: string; name: string; email: string; department: string; faculty: string; school: string; code: string; status: AttendeeStatus;
   answers: { key: string; label: string; value: string }[];
   registeredAt: string; checkInAt: string | null; checkOutAt: string | null; minutes: number; certificateEligible: boolean; certificateIssued: boolean;
+  /** Registered by being put on the event team (no seat taken; "Mark here" checks them in). */
+  team: boolean;
 }
-type RawReg = { registration: { answers?: AttendanceRecord['answers']; _id: string; userId: string; status: AttendeeStatus; passCode?: string; registeredAt?: string; createdAt?: string; checkInAt: string | null; checkOutAt: string | null; attendanceMinutes?: number; certificateEligible?: boolean; certificateIssued?: boolean }; user: { id: string; fullName: string; email: string; department: string; faculty?: string; university: string } | null };
+type RawReg = { registration: { answers?: AttendanceRecord['answers']; registrationType?: string; _id: string; userId: string; status: AttendeeStatus; passCode?: string; registeredAt?: string; createdAt?: string; checkInAt: string | null; checkOutAt: string | null; attendanceMinutes?: number; certificateEligible?: boolean; certificateIssued?: boolean }; user: { id: string; fullName: string; email: string; department: string; faculty?: string; university: string } | null };
 export const registrations = (id: string) => api<{ registrations: RawReg[] }>(`/api/events/${enc(id)}/registrations`).then((r): AttendanceRecord[] => r.registrations.map(({ registration: g, user }) => ({
   id: g._id, userId: String(g.userId), name: user?.fullName ?? 'Student', email: user?.email ?? '', department: user?.department ?? '', faculty: user?.faculty ?? '', school: user?.university ?? '', code: g.passCode ?? '',
   answers: g.answers ?? [],
   status: g.status, registeredAt: g.registeredAt ?? g.createdAt ?? '', checkInAt: g.checkInAt, checkOutAt: g.checkOutAt, minutes: g.attendanceMinutes ?? 0,
   certificateEligible: Boolean(g.certificateEligible), certificateIssued: Boolean(g.certificateIssued),
+  team: g.registrationType === 'TEAM',
 })));
 
 export interface LiveCounts { status: string; registrations: number; checkedIn: number; checkedOut: number; pendingArrivals: number; pendingCheckOuts: number; completed: number; earlyDepartures: number; certificateEligible: number; attendanceRate: number }

@@ -21,6 +21,7 @@ async function hostMemberIds(event: { _id: unknown; communityId: unknown }) {
   return [...new Set(rows.map((r: any) => String(r.userId)))];
 }
 import { requireEditableEvent } from './event-core.service';
+import { dropTeamRegistration, ensureTeamRegistration, settleTeamAttendance, teamCheckIn, undoTeamCheckIn } from './event-team-registration.service';
 
 /** Speaker links render as clickable hrefs on the public event page — http(s) only. */
 function safeHttpUrl(value?: string): string {
@@ -237,7 +238,10 @@ export async function addEventVolunteer(
   });
 
   // Added after the event: no alert. They get credit once an organizer marks them as having come.
-  if (!eventEnded(event)) await notifyDuty(volunteer, event, actorId);
+  if (!eventEnded(event)) {
+    await ensureTeamRegistration(event, input.userId);
+    await notifyDuty(volunteer, event, actorId);
+  }
   return teamRow(volunteer.toObject() as TeamRow);
 }
 
@@ -289,13 +293,22 @@ export async function markEventTeamPresent(eventId: string, actorId: string, inp
   const result = present
     ? await EventVolunteerModel.updateMany({ ...filter, presentAt: null }, { $set: { presentAt: new Date(), presentBy: actorId } })
     : await EventVolunteerModel.updateMany(filter, { $set: { presentAt: null, presentBy: null } });
+  // "Here" is their check-in (and, at finalize, their check-out); taking it off undoes that check-in.
+  const rows = await EventVolunteerModel.find(filter).select('userId presentAt').lean();
+  for (const row of rows) {
+    if (!present) await undoTeamCheckIn(event._id, row.userId);
+    else if (!event.attendanceFinalizedAt) await teamCheckIn(event, row.userId, row.presentAt ?? new Date());
+  }
   if (present && eventEnded(event)) {
-    const rows = await EventVolunteerModel.find({ ...filter, presentAt: { $ne: null } }).lean();
+    const marked = await EventVolunteerModel.find({ ...filter, presentAt: { $ne: null } }).lean();
     // Loaded here, not at the top, because the certificate service already depends on this one.
     const { issueTeamCertificates } = await import('./event-certificate.service.js');
-    for (const row of rows) {
+    for (const row of marked) {
       await awardEventVolunteer(row as any, event as any);
-      if (event.attendanceFinalizedAt) await issueTeamCertificates(String(event._id), String(row.userId));
+      if (event.attendanceFinalizedAt) {
+        await settleTeamAttendance(event, row.userId);
+        await issueTeamCertificates(String(event._id), String(row.userId));
+      }
     }
   }
   return { updated: result.modifiedCount };
@@ -303,7 +316,10 @@ export async function markEventTeamPresent(eventId: string, actorId: string, inp
 
 /** A team member who scans at the door has plainly come. Hosts who aren't on the team are skipped. */
 export async function markScannerPresent(eventId: unknown, userId: string) {
-  await EventVolunteerModel.updateOne({ eventId, userId, presentAt: null }, { $set: { presentAt: new Date(), presentBy: userId } });
+  const r = await EventVolunteerModel.updateOne({ eventId, userId, presentAt: null }, { $set: { presentAt: new Date(), presentBy: userId } });
+  if (!r.modifiedCount) return;
+  const event = await EventModel.findOne({ _id: eventId }).select('_id communityId startDate endDate').lean();
+  if (event) await teamCheckIn(event, userId);
 }
 
 /** Puts every Volunteer of the hosting communities on this event's team, ready to be given duties. */
@@ -319,6 +335,7 @@ export async function addCommunityVolunteers(eventId: string, actorId: string) {
   for (const userId of fresh) {
     await EventVolunteerModel.create({ eventId, userId, fullName: nameOf(userId), role: COMMUNITY_VOLUNTEER_ROLE, duty: '', addedBy: actorId })
       .catch(() => undefined);
+    if (!eventEnded(event)) await ensureTeamRegistration(event, userId);
   }
   return { added: fresh.length, volunteers: userIds.length };
 }
@@ -357,6 +374,7 @@ export async function copyEventTeam(eventId: string, actorId: string, input: { f
       .catch(() => null);
     if (!row) continue;
     copied++;
+    if (!eventEnded(event)) await ensureTeamRegistration(event, userId);
     if (!eventEnded(event) && row.duty) await notifyDuty(row, event, actorId);
   }
   return { copied, skipped };
@@ -405,6 +423,7 @@ export async function removeEventVolunteer(eventId: string, volunteerId: string,
     throw new Error('Volunteer not found');
   }
   await volunteer.deleteOne();
+  await dropTeamRegistration(eventId, volunteer.userId);
   return { message: 'Volunteer removed' };
 }
 

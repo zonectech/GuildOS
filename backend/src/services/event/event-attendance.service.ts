@@ -18,6 +18,7 @@ import { CommunityModel } from '../../models/community.model';
 import { authStore } from '../../store/auth-store';
 import { awardReputation, REPUTATION_POINTS } from '../reputation.service';
 import { awardEventSpeaker, awardEventVolunteer, markScannerPresent, noteDoorVolunteer } from './event-people.service';
+import { settleTeamAttendance } from './event-team-registration.service';
 import { notifyAttendeeThankYou, notifyOrganizerWrapUp } from '../event-notification.service';
 import { ticketCoveredDays } from './event-ticket.service';
 import { autoIssueEventCertificates } from './event-certificate.service';
@@ -783,6 +784,9 @@ export async function finalizeEventAttendance(eventId: string, actorId?: string)
     );
     partialCount = partial.modifiedCount ?? 0;
   }
+
+  // The event team marked as here attended the whole event: "Here" was their check-in and check-out.
+  if (!external) await settleTeamAttendance(event);
 
   if (event.status !== 'ARCHIVED' && event.status !== 'COMPLETED') {
     event.status = 'COMPLETED';

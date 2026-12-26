@@ -137,7 +137,7 @@ export async function requireEventScanner(eventId: string, actorId: string, opts
 }
 
 export async function recalcEventCounters(eventId: string) {
-  const registrationCount = await EventRegistrationModel.countDocuments({ eventId, status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE', 'NO_SHOW'] } });
+  const registrationCount = await EventRegistrationModel.countDocuments({ eventId, registrationType: { $ne: 'TEAM' }, status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE', 'NO_SHOW'] } });
   const checkedInCount = await EventRegistrationModel.countDocuments({ eventId, status: { $in: ['CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'] } });
   const completedCount = await EventRegistrationModel.countDocuments({ eventId, status: 'COMPLETED' });
   await EventModel.updateOne({ _id: eventId }, { registrationCount, checkedInCount, completedCount });
