@@ -1,9 +1,11 @@
 import { MessageCircle } from 'lucide-react';
+import { SocialIcon } from '@/components/brand/social-icon';
 
 /** Which app a group chat link opens, from its platform field or its URL. */
-export function chatPlatform(platform?: string, url = ''): 'WHATSAPP' | 'TELEGRAM' | 'OTHER' {
+export function chatPlatform(platform?: string, url = ''): 'WHATSAPP' | 'TELEGRAM' | 'DISCORD' | 'OTHER' {
   if (platform === 'WHATSAPP' || /whatsapp\.com|wa\.me/i.test(url)) return 'WHATSAPP';
   if (platform === 'TELEGRAM' || /t\.me|telegram/i.test(url)) return 'TELEGRAM';
+  if (platform === 'DISCORD' || /discord\.(gg|com)/i.test(url)) return 'DISCORD';
   return 'OTHER';
 }
 
@@ -27,11 +29,12 @@ export function ChatIcon({ platform, url, size = 18 }: { platform?: string; url?
       </svg>
     );
   }
+  if (p === 'DISCORD') return <SocialIcon site="discord" size={size} />;
   return <MessageCircle size={size} className="shrink-0 text-green-text" aria-hidden />;
 }
 
 /** "Join on WhatsApp" reads better than "Join the group chat" when we know the app. */
 export const chatLabel = (platform?: string, url?: string) => {
   const p = chatPlatform(platform, url);
-  return p === 'WHATSAPP' ? 'WhatsApp group' : p === 'TELEGRAM' ? 'Telegram group' : 'Group chat';
+  return p === 'WHATSAPP' ? 'WhatsApp group' : p === 'TELEGRAM' ? 'Telegram group' : p === 'DISCORD' ? 'Discord server' : 'Group chat';
 };

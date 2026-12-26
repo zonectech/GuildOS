@@ -30,7 +30,7 @@ export interface CommunityCard {
   id: string; slug: string; name: string; summary: string; description: string; logo: string; cover: string;
   category: string; school: string; verified: boolean; review?: ReviewState; memberCount: number; eventCount: number;
   visibility: 'PUBLIC' | 'PRIVATE'; autoApprove: boolean; chatLinks: { platform: string; url: string; label?: string }[]; createdAt: string; rules: string[];
-  accent: Accent; socials: { instagram: string; x: string };
+  accent: Accent; socials: Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>;
   /** How team replies are signed for students. */
   replyIdentity: 'NAME_AND_TITLE' | 'TITLE_ONLY';
 }
@@ -39,7 +39,7 @@ type RawCommunity = {
   _id: string; slug: string; name: string; shortDescription?: string; description?: string; logo?: string; coverImage?: string; category?: string;
   university?: string; verificationStatus?: string; memberCount?: number; eventCount?: number; visibility?: 'PUBLIC' | 'PRIVATE'; autoApprove?: boolean;
   chatLinks?: { platform: string; url: string; label?: string }[]; whatsappLink?: string; createdAt?: string; rules?: string[];
-  accentColor?: string; socialLinks?: { instagram?: string; x?: string }; replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY';
+  accentColor?: string; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>>; replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY';
 };
 export const toCommunity = (c: RawCommunity): CommunityCard => ({
   id: c._id, slug: c.slug, name: c.name, summary: c.shortDescription ?? '', description: c.description ?? '', logo: mediaUrl(c.logo), cover: mediaUrl(c.coverImage),
@@ -47,7 +47,7 @@ export const toCommunity = (c: RawCommunity): CommunityCard => ({
   visibility: c.visibility ?? 'PUBLIC', autoApprove: c.autoApprove !== false,
   chatLinks: c.chatLinks?.length ? c.chatLinks : c.whatsappLink ? [{ platform: 'WHATSAPP', url: c.whatsappLink }] : [], createdAt: c.createdAt ?? '', rules: c.rules ?? [],
   accent: (c.accentColor && c.accentColor in ACCENTS ? c.accentColor : 'green') as Accent,
-  socials: { instagram: c.socialLinks?.instagram ?? '', x: c.socialLinks?.x ?? '' },
+  socials: { instagram: c.socialLinks?.instagram ?? '', x: c.socialLinks?.x ?? '', tiktok: c.socialLinks?.tiktok ?? '', linkedin: c.socialLinks?.linkedin ?? '', youtube: c.socialLinks?.youtube ?? '', facebook: c.socialLinks?.facebook ?? '', website: c.socialLinks?.website ?? '' },
   replyIdentity: c.replyIdentity ?? 'NAME_AND_TITLE',
 });
 
@@ -140,5 +140,5 @@ export const TEAM_TITLES = ['President', 'Vice President', 'General Secretary', 
 /** Owner only: a team member's title ('' clears it). */
 export const setTitle = (id: string, membershipId: string, title: string) => api(`/api/communities/${enc(id)}/members/${enc(membershipId)}/title`, { method: 'PATCH', body: JSON.stringify({ title }) });
 
-export interface CommunityPatch { replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY'; name?: string; shortDescription?: string; description?: string; logo?: string; coverImage?: string; autoApprove?: boolean; visibility?: 'PUBLIC' | 'PRIVATE'; chatLinks?: { platform: string; url: string }[]; rules?: string[]; accentColor?: Accent; socialLinks?: { instagram: string; x: string } }
+export interface CommunityPatch { replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY'; name?: string; shortDescription?: string; description?: string; logo?: string; coverImage?: string; autoApprove?: boolean; visibility?: 'PUBLIC' | 'PRIVATE'; chatLinks?: { platform: string; url: string }[]; rules?: string[]; accentColor?: Accent; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>> }
 export const updateCommunity = (id: string, patch: CommunityPatch) => api<{ community: RawCommunity }>(`/api/communities/${enc(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }).then((r) => toCommunity(r.community));

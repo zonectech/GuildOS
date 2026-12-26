@@ -847,18 +847,37 @@ export function normalizeCommunityGallery(value: unknown): string[] {
  * An Instagram or X profile as a full https URL. Accepts a URL on that site or a bare handle
  * ("@aibuilders"); anything else is refused so a link never points somewhere unexpected.
  */
-export function normalizeSocialLink(value: string | undefined, site: 'instagram' | 'x'): string {
+export const SOCIAL_SITES = ['instagram', 'x', 'tiktok', 'linkedin', 'youtube', 'facebook', 'website'] as const;
+export type SocialSite = typeof SOCIAL_SITES[number];
+const SOCIAL_RULES: Record<Exclude<SocialSite, 'website'>, { hosts: string[]; label: string; fromHandle?: (h: string) => string }> = {
+  instagram: { hosts: ['instagram.com'], label: 'Instagram', fromHandle: (h) => `https://instagram.com/${h}` },
+  x: { hosts: ['x.com', 'twitter.com'], label: 'X', fromHandle: (h) => `https://x.com/${h}` },
+  tiktok: { hosts: ['tiktok.com'], label: 'TikTok', fromHandle: (h) => `https://tiktok.com/@${h}` },
+  // LinkedIn pages differ (/company/, /in/, /school/), so only a full link is taken.
+  linkedin: { hosts: ['linkedin.com'], label: 'LinkedIn' },
+  youtube: { hosts: ['youtube.com', 'youtu.be'], label: 'YouTube', fromHandle: (h) => `https://youtube.com/@${h}` },
+  facebook: { hosts: ['facebook.com', 'fb.com'], label: 'Facebook', fromHandle: (h) => `https://facebook.com/${h}` },
+};
+
+/** A handle ("@club", "club") or a profile link, saved as a clean https link to that site. */
+export function normalizeSocialLink(value: string | undefined, site: SocialSite): string {
   const v = (value ?? '').trim();
   if (!v) return '';
-  const hosts = site === 'instagram' ? ['instagram.com'] : ['x.com', 'twitter.com'];
-  const label = site === 'instagram' ? 'Instagram' : 'X';
+  if (site === 'website') {
+    let url: URL;
+    try { url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); } catch { throw new Error('Enter your website address'); }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('Enter your website address');
+    if (!url.hostname.includes('.') || /^(localhost|127\.|10\.|192\.168\.)/.test(url.hostname)) throw new Error('Enter your website address');
+    return `https://${url.hostname}${url.pathname.replace(/\/+$/, '')}`;
+  }
+  const rule = SOCIAL_RULES[site];
   const handle = v.replace(/^@/, '');
-  if (/^[A-Za-z0-9._]{1,30}$/.test(handle)) return `https://${hosts[0]}/${handle}`;
+  if (rule.fromHandle && /^[A-Za-z0-9._]{1,30}$/.test(handle)) return rule.fromHandle(handle);
   let url: URL;
-  try { url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); } catch { throw new Error(`Enter your ${label} handle or profile link`); }
-  const host = url.hostname.replace(/^www\./, '').toLowerCase();
-  if (!hosts.includes(host) || url.pathname.length < 2) throw new Error(`Enter your ${label} handle or profile link`);
-  return `https://${hosts[0]}${url.pathname.replace(/\/+$/, '')}`;
+  try { url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); } catch { throw new Error(`Enter your ${rule.label} ${rule.fromHandle ? 'handle or ' : ''}page link`); }
+  const host = url.hostname.replace(/^(www\.|m\.)/, '').toLowerCase();
+  if (!rule.hosts.includes(host) || url.pathname.length < 2) throw new Error(`Enter your ${rule.label} ${rule.fromHandle ? 'handle or ' : ''}page link`);
+  return `https://${rule.hosts[0]}${url.pathname.replace(/\/+$/, '')}`;
 }
 
 export async function updateCommunity(
@@ -883,7 +902,7 @@ export async function updateCommunity(
     autoApprove: boolean;
     accentColor: string;
     replyIdentity: string;
-    socialLinks: { instagram?: string; x?: string };
+    socialLinks: Partial<Record<SocialSite, string>>;
   }>,
 ) {
   const community = await CommunityModel.findById(communityId);
@@ -965,10 +984,11 @@ export async function updateCommunity(
     community.replyIdentity = input.replyIdentity;
   }
   if (input.socialLinks !== undefined) {
-    community.socialLinks = {
-      instagram: normalizeSocialLink(input.socialLinks?.instagram, 'instagram'),
-      x: normalizeSocialLink(input.socialLinks?.x, 'x'),
-    };
+    // Sites left out of the request keep what they had.
+    const current = (community.socialLinks ?? {}) as Partial<Record<SocialSite, string>>;
+    community.socialLinks = Object.fromEntries(SOCIAL_SITES.map((site) => [site,
+      input.socialLinks?.[site] === undefined ? (current[site] ?? '') : normalizeSocialLink(input.socialLinks[site], site)])) as typeof community.socialLinks;
+    community.markModified('socialLinks');
   }
 
   await community.save();

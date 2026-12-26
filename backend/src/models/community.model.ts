@@ -37,7 +37,7 @@ export type CommunityDocument = {
   /** How team replies and announcements are signed for students: name and title, or title only. */
   replyIdentity: 'NAME_AND_TITLE' | 'TITLE_ONLY';
   /** Optional public social profiles (full https URLs). */
-  socialLinks: { instagram: string; x: string };
+  socialLinks: { instagram: string; x: string; tiktok?: string; linkedin?: string; youtube?: string; facebook?: string; website?: string };
   visibility: CommunityVisibility;
   autoApprove: boolean;
   verificationStatus: CommunityVerificationStatus;
@@ -100,6 +100,11 @@ const communitySchema = new Schema<CommunityDocument>(
     socialLinks: {
       instagram: { type: String, default: '', trim: true, maxlength: 200 },
       x: { type: String, default: '', trim: true, maxlength: 200 },
+      tiktok: { type: String, default: '', trim: true, maxlength: 200 },
+      linkedin: { type: String, default: '', trim: true, maxlength: 200 },
+      youtube: { type: String, default: '', trim: true, maxlength: 200 },
+      facebook: { type: String, default: '', trim: true, maxlength: 200 },
+      website: { type: String, default: '', trim: true, maxlength: 200 },
     },
     visibility: { type: String, enum: ['PUBLIC', 'PRIVATE'], default: 'PUBLIC' },
     autoApprove: { type: Boolean, default: true },
