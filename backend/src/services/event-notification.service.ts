@@ -1082,6 +1082,19 @@ export async function notifyAttendeeThankYou(eventId: string) {
 
   // COMPLETED is what puts the event on a profile, scanned at the door or taken from a partner site's report.
   const attended = await EventRegistrationModel.find({ eventId, status: 'COMPLETED' }).select('userId').lean();
+  // Everyone else who was waiting is told too (the event page promises it), in the app only.
+  const notCounted = await EventRegistrationModel.find({ eventId, status: { $in: ['NO_SHOW', 'PARTIAL_ATTENDANCE'] } }).select('userId status').lean();
+  for (const registration of notCounted) {
+    await createNotification({
+      userId: String(registration.userId),
+      type: 'SYSTEM',
+      title: `Attendance for ${event.title} is final`,
+      body: registration.status === 'NO_SHOW'
+        ? 'We have no check-in for you, so this event doesn\u2019t count on your profile.'
+        : 'Your attendance didn\u2019t meet this event\u2019s rules, so it doesn\u2019t count on your profile. The event page says why.',
+      link: `/events/${event.slug}`,
+    }).catch(() => undefined);
+  }
   if (!attended.length) return { sent: 0 };
   const certificates = new Map(
     (await CertificateModel.find({ eventId, status: 'VERIFIED' }).select('userId serial').lean()).map((c) => [String(c.userId), c.serial]),
