@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import Link from 'next/link';
-import { Camera, GraduationCap, KeyRound, ShieldCheck, UserRound, X } from 'lucide-react';
+import { Camera, Database, GraduationCap, KeyRound, ShieldCheck, UserRound, X } from 'lucide-react';
 import type { GuestVisibility } from '@/lib/api/types';
 import { COVER_STYLE } from '@/components/profile/cover';
 import { COVER_PATTERNS, coverPatternOf, GENDERS, guestVisibility, myProfile, privateDetails, setGender, setPronouns, setGuestVisibility, updatePrivacy, updateProfile, uploadAvatar, type Gender, type Profile } from '@/lib/api/profile';
@@ -18,6 +18,7 @@ import { Band, PageHero, Rail } from '@/components/layout/page';
 import { ChangeEmail } from '@/components/auth/verify-email';
 import { OtherEmails } from '@/components/auth/other-emails';
 import { PasswordSettings } from '@/components/auth/password-settings';
+import { YourData } from '@/components/auth/your-data';
 import { myCertificateName, saveCertificateName } from '@/lib/api/host';
 
 const field = 'w-full border-2 border-line bg-paper px-4 py-3 text-[15.5px] text-ink outline-none focus:border-green-text';
@@ -102,6 +103,7 @@ export function EditProfile() {
     { id: 'school', label: 'School and interests', icon: GraduationCap },
     { id: 'account', label: 'Email and password', icon: KeyRound },
     { id: 'privacy', label: 'Privacy', icon: ShieldCheck },
+    { id: 'data', label: 'Your data', icon: Database },
   ] as const;
   const label = 'text-[14px] font-semibold';
   const card = 'box flex scroll-mt-28 flex-col gap-5 p-5 sm:p-6';
@@ -200,6 +202,8 @@ export function EditProfile() {
             <Switch on={p.visibility === 'PRIVATE'} onChange={(v) => set('visibility', v ? 'PRIVATE' : 'PUBLIC')} title="Private profile" body="Nobody else can open your profile. You still appear on guest lists by the choice above." />
           </div>
         </section>
+
+        <YourData />
       </div>
 
       {/* One save for profile, school and privacy; email and password save on their own. */}

@@ -19,6 +19,8 @@ import {
 import { optionalAuth, requireAuth, requireDashboardAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { authStore } from '../store/auth-store';
 import { issuePendingCertificates } from '../services/event/event-certificate.service';
+import { AccountDeletionError, communitiesNeedingHandover, deleteOwnAccount } from '../services/account-deletion.service';
+import { UserModel } from '../models/user.model';
 import { authAttemptLimiter, emailSenderLimiter, loginLimiter } from '../middleware/rate-limit';
 
 export const authRouter = Router();
@@ -243,6 +245,33 @@ authRouter.post('/reset-password', authAttemptLimiter, async (req, res) => {
     return res.json(result);
   } catch (error) {
     return handleError(res, error, 'Unable to reset password');
+  }
+});
+
+/** What "Delete my account" needs to know first: whether a password is asked, and communities to hand over. */
+authRouter.get('/delete-account', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const user = await UserModel.findById(req.userId).select('passwordHash passwordUnset').lean();
+    const handover = await communitiesNeedingHandover(req.userId!);
+    return res.json({ needsPassword: Boolean(user?.passwordHash) && !user?.passwordUnset, handover });
+  } catch (error) {
+    return handleError(res, error, 'Unable to check your account');
+  }
+});
+
+/** Deletes the signed-in account for good, then signs it out everywhere. */
+authRouter.post('/delete-account', requireAuth, authAttemptLimiter, async (req: AuthenticatedRequest, res) => {
+  try {
+    const body = (req.body ?? {}) as { confirm?: unknown; password?: unknown };
+    await deleteOwnAccount(req.userId!, {
+      confirm: typeof body.confirm === 'string' ? body.confirm : '',
+      password: typeof body.password === 'string' ? body.password : '',
+    });
+    clearSessionCookies(res);
+    return res.json({ ok: true });
+  } catch (error) {
+    if (error instanceof AccountDeletionError) return res.status(error.code === 'LEADER' ? 409 : 400).json({ error: error.message, code: error.code });
+    return handleError(res, error, 'Unable to delete your account');
   }
 });
 

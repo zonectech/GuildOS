@@ -265,7 +265,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
             <p className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-.03em] text-cream">Kintriva<span className="text-coral">.</span></p>
             <p className="mt-3 max-w-[32ch]">Campus events, communities and a record of what you attended.</p>
           </div>
-          {[...AREAS.slice(0, 3).map((a) => [a.title, a.links] as const), ['Help', [['/support', 'Support'], ['/feedback', 'Send feedback'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]] as const].map(([t, links]) => (
+          {[...AREAS.slice(0, 3).map((a) => [a.title, a.links] as const), ['Help', [['/support', 'Support'], ['/feedback', 'Send feedback'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/rules', 'Community rules']]] as const].map(([t, links]) => (
             <nav key={t} aria-label={t}>
               <p className="font-mono text-[11px] font-bold tracking-[.08em] text-cream uppercase">{t}</p>
               <ul className="mt-3 flex flex-col gap-2 font-mono text-[12.5px]">{links.map(([href, label]) => <li key={href}><Link href={href} className="hover:text-cream hover:underline">{label}</Link></li>)}</ul>

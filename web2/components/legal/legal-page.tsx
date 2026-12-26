@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { Band, PageHero } from '@/components/layout/page';
 import { SUPPORT_EMAIL, type LegalSection } from '@/lib/legal';
 
-type LegalPageProps = { current: 'terms' | 'privacy' | 'support'; title: string; updated?: string; sections?: readonly LegalSection[] };
+type LegalPageProps = { current: 'terms' | 'privacy' | 'rules' | 'support'; title: string; updated?: string; sections?: readonly LegalSection[] };
 
-const tabs = [['terms', 'Terms'], ['privacy', 'Privacy'], ['support', 'Support']] as const;
+const tabs = [['terms', 'Terms'], ['privacy', 'Privacy'], ['rules', 'Community rules'], ['support', 'Support']] as const;
 
 export function LegalPage({ current, title, updated, sections }: LegalPageProps) {
   return (
