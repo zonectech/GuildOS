@@ -155,7 +155,7 @@ export function Workspace({ slug }: { slug: string }) {
       {phase !== 'DRAFT' && phase !== 'CANCELLED' ? <AutomationStatus ev={ev} phase={phase} /> : null}
       </> : null}
       {tab === 'team' ? <>
-      {(phase === 'BEFORE' || phase === 'LIVE' || phase === 'AFTER') && !external ? <Helpers ev={ev} ended={phase === 'AFTER'} /> : null}
+      {(phase === 'BEFORE' || phase === 'LIVE' || phase === 'AFTER') && !external ? <Helpers ev={ev} ended={phase === 'AFTER'} reloadPeople={loadPeople} /> : null}
       {phase !== 'CANCELLED' ? <EventTeamTools eventId={ev.id} /> : null}
       </> : null}
       {tab === 'people' ? <>
@@ -823,7 +823,7 @@ const fromLagosBox = (v: string) => (v ? new Date(`${v}:00+01:00`).toISOString()
  * "Copy team" brings people and duties over from a past event. After the event the list stays,
  * read-only, so organizers can see (and thank) who helped.
  */
-function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
+function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: boolean; reloadPeople?: () => Promise<void> }) {
   const toast = useToast();
   const [list, setList] = useState<Helper[]>([]);
   const [q, setQ] = useState('');
@@ -887,7 +887,8 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
 
   async function run(key: string, job: () => Promise<string>) {
     setBusy(key);
-    try { toast(await job()); await load(); }
+    // The team is registered for the event, so the Attendees tab changes with every team change.
+    try { toast(await job()); await load(); void reloadPeople?.(); }
     catch (e) { toast(e instanceof Error ? e.message : 'That didn\u2019t work'); }
     finally { setBusy(''); }
   }
