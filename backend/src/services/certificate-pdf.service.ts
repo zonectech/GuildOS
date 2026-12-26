@@ -92,7 +92,15 @@ export async function generateSignedCertificatePdf(serial: string) {
   }).catch(() => null);
   const record = { title: `${config.brandName} Signed Certificate Record`, lines, footer: `${config.brandName} · ${certificate.serial}` };
   // If drawing fails for any reason, the signed record alone still downloads.
-  const pdf = picture ? buildCertificatePdf({ ...picture, ...record }) : buildSimpleTextPdf(record);
+  const checkUrl = siteLink(`/certificates/${encodeURIComponent(certificate.serial)}`);
+  const info = {
+    title: `${certificateTypeLabel(certificate.type ?? 'ATTENDANCE')}: ${certificate.attendeeName}`,
+    author: certificate.communityName,
+    subject: `${certificate.eventTitle}. Certificate ID ${certificate.serial}. Check it at ${checkUrl}`,
+    keywords: `${certificate.serial}; signature ${signature}`,
+    creator: config.brandName,
+  };
+  const pdf = picture ? buildCertificatePdf({ ...picture, ...record, info }) : buildSimpleTextPdf(record);
 
   return {
     filename: `certificate-${certificate.serial}.pdf`,

@@ -20,9 +20,9 @@ export function CertificateView({ serial, initial = null }: { serial: string; in
   // The seal only drops in when the certificate was checked here; a server-rendered one is just there.
   const [arrived] = useState(() => !initial);
   useEffect(() => { if (initial && attempt === 0) return; setError(null); api<{ certificate: Cert }>(`/api/certificates/verify/${enc(serial)}`).then((r) => setC(r.certificate)).catch((e: unknown) => setError({ missing: e instanceof ApiError && e.status === 404 })); }, [serial, attempt]); // eslint-disable-line react-hooks/exhaustive-deps -- `initial` only matters on the first load
-  const share = async () => { const url = window.location.href; try { if (navigator.share) await navigator.share({ url, title: c?.eventTitle }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ } };
+  const share = async () => { const url = window.location.href; try { if (navigator.share) await navigator.share({ url, title: c?.eventTitle, text: c ? `Certificate for ${c.eventTitle}. Certificate ID ${c.serial}.` : undefined }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ } };
 
-  if (error?.missing) return <Notice eyebrow="Certificate check" title="No certificate with this number." body={<>Check the serial: <span className="font-mono">{serial}</span></>} />;
+  if (error?.missing) return <Notice eyebrow="Certificate check" title="No certificate with this number." body={<>Check the ID: <span className="font-mono">{serial}</span>. Certificates issued before the Kintriva name start with GLD, newer ones with KTV.</>} actions={<Btn kind="secondary" href="/certificates">Check another ID</Btn>} />;
   // Anything else (offline, server trouble) says nothing about the certificate itself.
   if (error) return <div role="alert"><Notice eyebrow="Certificate check" title="We couldn’t check this certificate right now." body={<>This is a connection problem, not a problem with the certificate. Serial: <span className="font-mono">{serial}</span></>} actions={<Btn onClick={() => setAttempt((n) => n + 1)}>Try again</Btn>} /></div>;
   if (!c) return <div className="mx-auto max-w-xl px-4 pt-12"><div className="shimmer h-[420px] rounded-none" /></div>;
@@ -44,6 +44,7 @@ export function CertificateView({ serial, initial = null }: { serial: string; in
         <div className="bg-surface p-5"><dt className="eyebrow">Serial</dt><dd className="mt-2 font-mono text-[14px] break-all">{c.serial}</dd></div>
         <div className="bg-surface p-5"><dt className="eyebrow">How it was earned</dt><dd className="mt-2 text-[15px] text-muted">{c.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'The event ran on another website. The organizers uploaded its attendance list, Kintriva matched this person by their verified email, and the organizers finalized it.' : 'Issued only to attendees who were scanned in and out and whose attendance the organizers finalized.'}</dd></div>
       </dl>
+      <p className="mt-4 text-[14px] text-muted">This page is the proof: the design itself carries no marks. <a href="/certificates" className="font-semibold text-green-text underline underline-offset-4">Check another certificate</a></p>
     </Band>
     </>
   );
