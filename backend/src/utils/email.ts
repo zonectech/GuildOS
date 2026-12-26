@@ -144,7 +144,7 @@ function shell(opts: ShellOptions): string {
       <tr><td align="center">
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;table-layout:fixed;background:${BRAND.surface};border:2px solid ${BRAND.border};box-shadow:7px 7px 0 ${BRAND.ink};font-family:${FONT.body};">
           <tr><td class="email-pad" style="background:${BRAND.bar};padding:20px 32px;border-bottom:2px solid ${BRAND.border};">
-            <a href="${home}" style="color:${BRAND.cream};font-family:${FONT.display};font-size:26px;font-weight:800;letter-spacing:-.03em;text-decoration:none;">${esc(BRAND.name)}<span style="color:${BRAND.lime};">.</span></a>
+            <a href="${home}" style="color:${BRAND.cream};font-family:${FONT.display};font-size:26px;font-weight:800;letter-spacing:-.03em;text-decoration:none;"><img src="${home}/kintriva-wordmark-email.png" alt="${esc(BRAND.name)}" width="195" height="48" style="display:block;border:0;width:195px;height:48px;color:${BRAND.cream};font-family:${FONT.display};font-size:26px;font-weight:800;" /></a>
             <p style="margin:4px 0 0;font-family:${FONT.mono};font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${BRAND.lavender};">Campus events &middot; Communities &middot; Your record</p>
           </td></tr>
           <tr><td class="email-pad" style="padding:32px 32px 12px;overflow-wrap:anywhere;">

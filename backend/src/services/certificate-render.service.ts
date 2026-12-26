@@ -2,6 +2,7 @@ import { createCanvas, GlobalFonts, loadImage, type SKRSContext2D } from '@napi-
 import path from 'node:path';
 import QRCode from 'qrcode';
 import { resolveTemplateSource } from './ticket-image.service';
+import { drawPixelMark } from '../utils/pixel-mark';
 
 /**
  * Draws a certificate as a picture for the downloadable PDF.
@@ -187,7 +188,10 @@ async function renderStandard(input: CertificateRenderInput) {
   ctx.textAlign = 'left';
   ctx.fillStyle = NIGHT;
   ctx.font = `900 64px ${DISPLAY}`;
-  ctx.fillText(input.brandName.toLowerCase(), left, y);
+  // The pixel mark (64 px tile, 4 px per pixel) sits before the name, its base on the text baseline.
+  drawPixelMark(ctx, left, y - 56, 4);
+  ctx.fillStyle = NIGHT;
+  ctx.fillText(input.brandName.toLowerCase(), left + 84, y);
   // Top right: the host community, with its logo where it has one. The ID moves to the check corner.
   let hostRight = right;
   const logo = await loadLogo(input.communityLogo);
