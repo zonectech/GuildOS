@@ -13,7 +13,7 @@ export type EventRegistrationStatus =
   | 'REJECTED'
   | 'NO_SHOW';
 
-export type EventRegistrationType = 'OPEN' | 'APPROVAL' | 'INVITE' | 'WALK_IN';
+export type EventRegistrationType = 'OPEN' | 'APPROVAL' | 'INVITE' | 'WALK_IN' | 'TEAM';
 export type EventAttendanceMode = 'PHYSICAL' | 'ONLINE';
 
 /** One calendar day of attendance at a multi-day event (day = YYYY-MM-DD). */
@@ -77,7 +77,7 @@ const eventRegistrationSchema = new Schema<EventRegistrationDocument>(
     eventId: { type: Schema.Types.ObjectId, ref: 'Event', required: true, index: true },
     communityId: { type: Schema.Types.ObjectId, ref: 'Community', default: null, index: true },
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    registrationType: { type: String, enum: ['OPEN', 'APPROVAL', 'INVITE', 'WALK_IN'], default: 'OPEN', index: true },
+    registrationType: { type: String, enum: ['OPEN', 'APPROVAL', 'INVITE', 'WALK_IN', 'TEAM'], default: 'OPEN', index: true },
     attendanceMode: { type: String, enum: ['PHYSICAL', 'ONLINE', null], default: null },
     status: {
       type: String,

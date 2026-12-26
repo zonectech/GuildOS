@@ -170,6 +170,7 @@ export async function registerForEvent(
 
   const activeCount = await EventRegistrationModel.countDocuments({
     eventId,
+    registrationType: { $ne: 'TEAM' }, // the event team never takes an attendee's seat
     status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'] },
   });
   const isFull = event.capacity > 0 && activeCount >= event.capacity;
@@ -227,6 +228,7 @@ export async function approveRegistration(eventId: string, registrationId: strin
 
   const activeCount = await EventRegistrationModel.countDocuments({
     eventId,
+    registrationType: { $ne: 'TEAM' },
     status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'] },
   });
   const isFull = event.capacity > 0 && activeCount >= event.capacity;
