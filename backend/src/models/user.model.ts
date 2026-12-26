@@ -16,6 +16,8 @@ export type UserDocument = {
   passwordSalt: string;
   /** True for accounts made with Google, until the person sets a password of their own. */
   passwordUnset?: boolean;
+  /** When the person last changed their username; changes are allowed once every 30 days. */
+  usernameChangedAt?: Date | null;
   role: UserRole;
   emailVerified: boolean;
   newEventEmailEnabled: boolean;
@@ -93,6 +95,7 @@ const userSchema = new Schema<UserDocument>(
     passwordHash: { type: String, required: true },
     passwordSalt: { type: String, required: true },
     passwordUnset: { type: Boolean, default: false },
+    usernameChangedAt: { type: Date, default: null },
     // COMMUNITY_LEADER is an audience label only (set on Community Mode approval) — never an
     // authz check. Community permissions live on Membership.role; creation rights on communityAccessStatus.
     role: { type: String, enum: ['STUDENT', 'COMMUNITY_LEADER', 'ADMIN', 'RECRUITER'], default: 'STUDENT' },

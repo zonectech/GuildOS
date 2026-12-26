@@ -10,7 +10,15 @@ export function tidyName(name: string): string {
 
 /** A first username from the name: small letters, numbers and _ only, 3 to 24 characters. */
 export function usernameBase(name: string): string {
-  const base = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24).replace(/_+$/, '');
+  const full = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  // Up to 24 characters, keeping whole words: "kolawole_abubakar", not "kolawole_abubakar_abiodu".
+  let base = '';
+  for (const word of full.split('_')) {
+    const next = base ? `${base}_${word}` : word;
+    if (next.length > 24) break;
+    base = next;
+  }
+  if (!base) base = full.slice(0, 24);
   return base.length >= 3 ? base : `${base || 'student'}_${base ? 'kin' : ''}`.replace(/_$/, '').padEnd(3, '0');
 }

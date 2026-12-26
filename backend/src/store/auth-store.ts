@@ -42,6 +42,11 @@ function ensureUsernameFormat(username: string) {
   }
 }
 
+/** How often a username may change: old profile links stop working, so not on a whim. */
+export const USERNAME_CHANGE_DAYS = 30;
+/** Names a person can't take when they change their username, so nobody passes as the team. */
+const RESERVED_USERNAMES = new Set(['admin', 'administrator', 'kintriva', 'support', 'help', 'moderator', 'mod', 'official', 'team', 'staff', 'security']);
+
 function normalizeProfile(profile?: Partial<ProfileData>): ProfileData {
   const username = normalizeUsername(profile?.username);
   return {
@@ -390,7 +395,15 @@ class AuthStore {
     const currentUsername = normalizeUsername(user.profile.username);
     const nextUsername = normalizeUsername(nextProfile.username);
     if (currentUsername && nextUsername !== currentUsername) {
-      throw new Error('Username is already reserved and cannot be changed');
+      if (!nextUsername) throw new Error('Username is required');
+      if (RESERVED_USERNAMES.has(nextUsername)) throw new Error('That username is reserved. Try another.');
+      const last = user.usernameChangedAt ? new Date(user.usernameChangedAt).getTime() : 0;
+      const nextAllowed = last + USERNAME_CHANGE_DAYS * 24 * 60 * 60 * 1000;
+      if (last && Date.now() < nextAllowed) {
+        const when = new Date(nextAllowed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' });
+        throw new Error(`You can change your username again on ${when}.`);
+      }
+      user.usernameChangedAt = new Date();
     }
 
     user.profile = nextProfile;
