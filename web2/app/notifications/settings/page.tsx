@@ -8,6 +8,7 @@ import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
 import { readAlertPrefs, saveAlertPrefs, type AlertPrefs } from '@/components/shell/live';
 import { useToast } from '@/components/ui/toast';
+import { onThisDay, setOnThisDayAlerts } from '@/lib/api/memories';
 import { Band, PageHero, Rail } from '@/components/layout/page';
 import { pushState, turnPushOff, turnPushOn, type PushState } from '@/lib/push';
 
@@ -41,6 +42,8 @@ export default function NotificationSettings() {
       .catch(() => toast('Unable to change notifications'))
       .finally(() => setPushBusy(false));
   };
+  const [memories, setMemories] = useState<boolean | null>(null);
+  useEffect(() => { if (user) onThisDay().then((r) => setMemories(r.enabled)).catch(() => undefined); }, [user]);
   const [failed, setFailed] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => { if (user) { setFailed(null); emailPrefs().then((p) => {setEmail(p.newEventEmailEnabled);setRecommendations(p.recommendationEmailEnabled === true);}).catch(setFailed); setAlerts(readAlertPrefs()); } }, [user, attempt]);
@@ -59,6 +62,12 @@ export default function NotificationSettings() {
         <Switch on={recommendations} onChange={(v) => { if(savingRecommendations) return; setSavingRecommendations(true); setRecommendations(v); void setRecommendationEmailPrefs(v).then(() => toast('Recommendation preference saved')).catch(() => {setRecommendations(!v);toast('Unable to save');}).finally(()=>setSavingRecommendations(false)); }} title="Events and communities you might like" body="Relevant picks based on your interests, skills and school. At most once every seven days, only when there are new events to discover." />
         <p className="text-[13px] text-muted">Registration confirmations, reminders, venue changes and cancellations are always emailed, because you may need them at the door.</p>
       </section>
+      {memories !== null ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[18px] font-extrabold">Memories</h2>
+          <Switch on={memories} onChange={(v) => { setMemories(v); void setOnThisDayAlerts(v).then(() => toast(v ? 'On this day alerts are on' : 'On this day alerts are off')).catch(() => { setMemories(!v); toast('Unable to save'); }); }} title="On this day" body="Once a year, an alert on the day of an event you attended, with your photos and stamp from it." />
+        </section>
+      ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="text-[18px] font-extrabold">Notifications when Kintriva is closed</h2>
         {push === 'on' || push === 'off' ? (

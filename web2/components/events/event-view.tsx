@@ -28,6 +28,7 @@ import { GuestSection } from './guest-list';
 import { LiveBadge } from './event-card';
 import { RegisterCard } from './register-card';
 import { VenueMap } from './venue-map';
+import { MemoriesSection } from './memories';
 import { fmtWhen } from '@/lib/format';
 import { attendanceState } from '@/lib/attendance';
 import { isOffline, savedPass } from '@/lib/offline';
@@ -243,6 +244,8 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
               </div>
             </m.section>
           ) : null}
+
+          {phase === 'LIVE' || phase === 'AFTER' ? <MemoriesSection eventId={event.id} eventTitle={event.title} signedIn={Boolean(user)} /> : null}
 
           <m.section variants={rise} aria-labelledby="hosts-h">
             <div className="mb-3 flex items-end justify-between gap-3"><div><span className="text-[12px] font-bold tracking-[.1em] text-green-text font-mono uppercase">Organized by</span><h2 id="hosts-h" className="text-[24px] font-extrabold">Meet the hosts</h2></div><span className="text-[13px] text-muted">{detail.coHosts.length + detail.personCoHosts.length + 1 + (detail.organizer ? 1 : 0)} people & communities</span></div>

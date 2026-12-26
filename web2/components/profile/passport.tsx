@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
-import { Award, BadgeCheck, BriefcaseBusiness, ChevronLeft, ChevronRight, Download, Flag, Flame, Lock, MapPin, Share2, Sparkles, Users } from 'lucide-react';
+import { Award, BadgeCheck, BriefcaseBusiness, Camera, ChevronLeft, ChevronRight, Download, Flag, Flame, Lock, MapPin, Share2, Sparkles, Users } from 'lucide-react';
 import type { Stamp as StampT } from '@/lib/api/types';
 import { BADGES, coverPatternOf, genderLabel, regulars, reportIssue, streak, type AttendanceIssue, type MyCertificate, type MyRegistration, type Profile } from '@/lib/api/profile';
 import type { MyMembership } from '@/lib/api/communities';
@@ -303,6 +303,7 @@ function StampRecord({ stamp, onClose, owner, registration, reported, onIssueSen
           {stamp.role === 'ATTENDED' ? <p className="rounded-2xl bg-tint px-4 py-3 text-[15px] font-semibold text-green-text">{stamp.attendedWith ? `You attended with ${plural(stamp.attendedWith, 'other')}` : 'You were there'}</p> : null}
           <div className="flex flex-wrap gap-2">
             <Btn kind="secondary" size="sm" href={`/events/${stamp.eventSlug}`}><MapPin size={15} />Event page</Btn>
+            {stamp.role !== 'CO_HOSTED' ? <Btn kind="secondary" size="sm" href={`/events/${stamp.eventSlug}#memories`}><Camera size={15} />Photos</Btn> : null}
             {stamp.certificateSerial ? <Btn kind="secondary" size="sm" href={`/certificates/${stamp.certificateSerial}`}><Award size={15} />Certificate</Btn> : null}
           </div>
           {owner && stamp.role === 'ATTENDED' ? (

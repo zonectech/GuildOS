@@ -15,7 +15,7 @@ import { importEventLink } from '../services/event/external-event-link';
 import { correctMissingCheckOut, listAttendanceCorrections } from '../services/event/event-attendance.service';
 import { listEventGuests } from '../services/event/event-guests.service';
 import { eventAttendanceIssues, myAttendanceIssues, reportAttendanceIssue, reviewAttendanceIssue } from '../services/event/attendance-issue.service';
-import { getManagerMembership } from '../services/event/event-shared';
+import { getManagerMembership, requireEventManager } from '../services/event/event-shared';
 import { previewExternalReport, inspectExternalReport, applyExternalReport, listExternalReports } from '../services/event/external-report.service';
 import { listMemberEmails, requestMemberEmail, verifyMemberEmail } from '../services/event/member-email.service';
 import { requireAuth, optionalAuth, type AuthenticatedRequest } from '../middleware/auth';
@@ -23,6 +23,8 @@ import { aiLimiter, uploadLimiter, viewPingLimiter, communityEmailSenderLimiter,
 import { upload, persistUploads } from '../middleware/upload';
 import { generateEventDraft, generateCertificateWording, parseDocumentForEvent, isAllowedDocMime } from '../services/event-ai.service';
 import { eventCaptions, manageTeamShareLink, publicTeamList } from '../services/event/event-team-share.service';
+import { addEventMemories, deleteEventMemory, listEventMemories, reportEventMemory, setEventMemoryHidden, albumWindow, registrationShowsAttendance, MEMORY_LIMIT_PER_PERSON } from '../services/event/event-memory.service';
+import { EventMemoryModel } from '../models/event-memory.model';
 import multer from 'multer';
 
 const docUpload = multer({
@@ -881,6 +883,81 @@ eventsRouter.post('/:id/resume', requireCommunityAuth, async (req: Authenticated
     return res.json({ event });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to republish event';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+// Event album ("memories"): photos from people who were there and from the organizers.
+eventsRouter.get('/:id/memories', optionalAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const { offset, limit } = req.query as { offset?: string; limit?: string };
+    return res.json(await listEventMemories(req.params.id, req.userId ?? null, { offset: Number(offset) || 0, limit: Number(limit) || 30 }));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to load the album';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+/** Refuses the upload before anything is stored when this person can't add to the album. */
+async function memoryUploadGate(req: AuthenticatedRequest, res: import('express').Response, next: import('express').NextFunction) {
+  try {
+    const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+    if (!files.length) return res.status(400).json({ error: 'Choose at least one photo' });
+    const event = await EventModel.findOne({ _id: req.params.id, deletedAt: null }).select('communityId startDate endDate status cancellationReason').lean();
+    if (!event) return res.status(404).json({ error: 'Event not found' });
+    const window = albumWindow(event);
+    if (!window.open) return res.status(400).json({ error: window.reason });
+    const [reg, already, manager] = await Promise.all([
+      EventRegistrationModel.findOne({ eventId: event._id, userId: req.userId }).select('checkInAt status attendanceDays').lean(),
+      EventMemoryModel.countDocuments({ eventId: event._id, userId: req.userId }),
+      requireEventManager(String(event._id), req.userId as string).catch(() => null),
+    ]);
+    if (!registrationShowsAttendance(reg) && !manager) return res.status(403).json({ error: 'Only people who were checked in at this event can add photos' });
+    if (already + files.length > MEMORY_LIMIT_PER_PERSON) {
+      const room = Math.max(0, MEMORY_LIMIT_PER_PERSON - already);
+      return res.status(400).json({ error: room ? `You can add ${room} more photo${room === 1 ? '' : 's'} to this album` : `You've added the most photos allowed (${MEMORY_LIMIT_PER_PERSON}) to this album` });
+    }
+    return next();
+  } catch {
+    return res.status(400).json({ error: 'Unable to add photos' });
+  }
+}
+
+eventsRouter.post('/:id/memories', requireAuth, uploadLimiter, upload.array('photos', MEMORY_LIMIT_PER_PERSON), memoryUploadGate, persistUploads, async (req: AuthenticatedRequest, res) => {
+  try {
+    const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+    const body = req.body as { caption?: string; audience?: string };
+    const result = await addEventMemories(req.params.id, req.userId as string, files.map((f) => `/uploads/${f.filename}`), body);
+    return res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to add photos';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.delete('/memories/:memoryId', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    return res.json(await deleteEventMemory(req.params.memoryId, req.userId as string));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to delete the photo';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.patch('/memories/:memoryId/hidden', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    return res.json(await setEventMemoryHidden(req.params.memoryId, req.userId as string, (req.body as { hidden?: unknown })?.hidden !== false));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to change the photo';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.post('/memories/:memoryId/report', requireAuth, reportLimiter, async (req: AuthenticatedRequest, res) => {
+  try {
+    return res.json(await reportEventMemory(req.params.memoryId, req.userId as string));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to report the photo';
     return res.status(statusFor(message)).json({ error: message });
   }
 });

@@ -53,6 +53,7 @@ import { seedAdminIfConfigured } from './services/admin-seed.service';
 import { startOpportunitySyncScheduler } from './services/opportunity-ingest.service';
 import { startEventReminderScheduler, remindAnticipators } from './services/event-notification.service';
 import { startEventFinalizeScheduler } from './services/event-scheduler';
+import { startOnThisDayScheduler } from './services/event/on-this-day.service';
 import { processScheduledAnnouncements } from './services/community/community-inbox.service';
 import { groupChatRouter } from './routes/group-chat.routes';
 import { verifyPremiumPayment, expireLapsedPremium, reconcilePendingPayments } from './services/premium.service';
@@ -316,6 +317,8 @@ async function startServer() {
     }
     startEventReminderScheduler();
     startEventFinalizeScheduler();
+    // Yearly "On this day" alerts for events people attended (hourly check, sent from 8 AM Lagos, once each).
+    startOnThisDayScheduler();
     setTimeout(() => { void processScheduledAnnouncements().catch(() => undefined); }, 45_000);
     setInterval(() => { void processScheduledAnnouncements().catch(() => undefined); }, 60_000);
     setTimeout(() => { void processCommunityEventAlerts().catch(() => undefined); }, 30_000);
