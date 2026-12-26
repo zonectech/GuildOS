@@ -32,7 +32,7 @@ export async function manageTeamShareLink(eventId: string, actorId: string, acti
 export async function publicTeamList(slug: string, token: unknown) {
   const key = typeof token === 'string' ? token.trim() : '';
   const event = await EventModel.findOne({ slug, deletedAt: null }).select('+teamShareToken title startDate endDate timezone venue mode communityId status').lean() as any;
-  if (!event || !key || !event.teamShareToken || !sameToken(key, String(event.teamShareToken))) throw new Error('This team link is not valid. Ask the organizer for the current one');
+  if (!event || !key || !event.teamShareToken || !sameToken(key, String(event.teamShareToken))) throw new Error('This team link is not valid. Ask the organizer for the current one.');
   const [rows, community] = await Promise.all([
     EventVolunteerModel.find({ eventId: event._id }).select('fullName duty dutyNote reportAt').sort({ duty: 1, fullName: 1 }).lean(),
     CommunityModel.findById(event.communityId).select('name').lean() as any,
