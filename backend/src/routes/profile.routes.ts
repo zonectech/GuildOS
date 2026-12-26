@@ -9,6 +9,7 @@ import { listUserCertificates } from '../services/event.service';
 import { listAttendanceStamps } from '../services/event/attendance-stamps.service';
 import { recordProfileView } from '../services/profile-view.service';
 import { cleanCertificateName } from '../utils/certificate-name';
+import { myOnThisDay } from '../services/event/on-this-day.service';
 import { exportUserData } from '../services/data-export.service';
 import { sanitizeSocialLinks, SocialLinksValidationError } from '../utils/social-links';
 
@@ -453,6 +454,21 @@ profileRouter.patch('/me/certificate-name', requireAuth, async (req: Authenticat
   } catch (error) {
     return res.status(400).json({ error: error instanceof Error ? error.message : 'Unable to save the name' });
   }
+});
+
+/** Events this person was at on this day in earlier years, with their own photos and certificate. */
+profileRouter.get('/me/on-this-day', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    return res.json(await myOnThisDay(req.userId as string));
+  } catch {
+    return res.status(500).json({ error: 'Unable to load your memories' });
+  }
+});
+/** Turns the yearly On this day alerts on or off. */
+profileRouter.patch('/me/on-this-day', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const enabled = (req.body as { enabled?: unknown })?.enabled !== false;
+  await UserModel.updateOne({ _id: req.userId }, { $set: { onThisDayAlerts: enabled } });
+  return res.json({ enabled });
 });
 
 profileRouter.get('/me/guest-list', requireAuth, async (req: AuthenticatedRequest, res) => {

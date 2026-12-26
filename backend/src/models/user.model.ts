@@ -9,6 +9,8 @@ export type UserDocument = {
   fullName: string;
   /** The name printed on certificates, when it differs from the account name (e.g. full official name). */
   certificateName?: string;
+  /** False when the person turned off yearly "On this day" alerts for events they attended. */
+  onThisDayAlerts?: boolean;
   email: string;
   passwordHash: string;
   passwordSalt: string;
@@ -86,6 +88,7 @@ const userSchema = new Schema<UserDocument>(
   {
     fullName: { type: String, required: true, trim: true },
     certificateName: { type: String, default: '', trim: true, maxlength: 100 },
+    onThisDayAlerts: { type: Boolean, default: true },
     email: { type: String, required: true, trim: true, lowercase: true, unique: true, index: true },
     passwordHash: { type: String, required: true },
     passwordSalt: { type: String, required: true },
