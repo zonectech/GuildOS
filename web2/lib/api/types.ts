@@ -155,8 +155,10 @@ export interface Stamp {
   eventTitle: string;
   eventSlug: string;
   date: string | null;
-  role: 'ATTENDED' | 'HOSTED' | 'CO_HOSTED';
+  role: 'ATTENDED' | 'HOSTED' | 'CO_HOSTED' | 'HELPED';
   attendedWith: number;
+  /** HELPED stamps: their duty on the event team, if any. */
+  duty?: string;
   certificateSerial: string | null;
   communityName: string;
   communitySlug: string;
