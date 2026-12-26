@@ -5,6 +5,7 @@ import { RegistrationForm } from '@/components/events/registration-form';
 import { Sheet } from '@/components/ui/sheet';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Bookmark, BookmarkCheck, ExternalLink, Star, Ticket } from 'lucide-react';
@@ -210,11 +211,21 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     );
   }
 
-  // The door team (community Volunteers and this event's helpers): their way to the door, above whatever else the card says.
+  // The event team (community Volunteers and this event's helpers): their job and the way to the door,
+  // above whatever else the card says. The big scanner button is for the Door duty (or no duty yet);
+  // others get a small link, since anyone on the team may be pulled to a busy door.
+  const myDuty = detail.viewerDuty;
+  const onDoor = !myDuty?.duty || myDuty.duty === 'Door';
   const helperDoor = detail.viewerIsHelper && (phase === 'BEFORE' || phase === 'LIVE') ? (
     <div className="flex flex-col gap-2 rounded-2xl bg-tint p-3">
-      <p className="text-[14px] font-semibold text-green-text">{detail.viewerIsCommunityVolunteer ? <>You&apos;re a Volunteer in {event.community.name}, so you can scan this event.</> : <>You&apos;re an event helper for this event.</>}</p>
-      <Btn wide href={`/events/${event.slug}/manage`}>Open the door scanner</Btn>
+      {myDuty?.duty
+        ? <p className="text-[14px] text-green-text">Your duty: <b className="text-[15px]">{myDuty.duty}</b></p>
+        : <p className="text-[14px] font-semibold text-green-text">{detail.viewerIsCommunityVolunteer ? <>You&apos;re a Volunteer in {event.community.name}, so you can scan this event.</> : <>You&apos;re an event helper for this event.</>}</p>}
+      {myDuty?.reportAt ? <p className="text-[13.5px]">Arrive by <b>{fmtWhen(myDuty.reportAt, event.timezone)}</b></p> : null}
+      {myDuty?.note ? <p className="break-words text-[13.5px] text-muted">From the organizer: “{myDuty.note}”</p> : null}
+      {onDoor
+        ? <Btn wide href={`/events/${event.slug}/manage`}>Open the door scanner</Btn>
+        : <Link href={`/events/${event.slug}/manage`} className="text-[13px] font-semibold text-green-text underline">Door scanner, if you're needed there</Link>}
     </div>
   ) : null;
   return (

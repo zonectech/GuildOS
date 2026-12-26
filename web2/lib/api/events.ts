@@ -25,6 +25,7 @@ type RawDetail = {
   canScan?: boolean;
   viewerIsHelper?: boolean;
   viewerIsCommunityVolunteer?: boolean;
+  viewerDuty?: { duty: string; note: string; reportAt: string | null } | null;
   organizer?: { id: string; name: string; username: string; avatar?: string } | null;
   personCoHosts?: { id: string; name: string; username: string; avatar?: string }[];
   viewerPersonHostInvite?: { id: string } | null;
@@ -88,6 +89,7 @@ export async function getEvent(slug: string): Promise<EventDetail> {
     canScan: Boolean(r.canScan),
     viewerIsHelper: Boolean(r.viewerIsHelper),
     viewerIsCommunityVolunteer: Boolean(r.viewerIsCommunityVolunteer),
+    viewerDuty: r.viewerDuty ?? null,
     organizer: r.organizer ? { ...r.organizer, avatar: mediaUrl(r.organizer.avatar) } : null,
     personCoHosts: (r.personCoHosts ?? []).map((p) => ({ ...p, avatar: mediaUrl(p.avatar) })),
     viewerPersonHostInvite: r.viewerPersonHostInvite ?? null,
@@ -100,6 +102,13 @@ export async function getEvent(slug: string): Promise<EventDetail> {
 }
 
 /** Every event the signed-in person can run, drafts included (across their communities and co-hosts). */
+/** One of the viewer's upcoming jobs on an event team. */
+export interface MyDuty {
+  event: { id: string; slug: string; title: string; startDate: string | null; endDate: string | null; venue: string; timezone: string };
+  duty: string; note: string; reportAt: string | null; volunteer: boolean;
+}
+export const myDuties = () => api<{ duties: MyDuty[] }>('/api/events/duties/mine').then((r) => r.duties);
+
 export async function hostedEvents(): Promise<Event[]> {
   const r = await api<{ events: RawEvent[] }>('/api/events/hosting');
   return r.events.map((e) => toEvent(e));

@@ -189,6 +189,8 @@ export interface EventDetail {
   viewerIsHelper: boolean;
   /** A Volunteer in a hosting community: on the door team of every event it hosts. */
   viewerIsCommunityVolunteer: boolean;
+  /** The viewer's job on this event's team, if an organizer gave them one. */
+  viewerDuty: { duty: string; note: string; reportAt: string | null } | null;
   organizer: { id: string; name: string; username: string; avatar: string } | null;
   personCoHosts: { id: string; name: string; username: string; avatar: string }[];
   viewerPersonHostInvite: { id: string } | null;

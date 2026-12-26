@@ -266,10 +266,26 @@ export const applyReport = (eventId: string, reportId: string) =>
   api<{ applied: number }>(`/api/events/${enc(eventId)}/external-reports/${enc(reportId)}/apply`, { method: 'POST', body: '{}' });
 
 /** HelperAccess: Event Helpers for one event (they can scan; nothing else). */
-export interface Helper { id: string; name: string; userId: string; /** Joined by scanning, as one of the community's Volunteers (not added here). */ volunteer: boolean }
-export const helpers = (eventId: string) => api<{ volunteers: { _id: string; userId: string; fullName: string; role?: string }[] }>(`/api/events/${enc(eventId)}/volunteers`)
-  .then((r): Helper[] => r.volunteers.map((v) => ({ id: v._id, userId: v.userId, name: v.fullName || 'Door team', volunteer: (v.role ?? '').toLowerCase() === 'community volunteer' })));
+/** Ready-made duties for the event team; organizers can type their own. */
+export const TEAM_DUTIES = ['Door', 'Registration desk', 'Ushering', 'Tech and sound', 'Photos', 'Logistics'] as const;
+export interface Helper {
+  id: string; name: string; userId: string;
+  /** One of the community's Volunteers (on every door), not an event helper added for this event. */
+  volunteer: boolean;
+  /** Their job at this event ('' = none yet), the organizer's note, and when to arrive. */
+  duty: string; note: string; reportAt: string | null;
+}
+export const helpers = (eventId: string) => api<{ volunteers: { _id: string; userId: string; fullName: string; role?: string; duty?: string; dutyNote?: string; reportAt?: string | null }[] }>(`/api/events/${enc(eventId)}/volunteers`)
+  .then((r): Helper[] => r.volunteers.map((v) => ({ id: v._id, userId: v.userId, name: v.fullName || 'Door team', volunteer: (v.role ?? '').toLowerCase() === 'community volunteer', duty: v.duty ?? '', note: v.dutyNote ?? '', reportAt: v.reportAt ?? null })));
 export const addHelper = (eventId: string, userId: string) => api(`/api/events/${enc(eventId)}/volunteers`, { method: 'POST', body: JSON.stringify({ userId, role: 'Event Helper' }) });
+/** Gives one duty (with an optional note and arrival time) to several team members; each gets an alert and an email. */
+export const assignDuty = (eventId: string, ids: string[], duty: string, note: string, reportAt: string | null) =>
+  api<{ updated: number }>(`/api/events/${enc(eventId)}/volunteers/duty`, { method: 'PATCH', body: JSON.stringify({ ids, duty, dutyNote: note, reportAt }) });
+/** Puts every Volunteer of the community on this event's team, ready for duties. */
+export const addAllVolunteers = (eventId: string) => api<{ added: number; volunteers: number }>(`/api/events/${enc(eventId)}/volunteers/community`, { method: 'POST', body: '{}' });
+export interface TeamSource { id: string; title: string; startDate: string | null; count: number }
+export const teamSources = (eventId: string) => api<{ events: TeamSource[] }>(`/api/events/${enc(eventId)}/volunteers/sources`).then((r) => r.events);
+export const copyTeam = (eventId: string, fromEventId: string) => api<{ copied: number; skipped: number }>(`/api/events/${enc(eventId)}/volunteers/copy`, { method: 'POST', body: JSON.stringify({ fromEventId }) });
 export const removeHelper = (eventId: string, helperId: string) => api(`/api/events/${enc(eventId)}/volunteers/${enc(helperId)}`, { method: 'DELETE' });
 
 /** A CSV the organizer can open in a spreadsheet (formula-safe). */

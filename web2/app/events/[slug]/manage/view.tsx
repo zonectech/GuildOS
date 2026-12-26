@@ -11,7 +11,7 @@ import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, Ban, BellRing, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
   approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
-  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed,
+  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
 import { members } from '@/lib/api/communities';
@@ -759,10 +759,16 @@ function ReportsTab({ ev, reports, people, reload, reloadPeople, openPeople }: {
   );
 }
 
-/* ── Helpers (Event Helper access for this event) ───────────────── */
+/* ── Event team: community Volunteers and event helpers, each with a duty ───────────────── */
+/** Africa/Lagos is UTC+1 all year, so the arrival-time box converts with a fixed offset. */
+const fromLagosBox = (v: string) => (v ? new Date(`${v}:00+01:00`).toISOString() : null);
+
 /**
- * Anyone in the hosting community can be a helper for one event: pick them here, no role change needed.
- * After the event the list stays, read-only, so organizers can see (and thank) who helped.
+ * The event team. Community Volunteers can scan every event (they join when they first scan, or all
+ * at once with "Add all Volunteers"); event helpers are members added for this event. Organizers give
+ * one person or many a duty, with a note and an arrival time: each gets an alert and an email.
+ * "Copy team" brings people and duties over from a past event. After the event the list stays,
+ * read-only, so organizers can see (and thank) who helped.
  */
 function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
   const toast = useToast();
@@ -770,8 +776,15 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
   const [q, setQ] = useState('');
   const [pool, setPool] = useState<{ userId: string; name: string; role: string }[]>([]);
   const [busy, setBusy] = useState('');
-  const load = useCallback(() => helpers(ev.id).then(setList).catch(() => undefined), [ev.id]);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [duty, setDuty] = useState('');
+  const [other, setOther] = useState('');
+  const [note, setNote] = useState('');
+  const [arrive, setArrive] = useState('');
+  const [sources, setSources] = useState<TeamSource[]>([]);
+  const load = useCallback(() => helpers(ev.id).then((l) => { setList(l); setPicked((p) => p.filter((id) => l.some((h) => h.id === id))); }).catch(() => undefined), [ev.id]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (!ended) teamSources(ev.id).then(setSources).catch(() => undefined); }, [ev.id, ended]);
   useEffect(() => {
     if (!ev.community || ended) return;
     const id = ev.community.id;
@@ -784,33 +797,128 @@ function Helpers({ ev, ended = false }: { ev: Loaded; ended?: boolean }) {
   }, [ev.community, q, ended]);
   // Volunteers, Admins and the Owner can already scan, so only ordinary members are offered as helpers.
   const free = pool.filter((p) => p.role === 'MEMBER' && !list.some((h) => h.userId === p.userId)).slice(0, 12);
-  async function add(p: { userId: string; name: string }) {
-    setBusy(p.userId);
-    try { await addHelper(ev.id, p.userId); toast(`${p.name} can scan this event`); await load(); }
-    catch (e) { toast(e instanceof Error ? e.message : 'Not added'); }
+  const allPicked = list.length > 0 && picked.length === list.length;
+  const chosenDuty = duty === 'OTHER' ? other.trim() : duty;
+  const byDuty = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const h of list) m.set(h.duty || 'No duty yet', (m.get(h.duty || 'No duty yet') ?? 0) + 1);
+    return [...m.entries()];
+  }, [list]);
+
+  async function run(key: string, job: () => Promise<string>) {
+    setBusy(key);
+    try { toast(await job()); await load(); }
+    catch (e) { toast(e instanceof Error ? e.message : 'That didn\u2019t work'); }
     finally { setBusy(''); }
   }
+  const add = (p: { userId: string; name: string }) => run(p.userId, async () => { await addHelper(ev.id, p.userId); return `${p.name} is on the door. They got an alert and an email.`; });
+  const addAll = () => run('all', async () => {
+    const r = await addAllVolunteers(ev.id);
+    return r.volunteers === 0 ? 'Your community has no Volunteers yet. Give members the Volunteer role on the community\u2019s Manage page.'
+      : r.added ? `Added ${r.added} Volunteer${r.added === 1 ? '' : 's'}. Tick them and give each a duty.` : 'All your Volunteers are already on this team.';
+  });
+  const copy = (from: string) => from && run('copy', async () => {
+    const r = await copyTeam(ev.id, from);
+    return `Copied ${r.copied} ${r.copied === 1 ? 'person' : 'people'} with their duties${r.skipped ? `. ${r.skipped} left the community and were skipped` : ''}.`;
+  });
+  const assign = () => run('assign', async () => {
+    const r = await assignDuty(ev.id, picked, chosenDuty, note.trim(), fromLagosBox(arrive));
+    setPicked([]);
+    if (!chosenDuty) return r.updated ? `Duty cleared for ${r.updated}.` : 'Nothing changed.';
+    return r.updated ? `${chosenDuty}: ${r.updated} ${r.updated === 1 ? 'person' : 'people'}. Each got an alert and an email.` : 'They already have that duty.';
+  });
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+
   return (
-    <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <div className="flex items-baseline justify-between gap-3"><h2 className="text-[18px] font-extrabold">Door team</h2><span className="font-mono text-[12px] text-muted">{list.length} {ended ? 'worked the door' : 'on this event'}</span></div>
-      <p className="text-[14px] text-muted">{ended
-        ? 'The people who worked the door. Once attendance is finalized, it shows on their profile.'
-        : <>Your community&apos;s <b>Volunteers</b> can scan every event it hosts: they join this list the first time they scan someone. Add <b>event helpers</b> here for anyone else working this door. The door team checks people in and out only: they can&apos;t edit the event or finalize attendance.</>}</p>
-      <div className="flex flex-wrap gap-2">
-        {list.map((h) => <span key={h.id} className="inline-flex items-center gap-2 rounded-full bg-tint py-1 pr-1.5 pl-1 text-[14px] font-semibold"><Avatar name={h.name} size={26} ring={false} />{h.name}<span className="font-mono text-[10.5px] font-bold text-muted uppercase">{h.volunteer ? 'Volunteer' : 'Helper'}</span>{ended || h.volunteer ? null : <button type="button" aria-label={`Remove ${h.name}`} onClick={() => void removeHelper(ev.id, h.id).then(load).catch((e: Error) => toast(e.message))} className="grid size-6 place-items-center rounded-full hover:bg-surface"><X size={13} /></button>}</span>)}
-        {!list.length ? <span className="text-[14px] text-muted">{ended ? 'Nobody worked the door for this event.' : 'No one yet. Your Volunteers appear once they scan; add helpers for anyone else. Two or three people is enough for most doors.'}</span> : null}
+    <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-[18px] font-extrabold">Event team</h2>
+        <span className="font-mono text-[12px] text-muted">{list.length} {ended ? 'helped' : 'on this event'}</span>
       </div>
+      <p className="text-[14px] text-muted">{ended
+        ? 'The people who helped run this event, with their duties. Once attendance is finalized, it shows on their profile.'
+        : <>Your community&apos;s <b>Volunteers</b> can scan every event it hosts, and join this list the first time they scan. Add <b>event helpers</b> for anyone else. Give each person a <b>duty</b>: they get an alert and an email saying what to do and when to arrive. Everyone on the team can scan if the door gets busy; nobody here can edit the event or finalize attendance.</>}</p>
+
+      {!ended ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Btn kind="secondary" size="sm" onClick={() => void addAll()} disabled={busy === 'all'}><Users size={15} />{busy === 'all' ? 'Adding…' : 'Add all Volunteers'}</Btn>
+          {sources.length ? (
+            <label className="inline-flex items-center gap-2 border-2 border-line bg-surface px-3 py-1.5 text-[13.5px] font-semibold">
+              <CopyPlus size={15} className="text-muted" />
+              <select aria-label="Copy the team from a past event" value="" disabled={busy === 'copy'} onChange={(e) => void copy(e.target.value)} className="max-w-[240px] bg-transparent outline-none">
+                <option value="">{busy === 'copy' ? 'Copying…' : 'Copy team from…'}</option>
+                {sources.map((s) => <option key={s.id} value={s.id}>{s.title} ({s.count}){s.startDate ? ` · ${fmtDate(s.startDate, ev.draft.timezone)}` : ''}</option>)}
+              </select>
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+
+      {byDuty.length > 1 || (byDuty.length === 1 && byDuty[0][0] !== 'No duty yet') ? (
+        <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[12px] text-muted">{byDuty.map(([d, n]) => <span key={d}>{d} · {n}</span>)}</p>
+      ) : null}
+
+      {list.length ? (
+        <div className="flex flex-col border-2 border-line">
+          {!ended ? (
+            <label className="flex items-center gap-3 border-b border-line bg-mist px-3 py-2 text-[13px] font-semibold">
+              <input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? [] : list.map((h) => h.id))} className="size-4 accent-[var(--deep)]" />
+              {picked.length ? `${picked.length} chosen` : 'Choose everyone'}
+            </label>
+          ) : null}
+          {list.map((h) => (
+            <div key={h.id} className={`flex items-start gap-3 border-b border-line px-3 py-2.5 last:border-b-0 ${picked.includes(h.id) ? 'bg-tint' : ''}`}>
+              {!ended ? <input type="checkbox" aria-label={`Choose ${h.name}`} checked={picked.includes(h.id)} onChange={() => toggle(h.id)} className="mt-1.5 size-4 accent-[var(--deep)]" /> : null}
+              <Avatar name={h.name} size={32} ring={false} />
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-2 text-[14.5px] font-semibold">{h.name}<span className="font-mono text-[10.5px] font-bold text-muted uppercase">{h.volunteer ? 'Volunteer' : 'Helper'}</span></p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+                  {h.duty ? <span className={`px-2 py-0.5 font-bold ${h.duty === 'Door' ? 'bg-[var(--deep)] text-white' : 'bg-tint text-green-text'}`}>{h.duty}</span> : <span className="text-muted">No duty yet</span>}
+                  {h.reportAt ? <span className="text-muted">Arrive {fmtTime(h.reportAt, ev.draft.timezone)}</span> : null}
+                  {h.note ? <span className="min-w-0 break-words text-muted">“{h.note}”</span> : null}
+                </p>
+              </div>
+              {ended || h.volunteer ? null : <button type="button" aria-label={`Remove ${h.name}`} onClick={() => void run(h.id, async () => { await removeHelper(ev.id, h.id); return `${h.name} removed`; })} className="grid size-7 shrink-0 place-items-center hover:bg-mist"><X size={14} /></button>}
+            </div>
+          ))}
+        </div>
+      ) : <p className="text-[14px] text-muted">{ended ? 'Nobody was on the team for this event.' : 'No one yet. Add all your Volunteers, copy a past team, or add helpers below.'}</p>}
+
+      {!ended && picked.length ? (
+        <div className="flex flex-col gap-3 border-2 border-night bg-tint p-4">
+          <p className="text-[14px] font-bold">Give {picked.length === 1 ? 'this person' : `these ${picked.length} people`} a duty</p>
+          <div className="flex flex-wrap gap-2">
+            {TEAM_DUTIES.map((d) => <Chip key={d} on={duty === d} onClick={() => setDuty(d)}>{d}</Chip>)}
+            <Chip on={duty === 'OTHER'} onClick={() => setDuty('OTHER')}>Other…</Chip>
+            <Chip on={duty === ''} onClick={() => setDuty('')}>No duty</Chip>
+          </div>
+          {duty === 'OTHER' ? <input value={other} onChange={(e) => setOther(e.target.value)} maxLength={40} placeholder="The duty, e.g. Refreshments" aria-label="Your own duty" className="border-2 border-line bg-surface px-3 py-2 text-[14.5px] outline-none focus:border-night" /> : null}
+          {chosenDuty ? (
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_220px]">
+              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="A note for them (optional), e.g. Meet at the main gate" aria-label="A note for them" className="border-2 border-line bg-surface px-3 py-2 text-[14.5px] outline-none focus:border-night" />
+              <input type="datetime-local" value={arrive} onChange={(e) => setArrive(e.target.value)} aria-label="Arrive by (optional)" title="Arrive by (optional)" className="border-2 border-line bg-surface px-3 py-2 text-[14.5px] outline-none focus:border-night" />
+            </div>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <Btn size="sm" onClick={() => void assign()} disabled={busy === 'assign' || (duty === 'OTHER' && !other.trim())}>{busy === 'assign' ? 'Saving…' : chosenDuty ? `Give ${chosenDuty}` : 'Clear their duty'}</Btn>
+            <Btn kind="secondary" size="sm" onClick={() => setPicked([])}>Cancel</Btn>
+          </div>
+        </div>
+      ) : null}
+
       {ev.community && !ended ? (
         <div className="flex flex-col gap-2 border-t border-line pt-3">
+          <p className="text-[13.5px] font-semibold">Add an event helper</p>
           <label className="flex items-center gap-2 border-2 border-line bg-surface px-3 py-2 focus-within:border-night">
             <Search size={16} className="text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a member to add as a helper" aria-label="Find a community member to add as an event helper" className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a member" aria-label="Find a community member to add as an event helper" className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none" />
           </label>
           {free.length ? (
             <div className="flex flex-wrap items-center gap-2"><UserPlus size={16} className="text-muted" />
               {free.map((p) => <button key={p.userId} type="button" disabled={busy === p.userId} onClick={() => void add(p)} className="rounded-none border-2 border-line px-3 py-1 text-[13.5px] font-semibold hover:bg-mist disabled:opacity-50">+ {p.name}</button>)}
             </div>
           ) : <p className="text-[13px] text-muted">{q ? 'No member by that name. They need to join your community first.' : 'Everyone else in your community can already scan, or is already a helper here.'}</p>}
+          <p className="text-[12.5px] text-muted">Helpers start on the Door; change it above.</p>
         </div>
       ) : null}
     </section>

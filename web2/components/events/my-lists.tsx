@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
-import { Bookmark, CalendarPlus, CloudOff, Settings2, Ticket } from 'lucide-react';
+import { Bookmark, CalendarPlus, CloudOff, Settings2, Ticket, Users } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
-import { calendarFeedUrl, goingEvents, hostedEvents, savedEvents, toggleSaved, type GoingRow } from '@/lib/api/events';
+import { calendarFeedUrl, goingEvents, hostedEvents, myDuties, savedEvents, toggleSaved, type GoingRow, type MyDuty } from '@/lib/api/events';
 import { cloneEvent } from '@/lib/api/host';
 import { isOffline, saveGoing, savedGoing } from '@/lib/offline';
 import { Pass } from '@/components/events/register-card';
@@ -72,9 +72,12 @@ export function GoingView() {
   const [when, setWhen] = useState<'UPCOMING' | 'PAST'>('UPCOMING');
   const { user } = useSession();
   const [failed, setFailed] = useState<unknown>(null);
+  // Jobs on event teams (Volunteer or event helper), shown above the registrations.
+  const [duties, setDuties] = useState<MyDuty[]>([]);
   const load = useCallback(() => {
     if (!user) return;
     setFailed(null);
+    myDuties().then(setDuties).catch(() => undefined);
     // Show the copy kept on this device at once; the fresh list replaces it a moment later.
     setRows((cur) => cur ?? savedGoing(user.id).going);
     goingEvents()
@@ -117,6 +120,22 @@ export function GoingView() {
         <div className="flex gap-2">{(['UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={when === k} onClick={() => setWhen(k)}>{k === 'UPCOMING' ? 'Upcoming' : 'Past'} {rows ? split[k].length : ''}</Chip>)}</div>
       </div>
       {offlineAt ? <p role="status" className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[14px]"><CloudOff size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>You&apos;re offline.</b> This is your list as saved on this device {fmtWhen(offlineAt)}. Your passes still work at the door.</span></p> : null}
+      {when === 'UPCOMING' && duties.length ? (
+        <section aria-labelledby="duties-h" className="flex flex-col gap-2 border-2 border-night bg-tint p-4">
+          <h2 id="duties-h" className="flex items-center gap-2 text-[16px] font-extrabold"><Users size={17} />Your duties</h2>
+          <ul className="flex flex-col divide-y divide-line">
+            {duties.map((d) => (
+              <li key={d.event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
+                <span className="min-w-0">
+                  <Link href={`/events/${d.event.slug}`} className="font-bold hover:underline">{d.event.title}</Link>
+                  <span className="block text-[13px] text-muted">{fmtWhen(d.event.startDate, d.event.timezone)}{d.reportAt ? ` · arrive by ${fmtWhen(d.reportAt, d.event.timezone)}` : ''}{d.note ? ` · “${d.note}”` : ''}</span>
+                </span>
+                <span className={`shrink-0 px-2.5 py-0.5 text-[12.5px] font-bold ${d.duty === 'Door' ? 'bg-[var(--deep)] text-white' : d.duty ? 'bg-surface text-green-text' : 'bg-surface text-muted'}`}>{d.duty || (d.volunteer ? 'Volunteer' : 'Event helper')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {failed && rows === null ? <ErrorState compact error={failed} onRetry={load} /> : rows === null ? <Loading /> : list.length ? (
         <List items={list.map((r) => ({ key: r.event.id, node: (
           <div className="flex flex-col gap-1.5">
