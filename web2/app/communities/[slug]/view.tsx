@@ -243,8 +243,8 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         <m.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={spring.soft}>
           <HideHostProvider>
           {eventsError ? <ErrorState compact error={eventsError} onRetry={loadEvents} title="Events didn’t load." />
-            : tab === 'upcoming' ? (events === null ? <SkeletonCard /> : upcoming.length ? <Timeline events={upcoming} attended={attendedIds} /> : <Empty member={member} onJoin={user && !member ? () => void onJoin() : undefined} />)
-            : tab === 'past' ? (past.length ? <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-4">{past.map((e) => <EventCompactCard key={e.id} event={e} attended={attendedIds.has(e.id)} />)}</div> : <p className="py-10 text-center text-muted">No past events yet.</p>)
+            : tab === 'upcoming' ? (events === null ? <SkeletonCard /> : upcoming.length ? <Timeline events={upcoming} attended={attendedIds} /> : <Empty member={member} manager={canManage(ctx.viewerRole)} slug={slug} onJoin={user && !member ? () => void onJoin() : undefined} />)
+            : tab === 'past' ? (past.length ? <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-4">{past.map((e) => <EventCompactCard key={e.id} event={e} attended={attendedIds.has(e.id)} />)}</div> : <p className="py-10 text-center text-muted">No past events yet.{canManage(ctx.viewerRole) ? ' Events shared only by link stay off this page.' : ''}</p>)
             : tab === 'about' ? <About ctx={ctx} />
             : <Members id={c.id} signedIn={Boolean(user)} canSee={c.visibility === 'PUBLIC' || member} />}
           </HideHostProvider>
@@ -332,7 +332,14 @@ function Timeline({ events, attended }: { events: Event[]; attended: Set<string>
   );
 }
 
-function Empty({ member, onJoin }: { member: boolean; onJoin?: () => void }) {
+function Empty({ member, manager, slug, onJoin }: { member: boolean; manager: boolean; slug: string; onJoin?: () => void }) {
+  if (manager) return (
+    <div className="flex flex-col items-center gap-4 py-12 text-center">
+      <Stamp state="empty" size={110} tilt={0} />
+      <p className="max-w-sm text-[16px] text-muted">No listed events yet. Events set to &ldquo;Only with the link&rdquo; and drafts stay off this page, so only people with the link see them.</p>
+      <Btn kind="secondary" href={`/communities/${slug}/manage?tab=events`}>See all your events</Btn>
+    </div>
+  );
   return (
     <div className="flex flex-col items-center gap-4 py-12 text-center">
       <m.span animate={{ rotate: [-10, -4, -10], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
