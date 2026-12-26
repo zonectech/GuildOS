@@ -13,6 +13,9 @@ const state = vi.hoisted(() => ({
   inserted: [] as unknown[],
   memory: null as null | Record<string, unknown>,
   notify: vi.fn(async () => undefined),
+  coordinators: [] as Record<string, unknown>[],
+  stillUsed: false,
+  removed: [] as string[],
 }));
 
 vi.mock('../../models/event.model', () => ({
@@ -32,16 +35,22 @@ vi.mock('../../models/event-memory.model', () => ({
     findById: vi.fn(async () => state.memory),
     find: vi.fn(() => ({ sort: () => ({ skip: () => ({ limit: () => ({ lean: async () => [] }) }) }) })),
     distinct: vi.fn(async () => []),
+    exists: vi.fn(async () => state.stillUsed),
   },
 }));
+vi.mock('../../models/membership.model', () => ({ MembershipModel: { find: vi.fn(() => ({ select: () => ({ lean: async () => state.coordinators }) })) } }));
+vi.mock('../community/community-shared', () => ({ hasCommunityPermission: (role: string) => ['OWNER', 'ADMIN', 'COORDINATOR'].includes(role) }));
+vi.mock('../community-state-policy', () => ({ activeCommunityIds: vi.fn(async (ids: unknown[]) => ids) }));
+vi.mock('../storage.service', () => ({ deleteUpload: vi.fn(async (ref: string) => { state.removed.push(ref); }) }));
 vi.mock('../community-access-policy', () => ({ hasApprovedCommunityAccess: vi.fn(async () => true) }));
 vi.mock('./event-shared', () => ({
   findEventMemberships: vi.fn(async () => (state.host ? [{ role: 'COORDINATOR' }] : [])),
   membershipWith: vi.fn((m: unknown[]) => (m.length ? m[0] : null)),
+  eventManagingCommunityIds: vi.fn(async () => ['c']),
 }));
 vi.mock('../notification.service', () => ({ createNotification: state.notify }));
 
-import { addEventMemories, albumWindow, listEventMemories, registrationShowsAttendance, reportEventMemory } from './event-memory.service';
+import { addEventMemories, albumWindow, deleteEventMemory, listEventMemories, registrationShowsAttendance, reportEventMemory } from './event-memory.service';
 
 const day = 86_400_000;
 
@@ -53,6 +62,9 @@ describe('event album', () => {
     state.host = false;
     state.count = 0;
     state.inserted = [];
+    state.coordinators = [];
+    state.stillUsed = false;
+    state.removed = [];
   });
 
   it('counts a check-in on any day as being there', () => {
@@ -102,6 +114,25 @@ describe('event album', () => {
     expect(result).toEqual({ reported: true, hidden: true });
     expect(save).toHaveBeenCalled();
     expect(state.notify).toHaveBeenCalledWith(expect.objectContaining({ userId: USER, link: '/events/night#memories' }));
+  });
+
+  it('keeps an organizer photo up after three reports, and tells every organizer', async () => {
+    const save = vi.fn(async () => undefined);
+    state.coordinators = [{ userId: OTHER, role: 'ADMIN' }, { userId: '6b2d89643e621eab2457dea6', role: 'MEMBER' }];
+    state.memory = { _id: MEM, eventId: EVENT, userId: OTHER, fromHost: true, hidden: false, reportedBy: ['6b2d89643e621eab2457dea4', '6b2d89643e621eab2457dea5'], save };
+    const result = await reportEventMemory(MEM, USER);
+    expect(result).toEqual({ reported: true, hidden: false });
+    const told = state.notify.mock.calls.map((c) => (c as unknown as [{ userId: string; title: string }])[0]);
+    expect(told.map((n) => n.userId).sort()).toEqual([OTHER, USER].sort());
+    expect(told[0].title).toMatch(/host photo .* was reported/);
+  });
+
+  it('removes the stored file when a photo is deleted, so its link stops working', async () => {
+    const deleteOne = vi.fn(async () => undefined);
+    state.memory = { _id: MEM, eventId: EVENT, userId: USER, image: '/uploads/123-456.jpg', deleteOne };
+    await deleteEventMemory(MEM, USER);
+    expect(deleteOne).toHaveBeenCalled();
+    expect(state.removed).toEqual(['/uploads/123-456.jpg']);
   });
 
   it("doesn't let people report their own photo", async () => {

@@ -327,6 +327,8 @@ export type EventDocument = {
   postponementNote: string;
   /** When savers (bookmarkers who never registered) got their "starts soon" nudge. */
   anticipatorsRemindedAt: Date | null;
+  /** When attendees got the "the album is open, add your photos" alert after the event. */
+  albumNudgeSentAt: Date | null;
   /** Virtual/hybrid: when online registrants got the "doors open — check in & join" nudge. */
   doorsOpenNudgeSentAt: Date | null;
   /** Online events: when the "event ended, check out for your certificate" nudge went out. */
@@ -547,6 +549,7 @@ const eventSchema = new Schema<EventDocument>(
     postponedAt: { type: Date, default: null },
     postponementNote: { type: String, default: '', maxlength: 300 },
     anticipatorsRemindedAt: { type: Date, default: null },
+    albumNudgeSentAt: { type: Date, default: null },
     doorsOpenNudgeSentAt: { type: Date, default: null },
     checkoutNudgeSentAt: { type: Date, default: null },
     finalizeReminderSentAt: { type: Date, default: null },

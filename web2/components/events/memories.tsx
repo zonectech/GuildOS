@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, EyeOff, Eye, Flag, Plus, Trash2, X } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, EyeOff, Eye, Flag, Plus, Trash2, X } from 'lucide-react';
 import { addToAlbum, deleteMemory, eventAlbum, hideMemory, reportMemory, type Album, type Memory, type MemoryAudience } from '@/lib/api/memories';
 import { mediaUrl } from '@/lib/api/client';
 import { shrinkImage } from '@/lib/shrink-image';
@@ -95,7 +95,9 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
         </>
       ) : null}
 
-      {open ? <PhotoView memory={open} isHost={v.isHost} signedIn={signedIn} onClose={() => setOpen(null)}
+      {open ? <PhotoView key={open.id} memory={open} isHost={v.isHost} signedIn={signedIn} onClose={() => setOpen(null)}
+        position={{ at: shown.findIndex((p) => p.id === open.id) + 1, of: shown.length }}
+        onMove={(step) => { const i = shown.findIndex((p) => p.id === open.id); const next = shown[i + step]; if (next) setOpen(next); }}
         onDelete={() => act(() => deleteMemory(open.id), 'Photo deleted')}
         onHide={(hidden) => act(() => hideMemory(open.id, hidden), hidden ? 'Photo hidden from the album' : 'Photo is back in the album')}
         onReport={() => act(() => reportMemory(open.id), 'Thanks. The organizers will take a look.')} /> : null}
@@ -106,32 +108,61 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
   );
 }
 
-function PhotoView({ memory, isHost, signedIn, onClose, onDelete, onHide, onReport }: {
-  memory: Memory; isHost: boolean; signedIn: boolean; onClose: () => void; onDelete: () => void; onHide: (hidden: boolean) => void; onReport: () => void;
+function PhotoView({ memory, isHost, signedIn, position, onMove, onClose, onDelete, onHide, onReport }: {
+  memory: Memory; isHost: boolean; signedIn: boolean; position: { at: number; of: number }; onMove: (step: -1 | 1) => void;
+  onClose: () => void; onDelete: () => void; onHide: (hidden: boolean) => void; onReport: () => void;
 }) {
   const close = useRef<HTMLButtonElement>(null);
+  // Delete asks once more: the photo and its file are gone for good.
+  const [confirming, setConfirming] = useState(false);
+  const touch = useRef<number | null>(null);
+  const hasPrev = position.at > 1;
+  const hasNext = position.at > 0 && position.at < position.of;
+  useEffect(() => { close.current?.focus(); }, []);
   useEffect(() => {
-    close.current?.focus();
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft' && hasPrev) onMove(-1);
+      else if (e.key === 'ArrowRight' && hasNext) onMove(1);
+    };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
+  }, [onClose, onMove, hasPrev, hasNext]);
+  const arrow = 'absolute top-1/2 z-10 grid size-12 -translate-y-1/2 place-items-center border-2 border-cream/40 bg-night/70 hover:bg-cream/10';
   return (
-    <div role="dialog" aria-modal="true" aria-label="Photo" className="fixed inset-0 z-[80] flex flex-col bg-night/95 text-cream" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={`Photo ${position.at} of ${position.of}`} className="fixed inset-0 z-[80] flex flex-col bg-night/95 text-cream" onClick={onClose}>
       <div className="flex items-center justify-between gap-3 p-3" onClick={(e) => e.stopPropagation()}>
         <span className="flex min-w-0 items-center gap-2.5">
           <Avatar name={memory.by.name} src={memory.by.avatar} size={36} />
-          <span className="min-w-0"><b className="block truncate text-[14.5px]">{memory.by.name}{memory.fromHost ? ' · Host' : ''}</b>{memory.audience === 'ATTENDEES' ? <small className="block text-[12px] text-sand">Only people who attended can see this</small> : null}</span>
+          <span className="min-w-0"><b className="block truncate text-[14.5px]">{memory.by.name}{memory.fromHost ? ' · Host' : ''}</b>{memory.audience === 'ATTENDEES' ? <small className="block text-[12px] text-sand">In the attendee album only</small> : null}</span>
         </span>
-        <button ref={close} type="button" onClick={onClose} aria-label="Close photo" className="grid size-11 shrink-0 place-items-center border-2 border-cream/40 hover:bg-cream/10"><X size={20} /></button>
+        <span className="flex shrink-0 items-center gap-3">
+          {position.of > 1 ? <span className="font-mono text-[12.5px] text-sand">{position.at} / {position.of}</span> : null}
+          <button ref={close} type="button" onClick={onClose} aria-label="Close photo" className="grid size-11 place-items-center border-2 border-cream/40 hover:bg-cream/10"><X size={20} /></button>
+        </span>
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center px-3">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-3"
+        onTouchStart={(e) => { touch.current = e.touches[0]?.clientX ?? null; }}
+        onTouchEnd={(e) => {
+          const start = touch.current; touch.current = null;
+          const end = e.changedTouches[0]?.clientX;
+          if (start === null || end === undefined || Math.abs(end - start) < 50) return;
+          if (end < start && hasNext) onMove(1); else if (end > start && hasPrev) onMove(-1);
+        }}>
         <img src={mediaUrl(memory.image)} alt={memory.caption || 'Photo from the event'} className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
+        {hasPrev ? <button type="button" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); onMove(-1); }} className={`${arrow} left-2`}><ChevronLeft size={24} /></button> : null}
+        {hasNext ? <button type="button" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); onMove(1); }} className={`${arrow} right-2`}><ChevronRight size={24} /></button> : null}
       </div>
       <div className="flex flex-col gap-3 p-4" onClick={(e) => e.stopPropagation()}>
         {memory.caption ? <p className="text-[15px]">{memory.caption}</p> : null}
         <div className="flex flex-wrap gap-2">
-          {memory.mine || isHost ? <button type="button" onClick={onDelete} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10"><Trash2 size={16} />Delete</button> : null}
+          {memory.mine || isHost ? (confirming ? (
+            <span className="flex flex-wrap items-center gap-2" role="group" aria-label="Delete this photo?">
+              <span className="text-[13.5px] font-semibold">Delete for good?</span>
+              <button type="button" onClick={onDelete} className="inline-flex h-11 items-center gap-2 border-2 border-coral bg-coral px-3 text-[13.5px] font-bold text-night"><Trash2 size={16} />Yes, delete</button>
+              <button type="button" onClick={() => setConfirming(false)} className="inline-flex h-11 items-center border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10">Keep it</button>
+            </span>
+          ) : <button type="button" onClick={() => setConfirming(true)} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10"><Trash2 size={16} />Delete</button>) : null}
           {isHost ? <button type="button" onClick={() => onHide(!memory.hidden)} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10">{memory.hidden ? <><Eye size={16} />Show in the album</> : <><EyeOff size={16} />Hide from the album</>}</button> : null}
           {signedIn && !memory.mine && !isHost ? <button type="button" onClick={onReport} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10"><Flag size={16} />Report</button> : null}
         </div>
@@ -209,7 +240,7 @@ function AddPhotosSheet({ open, onClose, eventId, eventTitle, remaining, onAdded
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-[14px] font-bold">Who can see them</legend>
-          {([['PUBLIC', 'Everyone who views the event', 'Shown in the public album'], ['ATTENDEES', 'Only people who attended', "Hidden from anyone who wasn't checked in"]] as [MemoryAudience, string, string][]).map(([k, label, hint]) => (
+          {([['PUBLIC', 'Everyone who views the event', 'Shown in the public album'], ['ATTENDEES', 'The attendee album only', "Left out of the public album; shown to people who were checked in. Anyone you send a photo's link to can still open it."]] as [MemoryAudience, string, string][]).map(([k, label, hint]) => (
             <label key={k} className={`flex cursor-pointer items-start gap-3 border-2 border-line p-3 ${audience === k ? 'bg-coral text-night' : 'bg-surface'}`}>
               <input type="radio" name="memory-audience" checked={audience === k} onChange={() => setAudience(k)} className="mt-0.5 size-5 accent-[#190A38]" />
               <span><b className="block text-[15px]">{label}</b><small className={`block text-[13px] ${audience === k ? 'text-night/80' : 'text-muted'}`}>{hint}</small></span>
@@ -217,7 +248,7 @@ function AddPhotosSheet({ open, onClose, eventId, eventTitle, remaining, onAdded
           ))}
         </fieldset>
 
-        <p className="text-[13px] text-muted">Only add photos you took or have permission to share. The organizers can hide any photo.</p>
+        <p className="text-[13px] text-muted">Only add photos you took or have permission to share. The organizers can hide any photo. Deleting a photo removes it for good.</p>
         {error ? <p role="alert" className="text-[14px] font-semibold text-coral-text">{error}</p> : null}
         <Btn wide size="lg" onClick={submit} disabled={!picked.length || busy}>
           {busy ? 'Adding…' : picked.length ? `Add ${picked.length} photo${picked.length === 1 ? '' : 's'} to the album` : 'Choose photos first'}

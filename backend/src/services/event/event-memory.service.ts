@@ -3,9 +3,13 @@ import { EventModel } from '../../models/event.model';
 import { EventRegistrationModel } from '../../models/event-registration.model';
 import { EventMemoryModel, type EventMemoryAudience } from '../../models/event-memory.model';
 import { UserModel } from '../../models/user.model';
+import { MembershipModel } from '../../models/membership.model';
 import { hasApprovedCommunityAccess } from '../community-access-policy';
+import { activeCommunityIds } from '../community-state-policy';
+import { hasCommunityPermission } from '../community/community-shared';
 import { createNotification } from '../notification.service';
-import { findEventMemberships, membershipWith } from './event-shared';
+import { deleteUpload } from '../storage.service';
+import { eventManagingCommunityIds, findEventMemberships, membershipWith } from './event-shared';
 
 /** Photos one person may add to one event's album. */
 export const MEMORY_LIMIT_PER_PERSON = 10;
@@ -158,8 +162,24 @@ export async function deleteEventMemory(memoryId: string, actorId: string) {
     const event = await loadEvent(String(memory.eventId));
     if (!(await isEventHost(event, actorId))) throw new Error('Insufficient permissions');
   }
+  const image = String(memory.image ?? '');
   await memory.deleteOne();
+  // Take the file itself down too, so the photo's link stops working (unless another row still uses it).
+  if (image && !(await EventMemoryModel.exists({ image }))) {
+    await deleteUpload(image).catch((error) => console.warn('[GuildOS] album photo file not removed', error instanceof Error ? error.message : error));
+  }
   return { deleted: true };
+}
+
+/** Everyone who organizes this event: Coordinators and above of the hosting communities, plus its creator. */
+async function organizerIds(event: { _id: unknown; communityId: unknown; createdBy?: unknown }) {
+  const ids = new Set<string>(event.createdBy ? [String(event.createdBy)] : []);
+  try {
+    const communityIds = await activeCommunityIds(await eventManagingCommunityIds(event));
+    const rows = await MembershipModel.find({ communityId: { $in: communityIds }, status: 'ACTIVE' }).select('userId role').lean();
+    for (const r of rows) if (hasCommunityPermission(r.role, 'COORDINATOR')) ids.add(String(r.userId));
+  } catch { /* the creator still hears about it */ }
+  return [...ids];
 }
 
 /** Organizers hide a photo from the album, or bring it back (which also clears its reports). */
@@ -180,22 +200,25 @@ export async function reportEventMemory(memoryId: string, reporterId: string) {
   if (String(memory.userId) === String(reporterId)) throw new Error('You can delete your own photo instead');
   if (memory.reportedBy.some((id) => String(id) === String(reporterId))) return { reported: true, hidden: memory.hidden };
   memory.reportedBy.push(new mongoose.Types.ObjectId(reporterId));
-  let justHidden = false;
-  if (!memory.hidden && memory.reportedBy.length >= MEMORY_REPORTS_TO_HIDE) {
-    memory.hidden = true;
-    justHidden = true;
-  }
+  // Enough reports hide an attendee's photo at once. An organizer's own photo stays up (a few accounts
+  // shouldn't be able to take the host's photos down); the organizers are told either way.
+  const reachedLimit = !memory.hidden && memory.reportedBy.length >= MEMORY_REPORTS_TO_HIDE;
+  const justHidden = reachedLimit && !memory.fromHost;
+  if (justHidden) memory.hidden = true;
   await memory.save();
-  if (justHidden) {
-    const event = await EventModel.findById(memory.eventId).select('createdBy title slug').lean() as { createdBy?: unknown; title?: string; slug?: string } | null;
-    if (event?.createdBy) {
-      await createNotification({
-        userId: String(event.createdBy),
-        type: 'SYSTEM',
-        title: `A photo in the ${event.title ?? 'event'} album was hidden after reports`,
-        body: 'Look at it in the album and bring it back if it is fine.',
-        link: `/events/${event.slug ?? ''}#memories`,
-      });
+  if (reachedLimit && memory.reportedBy.length === MEMORY_REPORTS_TO_HIDE) {
+    const event = await EventModel.findById(memory.eventId).select('communityId createdBy title slug').lean() as { _id: unknown; communityId: unknown; createdBy?: unknown; title?: string; slug?: string } | null;
+    if (event) {
+      const name = event.title ?? 'event';
+      for (const userId of await organizerIds({ ...event, _id: event._id ?? memory.eventId })) {
+        await createNotification({
+          userId,
+          type: 'SYSTEM',
+          title: justHidden ? `A photo in the ${name} album was hidden after reports` : `A host photo in the ${name} album was reported`,
+          body: justHidden ? 'Look at it in the album and bring it back if it is fine.' : 'It is still showing. Look at it in the album and hide it if people are right.',
+          link: `/events/${event.slug ?? ''}#memories`,
+        }).catch(() => undefined);
+      }
     }
   }
   return { reported: true, hidden: memory.hidden };

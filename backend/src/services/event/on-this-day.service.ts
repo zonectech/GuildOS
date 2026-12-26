@@ -123,8 +123,63 @@ export async function sendOnThisDayAlerts(now = new Date()) {
   return { sent };
 }
 
+/** The album alert goes out once the event has been over this long… */
+const ALBUM_NUDGE_AFTER_MS = 2 * 60 * 60 * 1000;
+/** …and not for events that ended longer ago than this (no surprise alerts for old events). */
+const ALBUM_NUDGE_UNTIL_MS = 3 * 24 * 60 * 60 * 1000;
+/** Lagos hours the album alert may go out in (8 AM to 9 PM). */
+const ALBUM_NUDGE_HOURS = { from: 8, until: 21 };
+
+/**
+ * A few hours after an event ends, everyone who was there (and hasn't added photos yet) is told the
+ * album is open. Each event is claimed once, so a second server or a repeat run sends nothing twice.
+ */
+export async function sendAlbumNudges(now = new Date()) {
+  const t = lagosToday(now);
+  if (t.hour < ALBUM_NUDGE_HOURS.from || t.hour >= ALBUM_NUDGE_HOURS.until) return { events: 0, sent: 0 };
+  const latest = new Date(now.getTime() - ALBUM_NUDGE_AFTER_MS);
+  const earliest = new Date(now.getTime() - ALBUM_NUDGE_UNTIL_MS);
+  const events = await EventModel.find({
+    deletedAt: null,
+    albumNudgeSentAt: null,
+    status: { $nin: ['DRAFT', 'CANCELLED'] },
+    cancellationReason: { $in: ['', null] },
+    $or: [
+      { endDate: { $gte: earliest, $lte: latest } },
+      { endDate: null, startDate: { $gte: earliest, $lte: latest } },
+    ],
+  }).select('_id title slug').limit(50).lean();
+  let sent = 0;
+  let claimed = 0;
+  for (const event of events) {
+    const claim = await EventModel.updateOne({ _id: event._id, albumNudgeSentAt: null }, { $set: { albumNudgeSentAt: now } });
+    if (!claim.modifiedCount) continue;
+    claimed += 1;
+    const regs = await EventRegistrationModel.find({ eventId: event._id }).select('_id userId checkInAt status attendanceDays').lean();
+    const there = regs.filter((r) => registrationShowsAttendance(r));
+    if (!there.length) continue;
+    const already = new Set((await EventMemoryModel.distinct('userId', { eventId: event._id })).map(String));
+    for (const reg of there) {
+      if (already.has(String(reg.userId))) continue;
+      await createNotification({
+        userId: String(reg.userId),
+        type: 'SYSTEM',
+        title: `The ${event.title} album is open`,
+        body: 'You were there. Add your photos so everyone can see the day (up to 10).',
+        link: `/events/${event.slug}#memories`,
+        deliveryKey: `album-open:${String(reg._id)}`,
+      }).catch(() => undefined);
+      sent += 1;
+    }
+  }
+  return { events: claimed, sent };
+}
+
 export function startOnThisDayScheduler(intervalMs = 60 * 60 * 1000) {
-  const tick = () => { void sendOnThisDayAlerts().catch((error) => console.warn('[GuildOS] on-this-day alerts failed', error instanceof Error ? error.message : error)); };
+  const tick = () => {
+    void sendOnThisDayAlerts().catch((error) => console.warn('[GuildOS] on-this-day alerts failed', error instanceof Error ? error.message : error));
+    void sendAlbumNudges().catch((error) => console.warn('[GuildOS] album alerts failed', error instanceof Error ? error.message : error));
+  };
   setTimeout(tick, 2 * 60 * 1000);
   return setInterval(tick, intervalMs);
 }
