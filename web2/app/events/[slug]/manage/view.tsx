@@ -674,7 +674,7 @@ function ExternalAfter({ ev, reload, reloadPeople }: { ev: Loaded; reload: () =>
   }
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5 sm:p-6">
-      <h2 className="text-[20px] font-extrabold">Attendance report (pilot)</h2>
+      <h2 className="text-[20px] font-extrabold">Attendance list</h2>
       <p className="text-[14.5px] text-muted">Upload the attendance export from {ev.draft.partnerRegistrationLabel || 'the partner site'} (CSV with an email column). Only rows whose email matches a student&apos;s <b>verified</b> email are counted. Nobody is guessed; everything else stays unresolved.</p>
       <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-4 py-2.5 font-semibold hover:bg-mist"><FileUp size={18} className="text-green-text" />{busy ? 'Reading…' : 'Upload CSV'}<input type="file" accept=".csv,.tsv,text/csv" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} /></label>
       {report ? (
@@ -683,6 +683,7 @@ function ExternalAfter({ ev, reload, reloadPeople }: { ev: Loaded; reload: () =>
           <ul className="max-h-[320px] divide-y divide-line overflow-auto rounded-2xl border-2 border-line text-[14px]">
             {report.rows.map((r, i) => <li key={i} className="flex items-center gap-3 px-3 py-2">{r.matched ? <Check size={16} className="text-green-text" /> : <X size={16} className="text-muted" />}<span className="min-w-0 flex-1 truncate">{r.email}</span>{r.reason ? <small className="text-muted">{r.reason}</small> : <small className="text-green-text">will be recorded</small>}</li>)}
           </ul>
+          {report.needsReview ? <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">For a student who isn&apos;t matched, ask them to register for this event on Kintriva, verify their email, or link the email they used on {ev.draft.partnerRegistrationLabel || 'the other site'} under Settings, Other emails. Then upload the list again: people already recorded stay as they are.</p> : null}
           <div className="flex flex-wrap gap-2"><Btn onClick={() => void apply()} disabled={busy || !report.matched}>Apply {report.matched} match{report.matched === 1 ? '' : 'es'}</Btn><Btn kind="secondary" onClick={() => setReport(null)}>Leave it for now</Btn></div>
         </div>
       ) : null}

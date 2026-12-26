@@ -160,7 +160,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
       // An external listing: we never scanned anyone, so we never say whether it "counts" until a report is finalized.
       <p className="rounded-2xl bg-mist px-4 py-3 text-[14.5px]">{event.finalized
         ? `Attendance for this event came from the organizer's report from ${ext?.label ?? 'the other site'}, and it didn't include you.`
-        : `Registration and attendance for this event were on ${ext?.label ?? 'another site'}. Nothing is recorded here unless the organizer shares their attendance report.`}</p>
+        : <>Registration and attendance for this event were on {ext?.label ?? 'another site'}. Nothing is recorded here until the organizer shares their attendance list, matched by email. Used a different email there? <Link href="/me/edit#other-emails" className="font-semibold underline">Link it to your account</Link> before they do.</>}</p>
     ) : state === 'AWAITING_FINALIZE' ? (
       // Over, not finalized: nothing is decided yet, so nothing is said to count or not count.
       <div className="flex flex-col items-center gap-3 text-center">
@@ -187,6 +187,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     body = (
       <>
         <p className="rounded-2xl bg-tint px-4 py-3 text-[14.5px] font-semibold text-green-text">You&apos;re registered here. Finish registering on {ext.label} with the same email.</p>
+        <p className="text-center text-[13px] text-muted">Your attendance comes from {ext.label}&apos;s list, matched by email. Using a different email there? <Link href="/me/edit#other-emails" className="font-semibold underline">Link it to your account</Link>.</p>
         <Btn wide href={ext.url}>Open {ext.label}<ExternalLink size={16} /></Btn>
         <button type="button" onClick={leave} disabled={busy} className="text-[13.5px] font-semibold text-muted hover:text-ink">Cancel my place</button>
       </>
@@ -241,8 +242,8 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
         </div>
       ) : null}
       {body}
-      {viewer && active && phase !== 'AFTER' && event.certificate !== 'NONE' && !event.external ? <CertificateNameLine /> : null}
-      {!active && phase === 'BEFORE' && event.certificate !== 'NONE' ? <p className="flex items-center justify-center gap-1.5 text-center text-[12.5px] text-muted"><Ticket size={14} />Verified attendance unlocks your event stamp and certificate.</p> : null}
+      {viewer && active && phase !== 'AFTER' && event.certificate !== 'NONE' ? <CertificateNameLine /> : null}
+      {!active && phase === 'BEFORE' && event.certificate !== 'NONE' ? <p className="flex items-center justify-center gap-1.5 text-center text-[12.5px] text-muted"><Ticket size={14} />{event.external ? `Your stamp and certificate come after the organizer shares ${ext?.label ?? 'the other site'}'s attendance list.` : 'Verified attendance unlocks your event stamp and certificate.'}</p> : null}
       {canEditAnswers ? <Btn wide kind="secondary" onClick={() => setRegistrationForm('edit')} disabled={busy}>Edit registration answers</Btn> : null}
       {viewer && !active && phase === 'BEFORE' && !compact ? <Btn wide kind="secondary" onClick={() => void flipSaved()} disabled={saving} aria-pressed={detail.saved}>{detail.saved ? <><BookmarkCheck size={17} />Saved</> : <><Bookmark size={17} />Save for later</>}</Btn> : null}
       <Sheet open={Boolean(registrationForm)} onClose={closeRegistration} title={registrationForm === 'edit' ? 'Edit registration answers' : 'Register for this event'}>

@@ -16,6 +16,7 @@ import { useToast } from '@/components/ui/toast';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Band, PageHero, Rail } from '@/components/layout/page';
 import { ChangeEmail } from '@/components/auth/verify-email';
+import { OtherEmails } from '@/components/auth/other-emails';
 import { PasswordSettings } from '@/components/auth/password-settings';
 import { myCertificateName, saveCertificateName } from '@/lib/api/host';
 
@@ -177,6 +178,7 @@ export function EditProfile() {
         <section id="account" className="flex scroll-mt-28 flex-col gap-4">
           <div className="flex flex-col gap-1"><h2 className="text-[22px] font-extrabold">Email and password</h2><p className="text-[14px] text-muted">These save on their own, separately from the rest of this page.</p></div>
           <ChangeEmail />
+          <OtherEmails />
           <PasswordSettings />
         </section>
 

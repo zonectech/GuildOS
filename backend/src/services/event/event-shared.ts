@@ -924,9 +924,9 @@ export function certificateOffer(
   communityVerified: boolean,
 ): CertificateOffer {
   if (!event.certificateEnabled || !communityVerified) return 'NONE';
+  if (event.attendanceSource === 'EXTERNAL') return 'AFTER_EVENT';
   // Certificates only for the event team: attendees aren't promised one.
   if (event.certificateAudience === 'TEAM') return 'NONE';
-  if (event.attendanceSource === 'EXTERNAL') return 'AFTER_EVENT';
   if (!event.qrEnabled) return 'NONE';
   return 'AFTER_EVENT';
 }

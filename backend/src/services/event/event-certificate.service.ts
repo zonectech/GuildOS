@@ -87,7 +87,8 @@ export async function issueEventCertificates(eventId: string, actorId: string) {
     throw new Error('Finalize attendance before issuing certificates');
   }
   const mode = event.certificateMode ?? 'STANDARD';
-  const audience = event.certificateAudience ?? 'ALL';
+  // External listings have no team on Kintriva, so their certificates always go to attendees.
+  const audience = event.attendanceSource === 'EXTERNAL' ? 'ALL' : (event.certificateAudience ?? 'ALL');
   const forAttendees = audience !== 'TEAM';
   if (forAttendees && mode === 'CUSTOM' && !event.certificateTemplate) {
     throw new Error('Upload a certificate template before issuing');
@@ -129,7 +130,7 @@ export async function autoIssueEventCertificates(eventId: string, registrationId
   // Certificates only ever go to finalized attendance.
   if (!event.attendanceFinalizedAt) return null;
   if (event.attendanceSource !== 'EXTERNAL' && !event.qrEnabled) return null;
-  const forAttendees = (event.certificateAudience ?? 'ALL') !== 'TEAM';
+  const forAttendees = event.attendanceSource === 'EXTERNAL' || (event.certificateAudience ?? 'ALL') !== 'TEAM';
   if (forAttendees && (event.certificateMode ?? 'STANDARD') === 'CUSTOM' && !event.certificateTemplate) return null;
   const community = await CommunityModel.findById(event.communityId).select('verificationStatus archivedAt adminSuspended').lean();
   if (!community || community.verificationStatus !== 'VERIFIED' || community.archivedAt || community.adminSuspended) return null;
