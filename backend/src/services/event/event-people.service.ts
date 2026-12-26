@@ -4,12 +4,15 @@ import mongoose from 'mongoose';
 import { EventSpeakerModel } from '../../models/event-speaker.model';
 import { EventSponsorModel } from '../../models/event-sponsor.model';
 import { EventVolunteerModel } from '../../models/event-volunteer.model';
+import { EventModel } from '../../models/event.model';
 import { authStore } from '../../store/auth-store';
 import { awardReputation, speakerReputation } from '../reputation.service';
 import { ensureNonEmpty, eventManagingCommunityIds, normalizeSpeakerDay, normalizeSectionKey } from './event-shared';
 import { activeCommunityIds } from '../community-state-policy';
 import { MembershipModel } from '../../models/membership.model';
 import { createNotification } from '../notification.service';
+import { categoryEmail, sendEmail } from '../../utils/email';
+import { siteLink } from '../../utils/site-link';
 
 /** Active members of the communities hosting this event: the only people who can work its door. */
 async function hostMemberIds(event: { _id: unknown; communityId: unknown }) {
@@ -123,23 +126,84 @@ export async function awardEventSpeaker(
   });
 }
 
+/* ── The event team: community Volunteers and event helpers, each with a duty ───────────────── */
+
+/** Ready-made duties; organizers may type their own too. Door is the one that matters to the scanner. */
+export const TEAM_DUTIES = ['Door', 'Registration desk', 'Ushering', 'Tech and sound', 'Photos', 'Logistics'] as const;
+export const COMMUNITY_VOLUNTEER_ROLE = 'Community volunteer';
+export const EVENT_HELPER_ROLE = 'Event Helper';
+
+type TeamRow = { _id: mongoose.Types.ObjectId; eventId: mongoose.Types.ObjectId; userId: mongoose.Types.ObjectId; fullName: string; role: string; duty?: string; dutyNote?: string; reportAt?: Date | null; createdAt: Date };
+const teamRow = (v: TeamRow) => ({
+  _id: v._id.toString(), eventId: v.eventId.toString(), userId: v.userId.toString(), fullName: v.fullName, role: v.role,
+  duty: v.duty ?? '', dutyNote: v.dutyNote ?? '', reportAt: v.reportAt ?? null, createdAt: v.createdAt,
+});
+
+const cleanDuty = (duty: unknown) => String(duty ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+const cleanNote = (note: unknown) => String(note ?? '').trim().slice(0, 200);
+function cleanReportAt(value: unknown): Date | null {
+  if (value === null || value === undefined || value === '') return null;
+  const d = new Date(String(value));
+  if (Number.isNaN(d.getTime())) throw new Error('Choose a valid arrival time');
+  return d;
+}
+
+const whenText = (d: Date | null | undefined, timezone?: string, withDay = true) => (d
+  ? new Date(d).toLocaleString('en-NG', { ...(withDay ? { weekday: 'short', day: 'numeric', month: 'short' } : {}), hour: 'numeric', minute: '2-digit', timeZone: timezone || 'Africa/Lagos' })
+  : '');
+
+/** The alert (and email) a team member gets: their job, when, when to arrive, and the organizer's word. */
+async function notifyDuty(
+  row: { _id: unknown; userId: unknown; duty?: string; dutyNote?: string; reportAt?: Date | null },
+  event: { title: string; slug: string; startDate?: Date | null; timezone?: string },
+  actorId: string,
+) {
+  const duty = row.duty || 'the event team';
+  const parts = [
+    event.startDate ? whenText(event.startDate, event.timezone) : '',
+    row.reportAt ? `Arrive by ${whenText(row.reportAt, event.timezone, false)}` : '',
+  ].filter(Boolean).join(' · ');
+  const door = row.duty === 'Door' ? 'The door scanner is on the event page.' : '';
+  const title = row.duty ? `You're on ${duty} for ${event.title}` : `You're on the team for ${event.title}`;
+  const body = [parts ? `${parts}.` : '', row.dutyNote ?? '', door].filter(Boolean).join(' ');
+  void emailDuty(String(row.userId), title, [parts ? `${parts}.` : '', row.dutyNote ? `From the organizer: ${row.dutyNote}` : '', door].filter(Boolean), event.slug);
+  await createNotification({
+    userId: String(row.userId), type: 'SYSTEM', actorId,
+    title,
+    body,
+    link: `/events/${event.slug}`,
+    // A new duty (or a changed one) is a new alert; the same duty again is not.
+    deliveryKey: `duty:${String(row._id)}:${row.duty ?? ''}:${row.reportAt ? new Date(row.reportAt).getTime() : ''}:${row.dutyNote ?? ''}`.slice(0, 200),
+  });
+}
+
+/** The same message by email, so people who don't open the app still know their job. Never blocks. */
+async function emailDuty(userId: string, subject: string, lines: string[], slug: string) {
+  try {
+    const user = await authStore.getPublicUserById(userId);
+    if (!user?.email) return;
+    await sendEmail(user.email, categoryEmail('INFO', {
+      name: user.fullName, subject, heading: subject,
+      message: lines.join('\n\n') || 'The organizer added you to the event team.',
+      ctaLabel: 'Open the event', ctaUrl: siteLink(`/events/${encodeURIComponent(slug)}`),
+    }));
+  } catch (error) {
+    console.warn('[Kintriva] duty email failed:', error instanceof Error ? error.message : error);
+  }
+}
+
+const eventEnded = (event: { status?: string; attendanceFinalizedAt?: Date | null }) => event.status === 'COMPLETED' || Boolean(event.attendanceFinalizedAt);
+
 export async function listEventVolunteers(eventId: string, actorId: string) {
   await requireEditableEvent(eventId, actorId);
   const volunteers = await EventVolunteerModel.find({ eventId }).sort({ createdAt: 1 }).lean();
-  return volunteers.map((v) => ({
-    _id: v._id.toString(),
-    eventId: v.eventId.toString(),
-    userId: v.userId.toString(),
-    fullName: v.fullName,
-    role: v.role,
-    createdAt: v.createdAt,
-  }));
+  return volunteers.map((v) => teamRow(v as TeamRow));
 }
 
 export async function addEventVolunteer(
   eventId: string,
   actorId: string,
-  input: { userId?: string; role?: string },
+  input: { userId?: string; role?: string; duty?: string; dutyNote?: string; reportAt?: string | null },
 ) {
   const event = await requireEditableEvent(eventId, actorId);
   if (!input.userId) {
@@ -157,34 +221,132 @@ export async function addEventVolunteer(
   }
   const existing = await EventVolunteerModel.findOne({ eventId, userId: input.userId });
   if (existing) {
-    throw new Error(`${user.fullName || 'This person'} is already on the door team for this event`);
+    throw new Error(`${user.fullName || 'This person'} is already on the team for this event`);
   }
 
   const volunteer = await EventVolunteerModel.create({
     eventId,
     userId: input.userId,
     fullName: user.fullName,
-    role: input.role?.trim() ?? '',
+    role: input.role?.trim() || EVENT_HELPER_ROLE,
+    // Helpers have always been door people, so that is the default job.
+    duty: input.duty === undefined ? 'Door' : cleanDuty(input.duty),
+    dutyNote: cleanNote(input.dutyNote),
+    reportAt: cleanReportAt(input.reportAt),
     addedBy: actorId,
   });
 
   // Late tagging: if the event already finished, credit the volunteer now.
-  if (event.status === 'COMPLETED' || event.attendanceFinalizedAt) {
+  if (eventEnded(event)) {
     await awardEventVolunteer(volunteer, event);
   } else {
-    // Tell them, so they know where the scanner is before the day.
-    await createNotification({ userId: String(input.userId), type: 'SYSTEM', actorId, title: `You're an event helper for ${event.title}`,
-      body: 'You can check people in and out at the door. Open the event page and tap "Open the door scanner".', link: `/events/${event.slug}`, deliveryKey: `helper:${String(volunteer._id)}` });
+    await notifyDuty(volunteer, event, actorId);
   }
+  return teamRow(volunteer.toObject() as TeamRow);
+}
 
-  return {
-    _id: volunteer._id.toString(),
-    eventId: volunteer.eventId.toString(),
-    userId: volunteer.userId.toString(),
-    fullName: volunteer.fullName,
-    role: volunteer.role,
-    createdAt: volunteer.createdAt,
-  };
+/**
+ * Gives one duty (with an optional note and arrival time) to several team members at once. Each one
+ * whose job changed gets an alert saying what it is.
+ */
+export async function assignEventDuty(
+  eventId: string,
+  actorId: string,
+  input: { ids?: unknown; duty?: unknown; dutyNote?: unknown; reportAt?: unknown },
+) {
+  const event = await requireEditableEvent(eventId, actorId);
+  const ids = Array.isArray(input.ids) ? input.ids.map(String).filter((id) => mongoose.isValidObjectId(id)) : [];
+  if (!ids.length) throw new Error('Choose who gets this duty');
+  if (ids.length > 200) throw new Error('Choose at most 200 people at a time');
+  const duty = cleanDuty(input.duty);
+  const dutyNote = cleanNote(input.dutyNote);
+  const reportAt = cleanReportAt(input.reportAt);
+  const rows = await EventVolunteerModel.find({ eventId, _id: { $in: ids } });
+  let changed = 0;
+  for (const row of rows) {
+    const same = row.duty === duty && row.dutyNote === dutyNote && String(row.reportAt ?? '') === String(reportAt ?? '');
+    if (same) continue;
+    row.duty = duty; row.dutyNote = dutyNote; row.reportAt = reportAt;
+    await row.save();
+    changed++;
+    if (!eventEnded(event) && duty) await notifyDuty(row, event, actorId);
+  }
+  return { updated: changed };
+}
+
+/** Puts every Volunteer of the hosting communities on this event's team, ready to be given duties. */
+export async function addCommunityVolunteers(eventId: string, actorId: string) {
+  const event = await requireEditableEvent(eventId, actorId);
+  const communityIds = await activeCommunityIds(await eventManagingCommunityIds(event));
+  const members = await MembershipModel.find({ communityId: { $in: communityIds }, status: 'ACTIVE', role: 'VOLUNTEER' }).select('userId').lean();
+  const userIds = [...new Set(members.map((m: any) => String(m.userId)))];
+  const already = new Set((await EventVolunteerModel.find({ eventId, userId: { $in: userIds } }).select('userId').lean()).map((v) => String(v.userId)));
+  const fresh = userIds.filter((id) => !already.has(id));
+  const users = await authStore.getPublicUsersByIds(fresh);
+  const nameOf = (id: string) => users.get(id)?.fullName ?? '';
+  for (const userId of fresh) {
+    await EventVolunteerModel.create({ eventId, userId, fullName: nameOf(userId), role: COMMUNITY_VOLUNTEER_ROLE, duty: '', addedBy: actorId })
+      .catch(() => undefined);
+  }
+  return { added: fresh.length, volunteers: userIds.length };
+}
+
+/** Other events of this community that had a team, newest first: where "Copy team" can copy from. */
+export async function eventTeamSources(eventId: string, actorId: string) {
+  const event = await requireEditableEvent(eventId, actorId);
+  const others = await EventModel.find({ communityId: event.communityId, _id: { $ne: event._id }, deletedAt: null })
+    .sort({ startDate: -1 }).limit(40).select('_id title startDate').lean();
+  const counts = await EventVolunteerModel.aggregate([{ $match: { eventId: { $in: others.map((e) => e._id) } } }, { $group: { _id: '$eventId', n: { $sum: 1 } } }]);
+  const countOf = new Map(counts.map((c: any) => [String(c._id), c.n as number]));
+  return others.filter((e) => countOf.get(String(e._id))).slice(0, 12)
+    .map((e) => ({ id: String(e._id), title: e.title, startDate: e.startDate ?? null, count: countOf.get(String(e._id)) ?? 0 }));
+}
+
+/**
+ * Copies the people and their duties from a past event of the same community. People who have since
+ * left the community are skipped (they could not scan); arrival times are not copied (new day).
+ * Everyone copied gets an alert with their duty.
+ */
+export async function copyEventTeam(eventId: string, actorId: string, input: { fromEventId?: unknown }) {
+  const event = await requireEditableEvent(eventId, actorId);
+  const fromId = String(input.fromEventId ?? '');
+  if (!mongoose.isValidObjectId(fromId)) throw new Error('Choose an event to copy from');
+  const from = await EventModel.findOne({ _id: fromId, communityId: event.communityId, deletedAt: null }).select('_id').lean();
+  if (!from) throw new Error('Choose one of your community\'s events to copy from');
+  const members = new Set(await hostMemberIds(event));
+  const source = await EventVolunteerModel.find({ eventId: fromId }).lean();
+  const already = new Set((await EventVolunteerModel.find({ eventId }).select('userId').lean()).map((v) => String(v.userId)));
+  let copied = 0; let skipped = 0;
+  for (const v of source) {
+    const userId = String(v.userId);
+    if (already.has(userId)) continue;
+    if (!members.has(userId)) { skipped++; continue; }
+    const row = await EventVolunteerModel.create({ eventId, userId, fullName: v.fullName, role: v.role || EVENT_HELPER_ROLE, duty: v.duty ?? '', dutyNote: v.dutyNote ?? '', reportAt: null, addedBy: actorId })
+      .catch(() => null);
+    if (!row) continue;
+    copied++;
+    if (!eventEnded(event) && row.duty) await notifyDuty(row, event, actorId);
+  }
+  return { copied, skipped };
+}
+
+/** The viewer's upcoming duties, for My events. */
+export async function myEventDuties(userId: string) {
+  const rows = await EventVolunteerModel.find({ userId }).sort({ createdAt: -1 }).limit(100).lean();
+  if (!rows.length) return [];
+  const events = await EventModel.find({ _id: { $in: rows.map((r) => r.eventId) }, deletedAt: null, status: { $nin: ['DRAFT', 'ARCHIVED'] }, endDate: { $gte: new Date(Date.now() - 12 * 3600_000) } })
+    .select('_id slug title startDate endDate venue mode timezone bannerImage type').lean();
+  const byId = new Map(events.map((e) => [String(e._id), e]));
+  return rows.filter((r) => byId.has(String(r.eventId)))
+    .map((r) => {
+      const e = byId.get(String(r.eventId))!;
+      return {
+        event: { id: String(e._id), slug: e.slug, title: e.title, startDate: e.startDate ?? null, endDate: e.endDate ?? null, venue: e.venue ?? '', mode: e.mode, timezone: e.timezone ?? 'Africa/Lagos', bannerImage: e.bannerImage ?? '', type: e.type },
+        duty: r.duty ?? '', dutyNote: r.dutyNote ?? '', reportAt: r.reportAt ?? null,
+        volunteer: (r.role ?? '').toLowerCase() === COMMUNITY_VOLUNTEER_ROLE.toLowerCase(),
+      };
+    })
+    .sort((a, b) => new Date(a.event.startDate ?? 0).getTime() - new Date(b.event.startDate ?? 0).getTime());
 }
 
 /**
@@ -193,10 +355,14 @@ export async function addEventVolunteer(
  * count: opening the scanner alone doesn't.
  */
 export async function noteDoorVolunteer(eventId: unknown, userId: string) {
-  const exists = await EventVolunteerModel.exists({ eventId, userId });
-  if (exists) return;
+  const row = await EventVolunteerModel.findOne({ eventId, userId }).select('_id duty').lean();
+  if (row) {
+    // Put on the team without a job, they have plainly taken the door.
+    if (!row.duty) await EventVolunteerModel.updateOne({ _id: row._id }, { $set: { duty: 'Door' } });
+    return;
+  }
   const user = await authStore.getUserById(userId).catch(() => null);
-  await EventVolunteerModel.create({ eventId, userId, fullName: user?.fullName ?? '', role: 'Community volunteer', addedBy: null })
+  await EventVolunteerModel.create({ eventId, userId, fullName: user?.fullName ?? '', role: COMMUNITY_VOLUNTEER_ROLE, duty: 'Door', addedBy: null })
     .catch(() => undefined); // a scan on another device may have added them a moment ago
 }
 

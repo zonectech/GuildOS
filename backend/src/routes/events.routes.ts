@@ -39,6 +39,11 @@ import {
   updateEventSpeaker,
   searchSpeakerUsers,
   listEventVolunteers,
+  assignEventDuty,
+  addCommunityVolunteers,
+  eventTeamSources,
+  copyEventTeam,
+  myEventDuties,
   addEventVolunteer,
   removeEventVolunteer,
   searchVolunteerUsers,
@@ -713,6 +718,15 @@ eventsRouter.get('/:id/guests', optionalAuth, async (req: AuthenticatedRequest, 
 });
 
 // "Report an attendance issue" (student) and the organizers' review.
+eventsRouter.get('/duties/mine', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    return res.json({ duties: await myEventDuties(req.userId as string) });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to load your duties';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
 eventsRouter.get('/attendance-issues/mine', requireAuth, async (req: AuthenticatedRequest, res) => {
   try { return res.json({ issues: await myAttendanceIssues(req.userId as string) }); }
   catch (error) { return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to load your reports' }); }
@@ -1514,6 +1528,46 @@ eventsRouter.delete('/:id/volunteers/:volunteerId', requireCommunityAuth, async 
     return res.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to remove volunteer';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.patch('/:id/volunteers/duty', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await assignEventDuty(req.params.id, req.userId as string, req.body ?? {});
+    return res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to give that duty';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.post('/:id/volunteers/community', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await addCommunityVolunteers(req.params.id, req.userId as string);
+    return res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to add your Volunteers';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.get('/:id/volunteers/sources', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await eventTeamSources(req.params.id, req.userId as string).then((events) => ({ events }));
+    return res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to load past teams';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.post('/:id/volunteers/copy', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await copyEventTeam(req.params.id, req.userId as string, req.body ?? {});
+    return res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to copy that team';
     return res.status(statusFor(message)).json({ error: message });
   }
 });

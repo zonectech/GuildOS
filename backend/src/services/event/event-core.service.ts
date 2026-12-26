@@ -226,7 +226,10 @@ export async function getEventBySlug(slug: string, viewerId?: string) {
   // A hosting community's Volunteers work the door of every event it hosts; an unapproved Coordinator
   // is not a Volunteer here (the door holds organizers to Community Mode approval).
   const viewerIsCommunityVolunteer = Boolean(viewerId && !canManage && membershipWith(viewerMemberships, 'VOLUNTEER') && !membershipWith(viewerMemberships, 'COORDINATOR'));
-  const viewerIsHelper = Boolean(viewerId && !canManage && (viewerIsCommunityVolunteer || (await EventVolunteerModel.exists({ eventId: event._id, userId: viewerId }))));
+  const viewerTeamRow = viewerId ? await EventVolunteerModel.findOne({ eventId: event._id, userId: viewerId }).select('duty dutyNote reportAt').lean() : null;
+  const viewerIsHelper = Boolean(viewerId && !canManage && (viewerIsCommunityVolunteer || viewerTeamRow));
+  // The viewer's job at this event, if an organizer gave them one.
+  const viewerDuty = viewerTeamRow ? { duty: viewerTeamRow.duty ?? '', note: viewerTeamRow.dutyNote ?? '', reportAt: viewerTeamRow.reportAt ?? null } : null;
 
   // The meeting link is a perk of verified attendance — the API only serves it to
   // organizers and checked-in attendees. (The frontend "unlocks at check-in" rule
@@ -380,6 +383,7 @@ export async function getEventBySlug(slug: string, viewerId?: string) {
     canScan: event.attendanceSource !== 'EXTERNAL' && (canManage || viewerIsHelper),
     viewerIsHelper,
     viewerIsCommunityVolunteer,
+    viewerDuty,
     // The single source for "does this count?": finalized by the organizer, and this viewer's record is complete.
     attendance: {
       finalized: Boolean(event.attendanceFinalizedAt),
