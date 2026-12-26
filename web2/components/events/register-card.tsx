@@ -203,7 +203,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
           <m.div key="ask" exit={{ scaleY: 0.2, opacity: 0, transition: { duration: 0.18 } }} style={{ transformOrigin: 'bottom' }} className="flex flex-col gap-2">
             {event.registrationPolicy === 'INVITE' && !inviteToken ? <p className="rounded-2xl bg-mist px-4 py-3 text-center text-[14.5px]">This event is invite-only. Open the private invitation link shared by the organizer.</p>
               : !viewer ? <Btn wide size="lg" href={`/login?next=${encodeURIComponent(`/events/${event.slug}${inviteToken ? `?invite=${inviteToken}` : ''}`)}`}>Sign in to register</Btn>
-              : registrationOpen(event) && (spots !== 0 || (!event.external && event.waitlistEnabled)) ? <Btn wide size="lg" onClick={() => ext ? void go() : setRegistrationForm('register')} disabled={busy}>{busy ? 'Registering…' : ext ? <>Register on {ext.label}<ExternalLink size={17} /></> : event.registrationPolicy === 'APPROVAL' ? 'Request a place' : spots === 0 && event.waitlistEnabled ? 'Join waitlist' : 'Register'}</Btn>
+              : registrationOpen(event) && (spots !== 0 || (!event.external && event.waitlistEnabled)) ? <Btn wide size="lg" data-register-start="" onClick={() => ext ? void go() : setRegistrationForm('register')} disabled={busy}>{busy ? 'Registering…' : ext ? <>Register on {ext.label}<ExternalLink size={17} /></> : event.registrationPolicy === 'APPROVAL' ? 'Request a place' : spots === 0 && event.waitlistEnabled ? 'Join waitlist' : 'Register'}</Btn>
               : <p className="rounded-2xl bg-mist px-4 py-3 text-center text-[14.5px] font-semibold">{spots === 0 ? 'All spots are taken.' : 'Registration is not open right now.'}</p>}
           </m.div>
         )}
