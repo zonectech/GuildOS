@@ -4,8 +4,9 @@ import { EventPartnershipModel } from '../../models/event-partnership.model';
 import { CertificateModel } from '../../models/certificate.model';
 import { CommunityModel } from '../../models/community.model';
 import { ReputationActivityModel } from '../../models/reputation-activity.model';
+import { EventVolunteerModel } from '../../models/event-volunteer.model';
 
-export type StampRole = 'ATTENDED' | 'HOSTED' | 'CO_HOSTED';
+export type StampRole = 'ATTENDED' | 'HOSTED' | 'CO_HOSTED' | 'HELPED';
 
 export type AttendanceStamp = {
   role: StampRole;
@@ -26,6 +27,8 @@ export type AttendanceStamp = {
   /** How many people attended, for HOSTED and CO_HOSTED stamps. */
   attendedCount: number;
   certificateSerial: string | null;
+  /** For HELPED stamps: the duty they had on the event team (Door, Ushering…), if any. */
+  duty?: string;
 };
 
 /**
@@ -37,7 +40,7 @@ export async function listAttendanceStamps(userId: string, limit = 100): Promise
   const [registrations, awards] = await Promise.all([
     EventRegistrationModel.find({ userId, status: 'COMPLETED' }).sort({ checkOutAt: -1 }).limit(limit)
       .select('eventId checkInAt checkOutAt attendanceDays attendanceEvidence').lean(),
-    ReputationActivityModel.find({ userId, type: { $in: ['EVENT_ORGANIZED', 'PARTNERSHIP_HOSTED'] } }).sort({ createdAt: -1 }).limit(limit)
+    ReputationActivityModel.find({ userId, type: { $in: ['EVENT_ORGANIZED', 'PARTNERSHIP_HOSTED', 'VOLUNTEER_CONTRIBUTION'] } }).sort({ createdAt: -1 }).limit(limit)
       .select('type referenceId communityId').lean(),
   ]);
 
@@ -47,9 +50,21 @@ export async function listAttendanceStamps(userId: string, limit = 100): Promise
     : [];
   const partnershipById = new Map(partnerships.map((p) => [String(p._id), p]));
 
-  type Hosting = { role: StampRole; eventId: string; communityId: string };
+  // Event team work is credited when attendance is finalized (the award points at the team row).
+  const helpIds = awards.filter((a) => a.type === 'VOLUNTEER_CONTRIBUTION' && a.referenceId).map((a) => a.referenceId);
+  const helpRows = helpIds.length
+    ? await EventVolunteerModel.find({ _id: { $in: helpIds }, userId }).select('eventId duty').lean()
+    : [];
+  const helpById = new Map(helpRows.map((v) => [String(v._id), v]));
+
+  type Hosting = { role: StampRole; eventId: string; communityId: string; duty?: string };
   const hosting: Hosting[] = awards.flatMap((a): Hosting[] => {
     if (a.type === 'EVENT_ORGANIZED' && a.referenceId) return [{ role: 'HOSTED', eventId: String(a.referenceId), communityId: '' }];
+    if (a.type === 'VOLUNTEER_CONTRIBUTION') {
+      const v = a.referenceId ? helpById.get(String(a.referenceId)) : undefined;
+      return v ? [{ role: 'HELPED', eventId: String(v.eventId), communityId: '', duty: String(v.duty ?? '') }] : [];
+    }
+    if (a.type !== 'PARTNERSHIP_HOSTED') return [];
     const p = a.referenceId ? partnershipById.get(String(a.referenceId)) : undefined;
     return p ? [{ role: 'CO_HOSTED', eventId: String(p.eventId), communityId: String(p.communityId) }] : [];
   });
@@ -102,7 +117,7 @@ export async function listAttendanceStamps(userId: string, limit = 100): Promise
     const key = `${h.role}:${h.eventId}`;
     if (!event || seen.has(key)) return [];
     seen.add(key);
-    return [{ ...base(event, h.role, h.role === 'CO_HOSTED' ? h.communityId : String(event.communityId)), evidence: 'SCANNED', checkInAt: null, checkOutAt: null, daysAttended: 0, certificateSerial: null }];
+    return [{ ...base(event, h.role, h.role === 'CO_HOSTED' ? h.communityId : String(event.communityId)), evidence: 'SCANNED', checkInAt: null, checkOutAt: null, daysAttended: 0, certificateSerial: null, ...(h.role === 'HELPED' ? { duty: h.duty ?? '' } : {}) }];
   });
 
   // Newest event first, whatever the role.

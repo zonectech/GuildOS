@@ -190,7 +190,7 @@ function Page({ stamps, number, side, onOpen, firstEmpty }: { stamps: StampT[]; 
       {slots.map((s, i) => s ? (
         <m.button key={s.eventId + s.role} type="button" onClick={() => onOpen(s)} initial={{ scale: 1.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.1 + i * 0.05 }}
           className="flex flex-col items-center gap-1.5 rounded-2xl p-1 text-center hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)]" aria-label={`${s.eventTitle}, ${fmtDate(s.date, null, { year: true })}`}>
-          <span style={{ opacity: inkOf(s.eventId) }}><Stamp label={s.communityName || s.eventTitle} date={dateTile(s.date)} ink={s.role === 'ATTENDED' ? 'green' : 'gold'} size={96} tilt={tiltOf(s.eventId)} /></span>
+          <span style={{ opacity: inkOf(s.eventId) }}><Stamp label={s.communityName || s.eventTitle} date={dateTile(s.date)} ink={s.role === 'ATTENDED' ? 'green' : s.role === 'HELPED' ? 'coral' : 'gold'} size={96} tilt={tiltOf(s.eventId)} /></span>
           <small className="line-clamp-2 text-[12px] font-semibold">{s.eventTitle}</small>
         </m.button>
       ) : (number - 1) * PER_PAGE + i === firstEmpty ? (
@@ -292,8 +292,8 @@ function StampRecord({ stamp, onClose, owner, registration, reported, onIssueSen
       {stamp ? (
         <div className="flex flex-col gap-4 px-5 pb-6">
           <div className="flex items-center gap-4">
-            <Stamp label={stamp.communityName || stamp.eventTitle} date={dateTile(stamp.date)} ink={stamp.role === 'ATTENDED' ? 'green' : 'gold'} size={96} tilt={tiltOf(stamp.eventId)} />
-            <div className="min-w-0"><b className="block text-[18px]">{stamp.eventTitle}</b><small className="text-muted">{stamp.role === 'ATTENDED' ? 'Attended' : stamp.role === 'HOSTED' ? 'Hosted' : 'Co-hosted'}</small></div>
+            <Stamp label={stamp.communityName || stamp.eventTitle} date={dateTile(stamp.date)} ink={stamp.role === 'ATTENDED' ? 'green' : stamp.role === 'HELPED' ? 'coral' : 'gold'} size={96} tilt={tiltOf(stamp.eventId)} />
+            <div className="min-w-0"><b className="block text-[18px]">{stamp.eventTitle}</b><small className="text-muted">{stamp.role === 'ATTENDED' ? 'Attended' : stamp.role === 'HOSTED' ? 'Hosted' : stamp.role === 'HELPED' ? `On the event team${stamp.duty ? ` · ${stamp.duty}` : ''}` : 'Co-hosted'}</small></div>
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14.5px]">
             <dt className="text-muted">Date</dt><dd>{fmtDate(stamp.date, null, { year: true }) || '—'}</dd>

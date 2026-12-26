@@ -33,10 +33,11 @@ export async function currentUser(): Promise<User | null> {
 export const signOut = () => api('/api/auth/logout', { method: 'POST' });
 export const unreadCount = () => api<{ count: number }>('/api/notifications/unread-count');
 
-type RawStamp = { role: Stamp['role']; eventId: string; eventTitle: string; eventSlug: string; startDate: string | null; attendedCount: number; certificateSerial: string | null; communityName?: string; communitySlug?: string };
+type RawStamp = { role: Stamp['role']; eventId: string; eventTitle: string; eventSlug: string; startDate: string | null; attendedCount: number; certificateSerial: string | null; communityName?: string; communitySlug?: string; duty?: string };
 const toStamps = (rows: RawStamp[]): Stamp[] => rows.map((s) => ({
     eventId: s.eventId, eventTitle: s.eventTitle, eventSlug: s.eventSlug, date: s.startDate, role: s.role, attendedWith: Math.max(0, (s.attendedCount ?? 1) - 1),
     certificateSerial: s.certificateSerial, communityName: s.communityName ?? '', communitySlug: s.communitySlug ?? '',
+    ...(s.role === 'HELPED' ? { duty: s.duty ?? '' } : {}),
   }));
 export async function stampsOf(username: string): Promise<Stamp[]> {
   return toStamps((await api<{ stamps: RawStamp[] }>(`/api/profile/${enc(username)}/attendance`)).stamps);
