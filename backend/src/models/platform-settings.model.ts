@@ -10,7 +10,7 @@ export type PlatformSettingsDocument = {
   sponsorshipPackageTemplates: SponsorshipPackage[];
   premiumMonthlyPrice: number;
   premiumEventPrice: number;
-  /** GuildOS commission on paid event tickets, percent of the ticket price (e.g. 10 = 10%). */
+  /** Kintriva commission on paid event tickets, percent of the ticket price (e.g. 10 = 10%). */
   ticketCommissionPercent: number;
   /** How organizer payouts are settled: MANUAL = admin bank transfer; AUTO = gateway Transfers API on request. */
   payoutMode: 'MANUAL' | 'AUTO';

@@ -22,7 +22,7 @@ function heuristicSummary(content: CvContent, mode: CvMode): string {
   const topSkills = content.skills.slice(0, 5).join(', ');
 
   const parts: string[] = [];
-  parts.push(`${role || 'Student'} with a verified record of campus contribution on GuildOS.`);
+  parts.push(`${role || 'Student'} with a verified record of campus contribution on Kintriva.`);
   if (leadCount) parts.push(`Held ${leadCount} verified leadership ${leadCount === 1 ? 'role' : 'roles'} across student communities.`);
   if (eventLine) parts.push(`Actively organized and supported ${eventLine} ${eventLine === 1 ? 'event' : 'events'}.`);
   if (certCount) parts.push(`Earned ${certCount} verifiable ${certCount === 1 ? 'certificate' : 'certificates'}.`);

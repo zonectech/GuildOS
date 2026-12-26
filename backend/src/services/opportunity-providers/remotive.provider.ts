@@ -18,7 +18,7 @@ export const remotiveProvider: OpportunityProvider = {
   async fetch(): Promise<NormalizedOpportunity[]> {
     try {
       const res = await fetch('https://remotive.com/api/remote-jobs?limit=50', {
-        headers: { Accept: 'application/json', 'User-Agent': 'GuildOS/1.0 (+opportunity-sync)' },
+        headers: { Accept: 'application/json', 'User-Agent': 'Kintriva/1.0 (+opportunity-sync)' },
       });
       if (!res.ok) return [];
       const data = (await res.json()) as { jobs?: RemotiveJob[] };

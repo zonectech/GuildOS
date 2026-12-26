@@ -225,7 +225,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           ) : (
             <div className="flex shrink-0 items-center gap-4 font-mono text-[12.5px]">
               <ThemeCycle />
-              <Link href="/login" className="whitespace-nowrap underline-offset-[6px] hover:underline">Log in</Link>
+              <Link href="/login" className="whitespace-nowrap underline-offset-[6px] hover:underline">Sign in</Link>
               <Link href="/signup" className={ctaCls}>Sign up</Link>
             </div>
           )}
@@ -262,7 +262,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         ) : (
           <>
             <TabLink href="/communities" label="Communities" on={here('/communities')}><Users size={21} /></TabLink>
-            <TabLink href="/login" label="Log in" on={here('/login')}><UserIcon size={21} /></TabLink>
+            <TabLink href="/login" label="Sign in" on={here('/login')}><UserIcon size={21} /></TabLink>
           </>
         )}
       </nav>

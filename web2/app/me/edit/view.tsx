@@ -167,7 +167,7 @@ export function EditProfile() {
 
         <section id="school" className={card}>
           {head('School and interests', 'Helps us suggest events and clubs near you.')}
-          <label className="flex flex-col gap-1.5"><span className={label}>School<Opt /></span><input className={field} value={p.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. Ahmadu Bello University" /></label>
+          <label className="flex flex-col gap-1.5"><span className={label}>School<Opt /></span><input className={field} value={p.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. FUT Minna" /></label>
           <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
             <label className="flex flex-col gap-1.5"><span className={label}>Department<Opt /></span><input className={field} value={p.department} onChange={(e) => set('department', e.target.value)} placeholder="e.g. Computer Science" /></label>
             <label className="flex flex-col gap-1.5"><span className={label}>Level<Opt /></span><select className={field} value={p.level && !LEVELS.includes(p.level) ? OTHER : p.level} onChange={(e) => { pickedOtherLevel.current = e.target.value === OTHER; set('level', e.target.value === OTHER ? ' ' : e.target.value); }}><option value="">Choose</option>{LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}<option value={OTHER}>Other…</option></select>

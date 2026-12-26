@@ -80,7 +80,7 @@ export async function syncOpportunities(): Promise<{ summaries: IngestSummary[];
     try {
       summaries.push(await ingestProvider(provider));
     } catch (error) {
-      console.warn('[GuildOS] opportunity sync failed for', provider.name, error instanceof Error ? error.message : error);
+      console.warn('[Kintriva] opportunity sync failed for', provider.name, error instanceof Error ? error.message : error);
       summaries.push({ provider: provider.name, enabled: provider.enabled(), fetched: 0, created: 0, updated: 0 });
     }
   }
@@ -97,15 +97,15 @@ let running = false;
  */
 export function startOpportunitySyncScheduler(intervalMs = config.opportunitySyncIntervalMs) {
   if (!config.opportunitySyncEnabled) {
-    console.log('[GuildOS] Opportunity sync scheduler disabled (set OPPORTUNITY_SYNC_ENABLED=true to enable)');
+    console.log('[Kintriva] Opportunity sync scheduler disabled (set OPPORTUNITY_SYNC_ENABLED=true to enable)');
     return;
   }
   const run = () => {
     if (running) return;
     running = true;
     void syncOpportunities()
-      .then(({ created, updated }) => console.log(`[GuildOS] Opportunity sync: +${created} new, ${updated} updated`))
-      .catch((error) => console.warn('[GuildOS] Opportunity sync error', error instanceof Error ? error.message : error))
+      .then(({ created, updated }) => console.log(`[Kintriva] Opportunity sync: +${created} new, ${updated} updated`))
+      .catch((error) => console.warn('[Kintriva] Opportunity sync error', error instanceof Error ? error.message : error))
       .finally(() => {
         running = false;
       });

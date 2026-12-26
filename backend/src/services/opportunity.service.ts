@@ -733,7 +733,7 @@ export async function closeExpiredOpportunities() {
     { status: 'OPEN', deadline: { $ne: null, $lt: new Date() } },
     { $set: { status: 'CLOSED' } },
   );
-  if (result.modifiedCount) console.log(`[GuildOS] Closed ${result.modifiedCount} past-deadline opportunit${result.modifiedCount === 1 ? 'y' : 'ies'}`);
+  if (result.modifiedCount) console.log(`[Kintriva] Closed ${result.modifiedCount} past-deadline opportunit${result.modifiedCount === 1 ? 'y' : 'ies'}`);
   return result.modifiedCount ?? 0;
 }
 
@@ -746,7 +746,7 @@ export async function archiveSampleOpportunities() {
     { postedBy: null, applicationUrl: /^https:\/\/example\.org\//, moderationStatus: { $ne: 'ARCHIVED' } },
     { $set: { moderationStatus: 'ARCHIVED', status: 'CLOSED' } },
   );
-  if (result.modifiedCount) console.log(`[GuildOS] Archived ${result.modifiedCount} sample opportunit${result.modifiedCount === 1 ? 'y' : 'ies'}`);
+  if (result.modifiedCount) console.log(`[Kintriva] Archived ${result.modifiedCount} sample opportunit${result.modifiedCount === 1 ? 'y' : 'ies'}`);
   return result.modifiedCount ?? 0;
 }
 

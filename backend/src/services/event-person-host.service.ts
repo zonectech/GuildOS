@@ -15,7 +15,7 @@ export function publicHostPerson(user: any) {
 export async function invitePersonHost(eventId: string, actorId: string, username: string) {
   const event = await requireEventManager(eventId, actorId);
   const normalized = String(username || '').trim().toLowerCase().replace(/^@/, '');
-  if (!/^[a-z0-9_.-]{1,60}$/.test(normalized)) throw new Error('Enter a valid GuildOS username');
+  if (!/^[a-z0-9_.-]{1,60}$/.test(normalized)) throw new Error('Enter a valid Kintriva username');
   if (event.cancellationReason || event.status === 'ARCHIVED') throw new Error('This event is no longer accepting co-hosts');
   const user = await UserModel.findOne({ ...publicQuery, 'profile.username': normalized }).select('_id fullName').lean();
   if (!user || await isBlockedBetween(actorId, String(user._id))) throw new Error('Public profile not found');

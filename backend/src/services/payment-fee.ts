@@ -2,7 +2,7 @@ export type GatewayFeeConfig = { percent: number; flat: number; cap: number; wai
 
 /**
  * Compute the payment-gateway fee (in NGN) to pass on to the buyer, "grossing up"
- * so GuildOS receives the full base price net of the gateway's own deduction.
+ * so Kintriva receives the full base price net of the gateway's own deduction.
  * Works for Paystack (1.5% + ₦100, capped ₦2000, flat waived under ₦2500) and
  * Flutterwave-style flat-percentage plans (set flat=0). Admin-configurable.
  */

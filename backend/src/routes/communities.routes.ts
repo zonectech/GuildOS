@@ -704,7 +704,7 @@ communitiesRouter.patch('/:id/members/:memberId/role', requireCommunityAuth, asy
 
 // Curated leadership roster — free-text name/title/session/bio entries for a community's
 // public profile (e.g. "Amirah", elected each session). Independent of `Membership`: an entry
-// doesn't need to be a registered GuildOS account, though `linkedUserId` can optionally tag one.
+// doesn't need to be a registered Kintriva account, though `linkedUserId` can optionally tag one.
 // By default returns every entry; pass ?status=ACTIVE|ARCHIVED|PAST to narrow it, or
 // ?session=<label> to browse one specific session's roster (current + archived + past).
 communitiesRouter.get('/:id/leaders', async (req, res) => {
@@ -791,7 +791,7 @@ communitiesRouter.post('/:id/leaders/:leaderId/certificate', requireCommunityAut
   }
 });
 
-// Year-end permission bridge: turn roster entries with linked GuildOS accounts into REAL
+// Year-end permission bridge: turn roster entries with linked Kintriva accounts into REAL
 // Membership roles (creating memberships where needed), optionally transferring ownership.
 // VP+ (rank guards inside prevent assigning at/above your own rank).
 communitiesRouter.post('/:id/leaders/handover', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {

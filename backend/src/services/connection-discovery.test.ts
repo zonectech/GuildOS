@@ -17,7 +17,7 @@ describe('people discovery for sparse networks', () => {
   mocks.profile.mockResolvedValue({ id: 'person', fullName: 'Public Person', profile: { username: 'person' } });
  });
  it('finds a public person without shared school or communities', async () => {
-  expect(await getPeopleYouMayKnow('viewer')).toEqual([expect.objectContaining({ id: 'person', reason: 'Discover someone on GuildOS' })]);
+  expect(await getPeopleYouMayKnow('viewer')).toEqual([expect.objectContaining({ id: 'person', reason: 'Discover someone on Kintriva' })]);
   expect(mocks.users).toHaveBeenCalledWith(expect.objectContaining({ status: 'ACTIVE', deletedAt: null, 'profile.profileVisibility': 'PUBLIC' }));
  });
  it('never suggests a person blocked in either direction', async () => {

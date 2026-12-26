@@ -188,7 +188,7 @@ export async function convertInquiryToSponsor(
 
   // Perk delivery: LOGO_CERTIFICATES — flag the sponsor for certificate placement.
   // Off-platform deals get it at conversion as usual; platform-paid deals also earn
-  // the "Paid via GuildOS" verified badge on top (delivered at payment).
+  // the "Paid via Kintriva" verified badge on top (delivered at payment).
   if (perks.includes('LOGO_CERTIFICATES') && !sponsor.showOnCertificate) {
     sponsor.showOnCertificate = true;
     await sponsor.save();
@@ -245,7 +245,7 @@ export async function convertInquiryToSponsor(
     confirmationEmail(
       inquiry.contactName,
       `Sponsorship confirmed for "${event.title}"`,
-      `${inquiry.companyName} is now an official sponsor of "${event.title}"${packageWon ? ` (${packageWon} package)` : ''}. Your verified reach report is at the link below. It's yours to share.${dealAmount > 0 ? ' Full attendance figures unlock once the sponsorship is settled through GuildOS.' : ''}`,
+      `${inquiry.companyName} is now an official sponsor of "${event.title}"${packageWon ? ` (${packageWon} package)` : ''}. Your verified reach report is at the link below. It's yours to share.${dealAmount > 0 ? ' Full attendance figures unlock once the sponsorship is settled through Kintriva.' : ''}`,
       'View your sponsor report',
       reportUrl,
     ),
@@ -280,11 +280,11 @@ export async function revokeInquiryConversion(eventId: string, inquiryId: string
   if (inquiry.status !== 'WON') {
     throw new Error('Only WON deals can be revoked');
   }
-  // Once the sponsor has paid through GuildOS the money has already settled
+  // Once the sponsor has paid through Kintriva the money has already settled
   // (organizer payout + platform fee) — quietly deleting their listing would
   // strip paid-for benefits. Unwinding a paid deal is a refund conversation.
   if (inquiry.feeStatus === 'PAID') {
-    throw new Error('This sponsor already paid through GuildOS, so the deal can’t be revoked. Contact GuildOS support to arrange a refund.');
+    throw new Error('This sponsor already paid through Kintriva, so the deal can’t be revoked. Contact Kintriva support to arrange a refund.');
   }
 
   await EventSponsorModel.deleteOne({ eventId, name: inquiry.companyName });

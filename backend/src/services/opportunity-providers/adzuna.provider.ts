@@ -27,7 +27,7 @@ export const adzunaProvider: OpportunityProvider = {
         `https://api.adzuna.com/v1/api/jobs/${country}/search/1` +
         `?app_id=${encodeURIComponent(config.adzunaAppId)}&app_key=${encodeURIComponent(config.adzunaAppKey)}` +
         `&results_per_page=50&what=intern&content-type=application/json`;
-      const res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'GuildOS/1.0 (+opportunity-sync)' } });
+      const res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'Kintriva/1.0 (+opportunity-sync)' } });
       if (!res.ok) return [];
       const data = (await res.json()) as { results?: AdzunaJob[] };
       const jobs = Array.isArray(data.results) ? data.results : [];

@@ -41,7 +41,7 @@ export async function addEventSpeaker(
   let userId: string | null = null;
   if (input.userId) {
     const linked = await authStore.getPublicUserById(input.userId);
-    if (!linked) throw new Error('Linked GuildOS user not found');
+    if (!linked) throw new Error('Linked Kintriva user not found');
     userId = input.userId;
   }
   const speakerType = ['WORKSHOP', 'PANEL', 'GUEST', 'TRAINER'].includes(input.speakerType ?? '') ? input.speakerType : 'GUEST';
@@ -92,7 +92,7 @@ export async function updateEventSpeaker(
       speaker.userId = null;
     } else {
       const linked = await authStore.getPublicUserById(input.userId);
-      if (!linked) throw new Error('Linked GuildOS user not found');
+      if (!linked) throw new Error('Linked Kintriva user not found');
       speaker.userId = new mongoose.Types.ObjectId(input.userId);
     }
   }

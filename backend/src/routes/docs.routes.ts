@@ -6,7 +6,7 @@ import {
 } from '../services/guildos-capabilities';
 
 /**
- * Public GuildOS product documentation, served straight from the capabilities
+ * Public Kintriva product documentation, served straight from the capabilities
  * manifest (the single source of truth that also powers the assistant).
  * This is PLATFORM documentation — distinct from community Knowledge Hubs.
  */

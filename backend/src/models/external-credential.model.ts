@@ -3,7 +3,7 @@ import mongoose, { Schema, model, type HydratedDocument, type Model } from 'mong
 // Self-reported credentials a user uploads (e.g. a Coursera certificate, an
 // internship letter, a past hackathon award). Deliberately kept SEPARATE from
 // the `Certificate` model — those are cryptographically verifiable (serial +
-// QR + revocation) GuildOS-issued diplomas; these are just files a user
+// QR + revocation) Kintriva-issued diplomas; these are just files a user
 // attaches to their own profile, with no verification chain whatsoever.
 export type ExternalCredentialDocument = {
   userId: mongoose.Types.ObjectId;

@@ -15,7 +15,7 @@ export const HACKATHON_PLAYBOOK: { category: KnowledgeCategory; title: string; s
 - [ ] Pick a date that avoids exams and public holidays
 - [ ] Book the venue. Power sockets and Wi-Fi capacity matter more than chairs
 - [ ] Set a theme and 2–4 prize tracks (e.g. "Best use of AI", "Best fintech hack")
-- [ ] Create the event on GuildOS as type **Hackathon**, with registration open
+- [ ] Create the event on Kintriva as type **Hackathon**, with registration open
 
 ## 4 weeks out
 - [ ] Send sponsor pitches (see the sponsor-pitch template in this hub)
@@ -36,7 +36,7 @@ export const HACKATHON_PLAYBOOK: { category: KnowledgeCategory; title: string; s
 - [ ] Hard stop at the deadline. Late submissions are unfair to on-time teams
 
 ## After
-- [ ] Judges score on GuildOS; review the leaderboard together before publishing
+- [ ] Judges score on Kintriva; review the leaderboard together before publishing
 - [ ] Publish results. Winners get certificates and Guild Score automatically
 - [ ] Save the winning projects to the Knowledge Hub for next year's builders
 - [ ] Send sponsors their impact report`,
@@ -61,7 +61,7 @@ I lead [Community], a student community at [University] with [N] members. On [da
 - A 5-minute talk or workshop slot
 - A verified post-event report: attendance, projects built, and engagement
 
-**Packages**: listed on our GuildOS event page, payable securely through GuildOS.
+**Packages**: listed on our Kintriva event page, payable securely through Kintriva.
 
 Every attendee's check-in is verified, so the numbers in your report are real.
 
@@ -79,7 +79,7 @@ Could we have a 15-minute call this week?
 ## Rules
 1. Teams of [min]–[max] people. Solo entries count as a team of one.
 2. All code must be written during the hackathon. Open-source libraries and APIs are fine.
-3. Submit on GuildOS before the deadline, with a repository link and a short demo video or live link.
+3. Submit on Kintriva before the deadline, with a repository link and a short demo video or live link.
 4. Judges score every project on the published criteria. Their decision is final.
 5. One project per team. Each team can enter any of the prize tracks.
 

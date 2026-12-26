@@ -50,7 +50,7 @@ export async function processCommunityEventAlerts() {
     const pending = await EventModel.find({communityEventAlertPending:true,communityEventNotifiedAt:null}).sort({_id:1}).limit(10).select('_id communityEventAlertExcludeAnticipated').lean();
     for (const event of pending) {
       try { await notifyCommunityNewEvent(String(event._id),{excludeAnticipated:event.communityEventAlertExcludeAnticipated}); }
-      catch { console.warn('[GuildOS] event alert queue will retry'); }
+      catch { console.warn('[Kintriva] event alert queue will retry'); }
     }
     await deliverQueuedCommunityEventAlerts();
   } finally { running = false; }

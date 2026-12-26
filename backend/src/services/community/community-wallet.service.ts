@@ -292,7 +292,7 @@ export async function requestWalletPayout(
           accountNumber,
           accountName,
           reference,
-          reason: 'GuildOS ticket earnings payout',
+          reason: 'Kintriva ticket earnings payout',
         });
         payout.status = 'PAID';
         payout.note = `Auto transfer via ${gateway} (${transferRef})`;
@@ -350,7 +350,7 @@ async function walletPremiumDebit(options: {
     communityId,
     requestedBy: actorId,
     amount: priceNgn * 100,
-    bankName: 'GuildOS',
+    bankName: 'Kintriva',
     accountNumber: 'INTERNAL',
     accountName: label,
     status: 'PAID',
@@ -387,7 +387,7 @@ export async function payMonthlyPremiumFromWallet(communityId: string, actorId: 
 
   return withWalletSpendLock(communityId, async () => {
     const priceNgn = await getPremiumMonthlyPrice();
-    const { payment, now } = await walletPremiumDebit({ communityId, actorId, priceNgn, label: 'GuildOS Premium (1 month)', scope: 'MONTHLY' });
+    const { payment, now } = await walletPremiumDebit({ communityId, actorId, priceNgn, label: 'Kintriva Premium (1 month)', scope: 'MONTHLY' });
 
     // Re-read inside the lock — another request may have just extended premium.
     const fresh = await CommunityModel.findById(communityId);

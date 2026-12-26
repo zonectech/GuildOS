@@ -15,7 +15,7 @@ export async function setCheckoutCode(eventId:string,actorId:string,enabled=true
  return withEventMutation(eventId,async()=>{
   const event=await requireEventManager(eventId,actorId);
   if(!enabled){await EventModel.updateOne({_id:eventId},{$set:{checkoutCodeHash:'',checkoutCodeExpiresAt:null}});return {code:'',expiresAt:null,url:''};}
-  if(event.attendanceSource==='EXTERNAL'||!event.qrEnabled||!event.checkOutRequired||event.status!=='CHECK_OUT')throw new Error('Open check-out first. A GuildOS event with QR attendance and check-out enabled is required');
+  if(event.attendanceSource==='EXTERNAL'||!event.qrEnabled||!event.checkOutRequired||event.status!=='CHECK_OUT')throw new Error('Open check-out first. A Kintriva event with QR attendance and check-out enabled is required');
   const code=String(randomInt(0,100_000_000)).padStart(8,'0');const expiresAt=new Date(Date.now()+CHECKOUT_CODE_TTL);
   await EventModel.updateOne({_id:eventId},{$set:{checkoutCodeHash:checkoutHash(eventId,code),checkoutCodeExpiresAt:expiresAt}});
   return {code,expiresAt,url:siteLink('/events/'+encodeURIComponent(event.slug)+'?checkout='+code+'#checkout')};

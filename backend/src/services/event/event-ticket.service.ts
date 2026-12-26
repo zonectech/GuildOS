@@ -34,7 +34,7 @@ import { UserModel } from '../../models/user.model';
 import { requireEventManager, recalcEventCounters, resolveRegistrationAnswers, type RegistrationAnswer } from './event-shared';
 import { inviteTokenValid } from './event-registration.service';
 
-/** GuildOS commission on ticket sales, percent of the ticket price. Admin-configurable. */
+/** Kintriva commission on ticket sales, percent of the ticket price. Admin-configurable. */
 export async function getTicketCommissionPercent(): Promise<number> {
   const settings = await PlatformSettingsModel.findOneAndUpdate(
     { key: 'GLOBAL' },
@@ -437,7 +437,7 @@ async function renderTicketForEmail(event: {
     const community = event.communityId ? await CommunityModel.findById(event.communityId).select('name logo').lean() : null;
     return await renderTicketPng({
       eventTitle: event.title,
-      communityName: community?.name ?? 'GuildOS',
+      communityName: community?.name ?? 'Kintriva',
       attendeeName,
       dateLabel: event.startDate ? new Date(event.startDate).toLocaleDateString('en-NG', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Africa/Lagos' }) : '',
       venueLabel: event.mode === 'VIRTUAL' ? 'Online event' : event.venue || '',
@@ -455,7 +455,7 @@ async function renderTicketForEmail(event: {
       passCode,
     });
   } catch (error) {
-    console.warn('[GuildOS Tickets] ticket render failed:', error instanceof Error ? error.message : error);
+    console.warn('[Kintriva Tickets] ticket render failed:', error instanceof Error ? error.message : error);
     return null;
   }
 }
@@ -609,7 +609,7 @@ async function refundOnePaidPayment(
     } catch (error) {
       payment.status = 'REFUND_DUE';
       payment.refundRef = '';
-      console.warn(`[GuildOS Tickets] gateway refund failed for ${payment.reference}:`, error instanceof Error ? error.message : error);
+      console.warn(`[Kintriva Tickets] gateway refund failed for ${payment.reference}:`, error instanceof Error ? error.message : error);
       outcome = 'queued';
     }
   }
@@ -744,7 +744,7 @@ export async function refundDayScopedTickets(eventId: string, reason: string) {
           // loses the cancelled day's earnings either way.
           payment.refundDueAmount = (payment.refundDueAmount ?? 0) + refundKobo;
           refundQueued = true;
-          console.warn(`[GuildOS Tickets] partial gateway refund failed for ${payment.reference}:`, error instanceof Error ? error.message : error);
+          console.warn(`[Kintriva Tickets] partial gateway refund failed for ${payment.reference}:`, error instanceof Error ? error.message : error);
         }
       } else {
         // Free order — nothing to send back, just record the compensated days.
@@ -845,7 +845,7 @@ export async function transferTicket(eventId: string, ownerId: string, recipient
     $or: [{ email: query }, { 'profile.username': query.replace(/^@/, '') }],
     status: 'ACTIVE',
   }).select('fullName email').lean();
-  if (!recipient) throw new Error('No GuildOS account found with that email or username');
+  if (!recipient) throw new Error('No Kintriva account found with that email or username');
   if (String(recipient._id) === ownerId) throw new Error('That is already your ticket');
 
   const existing = await EventRegistrationModel.findOne({ eventId, userId: recipient._id });
@@ -1014,7 +1014,7 @@ export async function verifyTicketPayment(reference: string) {
   if (!currencyOk || !amountOk) {
     payment.status = 'FAILED';
     await payment.save();
-    console.warn(`[GuildOS Tickets] Rejected ${reference}: paid ${amountNgn} ${currency}, expected ${expectedNgn} ${payment.currency}`);
+    console.warn(`[Kintriva Tickets] Rejected ${reference}: paid ${amountNgn} ${currency}, expected ${expectedNgn} ${payment.currency}`);
     return { status: 'FAILED' as const, reason: 'amount_mismatch' as const };
   }
 

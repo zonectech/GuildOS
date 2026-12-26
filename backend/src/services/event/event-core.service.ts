@@ -126,7 +126,7 @@ export async function listEvents(filter: { communityId?: string; includeCoHosted
     // removals stay hidden.
     $or: [
       { status: { $in: PUBLIC_LIST_STATUSES } },
-      { status: 'ARCHIVED', cancellationReason: { $nin: ['', 'Removed by GuildOS moderation'] } },
+      { status: 'ARCHIVED', cancellationReason: { $nin: ['', 'Removed by Kintriva moderation'] } },
     ],
   };
   if (filter.communityId) {
@@ -740,7 +740,7 @@ export async function publishEvent(id: string, actorId: string) {
 
   await recalcCommunityEventCount(event.communityId);
 
-  void notifyCommunityNewEvent(String(event._id), { excludeAnticipated: wasAnnounced }).then(() => processCommunityEventAlerts()).catch(error => console.warn('[GuildOS] new event alerts failed', error instanceof Error ? error.message : error));
+  void notifyCommunityNewEvent(String(event._id), { excludeAnticipated: wasAnnounced }).then(() => processCommunityEventAlerts()).catch(error => console.warn('[Kintriva] new event alerts failed', error instanceof Error ? error.message : error));
 
   // The whole point of announcing: everyone who anticipated hears the moment
   // registration opens.
@@ -990,12 +990,12 @@ export async function archiveEvent(id: string, actorId: string, reason?: string)
   }
   if (shouldRefund) {
     void refundEventTickets(String(event._id), event.cancellationReason).catch((error) =>
-      console.error('[GuildOS] refund sweep failed:', error instanceof Error ? error.message : error),
+      console.error('[Kintriva] refund sweep failed:', error instanceof Error ? error.message : error),
     );
     // Platform-paid sponsorships are refunded automatically; off-platform deals and
     // open inquiries still get the cancellation notice below.
     void refundEventSponsorships(String(event._id), event.cancellationReason).catch((error) =>
-      console.error('[GuildOS] sponsorship refund sweep failed:', error instanceof Error ? error.message : error),
+      console.error('[Kintriva] sponsorship refund sweep failed:', error instanceof Error ? error.message : error),
     );
     void notifySponsorshipEventCancelled(String(event._id), event.cancellationReason).catch(() => undefined);
     void hideSponsorAnnouncementPosts(String(event._id)).catch(() => undefined);
@@ -1016,7 +1016,7 @@ export async function adminArchiveEvent(id: string) {
   const shouldRefund = ['PUBLISHED', 'CHECK_IN'].includes(event.status);
   event.status = 'ARCHIVED';
   if (shouldRefund) {
-    event.cancellationReason = 'Removed by GuildOS moderation';
+    event.cancellationReason = 'Removed by Kintriva moderation';
   }
   await event.save();
   if (wasCounted) {
@@ -1024,14 +1024,14 @@ export async function adminArchiveEvent(id: string) {
   }
   if (shouldRefund) {
     void refundEventTickets(String(event._id), 'event taken down').catch((error) =>
-      console.error('[GuildOS] refund sweep failed:', error instanceof Error ? error.message : error),
+      console.error('[Kintriva] refund sweep failed:', error instanceof Error ? error.message : error),
     );
-    void refundEventSponsorships(String(event._id), 'Removed by GuildOS moderation').catch((error) =>
-      console.error('[GuildOS] sponsorship refund sweep failed:', error instanceof Error ? error.message : error),
+    void refundEventSponsorships(String(event._id), 'Removed by Kintriva moderation').catch((error) =>
+      console.error('[Kintriva] sponsorship refund sweep failed:', error instanceof Error ? error.message : error),
     );
-    void notifySponsorshipEventCancelled(String(event._id), 'Removed by GuildOS moderation').catch(() => undefined);
+    void notifySponsorshipEventCancelled(String(event._id), 'Removed by Kintriva moderation').catch(() => undefined);
     void hideSponsorAnnouncementPosts(String(event._id)).catch(() => undefined);
-    void notifyEventTeamCancelled(String(event._id), { title: event.title, slug: event.slug }, 'Removed by GuildOS moderation').catch(() => undefined);
+    void notifyEventTeamCancelled(String(event._id), { title: event.title, slug: event.slug }, 'Removed by Kintriva moderation').catch(() => undefined);
   }
   return event;
 }
@@ -1058,10 +1058,10 @@ export async function deleteEvent(id: string, actorId: string) {
   }
   if (shouldRefund) {
     void refundEventTickets(String(event._id), 'event cancelled by the organizers').catch((error) =>
-      console.error('[GuildOS] refund sweep failed:', error instanceof Error ? error.message : error),
+      console.error('[Kintriva] refund sweep failed:', error instanceof Error ? error.message : error),
     );
     void refundEventSponsorships(String(event._id), 'Event cancelled by the organizers').catch((error) =>
-      console.error('[GuildOS] sponsorship refund sweep failed:', error instanceof Error ? error.message : error),
+      console.error('[Kintriva] sponsorship refund sweep failed:', error instanceof Error ? error.message : error),
     );
     void notifySponsorshipEventCancelled(String(event._id), 'Event cancelled by the organizers').catch(() => undefined);
     void hideSponsorAnnouncementPosts(String(event._id)).catch(() => undefined);

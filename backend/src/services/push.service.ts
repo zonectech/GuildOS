@@ -84,7 +84,7 @@ export async function sendPushToUser(userId: string, payload: PushPayload) {
       }),
     );
   } catch (error) {
-    console.warn('[GuildOS] push send failed', error instanceof Error ? error.message : error);
+    console.warn('[Kintriva] push send failed', error instanceof Error ? error.message : error);
   }
 }
 

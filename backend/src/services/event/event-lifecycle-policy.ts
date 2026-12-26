@@ -6,7 +6,7 @@ export function assertEventFinalizable(event: EventState, now = Date.now()) {
 export function assertAttendanceTransition(event: EventState, next: string, now = Date.now()) {
   if (!['CHECK_IN', 'CHECK_OUT'].includes(next)) throw new Error('Use the dedicated publish or finalize action');
   if (event.attendanceSource === 'EXTERNAL') throw new Error('Attendance is recorded on the external platform');
-  if (!event.qrEnabled) throw new Error('Enable GuildOS check-in before opening attendance');
+  if (!event.qrEnabled) throw new Error('Enable Kintriva check-in before opening attendance');
   if (!['PUBLISHED', 'CHECK_IN', 'CHECK_OUT'].includes(event.status)) throw new Error('Only a published event can open attendance');
   if (next === 'CHECK_OUT' && !['CHECK_IN', 'CHECK_OUT'].includes(event.status)) throw new Error('Open check-in before check-out');
   if (next === 'CHECK_IN' && event.endDate && event.endDate.getTime() <= now) throw new Error('The event has ended. Finalize attendance instead');

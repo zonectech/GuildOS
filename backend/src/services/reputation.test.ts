@@ -83,7 +83,7 @@ describe('computeConsistencyBonus', () => {
 });
 
 describe('roleReputation', () => {
-  it('matches the GuildOS-controlled point table for each leadership role', () => {
+  it('matches the Kintriva-controlled point table for each leadership role', () => {
     expect(roleReputation('FOUNDER')).toEqual({ category: 'LEADERSHIP', points: REPUTATION_POINTS.ROLE.FOUNDER });
     expect(roleReputation('PRESIDENT')).toEqual({ category: 'LEADERSHIP', points: REPUTATION_POINTS.ROLE.PRESIDENT });
     expect(roleReputation('MEMBER')).toEqual({ category: 'LEADERSHIP', points: 0 });

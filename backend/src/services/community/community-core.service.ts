@@ -1006,7 +1006,7 @@ export async function deleteCommunity(communityId: string, requesterId: string) 
   }
 
   // MONEY SAFETY: deletion is forever — refuse while ticket money or live events are
-  // in flight. The founder is told exactly what to settle first instead of GuildOS
+  // in flight. The founder is told exactly what to settle first instead of Kintriva
   // silently orphaning refunds, held escrow, or sold tickets.
   const liveEvents = await EventModel.countDocuments({ communityId, deletedAt: null, status: { $in: ['PUBLISHED', 'CHECK_IN', 'CHECK_OUT'] } });
   if (liveEvents > 0) {
@@ -1022,7 +1022,7 @@ export async function deleteCommunity(communityId: string, requesterId: string) 
     throw new Error(`Withdraw your wallet first. The community still has ${parts.join(', ')}`);
   }
 
-  // Members hear it from GuildOS, not from a vanished page.
+  // Members hear it from Kintriva, not from a vanished page.
   const members = await MembershipModel.find({ communityId, status: 'ACTIVE' }).select('userId').lean();
   for (const m of members) {
     if (m.userId.toString() === requesterId) continue;

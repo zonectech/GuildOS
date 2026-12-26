@@ -36,7 +36,7 @@ export function cleanText(html: string, max = 1500): string {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
-/** Infer a GuildOS opportunity category from a title + tags (job boards return mixed roles). */
+/** Infer a Kintriva opportunity category from a title + tags (job boards return mixed roles). */
 export function inferCategory(title: string, tags: string[]): OpportunityCategory {
   const hay = `${title} ${tags.join(' ')}`.toLowerCase();
   if (/scholarship|bursary|grant/.test(hay)) return 'SCHOLARSHIP';

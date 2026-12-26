@@ -13,7 +13,7 @@ import { createNotification } from '../notification.service';
 const HANDOVER_ROLES: CommunityRole[] = ['PRESIDENT', 'VICE_PRESIDENT', 'SECRETARY', 'TREASURER', 'COORDINATOR'];
 
 export type HandoverAssignment = {
-  /** CommunityLeader roster entry id — must be linked to a GuildOS account. */
+  /** CommunityLeader roster entry id — must be linked to a Kintriva account. */
   leaderId: string;
   role: CommunityRole;
 };
@@ -22,7 +22,7 @@ export type HandoverAssignment = {
  * The year-end permission bridge: the CommunityLeader roster is deliberately
  * cosmetic (people without accounts can be listed), so importing a new session's
  * excos gives them ZERO management power. This turns roster entries with linked
- * GuildOS accounts into REAL Membership roles in one action:
+ * Kintriva accounts into REAL Membership roles in one action:
  *
  * - linked user not a member yet  → membership created, then the role assigned
  * - linked user already a member  → role updated
@@ -66,7 +66,7 @@ export async function handoverCommunityLeadership(
       const leader = await CommunityLeaderModel.findOne({ _id: assignment.leaderId, communityId });
       if (!leader) throw new Error('Roster entry not found');
       outcome.name = leader.name;
-      if (!leader.linkedUserId) throw new Error('No linked GuildOS account');
+      if (!leader.linkedUserId) throw new Error('No linked Kintriva account');
 
       let membership = await MembershipModel.findOne({ communityId, userId: leader.linkedUserId });
       if (!membership) {
@@ -102,7 +102,7 @@ export async function handoverCommunityLeadership(
   if (options?.transferOwnershipToLeaderId) {
     try {
       const leader = await CommunityLeaderModel.findOne({ _id: options.transferOwnershipToLeaderId, communityId });
-      if (!leader?.linkedUserId) throw new Error('Successor has no linked GuildOS account');
+      if (!leader?.linkedUserId) throw new Error('Successor has no linked Kintriva account');
       const membership = await MembershipModel.findOne({ communityId, userId: leader.linkedUserId });
       if (!membership) throw new Error('Successor is not a member');
       await transferCommunityOwnership(communityId, actorId, membership._id.toString());

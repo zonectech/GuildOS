@@ -40,7 +40,7 @@ export type InitChargeInput = {
 /** Start a hosted checkout. Returns the URL to redirect the buyer to. */
 export async function initializeCharge(input: InitChargeInput): Promise<{ authorizationUrl: string }> {
   const { gateway, email, amountNgn, reference, callbackUrl, metadata } = input;
-  const title = (input.title ?? '').trim().slice(0, 100) || 'GuildOS';
+  const title = (input.title ?? '').trim().slice(0, 100) || 'Kintriva';
 
   if (gateway === 'PAYSTACK') {
     const res = await fetch(`${PAYSTACK_BASE}/transaction/initialize`, {

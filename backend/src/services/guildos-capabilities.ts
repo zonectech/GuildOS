@@ -1,5 +1,5 @@
 /**
- * GuildOS capabilities manifest — the SINGLE SOURCE OF TRUTH for what the in-app
+ * Kintriva capabilities manifest — the SINGLE SOURCE OF TRUTH for what the in-app
  * assistant (GuildBot / Guild Captain) knows about the product.
  *
  * WHY THIS FILE: the assistant answers from a prompt, not from reading source code
@@ -22,7 +22,7 @@ export type Capability = {
   /** One or two plain-language sentences describing what the user can do. */
   detail: string;
   /**
-   * Optional long-form help article (markdown) for the GuildOS Help hub / docs page.
+   * Optional long-form help article (markdown) for the Kintriva Help hub / docs page.
    * When present, seed-help-hub.ts uses it as the article body instead of `detail`.
    * Assistant prompts always use `detail` only — keep `detail` concise.
    */
@@ -86,7 +86,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       '- After registering you get a personal QR pass on the event page (also emailed for paid tickets).',
       '- Attendance is verified by scanning IN when you arrive and OUT when you leave. Both scans matter for certificates.',
       '- Online events: the meeting link stays hidden until check-in. From 15 minutes before start, one tap on “Check in & join meeting” records your attendance and opens the call. A “doors open” notification pings you the moment check-in unlocks.',
-      '- Partner-org chapters (MLSA, GDG…): organizers can attach an official partner registration link (e.g. a Microsoft form). Attendees register on GuildOS first (that is what powers attendance, certificates and points), then get the partner form as a follow-up step on the event page and in their confirmation email.',
+      '- Partner-org chapters (MLSA, GDG…): organizers can attach an official partner registration link (e.g. a Microsoft form). Attendees register on Kintriva first (that is what powers attendance, certificates and points), then get the partner form as a follow-up step on the event page and in their confirmation email.',
       '- On multi-day events, the same QR pass works every day.',
       '',
       '## Managing your events',
@@ -127,7 +127,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       'When you buy more than one ticket, the extras become guest links under "Your guest tickets" on the event page. Send a link to each friend. Opening it gives them their own registration and personal QR pass. If a guest cancels, the link becomes reusable.',
       '',
       '## Transferring a ticket',
-      "Can't make it? Use \"Transfer this ticket\" on your QR pass section to hand your ticket to another GuildOS user (by email or username) before it has been used.",
+      "Can't make it? Use \"Transfer this ticket\" on your QR pass section to hand your ticket to another Kintriva user (by email or username) before it has been used.",
       '',
       '## Refunds',
       'If the organizers cancel the event (or the specific days your ticket covers), your money is refunded automatically to your original payment method and you are notified. Cancelling your own registration does not refund the ticket.',
@@ -155,7 +155,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       '- **Chat links & channels**: once you are a member, the community\'s chat buttons appear in the About section: WhatsApp, Discord, Telegram, Slack, or other platforms (a community can list up to 5). Broadcast channel links are visible to everyone.',
       '',
       '## Verified vs unverified communities',
-      '- A blue badge means GuildOS verified the community (via a matching university email or an endorsement letter).',
+      '- A blue badge means Kintriva verified the community (via a matching university email or an endorsement letter).',
       '- Communities with an amber **Unverified** tag are real but not yet verified: you can follow, join, and attend their **free** events, but they cannot issue certificates, award Guild Score points, assign leadership roles, or sell tickets until they verify.',
       '',
       '## Leadership team',
@@ -172,7 +172,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       'Earned automatically when you complete an event with verified attendance. View, download and share them; each ' +
       'has a public verification link and also appears on your profile.',
     guide: [
-      'Certificates on GuildOS are issued by real communities and are verifiable. Every certificate has a unique serial number, a public verification link, and a QR code.',
+      'Certificates on Kintriva are issued by real communities and are verifiable. Every certificate has a unique serial number, a public verification link, and a QR code.',
       '',
       '## Earning a certificate',
       '- Attend an event that issues certificates: register, check IN at the door, and check OUT when it ends.',
@@ -211,8 +211,8 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       'The reputation page shows badges you have unlocked and personalised insights on how to grow. Your score also appears on your public profile and CV. It is one of the signals recruiters see.',
       '',
       '## What each badge means (and how to earn it)',
-      '- 🎓 Early Adopter: started a verified track record on GuildOS (any first verified activity).',
-      '- 🏛️ Founder: founded a GuildOS-verified community and leads it as its Founder.',
+      '- 🎓 Early Adopter: started a verified track record on Kintriva (any first verified activity).',
+      '- 🏛️ Founder: founded a Kintriva-verified community and leads it as its Founder.',
       '- �🎤 Speaker: credited by an organizer as a speaker, trainer or panelist at a verified event.',
       '- 🤝 Volunteer: credited as a volunteer who helped run at least one verified event.',
       '- 👑 Community Leader: held a leadership role in a community (President, Coordinator, Organizer, Secretary…).',
@@ -229,7 +229,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       'Edit details, availability, career preferences, skills and privacy at /account. You can also add self-reported ' +
       'external credentials (with file uploads) that appear on your profile and CV, clearly marked as self-reported.',
     guide: [
-      'GuildOS turns your verified activity into a professional identity.',
+      'Kintriva turns your verified activity into a professional identity.',
       '',
       '## Your public profile',
       '- Lives at /u/your-username with tabs for Posts, Profile, and Certificates.',
@@ -238,11 +238,11 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       '',
       '## Skills and credentials',
       '- Add your skills at /account. They appear on your profile and flow into your CV.',
-      '- Add "Other credentials" for certificates earned outside GuildOS (upload the file, name the issuer). These appear on your profile and CV clearly marked as self-reported, never presented as GuildOS-verified.',
+      '- Add "Other credentials" for certificates earned outside Kintriva (upload the file, name the issuer). These appear on your profile and CV clearly marked as self-reported, never presented as Kintriva-verified.',
       '',
       '## The verifiable CV',
       '1. Go to /cv and generate. Your verified certificates, leadership roles, event history, Guild Score, skills, and credentials are assembled automatically (with optional AI polish).',
-      '2. Every CV gets a public verification link a recruiter can open to confirm it against live GuildOS records.',
+      '2. Every CV gets a public verification link a recruiter can open to confirm it against live Kintriva records.',
       '3. Your activity keeps growing after you share the link. When the CV goes stale, you get a notification and a "Refresh" button updates the content while the link stays the same.',
       '4. Export as text (ATS-friendly) or DOCX.',
     ].join('\n'),
@@ -257,7 +257,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       '- Each opportunity shows **why** it matches you (your skills, interests, activity).',
       '- Save opportunities for later at /opportunities/saved.',
       '- Set your availability and career preferences at /account so matching improves.',
-      '- Apply through the opportunity page. Your verified GuildOS profile does the talking.',
+      '- Apply through the opportunity page. Your verified Kintriva profile does the talking.',
     ].join('\n'),
   },
   {
@@ -272,7 +272,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       '',
       '## Messages',
       '- Chat at /messages: conversations with connections, plus community threads.',
-      '- **Safety**: from any chat menu you can Block (they can no longer message you, and it is not revealed to them) or Report a user to GuildOS admins.',
+      '- **Safety**: from any chat menu you can Block (they can no longer message you, and it is not revealed to them) or Report a user to Kintriva admins.',
       '',
       '## Notifications',
       'The bell (/notifications) collects everything: event reminders (including a last-call an hour before start), registration approvals, certificates earned, waitlist promotions, venue or date changes, cancellations, and ticket receipts. Realtime while you are online, email for the important ones.',
@@ -285,7 +285,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
     area: 'GuildBot assistant & docs',
     path: '/docs',
     detail:
-      'The floating GuildBot assistant answers from live GuildOS records: real event dates, venues and status, whether ' +
+      'The floating GuildBot assistant answers from live Kintriva records: real event dates, venues and status, whether ' +
       'YOU are registered for an event, your Guild Score, communities and certificates, plus community Knowledge Hubs. ' +
       'It cannot take actions for you (register, cancel, post); it tells you exactly where to do it yourself. Full written ' +
       'guides live at /docs.',
@@ -295,7 +295,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       '## What it can answer',
       '- **Live event facts**: dates, venues, status ("when is Tech Week holding?") straight from real event records.',
       '- **Your own records**: whether you are registered for an event, your Guild Score and level, your communities, your recent certificates.',
-      '- **How-to questions**: grounded in community Knowledge Hubs first (it cites the community), then general GuildOS guidance.',
+      '- **How-to questions**: grounded in community Knowledge Hubs first (it cites the community), then general Kintriva guidance.',
       '',
       '## What it cannot do',
       'It never performs actions on your behalf. It will not register, cancel, or post for you. Instead it points you to the exact page and steps.',
@@ -322,7 +322,7 @@ export const LEADER_CAPABILITIES: Capability[] = [
       'Creating communities is approval-only. From /dashboard, request access:',
       '- **With a school email**: verify it with a 6-digit code (academic domains only; free providers like Gmail are not accepted), add a short note, and submit.',
       '- **Without a school email** (student ambassadors, organizational leaders): explain who you are in the note: your role, which community you represent, and how we can confirm it.',
-      'A GuildOS admin reviews every request and you are notified when approved.',
+      'A Kintriva admin reviews every request and you are notified when approved.',
       '',
       '## Step 2: Create the community',
       'Go to /dashboard/communities/create and set the name, descriptions, category, logo, your institution (from the verified registry), and at least one **chat link** where members reach you: WhatsApp, Discord, Telegram, Slack, or any other https:// link. You can add up to 5 links across platforms; group links are only shown to members.',
@@ -330,7 +330,7 @@ export const LEADER_CAPABILITIES: Capability[] = [
       '## Step 3: Verify the community',
       'Pick one of three routes in the wizard:',
       '- **University email (instant)**: if your verified school email matches the selected institution, the community is verified immediately.',
-      '- **Endorsement letter**: upload a signed letter (PDF or photo) from a recognized leader: a professor, political office holder, SUG or MSSN leader, or other known institutional/organizational leadership. A GuildOS admin reviews it.',
+      '- **Endorsement letter**: upload a signed letter (PDF or photo) from a recognized leader: a professor, political office holder, SUG or MSSN leader, or other known institutional/organizational leadership. A Kintriva admin reviews it.',
       '- **Skip for now (unverified)**: no email or letter needed. Members can join and follow and you can host free events, but certificates, reputation points, leadership roles, and paid tickets stay locked until you verify. Great for getting started; verify any time later.',
       'Ambassador or organizational emails cannot prove an institution, so they use the endorsement letter route.',
       'A setup checklist on your community page then walks you through the essentials: cover, rules, leadership, first event, first members.',
@@ -372,21 +372,21 @@ export const LEADER_CAPABILITIES: Capability[] = [
     area: 'Leadership sessions & handover',
     detail:
       'Keep an official leadership roster per academic session (e.g. 2026/2027) on your community\'s Leaders page. ' +
-      'leaders don\'t need GuildOS accounts, and you can bulk-import a roster from a PDF. When a session ends, dissolve it: ' +
+      'leaders don\'t need Kintriva accounts, and you can bulk-import a roster from a PDF. When a session ends, dissolve it: ' +
       'outgoing leaders can receive verifiable leadership certificates (shareable in bulk), lose their permission roles, ' +
       'and you can assign roles to the incoming set in one flow.',
     guide: [
       'Your community\'s Leaders page (/communities/your-slug/leaders) keeps an official leadership roster per academic session (e.g. "2026/2027").',
       '',
       '## Building the roster',
-      '- Add leaders manually (name, title, session, photo, phone, department). They do NOT need GuildOS accounts.',
+      '- Add leaders manually (name, title, session, photo, phone, department). They do NOT need Kintriva accounts.',
       '- Or bulk-import from a PDF: upload your excos list document and AI extracts the names, titles, and session for your review before saving.',
-      '- Tag a leader\'s GuildOS account to link them. Linked leaders can receive permission roles and get their certificates in-app.',
+      '- Tag a leader\'s Kintriva account to link them. Linked leaders can receive permission roles and get their certificates in-app.',
       '',
       '## Ending a session (dissolve)',
       'When a session ends, dissolve it from the Leaders page. In one flow you can:',
       '1. Mark the outgoing set as past leadership.',
-      '2. Issue **verifiable leadership certificates** to everyone who served, in the GuildOS design or your own uploaded design, with a live preview. Each certificate has a serial and verification link; share them one by one (including via WhatsApp) or copy one group link for the whole session.',
+      '2. Issue **verifiable leadership certificates** to everyone who served, in the Kintriva design or your own uploaded design, with a live preview. Each certificate has a serial and verification link; share them one by one (including via WhatsApp) or copy one group link for the whole session.',
       '3. Step outgoing linked leaders\' permission roles back down to Member.',
       '',
       '## Handover',
@@ -449,11 +449,11 @@ export const LEADER_CAPABILITIES: Capability[] = [
       '## Setting up paid tickets',
       '- In the event wizard, switch Entry from "Free event" to "Paid tickets", then set a price, or define up to 5 ticket types (tiers) with their own prices and capacities (e.g. Early Bird, Regular, VIP). On multi-day events a tier can cover specific days only; on sectioned events a tier can be scoped to one section/track.',
       '- Add promo codes (percentage off, optional usage cap) and an optional group discount ("buy 3+, each 15% off"). Discounts never stack; the buyer gets the best one.',
-      '- Choose the ticket design buyers download: four GuildOS looks (Midnight, Daylight, Bold, Minimal) with a custom accent colour, or your own uploaded artwork with the QR placed where you want.',
+      '- Choose the ticket design buyers download: four Kintriva looks (Midnight, Daylight, Bold, Minimal) with a custom accent colour, or your own uploaded artwork with the QR placed where you want.',
       '',
       '## How the money flows',
       '1. Buyers pay by card, bank transfer, or USSD. A processing fee is added to the buyer\'s total, so the ticket price is what enters the pot.',
-      '2. GuildOS keeps a small commission (shown in the wizard with a worked example); the rest is yours.',
+      '2. Kintriva keeps a small commission (shown in the wizard with a worked example); the rest is yours.',
       '3. Earnings are **held in escrow until the event takes place**. If you cancel, held funds go back to the buyers automatically.',
       '4. After the event completes, funds are released to your community wallet (/dashboard/wallet, Treasurer and above).',
       '5. Request a payout to your bank account from the wallet page.',
@@ -494,20 +494,20 @@ export const LEADER_CAPABILITIES: Capability[] = [
     area: 'Sponsorship & partnerships',
     detail:
       'Open events to sponsors (open offers, no fixed price packages), manage inquiries, collect payment securely through ' +
-      'GuildOS, and invite other communities to co-host or add external partners.',
+      'Kintriva, and invite other communities to co-host or add external partners.',
     guide: [
       '## Sponsorship',
       '1. In the event wizard, open the event to sponsors and write a pitch. Companies propose their OWN offer and budget from the event page or the /sponsors marketplace. There are no public price packages, so every deal fits the sponsor.',
       '2. Sponsor inquiries arrive in your wizard inbox (sponsors don\'t need accounts). Track them as New/Contacted/Won/Closed. Reply within 72 hours: stale inquiries trigger a reminder, and communities that respond fast earn a "Responds quickly" badge on /sponsors.',
       '3. Converting a Won inquiry (with the agreed amount) lists the sponsor on the event page and delivers perks: certificate logos, a thank-you post, and the shareable verified attendance report.',
-      '4. **Payment**: generate a secure payment link. The sponsor pays online, the platform fee settles automatically, their money is refund-protected if the event is cancelled, and their report unlocks instantly with a "Paid via GuildOS" badge. Earnings join your community wallet under the same held-until-the-event-happens escrow as ticket money. Bank-transfer deals are still allowed (an admin confirms the fee to unlock the report).',
+      '4. **Payment**: generate a secure payment link. The sponsor pays online, the platform fee settles automatically, their money is refund-protected if the event is cancelled, and their report unlocks instantly with a "Paid via Kintriva" badge. Earnings join your community wallet under the same held-until-the-event-happens escrow as ticket money. Bank-transfer deals are still allowed (an admin confirms the fee to unlock the report).',
       '5. If a deal falls through, revoke it. The sponsor listing is removed and any pending fee is cleared.',
       '',
       '## Co-host partnerships',
       'Invite another verified community (by their handle) to co-host. Once they accept, their leadership gets full event management access, the event shows "In partnership with", and co-hosts are credited on certificates.',
       '',
       '## External partners',
-      'Add non-GuildOS partners (name + logo + website). They appear on the event page and their logos render on certificates.',
+      'Add non-Kintriva partners (name + logo + website). They appear on the event page and their logos render on certificates.',
     ].join('\n'),
   },
   {
@@ -526,7 +526,7 @@ export const LEADER_CAPABILITIES: Capability[] = [
       '',
       '## Reach',
       '- Members browse the tab; public communities\' knowledge is searchable from /search by anyone.',
-      '- The GuildOS assistant reads public Knowledge Hubs to answer member questions, so publishing good guides literally teaches the assistant about your community.',
+      '- The Kintriva assistant reads public Knowledge Hubs to answer member questions, so publishing good guides literally teaches the assistant about your community.',
       '- Leaders see view/open counts per resource.',
       '',
       '## Moderation',
@@ -554,7 +554,7 @@ export const LEADER_CAPABILITIES: Capability[] = [
 
 /** One-liner about the product, reused in both prompts. */
 export const GUILDOS_MISSION =
-  'GuildOS is a platform that turns student campus activities into a verifiable professional portfolio: verified ' +
+  'Kintriva is a platform that turns student campus activities into a verifiable professional portfolio: verified ' +
   'events, certificates and leadership become a CV and public profile recruiters can trust.';
 
 /** Render a capability list as prompt bullets: "- Area (/path): detail". */

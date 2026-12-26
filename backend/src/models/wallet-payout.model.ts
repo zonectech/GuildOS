@@ -3,7 +3,7 @@ import mongoose, { Schema, model, type HydratedDocument, type Model } from 'mong
 export type WalletPayoutStatus = 'PENDING' | 'PAID' | 'REJECTED';
 
 /**
- * A community's request to withdraw ticket earnings. GuildOS holds all ticket
+ * A community's request to withdraw ticket earnings. Kintriva holds all ticket
  * money in the platform gateway account; admins settle payouts by bank
  * transfer and mark the request PAID here. Amounts are in KOBO.
  */

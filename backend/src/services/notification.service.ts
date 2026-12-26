@@ -38,7 +38,7 @@ export async function createNotification(input: {
     void sendPushToUser(userId,{title:input.title,body:input.body ?? '',link:input.link ?? ''});
   } catch(error) {
     if (input.deliveryKey) { if ((error as {code?:number}).code === 11000) return; throw error; }
-    console.warn('[GuildOS] notification create failed',error instanceof Error ? error.message : error);
+    console.warn('[Kintriva] notification create failed',error instanceof Error ? error.message : error);
   }
 }
 
@@ -96,7 +96,7 @@ export async function pushGroupedNotificationActor(input: {
       void sendPushToUser(userId, { title, body: input.body ?? '', link: input.link ?? '', tag: groupKey });
     }
   } catch (error) {
-    console.warn('[GuildOS] grouped notification push failed', error instanceof Error ? error.message : error);
+    console.warn('[Kintriva] grouped notification push failed', error instanceof Error ? error.message : error);
   }
 }
 
@@ -128,7 +128,7 @@ export async function removeGroupedNotificationActor(input: {
     existing.title = buildGroupedTitle(latest?.fullName ?? 'Someone', remaining.length, input.label);
     await existing.save();
   } catch (error) {
-    console.warn('[GuildOS] grouped notification remove failed', error instanceof Error ? error.message : error);
+    console.warn('[Kintriva] grouped notification remove failed', error instanceof Error ? error.message : error);
   }
 }
 

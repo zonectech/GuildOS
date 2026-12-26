@@ -404,7 +404,7 @@ export async function repairAllCommunityMemberCounts() {
       repaired += 1;
     }
   }
-  if (repaired > 0) console.log(`[GuildOS] repaired memberCount on ${repaired} communit${repaired === 1 ? 'y' : 'ies'}`);
+  if (repaired > 0) console.log(`[Kintriva] repaired memberCount on ${repaired} communit${repaired === 1 ? 'y' : 'ies'}`);
   return { repaired };
 }
 

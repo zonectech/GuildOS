@@ -17,7 +17,7 @@ async function readPublicPage(value: string, redirects = 0): Promise<{ html: str
   if (!addresses.length || addresses.some(a => !publicIpv4(a))) throw new Error('This address is not a public event page');
   // Pin DNS for the actual connection as well as validating every redirect.
   return new Promise((resolve, reject) => {
-    const req = request(url, { method: 'GET', headers: { 'User-Agent': 'GuildOS-EventImport/1.0', Accept: 'text/html' }, lookup: (_host, options, cb) => { if (options.all) cb(null, [{ address: addresses[0], family: 4 }]); else cb(null, addresses[0], 4); } }, res => {
+    const req = request(url, { method: 'GET', headers: { 'User-Agent': 'Kintriva-EventImport/1.0', Accept: 'text/html' }, lookup: (_host, options, cb) => { if (options.all) cb(null, [{ address: addresses[0], family: 4 }]); else cb(null, addresses[0], 4); } }, res => {
       if ([301,302,303,307,308].includes(res.statusCode || 0) && res.headers.location) {
         res.resume(); if (redirects >= 3) { reject(new Error('Too many redirects')); return; }
         readPublicPage(new URL(res.headers.location, url).href, redirects + 1).then(resolve, reject); return;

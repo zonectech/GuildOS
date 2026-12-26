@@ -21,7 +21,7 @@ export async function recordAdminAction(input: {
       note: (input.note ?? '').slice(0, 500),
     });
   } catch (error) {
-    console.warn('[GuildOS] admin audit failed', error instanceof Error ? error.message : error);
+    console.warn('[Kintriva] admin audit failed', error instanceof Error ? error.message : error);
   }
 }
 
