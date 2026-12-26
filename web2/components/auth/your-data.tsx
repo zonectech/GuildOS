@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Download, Trash2 } from 'lucide-react';
-import { API_BASE_URL, api, friendlyError } from '@/lib/api/client';
+import { api, friendlyError } from '@/lib/api/client';
 import { useSession } from '@/lib/session';
 import { clearOffline } from '@/lib/offline';
 import { useToast } from '@/components/ui/toast';
@@ -37,7 +37,7 @@ export function YourData() {
   async function download() {
     setDownloading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/profile/export`, { credentials: 'include' });
+      const res = await fetch('/api/profile/export', { credentials: 'include' });
       if (!res.ok) throw new Error(res.status === 429 ? 'You’ve downloaded a copy recently. Try again later.' : 'Your data couldn’t be downloaded. Try again.');
       const blob = new Blob([JSON.stringify(await res.json(), null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);

@@ -58,7 +58,7 @@ export type PublicUser = {
   updatedAt: string;
 };
 
-export type AuthTokenPurpose = 'access' | 'refresh' | 'email-verification' | 'password-reset';
+export type AuthTokenPurpose = 'access' | 'refresh' | 'email-verification' | 'password-reset' | 'realtime';
 
 export type AuthTokenPayload = {
   sub: string;

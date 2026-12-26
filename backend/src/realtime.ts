@@ -2,7 +2,8 @@ import type { Server } from 'node:http';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, WebSocket } from 'ws';
-import { verifyToken } from './utils/token';
+import { createToken, verifyToken } from './utils/token';
+import { randomUUID } from 'node:crypto';
 
 type Client = WebSocket & { userId?: string; isAlive?: boolean };
 
@@ -34,9 +35,15 @@ export function initRealtime(server: Server) {
       socket.destroy();
       return;
     }
-    const token = readCookie(req.headers.cookie, 'guildos_access_token');
-    const payload = token ? verifyToken(token) : null;
-    if (!payload || payload.purpose !== 'access') {
+    // Signed in either by the access cookie (site and API on one address) or by a one-minute ticket
+    // from /api/auth/realtime-ticket, for a site whose API calls pass through its own address and
+    // whose browser therefore never sends the API's cookies to this server directly.
+    const ticket = new URL(req.url, 'http://local').searchParams.get('ticket');
+    const cookieToken = readCookie(req.headers.cookie, 'guildos_access_token');
+    const fromTicket = ticket ? verifyToken(ticket) : null;
+    const fromCookie = cookieToken ? verifyToken(cookieToken) : null;
+    const payload = fromTicket?.purpose === 'realtime' ? fromTicket : fromCookie?.purpose === 'access' ? fromCookie : null;
+    if (!payload) {
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
       socket.destroy();
       return;
@@ -106,4 +113,9 @@ export function emitToUser(userId: string, event: Record<string, unknown>) {
       }
     }
   }
+}
+
+/** A one-minute ticket that lets this person open the live connection without the API's cookies. */
+export function createRealtimeTicket(userId: string) {
+  return createToken({ sub: userId, purpose: 'realtime', jti: randomUUID() }, 60_000);
 }

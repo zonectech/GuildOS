@@ -1,5 +1,12 @@
-// The same backend the current site uses. Login rides on its httpOnly cookies, shared across both sites.
+// The backend's own address: used on the server, and for pictures and public links in the page.
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+
+/**
+ * Where the browser sends API calls: this site's own address, which passes /api on to the backend
+ * (see rewrites in next.config.ts). The sign-in cookies then belong to this site, so Safari and
+ * private browsing, which block cookies for another address, keep people signed in.
+ */
+const BROWSER_API_BASE = '';
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -25,7 +32,7 @@ export function api<T>(path: string, init?: RequestInit): Promise<T> {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`${onServer ? API_BASE_URL : BROWSER_API_BASE}${path}`, {
       ...init,
       ...(onServer ? { next: { revalidate: SERVER_REVALIDATE_S } } : { credentials: 'include' as const }),
       headers: { ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...(init?.headers ?? {}) },

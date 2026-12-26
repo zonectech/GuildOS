@@ -49,7 +49,7 @@ export function requireSameSiteOrigin(allowedOrigins: string[]) {
     if (!cookies.guildos_access_token && !cookies.guildos_refresh_token) return next();
     const source = originOf(req.headers.origin as string | undefined) || originOf(req.headers.referer);
     if (source && allowed.has(source)) return next();
-    return res.status(403).json({ error: 'This request did not come from OnTheRoll. Open the site and try again.', code: 'CROSS_SITE_REQUEST' });
+    return res.status(403).json({ error: 'This request did not come from Kintriva. Open the site and try again.', code: 'CROSS_SITE_REQUEST' });
   };
 }
 

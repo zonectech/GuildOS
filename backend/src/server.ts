@@ -108,7 +108,7 @@ async function startServer() {
 
   // Behind a proxy/load balancer in production so secure cookies and req.ip work.
   if (config.isProduction) {
-    app.set('trust proxy', 1);
+    app.set('trust proxy', config.trustProxyHops);
   }
   app.disable('x-powered-by');
 

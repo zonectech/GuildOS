@@ -83,6 +83,11 @@ const config: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  // The browser calls the API at this site's own address and Vercel passes it on, so sign-in cookies
+  // are this site's own (Safari blocks cookies from another address). Pictures still load directly.
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${apiHttp}/api/:path*` }];
+  },
 };
 
 export default config;
