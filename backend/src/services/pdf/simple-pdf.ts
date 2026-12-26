@@ -109,6 +109,15 @@ export function buildSimpleTextPdf(input: {
  * A certificate PDF: the certificate picture filling the first page (landscape or portrait to match
  * it), then the plain signed record on a second page, so the signature details stay with the file.
  */
+/** A PDF text string that keeps any letter (names like Adébáyọ̀), written as UTF-16BE hex. */
+function pdfUnicode(value: string) {
+  const hex = Buffer.from(`\uFEFF${value}`, 'utf16le').swap16().toString('hex').toUpperCase();
+  return `<${hex}>`;
+}
+
+/** What a PDF reader shows under File › Properties: proof travels with the file, off the design. */
+export type PdfInfo = { title: string; author: string; subject: string; keywords: string; creator: string };
+
 export function buildCertificatePdf(input: {
   jpeg: Buffer;
   width: number;
@@ -116,6 +125,7 @@ export function buildCertificatePdf(input: {
   title: string;
   lines: string[];
   footer?: string;
+  info?: PdfInfo;
 }) {
   const landscape = input.width >= input.height;
   const [pw, ph] = landscape ? [842, 595] : [595, 842];
@@ -155,8 +165,13 @@ export function buildCertificatePdf(input: {
   object(7, `<< /Length ${Buffer.byteLength(recordBody, 'binary')} >>\nstream\n${recordBody}endstream`);
   object(8, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>');
 
+  const info = input.info;
+  if (info) {
+    object(9, `<< /Title ${pdfUnicode(info.title)} /Author ${pdfUnicode(info.author)} /Subject ${pdfUnicode(info.subject)} /Keywords ${pdfUnicode(info.keywords)} /Creator ${pdfUnicode(info.creator)} /Producer ${pdfUnicode(info.creator)} >>`);
+  }
+  const count = info ? 10 : 9;
   const xref = position;
-  push(`xref\n0 9\n0000000000 65535 f \n${offsets.slice(1).map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`);
-  push(`trailer\n<< /Size 9 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  push(`xref\n0 ${count}\n0000000000 65535 f \n${offsets.slice(1).map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`);
+  push(`trailer\n<< /Size ${count} /Root 1 0 R${info ? ' /Info 9 0 R' : ''} >>\nstartxref\n${xref}\n%%EOF\n`);
   return Buffer.concat(parts);
 }

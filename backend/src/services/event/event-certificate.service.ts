@@ -42,7 +42,7 @@ function randomSerialSuffix(length = 8): string {
 }
 
 /**
- * Serials are RANDOM (e.g. GLD-2026-7WQ4K9TB), not sequential. Sequential counters
+ * Serials are RANDOM (e.g. KTV-2026-7WQ4K9TB; ones issued before the rename start GLD-), not sequential. Sequential counters
  * race under concurrent issuance, get re-used after deletions (a freed number could
  * silently point new people at old shared links), and leak issuance volume. 32^8 ≈
  * 1.1 trillion combinations per year-prefix make collisions practically impossible,
@@ -50,7 +50,7 @@ function randomSerialSuffix(length = 8): string {
  */
 async function generateCertificateSerial(): Promise<string> {
   const year = new Date().getFullYear();
-  const prefix = `GLD-${year}-`;
+  const prefix = `KTV-${year}-`;
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const serial = `${prefix}${randomSerialSuffix()}`;
     const exists = await CertificateModel.exists({ serial });

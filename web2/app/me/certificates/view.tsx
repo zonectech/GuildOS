@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
-import { Award, BadgeCheck, Download, Share2 } from 'lucide-react';
+import { Award, BadgeCheck, Briefcase, Download, Share2 } from 'lucide-react';
+import { linkedInAddUrl } from '@/lib/linkedin';
 import { myCertificates, type MyCertificate } from '@/lib/api/profile';
 import { API_BASE_URL, enc } from '@/lib/api/client';
 import { Band, PageHero, Rail } from '@/components/layout/page';
@@ -76,8 +77,9 @@ function CertificateCard({ c }: { c: MyCertificate }) {
   const ok = c.status === 'VERIFIED';
   async function share() {
     const url = `${window.location.origin}/certificates/${c.serial}`;
-    try { if (navigator.share) await navigator.share({ url, title: c.eventTitle }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ }
+    try { if (navigator.share) await navigator.share({ url, title: c.eventTitle, text: `My certificate for ${c.eventTitle}. Certificate ID ${c.serial}.` }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ }
   }
+  const linkedIn = linkedInAddUrl({ name: c.type === 'VOLUNTEER' ? `Volunteer, ${c.eventTitle}` : c.eventTitle, organization: c.communityName, issuedAt: c.issuedAt, serial: c.serial, url: c.verificationUrl });
   return (
     <article className="flex h-full flex-col border-2 border-night bg-[#F8F7F0] text-[#190A38] shadow-[6px_6px_0_var(--maroon)]">
       <Link href={`/certificates/${c.serial}`} className="relative flex flex-1 flex-col gap-2 overflow-hidden p-5 pr-28 hover:bg-[#F1EEE2]">
@@ -91,7 +93,8 @@ function CertificateCard({ c }: { c: MyCertificate }) {
       </Link>
       <div className="flex items-center justify-between gap-2 border-t-2 border-night px-3 py-2">
         <span className={`inline-flex items-center gap-1 px-1.5 text-[12px] font-bold ${ok ? 'text-[#2E7D4F]' : 'text-[#8A3B2B]'}`}>{ok ? <><BadgeCheck size={14} />Verified</> : <>Not valid: {c.status.toLowerCase()}</>}</span>
-        <span className="flex gap-1">
+        <span className="flex items-center gap-1">
+          {ok ? <a href={linkedIn} target="_blank" rel="noopener noreferrer" aria-label={`Add ${c.eventTitle} certificate to LinkedIn`} className="inline-flex h-9 items-center gap-1.5 px-2 text-[12.5px] font-bold text-[#0A66C2] hover:bg-[#E9E4F2]"><Briefcase size={15} />LinkedIn</a> : null}
           <button type="button" onClick={() => void share()} aria-label={`Share ${c.eventTitle} certificate`} className="grid size-9 place-items-center hover:bg-[#E9E4F2]"><Share2 size={16} /></button>
           <a href={`${API_BASE_URL}/api/certificates/${enc(c.serial)}/pdf`} aria-label={`Download ${c.eventTitle} certificate`} className="grid size-9 place-items-center hover:bg-[#E9E4F2]"><Download size={16} /></a>
         </span>
