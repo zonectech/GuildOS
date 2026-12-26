@@ -7,6 +7,7 @@ import { createToken } from '../utils/token';
 import { createGoogleState, getGoogleUserInfo } from '../utils/oauth';
 import { tidyName } from '../utils/person-name';
 import { freshUsername } from '../services/auth.service';
+import { sendEmail, welcomeEmailTemplate } from '../utils/email';
 
 export const oauthRouter = Router();
 
@@ -133,6 +134,9 @@ oauthRouter.get('/google/callback', async (req, res) => {
       // Nobody knows the random password above: Settings offers "Set a password" until they choose one.
       user.passwordUnset = true;
       await user.save();
+      // Sign-ups by email get the confirm-your-email message as their welcome; Google has confirmed
+      // the address already, so these get a welcome of their own. It never holds up the sign-in.
+      if (user.emailVerified) void sendEmail(user.email, welcomeEmailTemplate(user.fullName)).catch(() => undefined);
     } else if (profile.email_verified && !user.emailVerified) {
       user.emailVerified = true;
       await user.save();

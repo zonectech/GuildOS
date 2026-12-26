@@ -304,6 +304,25 @@ export function verificationEmailTemplate(name: string, verificationUrl: string)
   return { subject, text, html };
 }
 
+/** For an account made with Google: the email is already confirmed, so it only says hello and where to start. */
+export function welcomeEmailTemplate(name: string): EmailTemplate {
+  const site = config.frontendUrl.replace(/\/+$/, '');
+  const subject = `Welcome to ${config.brandName}`;
+  const text = `Hi ${firstName(name)},\n\nWelcome to ${config.brandName}. Find campus events, register free, get scanned in at the door, and collect a stamp on your profile for every event you attend. When an organizer offers a certificate, it shows on your profile once it's issued.\n\nFind your first event: ${site}/events\nJoin your clubs: ${site}/communities\n\nYou signed up with Google. To also sign in with a password, set one in Settings.\n\n${textFooter()}`;
+  const html = shell({
+    chip: { label: 'Welcome', bg: BRAND.lime },
+    preheader: 'Here’s where to start',
+    heading: `Welcome to ${BRAND.name}`,
+    bodyHtml: `<p style="margin:0 0 14px;">Hi ${esc(firstName(name))},</p>
+      <p style="margin:0 0 14px;">Find campus events, register free, get scanned in at the door, and collect a stamp on your profile for every event you attend.</p>
+      <p style="margin:0 0 14px;">When an organizer offers a certificate, it shows on your profile once it’s issued. Join your clubs to hear about their events first: <a href="${esc(site + '/communities')}" style="color:${BRAND.purple};font-weight:600;">browse communities</a>.</p>`,
+    ctaLabel: 'Find your first event',
+    ctaUrl: `${site}/events`,
+    note: 'You signed up with Google. To also sign in with a password, set one in Settings.',
+  });
+  return { subject, text, html };
+}
+
 export function passwordResetEmailTemplate(name: string, resetUrl: string): EmailTemplate {
   const subject = `Reset your ${config.brandName} password`;
   const text = `Hi ${firstName(name)},\n\nReset your password using this link:\n${resetUrl}\n\nThe link expires in ${Math.round(config.resetTokenTtlMs / 60000)} minutes. If you didn't ask for this, ignore this email and your password stays the same.\n\n${textFooter()}`;
