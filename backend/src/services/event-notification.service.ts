@@ -698,7 +698,7 @@ export async function sendDueEventReminders(windowMs = config.eventReminderWindo
       eventId: event._id,
       status: { $in: ['CONFIRMED', 'WAITLISTED', 'CHECKED_IN'] },
     })
-      .select('userId')
+      .select('userId status')
       .lean();
 
     const payload: NotifiableEvent = {
@@ -712,11 +712,12 @@ export async function sendDueEventReminders(windowMs = config.eventReminderWindo
     await Promise.all(
       registrations.map(async (registration) => {
         const userId = registration.userId.toString();
+        const waitlisted = (registration as { status?: string }).status === 'WAITLISTED';
         // Bell + realtime push, alongside the email.
         await createNotification({
           userId,
           type: 'SYSTEM',
-          title: `${event.title} starts soon`,
+          title: waitlisted ? `${event.title} starts soon · you're on the waitlist` : `${event.title} starts soon`,
           body: event.startDate ? `Starts ${fmtWhen(new Date(event.startDate))}${event.venue ? ` · ${event.venue}` : ''}` : '',
           link: `/events/${event.slug}`,
         }).catch(() => undefined);
@@ -725,11 +726,20 @@ export async function sendDueEventReminders(windowMs = config.eventReminderWindo
           'INFO',
           `Reminder: ${event.title}`,
           'Your event is coming up',
-          [
-            `This is a reminder that ${event.title} is starting soon.`,
-            ...whenWhere(payload),
-            'Remember to check in when you arrive and check out at the end to earn your certificate.',
-          ],
+          waitlisted
+            ? [
+              `${event.title} is starting soon, and you're still on the waitlist.`,
+              ...whenWhere(payload),
+              'If a place opens up, you\'ll get an alert straight away. Until then, your place isn\'t confirmed.',
+            ]
+            : [
+              `This is a reminder that ${event.title} is starting soon.`,
+              ...whenWhere(payload),
+              event.certificateEnabled
+                ? 'Check in when you arrive and check out at the end to get your stamp and certificate.'
+                : 'Check in when you arrive and check out at the end to get your stamp.',
+              'Can\'t make it? Cancel on the event page so someone on the waitlist gets your place.',
+            ],
           payload,
         );
       }),
