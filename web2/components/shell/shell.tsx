@@ -25,7 +25,8 @@ import { clearOffline } from '@/lib/offline';
 export function Logo() {
   return (
     <Link href="/" className="inline-flex min-h-11 min-w-0 shrink items-center" aria-label={`${BRAND} home`}>
-      <Image src="/kintriva-logo-forest.svg" alt="" width={176} height={44} className="h-10 w-auto max-w-[150px] object-contain md:h-11 md:max-w-[176px]" unoptimized loading="eager" />
+      {/* Pixel wordmark: 65 x 16 pixels, shown at whole-pixel scales (2x on phones, 3x on wider screens) so edges stay crisp. */}
+      <Image src="/kintriva-wordmark.svg" alt="" width={195} height={48} className="h-8 w-auto max-w-[130px] object-contain [image-rendering:pixelated] md:h-12 md:max-w-[195px]" unoptimized loading="eager" />
     </Link>
   );
 }

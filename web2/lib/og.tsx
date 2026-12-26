@@ -132,7 +132,7 @@ export async function shareCard({ kicker, title, lines = [], tags = [], badge, s
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <img src={mark} width={56} height={45} />
+            <img src={mark} width={56} height={51} />
             <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: 38, color: C.cream, letterSpacing: -1 }}>{BRAND}</div>
           </div>
           <div style={{ display: 'flex', background: accent, color: C.night, fontWeight: 600, fontSize: 22, letterSpacing: 3, padding: '10px 18px' }}>{cut(kicker, 28).toUpperCase()}</div>
