@@ -11,6 +11,7 @@
     "test:live": "tsx run-live-tests.ts",
     "backup": "tsx --env-file=.env scripts/backup-db.ts",
     "restore": "tsx --env-file=.env scripts/restore-db.ts",
+    "wipe": "tsx --env-file=.env scripts/wipe-db.ts",
     "report": "tsx --env-file=.env scripts/weekly-report.ts",
     "demo": "tsx --env-file=.env scripts/demo-data.ts",
     "seed:chat": "tsx --env-file=.env scripts/seed-sample-chat.ts",
