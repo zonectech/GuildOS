@@ -75,6 +75,8 @@ export function GoingView() {
   const load = useCallback(() => {
     if (!user) return;
     setFailed(null);
+    // Show the copy kept on this device at once; the fresh list replaces it a moment later.
+    setRows((cur) => cur ?? savedGoing(user.id).going);
     goingEvents()
       .then((r) => {
         setRows(r); setOfflineAt(null);

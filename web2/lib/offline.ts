@@ -4,6 +4,7 @@
 // The door's attendee lists live in lib/door.ts and follow the same rules.
 import type { User } from './api/types';
 import type { GoingRow } from './api/events';
+import { forgetPages } from './remember';
 
 const USER_KEY = 'otr-user';
 const PREFIX = 'otr-offline:';
@@ -35,6 +36,7 @@ export function clearOffline() {
   try {
     for (const k of Object.keys(localStorage)) if (k === USER_KEY || k.startsWith(PREFIX)) localStorage.removeItem(k);
   } catch { /* storage blocked: nothing was saved */ }
+  forgetPages();
   // Saved pages are public, but a shared phone shouldn't keep a trail of what you opened either.
   try { navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_PAGES' }); } catch { /* no service worker */ }
 }

@@ -10,6 +10,7 @@ import { markRead, type Notice } from '@/lib/api/session';
 import { usePoll } from '@/lib/poll';
 import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
+import { recall } from '@/lib/remember';
 import { ChatPane } from '@/components/inbox/chat';
 import { GroupChats } from '@/components/inbox/group-chat';
 import { refreshLive, useLiveCounts } from '@/components/shell/live';
@@ -56,7 +57,7 @@ function Inbox() {
   const [failed, setFailed] = useState<{ chats?: unknown; anns?: unknown; updates?: unknown }>({});
   const [attempt, setAttempt] = useState(0);
   const retry = () => { setFailed({}); setAttempt((n) => n + 1); };
-  const refreshChats = useCallback(() => myChats().then((c) => { setChats(c); setFailed((x) => ({ ...x, chats: undefined })); }).catch((e) => setFailed((x) => ({ ...x, chats: e }))), []);
+  const refreshChats = useCallback(() => recall(`chats:${user?.id ?? ''}`, myChats, (c) => { setChats(c); setFailed((x) => ({ ...x, chats: undefined })); }).catch((e) => setFailed((x) => ({ ...x, chats: e }))), [user?.id]);
   useEffect(() => { if (user) { void refreshCounts().catch(() => undefined); void refreshChats(); } }, [user, refreshCounts, refreshChats, attempt]);
   usePoll(async () => { const changed = await refreshCounts(); if (changed) void refreshChats(); return changed; }, 10_000, Boolean(user));
 
@@ -66,7 +67,7 @@ function Inbox() {
       loadAnnouncements().then((r) => { setAnns(r.items); setSeenAt(r.seenAt); void markAnnouncementsSeen().then(refreshCounts).then(refreshLive); }).catch((e) => setFailed((x) => ({ ...x, anns: e })));
       blockedList().then(setBlocked).catch(() => undefined);
     }
-    if (tab === 'updates' && updates === null) eventUpdates().then(setUpdates).catch((e) => setFailed((x) => ({ ...x, updates: e })));
+    if (tab === 'updates' && updates === null && user) recall(`updates:${user.id}`, eventUpdates, setUpdates).catch((e) => setFailed((x) => ({ ...x, updates: e })));
   }, [tab, user, anns, updates, refreshCounts, attempt]);
 
   const go = (t: Tab) => { setTab(t); router.replace(`/inbox?tab=${t}`, { scroll: false }); };
@@ -149,7 +150,7 @@ export default function InboxPage() { return <Suspense fallback={null}><Inbox />
 function MyGroupRooms({ userId }: { userId: string }) {
   const [list, setList] = useState<GroupPlace[] | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
-  const load = useCallback(() => { setFailed(null); myGroupPlaces(() => myMemberships(userId).then((ms) => ms.map((c) => ({ communityId: c.communityId, slug: c.slug, name: c.name, logo: c.logo, member: true, events: [] })))).then(setList).catch((e) => setFailed(e ?? new Error('failed'))); }, [userId]);
+  const load = useCallback(() => { setFailed(null); recall(`groups:${userId}`, () => myGroupPlaces(() => myMemberships(userId).then((ms) => ms.map((c) => ({ communityId: c.communityId, slug: c.slug, name: c.name, logo: c.logo, member: true, events: [] })))), setList).catch((e) => setFailed(e ?? new Error('failed'))); }, [userId]);
   useEffect(() => { load(); }, [load]);
   if (failed) return <ErrorState error={failed} title="Your group chats didn't load." onRetry={load} />;
   if (list === null) return <div className="flex max-w-[720px] flex-col gap-2">{[0, 1].map((i) => <div key={i} className="shimmer h-16 rounded-none" />)}</div>;

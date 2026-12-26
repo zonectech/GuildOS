@@ -12,6 +12,7 @@ import { myStamps } from '@/lib/api/session';
 import { daysOf, phaseOf, sortEvents, typeStyle } from '@/lib/events';
 import { spring } from '@/lib/motion';
 import { useSession } from '@/lib/session';
+import { recall } from '@/lib/remember';
 import { EventAgendaRow, EventCompactCard, EventTicket, ViewSkeleton, ViewSwitch, dayHeading, useEventView, type EventView } from '@/components/events/views';
 import { LayoutGroup } from 'motion/react';
 import { CheckGroup, CheckRow, HappeningNow, MiniCalendar, RadioGroup, Ticker } from '@/components/events/discover-bits';
@@ -132,7 +133,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   // The seal goes only on events this student attended (from their stamps).
   useEffect(() => {
     if (!user) { setAttended(new Set()); return; }
-    myStamps(user.username).then((s) => setAttended(new Set(s.filter((x) => x.role === 'ATTENDED').map((x) => x.eventId)))).catch(() => undefined);
+    recall(`stamps:${user.id}`, () => myStamps(user.username), (s) => setAttended(new Set(s.filter((x) => x.role === 'ATTENDED').map((x) => x.eventId)))).catch(() => undefined);
   }, [user]);
   // Back from an event: return to where the list was.
   const hasEvents = events !== null;
