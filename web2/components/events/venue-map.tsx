@@ -16,7 +16,7 @@ export function VenueMap({ event, compact = false }: { event: Event; compact?: b
   const directions = (event.directions ?? '').trim();
   const location = event.state.trim() && !venue.toLowerCase().includes(event.state.trim().toLowerCase()) ? `${venue}, ${event.state.trim()}` : venue;
   const query = encodeURIComponent(location);
-  return <div className="overflow-hidden rounded-2xl border-2 border-line bg-surface">
+  return <div className="overflow-hidden border-y-2 border-line">
     {directions ? <div className="flex gap-3 border-b border-line px-4 py-3">
       <Signpost size={17} className="mt-0.5 shrink-0 text-green-text" aria-hidden />
       <div className="min-w-0">

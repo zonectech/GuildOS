@@ -58,9 +58,9 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
   // External listings have no guest list here: registration and attendance live on the other site.
   if (phase === 'CANCELLED' || event.external) return null;
   return (
-    <section aria-labelledby="guests-h" className="rounded-none border-2 border-line bg-surface p-5 shadow-card">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="guests-h" className="flex items-baseline gap-2 text-[22px] font-extrabold">
+    <section aria-labelledby="guests-h">
+      <div className="flex items-center justify-between gap-3 border-b-2 border-line pb-2">
+        <h2 id="guests-h" className="flex items-baseline gap-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">
           {word}<span className="text-muted">·</span><Odometer value={count} className="text-green-text" />
         </h2>
         {!list.listVisible ? <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[11.5px] font-bold text-muted"><Info size={12} />Guest list hidden by the hosts</span> : null}
