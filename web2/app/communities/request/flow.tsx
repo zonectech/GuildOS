@@ -175,6 +175,19 @@ export function RequestFlow() {
               <LogoCropper file={rawLogo} onDone={(f) => { setLogo(f); setRawLogo(null); }} onCancel={() => setRawLogo(null)} />
               <ImagePick label="Cover" optional hint="1600 × 600 works best. Keep words away from the edges. You can add it later." url={coverUrl} onPick={setCover} />
             </div>
+            {/* A live look at your community header, with the logo and cover you pick. */}
+            <div className="flex flex-col gap-1.5">
+              <Label>Preview</Label>
+              <div className="overflow-hidden rounded-2xl border-2 border-line">
+                {coverUrl ? <img src={coverUrl} alt="" className="h-24 w-full object-cover" /> : <div className="h-24 bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}
+                <div className="flex items-end gap-3 bg-surface px-4 pb-3">
+                  <span className="-mt-9 shrink-0 rounded-full bg-surface p-1">
+                    {logoUrl ? <img src={logoUrl} alt="" className="size-16 rounded-full border-2 border-line object-cover" /> : <span className="block size-16"><Crest name={d.name || 'Community'} size={64} tilt={0} /></span>}
+                  </span>
+                  <span className="min-w-0 pb-1"><b className="block truncate text-[18px]">{d.name || 'Community name'}</b><small className="block truncate text-[13px] text-muted">{d.school || 'Your school'}</small></span>
+                </div>
+              </div>
+            </div>
           </section>
         ) : step === 1 ? (
           <section className="flex flex-col gap-5">
