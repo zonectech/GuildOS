@@ -25,13 +25,17 @@ function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
-function ensureEmail(email: string) {
-  if (!isValidEmail(email)) {
+function ensureEmail(email: unknown): asserts email is string {
+  if (typeof email !== 'string' || !isValidEmail(email)) {
     throw new Error('Enter a full email address, like name@gmail.com');
   }
 }
 
-function ensurePassword(password: string) {
+function ensurePassword(password: unknown): asserts password is string {
+  if (typeof password !== 'string') {
+    throw new Error('Password must be at least 8 characters');
+  }
+
   if (password.length < 8) {
     throw new Error('Password must be at least 8 characters');
   }
@@ -49,8 +53,10 @@ function ensurePassword(password: string) {
   }
 }
 
-function ensureNonEmpty(value: string, label: string) {
-  if (!value.trim()) {
+function ensureNonEmpty(value: unknown, label: string): asserts value is string {
+  // The request body is untrusted: a non-string (e.g. a {"$ne":null} object) must be rejected
+  // as plainly missing, not reach .trim() and leak an internal error to the caller.
+  if (typeof value !== 'string' || !value.trim()) {
     throw new Error(`${label} is required`);
   }
 }

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import jwt from 'jsonwebtoken';
 import { createToken, verifyToken, hashToken, createRandomToken } from './token';
+import { config } from '../config';
 
 const payload = { sub: 'user-123', purpose: 'access', jti: 'jti-1' } as const;
 
@@ -31,5 +33,17 @@ describe('auth tokens', () => {
 
   it('createRandomToken returns unique values', () => {
     expect(createRandomToken()).not.toBe(createRandomToken());
+  });
+});
+
+describe('token verification pins the algorithm', () => {
+  it('rejects an alg:none token', () => {
+    const forged = jwt.sign({ sub: 'u1', role: 'ADMIN' }, '', { algorithm: 'none' });
+    expect(verifyToken(forged)).toBeNull();
+  });
+
+  it('rejects a token signed with a different algorithm', () => {
+    const other = jwt.sign({ sub: 'u1' }, config.jwtSecret, { algorithm: 'HS512' });
+    expect(verifyToken(other)).toBeNull();
   });
 });
