@@ -25,6 +25,7 @@ import { useToast } from '@/components/ui/toast';
 import { CertificateDesigner } from '@/components/host/certificate-designer';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
+import { eventShareUrl } from '@/lib/share-link';
 
 const STEPS = ['Basics', 'How students join', 'Certificate', 'Preview'];
 const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none transition-colors focus:border-green-text';
@@ -310,7 +311,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
 function PublishedBody({ event, community, preview, unlisted }: { event: HostEvent | null; community?: MyMembership; preview: Event; unlisted?: boolean }) {
   const toast = useToast();
   if (!event) return null;
-  const url = typeof window !== 'undefined' ? `${window.location.origin}/events/${event.slug}` : '';
+  const url = typeof window !== 'undefined' ? eventShareUrl(event.slug) : '';
   return (
     <div className="flex flex-col gap-4 text-left">
       <span>{unlisted ? <>It&apos;s live but not listed: only people with the link can find it, and nobody was told. Share the link below with the people you want there.</> : <>It&apos;s now on Events and in {community?.name ?? 'your community'}&apos;s Upcoming list. Members who follow you get a notification.</>}</span>

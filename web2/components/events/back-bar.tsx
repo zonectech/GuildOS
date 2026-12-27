@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, MessageCircle, Share2 } from 'lucide-react';
 import { cameFromList, returnToList } from '@/lib/back';
 import { useToast } from '@/components/ui/toast';
+import { eventShareUrl } from '@/lib/share-link';
 
 /**
  * The event page's top row: a back arrow and Share.
@@ -22,7 +23,7 @@ export function BackBar({ slug }: { slug: string }) {
     else router.push('/events');
   };
   const share = async () => {
-    const url = `${window.location.origin}/events/${slug}`;
+    const url = eventShareUrl(slug);
     try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ }
   };
   return (
@@ -31,7 +32,7 @@ export function BackBar({ slug }: { slug: string }) {
         <ArrowLeft size={16} />All events
       </button>
       <div className="flex gap-1">
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${origin}/events/${slug}`)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" className="grid size-10 place-items-center border-2 border-transparent hover:border-night"><MessageCircle size={18} /></a>
+        <a href={`https://wa.me/?text=${encodeURIComponent(eventShareUrl(slug, origin))}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" className="grid size-10 place-items-center border-2 border-transparent hover:border-night"><MessageCircle size={18} /></a>
         <button type="button" onClick={() => void share()} aria-label="Share" className="grid size-10 place-items-center border-2 border-transparent hover:border-night"><Share2 size={18} /></button>
       </div>
     </div></div>

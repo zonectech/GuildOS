@@ -179,3 +179,51 @@ export const brandCard = () => shareCard({
   title: 'Find campus events. Collect a stamp for each one.',
   lines: ['Join clubs, get scanned in, earn certificates.'],
 });
+
+type FlyerCard = {
+  kicker: string;
+  title: string;
+  /** The event's flyer as a data URL (from picture()). */
+  flyer: string;
+  /** "SAT 9 JAN · 9:00 AM": the date line, in lime. */
+  when?: string;
+  where?: string;
+  host?: string;
+  muted?: boolean;
+};
+
+/**
+ * An event's link preview when it has a flyer: the details on the left and the flyer itself on the
+ * right, shown whole whatever its shape, the way people expect a shared event to look.
+ */
+export async function flyerCard({ kicker, title, flyer, when = '', where = '', host = '', muted = false }: FlyerCard) {
+  const { fonts, mark } = await loadAssets();
+  const t = cut(title, 64);
+  const size = t.length > 40 ? 46 : t.length > 22 ? 54 : 66;
+  const accent = muted ? C.grey : C.lime;
+  return new ImageResponse(
+    (
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: C.night, padding: '44px 56px', fontFamily: 'Inter', position: 'relative' }}>
+        <div style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, display: 'flex', backgroundImage: 'linear-gradient(rgba(248,247,240,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(248,247,240,0.05) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, paddingRight: 48 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <img src={mark} width={50} height={46} />
+            <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: 34, color: C.cream, letterSpacing: -1 }}>{BRAND}</div>
+          </div>
+          <div style={{ display: 'flex', marginTop: 40 }}>
+            <div style={{ display: 'flex', background: accent, color: C.night, fontWeight: 600, fontSize: 21, letterSpacing: 3, padding: '8px 16px' }}>{cut(kicker, 28).toUpperCase()}</div>
+          </div>
+          <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: size, lineHeight: 1.04, letterSpacing: -2, color: C.cream, marginTop: 22 }}>{t}</div>
+          {when ? <div style={{ display: 'flex', fontWeight: 600, fontSize: 28, color: accent, marginTop: 22, letterSpacing: 1 }}>{cut(when, 40)}</div> : null}
+          {where ? <div style={{ display: 'flex', fontSize: 27, color: C.lavender, marginTop: 8 }}>{cut(where, 42)}</div> : null}
+          <div style={{ display: 'flex', flex: 1 }} />
+          {host ? <div style={{ display: 'flex', fontSize: 24, color: C.lavender }}>{cut(`Hosted by ${host}`, 46)}</div> : null}
+        </div>
+        <div style={{ display: 'flex', width: 520, height: 520, flexShrink: 0, alignSelf: 'center', background: C.deep, border: `5px solid ${C.cream}`, boxShadow: `14px 14px 0 ${accent}`, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          <img src={flyer} width={510} height={510} style={{ objectFit: 'contain' }} />
+        </div>
+      </div>
+    ),
+    { ...OG_SIZE, fonts },
+  );
+}

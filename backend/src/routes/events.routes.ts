@@ -11,6 +11,7 @@ import { EventFeedbackModel } from '../models/event-feedback.model';
 import { ReputationActivityModel } from '../models/reputation-activity.model';
 import { EventPartnershipModel } from '../models/event-partnership.model';
 import { Router } from 'express';
+import { SHORT_CODE } from '../utils/event-short-link';
 import { importEventLink } from '../services/event/external-event-link';
 import { correctMissingCheckOut, listAttendanceCorrections } from '../services/event/event-attendance.service';
 import { listEventGuests } from '../services/event/event-guests.service';
@@ -766,6 +767,17 @@ eventsRouter.get('/:id/attendance-issues', requireCommunityAuth, async (req: Aut
 eventsRouter.patch('/:id/attendance-issues/:issueId', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
   try { return res.json({ issue: await reviewAttendanceIssue(req.params.id, req.params.issueId, req.userId as string, req.body ?? {}) }); }
   catch (error) { const message = error instanceof Error ? error.message : 'Unable to review the report'; return res.status(statusFor(message)).json({ error: message }); }
+});
+
+// Short event links (/e/<code>): the code is the tag every event address ends with. Only events that
+// are out (not drafts) answer, and only with their address, so a guessed code shows nothing new.
+eventsRouter.get('/short/:code', viewPingLimiter, async (req, res) => {
+  const code = String(req.params.code ?? '').toLowerCase();
+  if (!SHORT_CODE.test(code)) return res.status(404).json({ error: 'Event not found' });
+  const event = await EventModel.findOne({ slug: { $regex: `-${code}$` }, status: { $ne: 'DRAFT' } }).sort({ createdAt: -1 }).select('slug').lean() as { slug?: string } | null;
+  if (!event?.slug) return res.status(404).json({ error: 'Event not found' });
+  res.set('Cache-Control', 'public, max-age=300');
+  return res.json({ slug: event.slug });
 });
 
 // The shareable team list: anyone holding the secret link sees shortened names and duties.
