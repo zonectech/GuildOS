@@ -512,7 +512,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
             <label key={label} className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line p-3 hover:bg-mist">
               {url ? <img src={url} alt="" className={`shrink-0 border-2 border-line object-cover ${label === 'Logo' ? 'size-11 rounded-full' : 'h-11 w-16'}`} /> : <ImagePlus size={20} className="text-green-text" />}
               <span className="min-w-0"><b className="block text-[14.5px]">{label}</b><small className="block truncate text-[12.5px] text-muted">{f ? f.name : url ? 'Tap to change' : 'Upload one'}</small></span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => (label === 'Logo' ? setRawLogo : set)(e.target.files?.[0] ?? null)} />
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { (label === 'Logo' ? setRawLogo : set)(e.target.files?.[0] ?? null); e.target.value = ''; }} />
             </label>
           ))}
         </div>

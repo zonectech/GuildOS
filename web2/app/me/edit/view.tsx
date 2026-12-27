@@ -155,7 +155,7 @@ export function EditProfile() {
                 {photoBusy ? <span className="absolute inset-1 grid place-items-center rounded-full bg-ink/35 text-paper"><Loader2 size={22} className="animate-spin" /></span> : null}
                 <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-2 border-surface bg-ink text-paper"><Camera size={15} /></span>
                 <span className="sr-only">Change photo</span>
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void photo(e.target.files?.[0] ?? null)} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void photo(e.target.files?.[0] ?? null); e.target.value = ''; }} />
               </label>
               <div className="min-w-0 pb-1"><b className="block truncate text-[18px]">{p.fullName || 'Your name'}{pronouns ? <span className="ml-1.5 text-[13px] font-normal text-muted">({pronouns})</span> : null}</b><span className="block truncate text-[13.5px] text-muted">{p.username ? `@${p.username}` : 'Pick a username'}</span></div>
             </div>

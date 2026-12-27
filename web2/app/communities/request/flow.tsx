@@ -296,7 +296,8 @@ function ImagePick({ label, hint, url, onPick, round, required, optional }: { la
     <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3 hover:bg-mist">
       <span className={`grid size-14 shrink-0 place-items-center overflow-hidden bg-mist text-muted ${round ? 'rounded-full' : 'rounded-xl'}`}>{url ? <img src={url} alt="" className="size-full object-cover" /> : <ImagePlus size={20} />}</span>
       <span className="min-w-0"><b className="block text-[14.5px]">{label}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}{optional ? <span className="ml-1 font-normal text-muted">(optional)</span> : null}</b><small className="text-[12.5px] text-muted">{hint}</small></span>
-      <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
+      {/* Reset the value so picking the same file again still fires onChange (re-crop / re-preview). */}
+      <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { onPick(e.target.files?.[0] ?? null); e.target.value = ''; }} />
     </label>
   );
 }
