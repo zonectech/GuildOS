@@ -179,7 +179,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             <VenueMap event={event} />
             <Row icon={<IconTile><Ticket size={20} /></IconTile>} title={status} sub={statusSub} />
             {/* External listings get no certificate row: we don't verify attendance for them. */}
-            {!cancelled && !ext ? (
+            {!cancelled && !ext && (event.certificate !== 'NONE' || event.finalized) ? (
               <Row icon={<IconTile><Award size={20} className={event.certificate !== 'NONE' ? 'text-[var(--stamp-gold)]' : ''} /></IconTile>}
                 title={event.certificate !== 'NONE' ? (event.finalized ? 'Certificates issued' : 'Certificate available') : 'No certificate'}
                 sub={event.certificate !== 'NONE'
@@ -217,24 +217,24 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           {/* Phones: the key details lead. Desktops have them in the right column. */}
           <div className="flex flex-col gap-4 border-2 border-line bg-surface p-4 lg:hidden">{details}</div>
 
-          {/* The guest list sits right after the key details. */}
-          <m.div variants={rise}>{viewerReady ? <GuestSection event={event} viewer={user} me={me} /> : <div className="shimmer h-[92px]" />}</m.div>
-
-          {/* Phones: the register card sits here; desktops have it on the right. */}
+          {/* Phones: the register card comes straight after the key facts; desktops have it on the right. */}
           <div id="register" className="scroll-mt-24 lg:hidden">{viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}</div>
+
+          {/* The guest list sits after registering. */}
+          <m.div variants={rise}>{viewerReady ? <GuestSection event={event} viewer={user} me={me} /> : <div className="shimmer h-[92px]" />}</m.div>
 
           {eligibility.length ? <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15.5px]"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-green-text" />{eligibility.join(' ')}</m.p> : null}
 
           {event.description || event.summary ? (
             <m.section variants={rise} aria-labelledby="about-h">
-              <h2 id="about-h" className="mb-3 text-[24px] font-extrabold">About</h2>
+              <h2 id="about-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">About</h2>
               <div className="prose-ev">{event.description ? renderMarkdown(event.description) : <p>{event.summary}</p>}</div>
             </m.section>
           ) : null}
 
           {detail.speakers.length ? (
             <m.section variants={rise} aria-labelledby="speakers-h">
-              <h2 id="speakers-h" className="mb-3 text-[24px] font-extrabold">Speakers</h2>
+              <h2 id="speakers-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Speakers</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {detail.speakers.map((s) => (
                   <div key={s.id} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3">
@@ -249,7 +249,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           {phase === 'LIVE' || phase === 'AFTER' ? <MemoriesSection eventId={event.id} eventTitle={event.title} signedIn={Boolean(user)} /> : null}
 
           <m.section variants={rise} aria-labelledby="hosts-h">
-            <div className="mb-3 flex items-end justify-between gap-3"><div><span className="text-[13px] font-bold tracking-[.1em] text-green-text font-mono uppercase">Organized by</span><h2 id="hosts-h" className="text-[24px] font-extrabold">Meet the hosts</h2></div><span className="text-[14px] text-muted">{detail.coHosts.length + detail.personCoHosts.length + 1 + (detail.organizer ? 1 : 0)} people & communities</span></div>
+            <h2 id="hosts-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Hosted by</h2>
             <div className="flex flex-col gap-3">
               {[event.community, ...detail.coHosts].map((c) => (
                 <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group flex min-w-0 items-center gap-3 rounded-none border-2 border-line bg-surface p-3.5 shadow-card transition-colors hover:bg-mist sm:gap-4 sm:p-5">
