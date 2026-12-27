@@ -33,8 +33,10 @@ export function shortTitle(t: string, max = 46) {
  * the type label sits under the cover, and the seal is reserved for events the student attended.
  * `caption` adds a short version of the title over the pattern, with safe padding on every side.
  */
-export function EventCover({ src, title, type, sizes, priority, caption, className = '' }: {
+export function EventCover({ src, title, type, sizes, priority, caption, className = '', onRatio }: {
   src?: string; title: string; type: string; sizes: string; priority?: boolean; caption?: string; className?: string;
+  /** Called with the photo's width ÷ height once it loads, so a box can take the flyer's own shape. */
+  onRatio?: (ratio: number) => void;
 }) {
   if (src) {
     // Show the whole photo, never cropped. Space around it is filled with a soft, blurred copy
@@ -42,7 +44,7 @@ export function EventCover({ src, title, type, sizes, priority, caption, classNa
     return (
       <span className={`absolute inset-0 overflow-hidden bg-mist ${className}`}>
         <Image src={src} alt="" fill sizes="48px" aria-hidden="true" className="scale-125 object-cover opacity-80 blur-2xl saturate-150" />
-        <Image src={src} alt="" fill sizes={sizes} preload={priority} className="object-contain" />
+        <Image src={src} alt="" fill sizes={sizes} preload={priority} className="object-contain" onLoad={onRatio ? (e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) onRatio(i.naturalWidth / i.naturalHeight); } : undefined} />
       </span>
     );
   }
