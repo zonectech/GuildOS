@@ -235,8 +235,66 @@ export async function flyerCard({ kicker, title, flyer, when = '', where = '', h
           <div style={{ display: 'flex', flex: 1 }} />
           {host ? <div style={{ display: 'flex', fontSize: 24, color: C.lavender }}>{cut(`Hosted by ${host}`, 46)}</div> : null}
         </div>
-        <div style={{ display: 'flex', width: 520, height: 520, flexShrink: 0, alignSelf: 'center', background: C.deep, border: `5px solid ${C.cream}`, boxShadow: `14px 14px 0 ${accent}`, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          <img src={flyer} width={510} height={510} style={{ objectFit: 'contain' }} />
+        <div style={{ display: 'flex', width: 520, height: 520, flexShrink: 0, alignSelf: 'center', background: C.deep, border: `3px solid ${C.cream}`, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          <img src={flyer} width={514} height={514} style={{ objectFit: 'contain' }} />
+        </div>
+      </div>
+    ),
+    { ...OG_SIZE, fonts },
+  );
+}
+
+type CommunityCard = {
+  kicker: string;
+  name: string;
+  /** Cover and logo as data URLs from picture(); either may be ''. */
+  cover?: string;
+  logo?: string;
+  /** The line under the name: what the community is for. */
+  summary?: string;
+  school?: string;
+  tags?: string[];
+};
+
+/**
+ * A community's link preview, laid out like its page: the cover as a banner across the top, the logo
+ * over its lower edge, then the name, purpose, school and counts.
+ */
+export async function communityCard({ kicker, name, cover = '', logo = '', summary = '', school = '', tags = [] }: CommunityCard) {
+  const { fonts, mark } = await loadAssets();
+  const t = cut(name, 48);
+  const size = t.length > 30 ? 46 : t.length > 18 ? 56 : 66;
+  const shown = tags.filter(Boolean).slice(0, 3);
+  return new ImageResponse(
+    (
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: C.night, fontFamily: 'Inter', position: 'relative' }}>
+        <div style={{ display: 'flex', width: 1200, height: 250, background: C.deep, overflow: 'hidden', position: 'relative' }}>
+          {cover
+            ? <img src={cover} width={1200} height={250} style={{ objectFit: 'cover' }} />
+            : <div style={{ display: 'flex', width: '100%', height: '100%', backgroundImage: 'linear-gradient(rgba(248,247,240,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(248,247,240,0.08) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />}
+        </div>
+        <div style={{ position: 'absolute', left: 56, top: 150, display: 'flex', width: 200, height: 200, background: C.cream, border: `6px solid ${C.night}`, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          {logo
+            ? <img src={logo} width={176} height={176} style={{ objectFit: 'contain' }} />
+            : <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: 72, color: C.night, letterSpacing: -2 }}>{initials(name)}</div>}
+        </div>
+        <div style={{ position: 'absolute', right: 56, top: 274, display: 'flex', background: C.lime, color: C.night, fontWeight: 600, fontSize: 21, letterSpacing: 3, padding: '8px 16px' }}>{cut(kicker, 26).toUpperCase()}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', padding: '120px 56px 0' }}>
+          <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: size, lineHeight: 1.04, letterSpacing: -2, color: C.cream }}>{t}</div>
+          {summary ? <div style={{ display: 'flex', fontSize: 27, color: C.lavender, marginTop: 10 }}>{cut(summary, 70)}</div> : null}
+          {school ? <div style={{ display: 'flex', fontSize: 24, color: C.lime, marginTop: 8, fontWeight: 600 }}>{cut(school, 70)}</div> : null}
+        </div>
+        <div style={{ display: 'flex', flex: 1 }} />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 56px 40px' }}>
+          <div style={{ display: 'flex' }}>
+            {shown.map((tag) => (
+              <div key={tag} style={{ display: 'flex', border: `2px solid ${C.lavender}`, padding: '6px 14px', marginRight: 12, fontWeight: 600, fontSize: 21, color: C.cream }}>{cut(tag, 26)}</div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <img src={mark} width={40} height={37} />
+            <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: 28, color: C.cream, letterSpacing: -1 }}>{BRAND}</div>
+          </div>
         </div>
       </div>
     ),

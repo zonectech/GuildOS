@@ -58,7 +58,9 @@ import { createCommunity, respondToReview,
   walletBalanceForPremium,
 } from '../services/community.service';
 import { CommunityCreationLimitError } from '../services/community-creation-policy.service';
-import { bulkInviteLimiter } from '../middleware/rate-limit';
+import { bulkInviteLimiter, viewPingLimiter } from '../middleware/rate-limit';
+import { CommunityModel } from '../models/community.model';
+import { SHORT_CODE } from '../utils/event-short-link';
 import { recordAdminAction } from '../services/admin-audit.service';
 import type { CertificateNamePlacement } from '../models/event.model';
 import { buildCommunityCalendar } from '../services/calendar-feed.service';
@@ -417,6 +419,18 @@ communitiesRouter.post('/:id/moderation/comments/:commentId', requireCommunityAu
     const message = error instanceof Error ? error.message : 'Unable to moderate comment';
     return res.status(moderationStatus(message)).json({ error: message });
   }
+});
+
+// Short community links (/c/<code>) for communities still on a coded address: the code is the tag
+// that address ends with. Only verified communities answer, and only with their current address.
+communitiesRouter.get('/short/:code', viewPingLimiter, async (req, res) => {
+  const code = String(req.params.code ?? '').toLowerCase();
+  if (!SHORT_CODE.test(code)) return res.status(404).json({ error: 'Community not found' });
+  const tail = new RegExp(`-${code}$`);
+  const c = await CommunityModel.findOne({ verificationStatus: 'VERIFIED', $or: [{ slug: tail }, { previousSlugs: tail }] }).select('slug').lean() as { slug?: string } | null;
+  if (!c?.slug) return res.status(404).json({ error: 'Community not found' });
+  res.set('Cache-Control', 'public, max-age=300');
+  return res.json({ slug: c.slug });
 });
 
 communitiesRouter.get('/:slug', optionalAuth, async (req: AuthenticatedRequest, res) => {

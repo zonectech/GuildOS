@@ -16,5 +16,7 @@ describe('short event links', () => {
   it('sends short links to the new site', () => {
     expect(isNewSitePage('/e/7893d3c3')).toBe(true);
     expect(isNewSitePage('/e/notacode')).toBe(false);
+    expect(isNewSitePage('/c/design-circle-futminna')).toBe(true);
+    expect(isNewSitePage('/c/08c51b78')).toBe(true);
   });
 });
