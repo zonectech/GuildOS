@@ -22,4 +22,14 @@ describe('public event link import', () => {
     const html = '<script type="application/ld+json">[{"@type":"Event","name":"A"},{"@type":"Event","name":"B"}]</script>';
     expect(() => extractEventPage(html, 'https://example.com/e')).toThrow(/multiple events/);
   });
+  it('finds the flyer from the event data, then from the page metadata', () => {
+    const ld = '<script type="application/ld+json">{"@type":"Event","name":"Flyer night","image":["https://images.example.com/flyer.png"],"startDate":"2027-01-09T09:00:00+01:00"}</script>';
+    expect(extractEventPage(ld, 'https://example.com/e/1').imageUrl).toBe('https://images.example.com/flyer.png');
+    const og = '<meta property="og:title" content="Flyer night"><meta property="og:image" content="/img/flyer.jpg">';
+    expect(extractEventPage(og, 'https://example.com/e/1').imageUrl).toBe('https://example.com/img/flyer.jpg');
+  });
+  it('ignores a flyer address that is not public HTTPS', () => {
+    const og = '<meta property="og:title" content="Flyer night"><meta property="og:image" content="http://10.0.0.1/flyer.jpg">';
+    expect(extractEventPage(og, 'https://example.com/e/1').imageUrl).toBe('');
+  });
 });
