@@ -7,6 +7,7 @@ import { listCommunityReports, moderateCommunityComment, moderateCommunityPost }
 import { sendCommunityAnnouncement } from '../services/community-announcement.service';
 import { getCommunityFeedbackInsights } from '../services/event/event-analytics.service';
 import { getCommunitySponsors } from '../services/sponsorship.service';
+import { normalizeHandle, handleProblem, handleTaken, suggestHandle } from '../services/community/community-shared';
 import { createCommunity, respondToReview,
   createCommunityInviteLink,
   approveCommunityJoinRequest,
@@ -80,6 +81,20 @@ communitiesRouter.get('/', async (_req, res) => {
     return res.json(payload);
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to fetch communities' });
+  }
+});
+
+// Is this handle free? Answers the request form and Settings while the leader types.
+communitiesRouter.get('/handle-check', optionalAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const handle = normalizeHandle(req.query.h);
+    const except = typeof req.query.except === 'string' && /^[0-9a-f]{24}$/.test(req.query.except) ? req.query.except : undefined;
+    const problem = handleProblem(handle);
+    if (problem) return res.json({ handle, ok: false, reason: problem });
+    if (await handleTaken(handle, except)) return res.json({ handle, ok: false, reason: 'That handle is taken', suggestion: await suggestHandle(handle) });
+    return res.json({ handle, ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to check the handle' });
   }
 });
 
@@ -469,6 +484,7 @@ communitiesRouter.post('/', requireCommunityRequester, async (req: Authenticated
       verificationMethod: req.body.verificationMethod,
       endorsementLetter: req.body.endorsementLetter,
       requestNote: req.body.requestNote,
+      handle: req.body.handle,
       creatorId: req.userId as string,
     });
 
@@ -517,6 +533,7 @@ communitiesRouter.patch('/:id', requireCommunityAuth, async (req: AuthenticatedR
       channelLink: req.body.channelLink,
       chatLinks: req.body.chatLinks,
       rules: req.body.rules,
+      handle: req.body.handle,
       visibility: req.body.visibility,
       autoApprove: req.body.autoApprove,
       gallery: req.body.gallery,

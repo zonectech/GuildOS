@@ -183,6 +183,8 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         <h1 id="community-h" className="mt-4 break-words [overflow-wrap:anywhere] text-[clamp(1.75rem,3.6vw,2.8rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
           {c.name}{c.verified ? <span className="ml-2 inline-block align-middle"><VerifiedTick size={22} /></span> : null}
         </h1>
+        {/* Older communities still have a random code in their address; they show no handle until a leader picks one. */}
+        {/^.+-[0-9a-f]{8}$/.test(c.slug) ? null : <p className="mt-1 text-[15px] text-[#D9CFF2]">@{c.slug}</p>}
         {c.summary ? <p className="mt-3 max-w-[62ch] text-[1.05rem] leading-[1.55]">{c.summary}</p> : null}
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-[#D9CFF2]">
           {c.school ? <li className="inline-flex items-center gap-1.5"><MapPin size={16} aria-hidden="true" />{c.school}</li> : null}

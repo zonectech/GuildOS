@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getCommunity, memberPreview } from '@/lib/api/communities';
 import { listEvents } from '@/lib/api/events';
 import { isNotFound } from '@/lib/api/client';
@@ -24,6 +24,8 @@ export default async function CommunityPage({ params }: Props) {
   const { slug } = await params;
   // A missing community is a real 404.
   const ctx = await loadCommunity(slug);
+  // An old address (from before the handle changed) moves to the current one.
+  if (ctx && ctx.community.slug && ctx.community.slug !== decodeURIComponent(slug).toLowerCase()) permanentRedirect(`/communities/${ctx.community.slug}`);
   let initial: CommunityInitial | null = null;
   if (ctx) {
     const [events, faces] = await Promise.all([

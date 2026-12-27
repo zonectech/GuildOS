@@ -15,6 +15,10 @@ export type CommunityDocument = {
   name: string;
   normalizedName: string;
   slug: string;
+  /** Addresses this community had before its handle changed, so old links keep working. */
+  previousSlugs: string[];
+  /** When the handle last changed; leaders can change it once every 30 days. */
+  slugChangedAt: Date | null;
   shortDescription: string;
   description: string;
   logo: string;
@@ -81,6 +85,8 @@ const communitySchema = new Schema<CommunityDocument>(
     name: { type: String, required: true, trim: true },
     normalizedName: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, index: true, lowercase: true, trim: true },
+    previousSlugs: { type: [String], default: [], index: true },
+    slugChangedAt: { type: Date, default: null },
     shortDescription: { type: String, required: true, trim: true },
     description: { type: String, default: '', trim: true },
     logo: { type: String, required: true, trim: true },

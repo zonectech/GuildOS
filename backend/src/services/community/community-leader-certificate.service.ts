@@ -11,6 +11,7 @@ import { awardReputation, REPUTATION_POINTS } from '../reputation.service';
 import { sendEmail, certificateEarnedEmail } from '../../utils/email';
 import { generateCertificateSerial, certificateVerificationUrl } from '../event/event-certificate.service';
 import { normalizeTicketQrBox } from '../event/event-shared';
+import { findCommunityByHandle } from './community-shared';
 
 /**
  * End-of-term certificate options chosen in the dissolve dialog:
@@ -253,7 +254,7 @@ export async function issueLeaderCertificates(
  * No account needed (certificates and their verification pages are public anyway).
  */
 export async function listLeaderSessionCertificates(slug: string, session: string) {
-  const community = await CommunityModel.findOne({ slug }).select('name slug logo').lean();
+  const community = await findCommunityByHandle(slug);
   if (!community) {
     throw new Error('Community not found');
   }

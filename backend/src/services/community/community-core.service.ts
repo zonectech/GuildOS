@@ -22,6 +22,12 @@ import { isRankingEnabled } from '../ranking/ranking.config';
 import { rankCommunitiesForUser } from '../ranking/community-ranking.service';
 import {
   slugify,
+  normalizeHandle,
+  handleProblem,
+  handleTaken,
+  suggestHandle,
+  findCommunityByHandle,
+  HANDLE_CHANGE_DAYS,
   ensureNonEmpty,
   validateCommunityFields,
   hasCommunityPermission,
@@ -228,6 +234,8 @@ export async function createCommunity(input: {
   endorsementLetter?: string;
   /** The applicant's note to reviewers: their role and how to confirm it. */
   requestNote?: string;
+  /** The handle the leader picked; one is made from the name when it's left out. */
+  handle?: string;
   creatorId: string;
 }) {
   ensureNonEmpty(input.name, 'Community name');
@@ -293,8 +301,15 @@ export async function createCommunity(input: {
     );
   }
 
-  const baseSlug = slugify(input.name);
-  const slug = `${baseSlug}-${randomUUID().slice(0, 8)}`;
+  let slug: string;
+  if (input.handle !== undefined && String(input.handle).trim()) {
+    slug = normalizeHandle(input.handle);
+    const problem = handleProblem(slug);
+    if (problem) throw new Error(problem);
+    if (await handleTaken(slug)) throw new Error('That handle is taken. Try another one.');
+  } else {
+    slug = await suggestHandle(input.name);
+  }
 
   const community = await CommunityModel.create({
     name: input.name.trim(),
@@ -507,7 +522,7 @@ export async function listManagedCommunityHistory(userId: string) {
 }
 
 export async function getCommunityBySlug(slug: string) {
-  return CommunityModel.findOne({ slug }).lean();
+  return findCommunityByHandle(slug);
 }
 
 export async function getCommunityById(id: string) {
@@ -920,6 +935,7 @@ export async function updateCommunity(
     accentColor: string;
     replyIdentity: string;
     socialLinks: Partial<Record<SocialSite, string>>;
+    handle: string;
   }>,
 ) {
   const community = await CommunityModel.findById(communityId);
@@ -959,6 +975,24 @@ export async function updateCommunity(
   }
   const normalizedName = await enforceUniqueCommunityName(nextName, institutionId.toString(), communityId);
 
+  if (input.handle !== undefined && String(input.handle).trim()) {
+    const next = normalizeHandle(input.handle);
+    if (next !== community.slug) {
+      const problem = handleProblem(next);
+      if (problem) throw new Error(problem);
+      const last = community.slugChangedAt ? new Date(community.slugChangedAt).getTime() : 0;
+      const until = last + HANDLE_CHANGE_DAYS * 86_400_000;
+      if (last && until > Date.now()) {
+        throw new Error(`You can change the handle again on ${new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' })}.`);
+      }
+      // Taken unless it's one of this community's own old handles.
+      if (await handleTaken(next, community._id)) throw new Error('That handle is taken. Try another one.');
+      const old = community.slug;
+      community.previousSlugs = [old, ...(community.previousSlugs ?? []).filter((s) => s !== old && s !== next)].slice(0, 10);
+      community.slug = next;
+      community.slugChangedAt = new Date();
+    }
+  }
   if (input.name !== undefined) community.name = input.name.trim();
   community.normalizedName = normalizedName;
   if (input.shortDescription !== undefined) community.shortDescription = input.shortDescription.trim();
