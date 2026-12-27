@@ -66,6 +66,8 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
   const [offlineOnly, setOfflineOnly] = useState<GoingRow | null>(null);
   const [offline, setOffline] = useState(false);
   const [inviteBusy, setInviteBusy] = useState(false);
+  // The flyer's own shape (width ÷ height), once it loads: square and tall flyers get a taller box.
+  const [coverRatio, setCoverRatio] = useState<number | null>(null);
   const lastToast = useRef(0);
 
   // Wait for the session (the answer depends on who asks), then load once. A visitor already has the
@@ -197,9 +199,9 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
       title={event.title}
       lead={<Link href={event.community.slug ? `/communities/${event.community.slug}` : '/communities'} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></Link>}
       asideFirst
-      aside={<div className="w-full border-2 border-night lg:w-[460px]">
-        <ParallaxCover scroller={scroller} muted={past} badge={<>{phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}</>}>
-          <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} />
+      aside={<div className={`w-full border-2 border-night ${coverRatio && coverRatio < 1.2 ? 'lg:w-[380px]' : 'lg:w-[460px]'}`}>
+        <ParallaxCover scroller={scroller} ratio={coverRatio} muted={past} badge={<>{phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}</>}>
+          <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} onRatio={setCoverRatio} />
         </ParallaxCover>
       </div>} />
     <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="shell-w pt-8 pb-10">
@@ -318,15 +320,16 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 /**
  * The cover drifts down a little as you scroll past it. No zoom, so the photo is never cut off:
  * the layer is 18px taller than the box, and the photo sits whole inside it.
- * The box is 2:1, the shape organizers are asked to upload (1600 × 800).
+ * The box takes the flyer's own shape once it loads (from 2:1 wide to 4:5 tall), so square and tall flyers
+ * show large; until then, and for generated covers, it is 16:9 on phones and 2:1 above.
  * Its own component, so the scroll tracker only starts once the cover is on the page.
  */
-function ParallaxCover({ scroller, badge, muted, children }: { scroller?: React.RefObject<HTMLElement | null>; badge?: React.ReactNode; muted?: boolean; children: React.ReactNode }) {
+function ParallaxCover({ scroller, ratio, badge, muted, children }: { scroller?: React.RefObject<HTMLElement | null>; ratio?: number | null; badge?: React.ReactNode; muted?: boolean; children: React.ReactNode }) {
   const cover = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: cover, container: scroller, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 18]);
   return (
-    <div ref={cover} className="relative aspect-[16/9] overflow-hidden rounded-none shadow-lift sm:aspect-[2/1]">
+    <div ref={cover} className={`relative overflow-hidden rounded-none shadow-lift ${ratio ? '' : 'aspect-[16/9] sm:aspect-[2/1]'}`} style={ratio ? { aspectRatio: Math.min(2, Math.max(0.8, ratio)) } : undefined}>
       {/* Past events: the cover is quieter, so it reads as a memory, not an invitation. */}
       <m.div style={{ y }} className={`absolute inset-x-0 -top-[18px] bottom-0 ${muted ? 'opacity-90 saturate-[.55]' : ''}`}>{children}</m.div>
       {badge}

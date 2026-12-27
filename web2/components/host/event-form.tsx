@@ -375,11 +375,11 @@ function CoverPicker({ draft, onUpload, onClear, onType }: { draft: EventDraft; 
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <label className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-3.5 py-2.5 text-[15px] font-semibold hover:bg-mist ${busy ? 'opacity-60' : ''}`}>
-          <ImagePlus size={17} className="text-green-text" />{busy ? 'Uploading…' : draft.bannerImage ? 'Change photo' : 'Upload a cover photo'}
+          <ImagePlus size={17} className="text-green-text" />{busy ? 'Uploading…' : draft.bannerImage ? 'Change photo' : 'Upload a flyer or photo'}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} disabled={busy} />
         </label>
         {draft.bannerImage ? <button type="button" onClick={onClear} className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-muted hover:text-ink"><X size={14} />Use the {typeStyle(draft.type).label.toLowerCase()} pattern instead</button>
-          : <span className="text-[12.5px] text-muted">No photo? The cover uses a pattern for the type you pick.</span>}
+          : <span className="text-[12.5px] text-muted">Any shape works, square and tall flyers too: the whole flyer always shows. No photo? The cover uses a pattern for the type you pick.</span>}
       </div>
     </div>
   );
