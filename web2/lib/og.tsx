@@ -3,7 +3,7 @@
 // background, a cream card with a hard lime shadow, square corners, Archivo + Inter.
 //
 // Speed and cost: the fonts and the mark are read from disk once per server. A community logo or
-// profile photo is fetched with a short time limit; if it is slow, missing or not PNG/JPEG, the card
+// profile photo is fetched with a short time limit; if it is slow, missing or not PNG/JPEG/WEBP, the card
 // draws initials instead, so a preview never fails or waits on an upload.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -51,17 +51,33 @@ function allowedHost(url: string) {
   } catch { return false; }
 }
 
-/** An uploaded picture as a data URL, or '' when it is slow (over 2.5 s), too big, or not PNG/JPEG. */
+/**
+ * An uploaded picture as a data URL, or '' when it is slow (over 2.5 s), too big, or not an image the
+ * card can draw. WEBP (what many phones and sites save) is turned into PNG first, since the card
+ * renderer only reads PNG and JPEG.
+ */
 export async function picture(url?: string): Promise<string> {
   if (!url || !allowedHost(url)) return '';
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
     const type = (res.headers.get('content-type') ?? '').split(';')[0].trim();
-    if (!res.ok || !/^image\/(png|jpe?g)$/.test(type)) return '';
+    if (!res.ok || !/^image\/(png|jpe?g|webp)$/.test(type)) return '';
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length > 3_000_000) return '';
+    if (type === 'image/webp') {
+      const png = await toPng(buf);
+      return png ? `data:image/png;base64,${png.toString('base64')}` : '';
+    }
     return `data:${type};base64,${buf.toString('base64')}`;
   } catch { return ''; }
+}
+
+/** WEBP → PNG, at most 1024px on the long side. Uses the image library Next ships with; '' if missing. */
+async function toPng(buf: Buffer): Promise<Buffer | null> {
+  try {
+    const sharp = (await import('sharp')).default;
+    return await sharp(buf, { limitInputPixels: 40_000_000 }).resize(1024, 1024, { fit: 'inside', withoutEnlargement: true }).png().toBuffer();
+  } catch { return null; }
 }
 
 /** Cuts text to n characters at a word break, with an ellipsis. */
