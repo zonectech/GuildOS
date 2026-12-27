@@ -55,7 +55,7 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
       <div className="mb-3 flex items-end justify-between gap-3">
         <div>
           <span className="font-mono text-[13px] font-bold uppercase tracking-[.1em] text-green-text">Memories</span>
-          <h2 id="memories-h" className="text-[24px] font-extrabold">The album</h2>
+          <h2 id="memories-h" className="text-[21px] font-extrabold">The album</h2>
         </div>
         {album.total ? <span className="text-[14.5px] text-muted">{album.total} photo{album.total === 1 ? '' : 's'} · {album.people} {album.people === 1 ? 'person' : 'people'}</span> : null}
       </div>
@@ -64,7 +64,7 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
         <div className="mb-4 flex flex-col gap-3 border-2 border-line bg-deep p-4 text-cream shadow-card sm:flex-row sm:items-center">
           <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center border-2 border-night bg-coral text-night"><Camera size={20} /></span>
           <span className="min-w-0 flex-1">
-            <b className="block text-[17px] leading-tight">{v.isHost && !v.attended ? 'Add photos from your event.' : 'You were there. Add your photos.'}</b>
+            <b className="block text-[16px] leading-tight">{v.isHost && !v.attended ? 'Add photos from your event.' : 'You were there. Add your photos.'}</b>
             <span className="block text-[15px] text-sand">{v.remaining === MAX_PICK ? `Up to ${MAX_PICK} photos.` : `${v.remaining} more photo${v.remaining === 1 ? '' : 's'} allowed.`} They join the album{v.attended ? ' and your passport stamp' : ''}.</span>
           </span>
           {v.remaining > 0 ? <Btn onClick={() => setAdding(true)}><Plus size={16} />Add photos</Btn> : null}

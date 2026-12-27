@@ -26,7 +26,7 @@ export function DeskGuestList({ title, startDate, timezone, entries, startOpen =
       {/* Only the list prints: the site's bars, the scanner and the search box stay off the paper. */}
       <style>{'@media print { body * { visibility: hidden !important; } #desk-print, #desk-print * { visibility: visible !important; } #desk-print { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 24px; } .no-print { display: none !important; } }'}</style>
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
-        <h2 id="desk-guests-h" className="font-display text-[20px]">Guest list</h2>
+        <h2 id="desk-guests-h" className="font-display text-[18px]">Guest list</h2>
         <div className="flex gap-2">
           <Btn kind="secondary" onClick={() => window.print()}><Printer size={16} />Print or save as PDF</Btn>
           <Btn kind="ghost" onClick={() => setOpen(false)}>Hide</Btn>
@@ -39,7 +39,7 @@ export function DeskGuestList({ title, startDate, timezone, entries, startOpen =
       <div id="desk-print" className="flex flex-col gap-3">
         <div className="hidden print:block">
           <p className="text-[14px]">Guest list · {entries.length} registered</p>
-          <h1 className="text-[22px] font-bold">{title}</h1>
+          <h1 className="text-[20px] font-bold">{title}</h1>
           <p className="text-[14px]">{fmtWhen(startDate, timezone)}</p>
         </div>
         {shown.length ? (

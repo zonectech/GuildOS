@@ -33,7 +33,7 @@ export function Celebration({ open, seal, title, body, action, onClose }: {
                 {seal}
               </m.div>
             </div>
-            <m.h2 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0, transition: { ...spring.soft, delay: 0.55 } }} className="text-[34px] font-extrabold text-white">{title}</m.h2>
+            <m.h2 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0, transition: { ...spring.soft, delay: 0.55 } }} className="text-[28px] font-extrabold text-white">{title}</m.h2>
             <m.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { ...spring.soft, delay: 0.65 } }} className="text-[16px] text-white/80">{body}</m.div>
             <m.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { ...spring.soft, delay: 0.75 } }}>{action}</m.div>
           </div>

@@ -21,7 +21,7 @@ import { PasswordSettings } from '@/components/auth/password-settings';
 import { YourData } from '@/components/auth/your-data';
 import { myCertificateName, saveCertificateName } from '@/lib/api/host';
 
-const field = 'w-full border-2 border-line bg-paper px-4 py-3 text-[16.5px] text-ink outline-none focus:border-green-text';
+const field = 'w-full border-2 border-line bg-paper px-4 py-3 text-[16px] text-ink outline-none focus:border-green-text';
 const LEVELS = ['100', '200', '300', '400', '500', '600', 'Postgraduate'];
 /** A level that isn't on the list (ND, HND, pre-degree…): "Other" plus what they typed. */
 const OTHER = '__other';
@@ -123,7 +123,7 @@ export function EditProfile() {
   ] as const;
   const label = 'text-[15px] font-semibold';
   const card = 'box flex scroll-mt-28 flex-col gap-5 p-5 sm:p-6';
-  const head = (title: string, body: string) => <div className="flex flex-col gap-1 border-b-2 border-mist pb-4"><h2 className="text-[22px] font-extrabold">{title}</h2><p className="text-[15px] text-muted">{body}</p></div>;
+  const head = (title: string, body: string) => <div className="flex flex-col gap-1 border-b-2 border-mist pb-4"><h2 className="text-[20px] font-extrabold">{title}</h2><p className="text-[15px] text-muted">{body}</p></div>;
   const canSave = !busy && p.fullName.trim().length >= 2 && !(p.username.length < 3 && (p.username.length > 0 || Boolean(savedUsername)));
 
   return (
@@ -157,7 +157,7 @@ export function EditProfile() {
                 <span className="sr-only">Change photo</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void photo(e.target.files?.[0] ?? null); e.target.value = ''; }} />
               </label>
-              <div className="min-w-0 pb-1"><b className="block truncate text-[18px]">{p.fullName || 'Your name'}{pronouns ? <span className="ml-1.5 text-[14px] font-normal text-muted">({pronouns})</span> : null}</b><span className="block truncate text-[14.5px] text-muted">{p.username ? `@${p.username}` : 'Pick a username'}</span></div>
+              <div className="min-w-0 pb-1"><b className="block truncate text-[17px]">{p.fullName || 'Your name'}{pronouns ? <span className="ml-1.5 text-[14px] font-normal text-muted">({pronouns})</span> : null}</b><span className="block truncate text-[14.5px] text-muted">{p.username ? `@${p.username}` : 'Pick a username'}</span></div>
             </div>
           </div>
           <div className="flex flex-col gap-2"><span className={label}>Cover pattern</span>
@@ -198,7 +198,7 @@ export function EditProfile() {
         </section>
 
         <section id="account" className="flex scroll-mt-28 flex-col gap-4">
-          <div className="flex flex-col gap-1"><h2 className="text-[22px] font-extrabold">Email and password</h2><p className="text-[15px] text-muted">These save on their own, separately from the rest of this page.</p></div>
+          <div className="flex flex-col gap-1"><h2 className="text-[20px] font-extrabold">Email and password</h2><p className="text-[15px] text-muted">These save on their own, separately from the rest of this page.</p></div>
           <ChangeEmail />
           <OtherEmails />
           <PasswordSettings />

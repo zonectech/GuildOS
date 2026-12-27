@@ -16,7 +16,7 @@ export function LegalPage({ current, title, updated, sections }: LegalPageProps)
         </nav>
       </div>
       <Band width="narrow" tight inner="flex flex-col gap-6 pb-16">
-  {sections?.map((section) => <section key={section.title} className="flex flex-col gap-2 border-b border-line pb-5"><h2 className="text-[19px] font-extrabold">{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph} className="text-[16px] leading-7 text-muted">{paragraph}</p>)}</section>)}
+  {sections?.map((section) => <section key={section.title} className="flex flex-col gap-2 border-b border-line pb-5"><h2 className="text-[17px] font-extrabold">{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph} className="text-[16px] leading-7 text-muted">{paragraph}</p>)}</section>)}
         {current === 'support' ? <SupportFaq /> : null}
         {SUPPORT_EMAIL ? <p className="text-[15px] text-muted">Questions? Email <a className="font-semibold text-green-text hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p> : null}
       </Band>
@@ -33,5 +33,5 @@ function SupportFaq() {
     { q: 'How do I start a community?', a: 'Open Communities and choose Request to create one. Our team reviews each new community once. After that you can run events with no more approval.' },
     { q: 'How do I get a copy of my data or delete my account?', a: 'Open Settings, then Your data. Download my data gives you one file with everything Kintriva keeps about you. Delete my account removes your account for good.' },
   ];
-  return <div className="flex flex-col gap-5">{faqs.map((faq) => <section key={faq.q} className="flex flex-col gap-1.5 border-b border-line pb-4"><h2 className="text-[17px] font-extrabold">{faq.q}</h2><p className="text-[16px] leading-7 text-muted">{faq.a}</p></section>)}<p className="text-[15px] text-muted">Something else, or a question about your data? <Link className="font-semibold text-green-text hover:underline" href="/feedback?from=/support">Send us a message</Link>.</p></div>;
+  return <div className="flex flex-col gap-5">{faqs.map((faq) => <section key={faq.q} className="flex flex-col gap-1.5 border-b border-line pb-4"><h2 className="text-[16px] font-extrabold">{faq.q}</h2><p className="text-[16px] leading-7 text-muted">{faq.a}</p></section>)}<p className="text-[15px] text-muted">Something else, or a question about your data? <Link className="font-semibold text-green-text hover:underline" href="/feedback?from=/support">Send us a message</Link>.</p></div>;
 }

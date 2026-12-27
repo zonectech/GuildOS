@@ -92,7 +92,7 @@ export function CommunityCard({ c, next, live }: { c: Community; next?: Event | 
         </span>
         <span className="relative z-10 -mt-8 flex items-end gap-2 px-4"><span className="rounded-full bg-surface p-1 shadow-card"><CommunityLogo c={c} size={56} /></span></span>
         <span className="flex flex-1 flex-col gap-1.5 px-4 pt-2 pb-4">
-          <b className="flex items-center gap-1.5 font-display text-[18px] leading-tight tracking-tight"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick /> : null}</b>
+          <b className="flex items-center gap-1.5 font-display text-[17px] leading-tight tracking-tight"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick /> : null}</b>
           <span className="truncate text-[14px] text-muted">{c.school}</span>
           {c.category ? <span className="w-fit rounded-none bg-mist px-2.5 py-0.5 text-[11.5px] font-bold text-muted">{categoryLabel(c.category)}</span> : null}
           <span className="mt-auto flex items-center justify-between gap-2 pt-2 text-[14px]">

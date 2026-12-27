@@ -28,7 +28,7 @@ import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { eventShareUrl } from '@/lib/share-link';
 
 const STEPS = ['Basics', 'How students join', 'Certificate', 'Preview'];
-const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none transition-colors focus:border-green-text';
+const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none transition-colors focus:border-green-text';
 const label = 'text-[15px] font-semibold';
 /** Africa/Lagos is UTC+1 all year (no daylight saving), so the conversion is a fixed offset. */
 const toLagosInput = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 3600_000).toISOString().slice(0, 16) : '');
@@ -231,7 +231,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                   </div>
                 ) : null}
                 {!existing ? <ImportBox communityId={communityId} onImport={(d) => { dirty.current = true; setDraft((cur) => ({ ...cur, ...Object.fromEntries(Object.entries(d).filter(([, v]) => v !== undefined && v !== '' && v !== null)), attendanceSource: d.partnerRegistrationUrl ? 'EXTERNAL' : cur.attendanceSource })); }} /> : null}
-                <label className="flex flex-col gap-1.5"><span className={label}>Title<Req /></span><input className={`${field} text-[20px] font-bold`} value={draft.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Intro to Machine Learning" /></label>
+                <label className="flex flex-col gap-1.5"><span className={label}>Title<Req /></span><input className={`${field} text-[18px] font-bold`} value={draft.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Intro to Machine Learning" /></label>
                 <CoverPicker draft={draft} onUpload={(p) => set('bannerImage', p)} onClear={() => set('bannerImage', '')} onType={(t) => { pickedOtherType.current = t === 'OTHER'; set('type', t); }} />
                 {draft.type === 'OTHER' ? <input autoFocus={pickedOtherType.current} className={field} value={draft.typeLabel} maxLength={40} onChange={(e) => set('typeLabel', e.target.value)} placeholder="What kind of event is it? e.g. Career fair" aria-label="Event type" /> : null}
                 <label className="flex flex-col gap-1.5"><span className={label}>Description<Req /></span><textarea className={`${field} min-h-[150px]`} value={draft.description} maxLength={8000} onChange={(e) => set('description', e.target.value)} placeholder="What will students do and learn? Who is it for? What should they bring?" /></label>
@@ -402,7 +402,7 @@ function JoinStep({ draft, set }: { draft: EventDraft; set: <K extends keyof Eve
       <div role="radiogroup" aria-label="How students join" className="grid gap-2 sm:grid-cols-2">
         {([['GUILDOS', 'On Kintriva', 'Students register here, get a QR pass, and earn a stamp when attendance is finalized.', Ticket], ['EXTERNAL', 'External link', 'Students register on Luma, Eventbrite or another site. A listing only.', Link2]] as const).map(([v, t, s, Icon]) => (
           <button key={v} type="button" role="radio" aria-checked={draft.attendanceSource === v} onClick={() => set('attendanceSource', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.attendanceSource === v ? 'border-green-text bg-tint' : 'border-line'}`}>
-            <Icon size={20} className="text-green-text" /><b className="text-[16.5px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
+            <Icon size={20} className="text-green-text" /><b className="text-[16px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
           </button>
         ))}
       </div>
@@ -465,7 +465,7 @@ function CertificateStep({ draft, set }: { draft: EventDraft; set: <K extends ke
       <div role="radiogroup" aria-label="Certificate" className="grid gap-2 sm:grid-cols-2">
         {([[true, 'Give certificates', 'For attendees you verify, your event team, or both. Use the Kintriva design or your own artwork.'], [false, 'No certificate', draft.attendanceSource === 'EXTERNAL' ? 'Listings get no stamps: attendance happens on the other site.' : 'Attendees still get their stamp.']] as const).map(([v, t, s]) => (
           <button key={t} type="button" role="radio" aria-checked={draft.certificateEnabled === v} onClick={() => set('certificateEnabled', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateEnabled === v ? 'border-green-text bg-tint' : 'border-line'}`}>
-            {v ? <Award size={20} className="text-[var(--stamp-gold)]" /> : <X size={20} className="text-muted" />}<b className="text-[16.5px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
+            {v ? <Award size={20} className="text-[var(--stamp-gold)]" /> : <X size={20} className="text-muted" />}<b className="text-[16px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
           </button>
         ))}
       </div>

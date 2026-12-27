@@ -37,7 +37,7 @@ function Frame({ next, group, eyebrow, title, lead, actions, children }: { next:
 }
 const Loading = () => <div className="flex flex-col gap-3">{[0, 1, 2].map((i) => <div key={i} className="shimmer h-[120px] rounded-none" />)}</div>;
 function Empty({ title, body, action }: { title: string; body: string; action: React.ReactNode }) {
-  return <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center"><Stamp state="empty" size={110} tilt={-6} /><b className="text-[19px]">{title}</b><p className="max-w-sm text-muted">{body}</p>{action}</div>;
+  return <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center"><Stamp state="empty" size={110} tilt={-6} /><b className="text-[17px]">{title}</b><p className="max-w-sm text-muted">{body}</p>{action}</div>;
 }
 const List = ({ items }: { items: { key: string; node: React.ReactNode }[] }) => (
   <div className="flex flex-col gap-3">

@@ -57,7 +57,7 @@ export function OnThisDayView() {
           <div className="shimmer h-[420px]" />
         ) : !ordered.length ? (
           <div className="flex flex-col items-start gap-3 border-2 border-line bg-surface p-5">
-            <b className="text-[17px]">Nothing from this date yet.</b>
+            <b className="text-[16px]">Nothing from this date yet.</b>
             <p className="text-[15.5px] text-muted">When an event you attended has its anniversary, it shows here, with your photos and stamp.</p>
             <Btn kind="secondary" href="/me">See your passport</Btn>
           </div>
@@ -65,7 +65,7 @@ export function OnThisDayView() {
           <article key={it.eventId} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <span className="self-start border-2 border-line bg-gold px-2 py-1 font-mono text-[12px] font-bold uppercase tracking-[.06em] text-night">{agoLabel(it.yearsAgo)}</span>
-              <h2 className="text-[28px] font-extrabold leading-none sm:text-[34px]">You were at {it.title}</h2>
+              <h2 className="text-[24px] font-extrabold leading-none sm:text-[28px]">You were at {it.title}</h2>
               <p className="text-[15.5px] text-muted">{[it.communityName, fmtDate(it.startDate, null, { year: true })].filter(Boolean).join(' · ')}</p>
             </div>
 
@@ -80,7 +80,7 @@ export function OnThisDayView() {
               <div className="flex items-center gap-3 p-4">
                 <Stamp label={it.communityName || it.title} date={dateTile(it.startDate)} ink="gold" size={64} tilt={-8} />
                 <span className="min-w-0">
-                  <b className="block text-[17px] leading-tight">On your passport</b>
+                  <b className="block text-[16px] leading-tight">On your passport</b>
                   <span className="block text-[14.5px] text-sand">
                     {[it.certificate ? 'Certificate earned' : '', it.myPhotoCount ? `${it.myPhotoCount} photo${it.myPhotoCount === 1 ? '' : 's'} by you` : ''].filter(Boolean).join(' · ') || 'You were there'}
                   </span>

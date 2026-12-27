@@ -135,7 +135,7 @@ export default function NotificationsPage() {
         )) : (
           <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center">
             <m.span animate={{ rotate: [-6, 4, -6], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
-            <b className="text-[19px]">You&apos;re all caught up.</b>
+            <b className="text-[17px]">You&apos;re all caught up.</b>
             <p className="max-w-sm text-muted">Reminders, stamps, certificates and community news show up here. Chats and announcements are in your Inbox.</p>
           </div>
         )}

@@ -124,7 +124,7 @@ export function HappeningNow({ events, attended, live = true }: { events: Event[
                   {attended?.has(e.id) ? <AttendedSeal event={e} /> : null}
                 </div>
                 <div className="flex flex-1 flex-col gap-1.5 p-4">
-                  <b className="line-clamp-2 font-display text-[24px] leading-[1.02] font-extrabold tracking-[-.02em]">{e.title}</b>
+                  <b className="line-clamp-2 font-display text-[21px] leading-[1.02] font-extrabold tracking-[-.02em]">{e.title}</b>
                   <span className="truncate font-mono text-[12.5px] text-muted">{shortWhen(e)} · {e.mode === 'VIRTUAL' ? 'Online' : e.venue || e.state || 'Venue to be announced'}</span>
                   <span className="truncate text-[14px] text-muted">by <b className="font-semibold text-ink">{e.community.name}</b></span>
                   <span className="mt-auto pt-1"><GoingLine event={e} phase={phase} /></span>
@@ -149,7 +149,7 @@ export function MiniCalendar({ value, onChange, marked }: { value: string; onCha
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <b className="font-display text-[17px]">{month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
+        <b className="font-display text-[16px]">{month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
         <span className="flex gap-0.5">
           <button type="button" aria-label="Previous month" onClick={() => shift(-1)} className="grid size-8 place-items-center rounded-full hover:bg-mist"><ChevronLeft size={17} /></button>
           <button type="button" aria-label="Next month" onClick={() => shift(1)} className="grid size-8 place-items-center rounded-full hover:bg-mist"><ChevronRight size={17} /></button>

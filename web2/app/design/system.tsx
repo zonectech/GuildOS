@@ -32,7 +32,7 @@ function Swatches() {
 
 const Section = ({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-4 border-t border-line pt-8">
-    <div><h2 className="text-[28px] font-extrabold">{title}</h2>{note ? <p className="mt-1 max-w-2xl text-[16px] text-muted">{note}</p> : null}</div>
+    <div><h2 className="text-[24px] font-extrabold">{title}</h2>{note ? <p className="mt-1 max-w-2xl text-[16px] text-muted">{note}</p> : null}</div>
     {children}
   </section>
 );
@@ -51,8 +51,8 @@ export function DesignSystem() {
     <div className="mx-auto flex max-w-[1100px] flex-col gap-10 px-4 pt-8 pb-16 sm:px-8 lg:pt-12">
       <header className="mesh">
         <span className="text-[14px] font-bold font-mono uppercase tracking-[.14em] text-green-text">Kintriva</span>
-        <h1 className="mt-2 text-[48px] font-extrabold sm:text-[64px]">Design system</h1>
-        <p className="mt-2 max-w-xl text-[17px] text-muted">The stamp is the signature. Everything else is warm paper, confident type and green ink, with motion that feels physical.</p>
+        <h1 className="mt-2 text-[40px] font-extrabold sm:text-[52px]">Design system</h1>
+        <p className="mt-2 max-w-xl text-[16px] text-muted">The stamp is the signature. Everything else is warm paper, confident type and green ink, with motion that feels physical.</p>
       </header>
 
       <Section title="Colour" note="One set of tokens, two themes. Gold and coral are fills with ink text, never white. In dark mode, brand text uses a lighter green (#2FBF7F) so it reads on near-black.">
@@ -65,10 +65,10 @@ export function DesignSystem() {
 
       <Section title="Type" note="Archivo 900 for headings, Inter for body text, Martian Mono for labels and buttons.">
         <div className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-6">
-          <span className="font-display text-[64px] font-extrabold leading-none tracking-[-.03em]">Every event counts</span>
-          <span className="font-display text-[40px] font-extrabold leading-none tracking-[-.03em]">Happening now</span>
-          <span className="font-display text-[24px] font-extrabold tracking-[-.02em]">Guest list</span>
-          <span className="text-[17px]">Body large: register and get your QR pass.</span>
+          <span className="font-display text-[52px] font-extrabold leading-none tracking-[-.03em]">Every event counts</span>
+          <span className="font-display text-[32px] font-extrabold leading-none tracking-[-.03em]">Happening now</span>
+          <span className="font-display text-[21px] font-extrabold tracking-[-.02em]">Guest list</span>
+          <span className="text-[16px]">Body large: register and get your QR pass.</span>
           <span className="text-[16px]">Body: Thursday 14 November, 2:00 pm – 5:00 pm.</span>
           <span className="text-[14px] text-muted">Small: 86 of 128 checked in.</span>
           <span className="text-[13px] font-bold font-mono uppercase tracking-[.12em] text-green-text">Label: Workshop</span>
@@ -86,7 +86,7 @@ export function DesignSystem() {
           ].map(([name, use, tr]) => (
             <button key={name as string} type="button" onClick={() => setReplay((r) => r + 1)} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-4 text-left hover:bg-mist">
               <m.span key={`${name}-${replay}`} initial={{ x: -30, opacity: 0, scale: 0.7 }} animate={{ x: 0, opacity: 1, scale: 1 }} transition={tr as object} className="size-10 rounded-xl bg-green" />
-              <span><b className="block font-display text-[17px]">spring.{name as string}</b><small className="text-[14px] text-muted">{use as string}</small></span>
+              <span><b className="block font-display text-[16px]">spring.{name as string}</b><small className="text-[14px] text-muted">{use as string}</small></span>
             </button>
           ))}
         </div>
@@ -132,7 +132,7 @@ export function DesignSystem() {
         <div className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
           <div className="flex flex-wrap items-center gap-4">
             <AvatarStack people={stack} total={count} max={6} size={44} label={`${count} going`} />
-            <span className="flex items-baseline gap-2 font-display text-[24px] font-extrabold">Going · <Odometer value={count} className="text-green-text" /></span>
+            <span className="flex items-baseline gap-2 font-display text-[21px] font-extrabold">Going · <Odometer value={count} className="text-green-text" /></span>
           </div>
           <div className="flex flex-wrap gap-2">
             <Btn size="sm" onClick={() => { setStack((s) => [{ id: `n${Date.now()}`, name: `Guest ${s.length + 1}` }, ...s]); setCount((c) => c + 1); toast('Guest just joined', <Sparkles size={16} className="text-green-text" />); }}>Someone joins</Btn>

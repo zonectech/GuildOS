@@ -27,7 +27,7 @@ import { PageHero, Rail } from '@/components/layout/page';
 type Tab = 'chats' | 'groups' | 'announcements' | 'updates';
 const ago = (iso: string) => fmtAgo(iso);
 const Empty = ({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) => (
-  <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center"><Stamp state="empty" size={100} tilt={-6} /><b className="text-[18px]">{title}</b><p className="max-w-sm text-muted">{body}</p>{action}</div>
+  <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center"><Stamp state="empty" size={100} tilt={-6} /><b className="text-[17px]">{title}</b><p className="max-w-sm text-muted">{body}</p>{action}</div>
 );
 
 /** The student inbox: chats with communities, announcements, and updates about events you registered for. */

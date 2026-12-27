@@ -47,7 +47,7 @@ export default async function CvVerifyPage({ params }: Props) {
     <Band width="medium" tight>
       <dl className="grid grid-cols-3 gap-px border-2 border-line bg-line">
         {[['Events attended', cv.eventCount], ['Certificates', cv.certificateCount], ['Leadership roles', cv.leadershipCount]].map(([k, v]) => (
-          <div key={k as string} className="flex flex-col-reverse bg-surface p-5"><dt className="eyebrow">{k}</dt><dd className="font-display text-[clamp(2rem,5vw,3rem)] leading-none font-extrabold tabular-nums">{v}</dd></div>
+          <div key={k as string} className="flex flex-col-reverse bg-surface p-5"><dt className="eyebrow">{k}</dt><dd className="font-display text-[clamp(1.64rem,4.1vw,2.46rem)] leading-none font-extrabold tabular-nums">{v}</dd></div>
         ))}
       </dl>
       <p className="mt-6 max-w-xl text-[16px] text-muted">If the CV you were given says something different from this page or from the PDF above, it was changed after it was made.</p>

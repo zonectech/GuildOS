@@ -64,7 +64,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
           <div className="flex min-w-0 items-start gap-3 sm:gap-4">
             <span className="-mt-14 shrink-0 rounded-full bg-surface p-1.5 shadow-lift"><Avatar name={p.fullName} src={p.avatar} size={104} /></span>
             <div className="min-w-0 pt-2">
-              <h2 className="break-words text-[26px] font-extrabold [overflow-wrap:anywhere] sm:text-[34px]">{p.fullName}{p.pronouns ? <span className="ml-2 align-middle whitespace-nowrap text-[16px] font-semibold text-muted">({p.pronouns})</span> : null}</h2>
+              <h2 className="break-words text-[22px] font-extrabold [overflow-wrap:anywhere] sm:text-[28px]">{p.fullName}{p.pronouns ? <span className="ml-2 align-middle whitespace-nowrap text-[16px] font-semibold text-muted">({p.pronouns})</span> : null}</h2>
               {details ? <p className="text-[16px] font-semibold">{details}</p> : null}
               <p className="text-[14.5px] text-muted">{[p.username ? `@${p.username}` : '', genderLabel(p.gender)].filter(Boolean).join(' · ')}</p>
             </div>
@@ -72,7 +72,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
           {showHistory ? (
             <div className="flex flex-col items-start gap-2 pt-3 sm:items-end">
               <div className="flex items-center gap-3 rounded-2xl bg-tint px-4 py-2.5">
-                <span className="grid size-12 -rotate-12 place-items-center rounded-full border-2 border-green-text font-display text-[20px] font-extrabold text-green-text"><Odometer value={attended.length} /></span>
+                <span className="grid size-12 -rotate-12 place-items-center rounded-full border-2 border-green-text font-display text-[18px] font-extrabold text-green-text"><Odometer value={attended.length} /></span>
                 <span><b className="block text-[16px]">{attended.length === 1 ? 'stamp' : 'stamps'}</b><small className="block text-[12.5px] text-muted">{communities ? plural(communities.length, 'community', 'communities') + ' joined' : ' '}</small>
                   {st.thisMonth >= 2 ? <span className="mt-1 inline-flex items-center gap-1 rounded-none bg-[color-mix(in_srgb,var(--coral)_16%,var(--surface))] px-2 py-0.5 text-[12px] font-bold"><Flame size={12} className="text-coral-text" />{st.thisMonth} events this month</span>
                     : st.thisMonth === 1 ? <span className="mt-1 inline-block rounded-none bg-surface px-2 py-0.5 text-[12px] font-bold text-green-text">Great start!</span> : null}</span>
@@ -80,7 +80,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
             </div>
           ) : null}
         </div>
-        {p.bio ? <p className="whitespace-pre-wrap break-words px-5 pb-5 text-[16.5px] sm:px-7">{p.bio}</p> : owner ? <p className="px-5 pb-5 text-[15px] text-muted sm:px-7">Tell people a little about yourself. <Link href="/me/edit" className="font-semibold text-green-text hover:underline">Add a profile description</Link></p> : null}
+        {p.bio ? <p className="whitespace-pre-wrap break-words px-5 pb-5 text-[16px] sm:px-7">{p.bio}</p> : owner ? <p className="px-5 pb-5 text-[15px] text-muted sm:px-7">Tell people a little about yourself. <Link href="/me/edit" className="font-semibold text-green-text hover:underline">Add a profile description</Link></p> : null}
         {p.interests.length || p.skills.length ? <div className="flex flex-wrap gap-1.5 px-5 pb-5 sm:px-7">{[...new Set([...p.interests, ...p.skills])].map((i) => <span key={i} className="rounded-none bg-mist px-3 py-1 text-[14px] font-semibold">{i}</span>)}</div> : null}
       </header>
 
@@ -95,7 +95,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
         <>
           <Badges count={attended.length} regular={regular} monthsInARow={st.monthsInARow} />
           <section aria-labelledby="passport-h" className="flex flex-col gap-3">
-            <h2 id="passport-h" className="text-[22px] font-extrabold">Passport</h2>
+            <h2 id="passport-h" className="text-[20px] font-extrabold">Passport</h2>
             {stamps === null ? <div className="shimmer h-[360px] rounded-none" /> : stamps.length ? <Book stamps={stamps} onOpen={setOpen} /> : <Sleepy owner={owner} />}
           </section>
         </>
@@ -105,7 +105,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
         {showCerts ? <Certificates list={certificates} owner={owner} /> : null}
         {owner || communities !== null ? (
           <section aria-labelledby="com-h" className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-            <h2 id="com-h" className="text-[20px] font-extrabold">Communities</h2>
+            <h2 id="com-h" className="text-[18px] font-extrabold">Communities</h2>
             {communities === null ? <div className="shimmer h-20 rounded-xl" /> : communities.length ? (
               <div className="flex flex-wrap gap-2">{communities.map((c) => <Link key={c.communityId} href={`/communities/${c.slug}`} className="flex items-center gap-2 rounded-full border-2 border-line py-1 pr-3.5 pl-1 text-[15px] font-semibold hover:bg-mist"><CommunityLogo c={c} size={28} />{c.name}</Link>)}</div>
             ) : <p className="text-[15.5px] text-muted">{owner ? <>Not in any yet. <Link href="/communities" className="font-semibold text-green-text hover:underline">Find a community</Link></> : 'No communities to show.'}</p>}
@@ -135,7 +135,7 @@ function Certificates({ list, owner }: { list: MyCertificate[] | null; owner: bo
   return (
     <section aria-labelledby="cert-h" className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="cert-h" className="flex items-center gap-2 text-[20px] font-extrabold"><Award size={19} className="text-[var(--stamp-gold)]" />Certificates{list?.length ? <span className="text-[16px] font-semibold text-muted">· {list.length}</span> : null}</h2>
+        <h2 id="cert-h" className="flex items-center gap-2 text-[18px] font-extrabold"><Award size={19} className="text-[var(--stamp-gold)]" />Certificates{list?.length ? <span className="text-[16px] font-semibold text-muted">· {list.length}</span> : null}</h2>
         {owner && list?.length ? <Link href="/me/certificates" className="text-[14.5px] font-semibold text-green-text hover:underline">Open gallery</Link> : null}
       </div>
       {list === null ? <div className="shimmer h-20 rounded-xl" /> : list.length ? (
@@ -266,9 +266,9 @@ function Sleepy({ owner }: { owner: boolean }) {
     <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-12 text-center">
       <m.span animate={{ rotate: [-6, 4, -6], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }} className="relative">
         <Stamp state="empty" size={120} tilt={0} center={<SealText>{"– –"}</SealText>} />
-        <span aria-hidden className="absolute -top-2 -right-3 font-display text-[22px] font-extrabold text-muted">z<span className="text-[16px]">z</span></span>
+        <span aria-hidden className="absolute -top-2 -right-3 font-display text-[20px] font-extrabold text-muted">z<span className="text-[16px]">z</span></span>
       </m.span>
-      <b className="text-[18px]">{owner ? 'No stamps yet, go collect one!' : 'No stamps yet.'}</b>
+      <b className="text-[17px]">{owner ? 'No stamps yet, go collect one!' : 'No stamps yet.'}</b>
       {owner ? <Btn href="/events">Find an event</Btn> : null}
     </div>
   );
@@ -293,7 +293,7 @@ function StampRecord({ stamp, onClose, owner, registration, reported, onIssueSen
         <div className="flex flex-col gap-4 px-5 pb-6">
           <div className="flex items-center gap-4">
             <Stamp label={stamp.communityName || stamp.eventTitle} date={dateTile(stamp.date)} ink={stamp.role === 'ATTENDED' ? 'green' : stamp.role === 'HELPED' ? 'coral' : 'gold'} size={96} tilt={tiltOf(stamp.eventId)} />
-            <div className="min-w-0"><b className="block text-[18px]">{stamp.eventTitle}</b><small className="text-muted">{stamp.role === 'ATTENDED' ? 'Attended' : stamp.role === 'HOSTED' ? 'Hosted' : stamp.role === 'HELPED' ? `On the event team${stamp.duty ? ` · ${stamp.duty}` : ''}` : 'Co-hosted'}</small></div>
+            <div className="min-w-0"><b className="block text-[17px]">{stamp.eventTitle}</b><small className="text-muted">{stamp.role === 'ATTENDED' ? 'Attended' : stamp.role === 'HOSTED' ? 'Hosted' : stamp.role === 'HELPED' ? `On the event team${stamp.duty ? ` · ${stamp.duty}` : ''}` : 'Co-hosted'}</small></div>
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[15.5px]">
             <dt className="text-muted">Date</dt><dd>{fmtDate(stamp.date, null, { year: true }) || '—'}</dd>
@@ -334,7 +334,7 @@ function Recap({ stamps }: { stamps: StampT[] }) {
   return (
     <section className="flex flex-wrap items-center gap-5 rounded-none bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-6">
       <Sparkles size={28} className="text-green-text" />
-      <div className="min-w-0 flex-1"><b className="block font-display text-[20px]">This semester so far</b>
+      <div className="min-w-0 flex-1"><b className="block font-display text-[18px]">This semester so far</b>
         <p className="text-[16px] text-muted">{term.length ? <>{plural(term.length, 'event')} attended{top?.[0] ? <>, most with <b className="text-ink">{top[0]}</b></> : null}.</> : 'Nothing yet this semester.'}</p>
         {term.length < RECAP_AT ? (
           <div className="mt-2 flex items-center gap-3">
@@ -346,8 +346,8 @@ function Recap({ stamps }: { stamps: StampT[] }) {
       <Sheet open={open} onClose={() => setOpen(false)} title="Your semester so far">
         <div className="flex flex-col gap-4 px-5 pb-6">
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-2xl bg-tint p-4"><b className="block font-display text-[30px]">{term.length}</b><small className="text-muted">events attended</small></div>
-            <div className="rounded-2xl bg-mist p-4"><b className="block font-display text-[30px]">{new Set(term.map((t) => t.communitySlug)).size}</b><small className="text-muted">communities</small></div>
+            <div className="rounded-2xl bg-tint p-4"><b className="block font-display text-[26px]">{term.length}</b><small className="text-muted">events attended</small></div>
+            <div className="rounded-2xl bg-mist p-4"><b className="block font-display text-[26px]">{new Set(term.map((t) => t.communitySlug)).size}</b><small className="text-muted">communities</small></div>
           </div>
           {top?.[0] ? <p className="text-[16px]">You went to <b>{top[0]}</b> most ({plural(top[1], 'event')}).</p> : null}
           <ul className="flex flex-col divide-y divide-line">{term.map((t) => <li key={t.eventId} className="flex items-center justify-between gap-3 py-2 text-[15.5px]"><span className="truncate">{t.eventTitle}</span><small className="shrink-0 text-muted">{fmtDate(t.date)}</small></li>)}</ul>
@@ -360,7 +360,7 @@ function Recap({ stamps }: { stamps: StampT[] }) {
 function Issues({ issues }: { issues: AttendanceIssue[] }) {
   return (
     <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <h2 className="text-[18px] font-extrabold">Your attendance reports</h2>
+      <h2 className="text-[17px] font-extrabold">Your attendance reports</h2>
       <ul className="flex flex-col gap-3">{issues.map((i) => (
         <li key={i.id} className="flex flex-col gap-1.5 rounded-2xl bg-mist p-3 text-[15px]">
           <span className="flex items-center justify-between gap-2"><b className="truncate">{i.event?.title ?? 'Event'}</b>

@@ -72,7 +72,7 @@ function Grid({ list, label, attended, view, action, appear, moving }: { list: E
   }
   return (
     <section className="flex flex-col gap-5">
-      {label || action ? <div className="flex flex-wrap items-center justify-between gap-3">{label ? <h2 className="text-[clamp(2rem,3.4vw,2.75rem)] leading-[1] font-extrabold tracking-[-.03em]">{label}</h2> : <span />}{action}</div> : null}
+      {label || action ? <div className="flex flex-wrap items-center justify-between gap-3">{label ? <h2 className="text-[clamp(1.64rem,2.79vw,2.25rem)] leading-[1] font-extrabold tracking-[-.03em]">{label}</h2> : <span />}{action}</div> : null}
       {body}
     </section>
   );

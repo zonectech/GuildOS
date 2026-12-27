@@ -35,8 +35,8 @@ export function Pass({ reg, title, name }: { reg: Registration; title: string; n
       <div className="flex items-center justify-between bg-green px-4 py-2.5 text-white"><span className="flex items-center gap-2 text-[14px] font-bold"><Ticket size={15} />Your pass</span><span className="text-[12px] font-semibold opacity-85">Show at the door</span></div>
       <div className="flex flex-col items-center gap-2 px-5 pt-4 pb-5">
         {qr ? <img src={qr} alt={`QR pass for ${title}`} width={200} height={200} className="size-[200px]" /> : <div className="shimmer size-[200px] rounded-xl" />}
-        {reg.passCode ? <span className="font-mono text-[18px] font-bold tracking-[.3em]">{reg.passCode}</span> : null}
-        <b className="text-center font-display text-[17px] leading-tight">{title}</b>
+        {reg.passCode ? <span className="font-mono text-[17px] font-bold tracking-[.3em]">{reg.passCode}</span> : null}
+        <b className="text-center font-display text-[16px] leading-tight">{title}</b>
         <span className="text-[14px] text-[#5B6760]">{name}</span>
       </div>
       {/* Ticket notches */}

@@ -185,11 +185,11 @@ function Announcements({ ctx }: { ctx: CommunityPage }) {
     finally { setBusy(false); }
   }
   const pastEvents = events.filter((e) => phaseOf(e) === 'AFTER');
-  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text';
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
-        <div className="flex items-start justify-between gap-3"><div><h2 className="text-[20px] font-extrabold">New announcement</h2><p className="mt-1 text-[14px] text-muted">Drafts stay on this device until you send them.</p></div>{text ? <button type="button" onClick={() => setText('')} className="text-[12.5px] font-semibold text-muted hover:text-ink">Clear draft</button> : null}</div>
+        <div className="flex items-start justify-between gap-3"><div><h2 className="text-[18px] font-extrabold">New announcement</h2><p className="mt-1 text-[14px] text-muted">Drafts stay on this device until you send them.</p></div>{text ? <button type="button" onClick={() => setText('')} className="text-[12.5px] font-semibold text-muted hover:text-ink">Clear draft</button> : null}</div>
         {templates.length ? <label className="flex items-center gap-2 rounded-2xl border-2 border-line px-3 py-2.5 text-[14.5px] font-semibold"><span className="shrink-0 text-muted">Template</span><select defaultValue="" aria-label="Saved announcement template" onChange={(e) => { const found = templates.find((t) => t.id === e.target.value); if (found) setText(found.text); e.target.value = ''; }} className="min-w-0 flex-1 bg-transparent outline-none"><option value="" disabled>Choose a saved message</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label> : null}
         <div className="flex flex-col gap-2"><span className="text-[15px] font-semibold">Send to<Req /></span>
           <div role="radiogroup" aria-label="Send to" className="grid gap-2 sm:grid-cols-3">
@@ -220,11 +220,11 @@ function Announcements({ ctx }: { ctx: CommunityPage }) {
       <aside className="flex flex-col gap-4">
         <p className="text-[14px] font-bold tracking-[.08em] text-muted font-mono uppercase">Preview</p>
         <AnnouncementCard a={preview} preview />
-        <h2 className="mt-2 text-[18px] font-extrabold">Sent</h2>
+        <h2 className="mt-2 text-[17px] font-extrabold">Sent</h2>
         {sent === null ? <div className="shimmer h-28 rounded-2xl" /> : sent.length ? sent.slice(0, 10).map((a) => (
           <div key={a.id} className="rounded-2xl border-2 border-line bg-surface p-3 text-[15px]"><p className="line-clamp-2">{a.text}</p><small className="text-muted">{fmtWhen(a.createdAt)} · delivered to {a.deliveredCount} · {a.reactions.reduce((n, r) => n + r.count, 0)} reactions</small></div>
         )) : <p className="text-[15px] text-muted">Nothing sent yet.</p>}
-        {scheduled.length ? <section className="flex flex-col gap-2"><h2 className="mt-2 text-[18px] font-extrabold">Scheduled</h2>{scheduled.map((job) => <div key={job._id} className="rounded-2xl border-2 border-line bg-surface p-3 text-[15px]"><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><b className="block text-[14px] text-muted">{fmtWhen(job.scheduledAt)}</b><p className="mt-1 line-clamp-2">{job.payload.text}</p>{job.lastError ? <small className="mt-1 block text-coral-text">{job.lastError}</small> : null}</div><button type="button" aria-label="Cancel scheduled announcement" onClick={() => void cancelScheduledAnnouncement(c.id, job._id).then(() => setScheduled((items) => items.filter((x) => x._id !== job._id))).catch((e: Error) => toast(e.message))} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-mist hover:text-coral-text"><Trash2 size={15} /></button></div></div>)}</section> : null}
+        {scheduled.length ? <section className="flex flex-col gap-2"><h2 className="mt-2 text-[17px] font-extrabold">Scheduled</h2>{scheduled.map((job) => <div key={job._id} className="rounded-2xl border-2 border-line bg-surface p-3 text-[15px]"><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><b className="block text-[14px] text-muted">{fmtWhen(job.scheduledAt)}</b><p className="mt-1 line-clamp-2">{job.payload.text}</p>{job.lastError ? <small className="mt-1 block text-coral-text">{job.lastError}</small> : null}</div><button type="button" aria-label="Cancel scheduled announcement" onClick={() => void cancelScheduledAnnouncement(c.id, job._id).then(() => setScheduled((items) => items.filter((x) => x._id !== job._id))).catch((e: Error) => toast(e.message))} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-mist hover:text-coral-text"><Trash2 size={15} /></button></div></div>)}</section> : null}
       </aside>
     </div>
   );

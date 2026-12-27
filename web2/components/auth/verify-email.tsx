@@ -69,7 +69,7 @@ export function ChangeEmail() {
   }
   return (
     <section id="email" className="flex scroll-mt-28 flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <h2 className="text-[20px] font-extrabold">Email</h2>
+      <h2 className="text-[18px] font-extrabold">Email</h2>
       <p className="text-[16px]"><b>{user.email}</b> <span className="text-muted">· {user.emailVerified === false ? 'not verified yet' : 'verified'}</span></p>
       {user.emailVerified === false ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">

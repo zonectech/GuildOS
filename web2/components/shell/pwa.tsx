@@ -103,7 +103,7 @@ export function Pwa() {
       <div className="flex items-start gap-3">
         <img src="/icons/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <b className="block text-[16.5px]">Add Kintriva to your home screen</b>
+          <b className="block text-[16px]">Add Kintriva to your home screen</b>
           <span className="text-[15px] text-muted">
             {offer === 'ios'
               ? <>Your pass then opens even with no signal. Tap <Share size={14} className="inline align-[-2px]" aria-label="Share" /> Share, then <b>Add to Home Screen</b>.</>

@@ -60,7 +60,7 @@ export function AnnouncementCard({ a, onChange, onBlocked, preview, isNew }: { a
           {a.sender.former ? <span className="rounded-none bg-mist px-1.5 py-px font-bold" title="No longer holds this role">former</span> : null}
         </p>
       ) : null}
-      <p className="text-[16.5px] leading-relaxed whitespace-pre-wrap">{a.text}</p>
+      <p className="text-[16px] leading-relaxed whitespace-pre-wrap">{a.text}</p>
       {a.image ? <span className="relative block aspect-[16/10] overflow-hidden rounded-2xl bg-mist"><Image src={a.image} alt="" fill sizes="(min-width: 768px) 560px, 92vw" className="object-cover" /></span> : null}
       {a.event ? (
         <Link href={`/events/${a.event.slug}`} className="flex items-center gap-3 rounded-2xl border-2 border-line p-3 hover:bg-mist">

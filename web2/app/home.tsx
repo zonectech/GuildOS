@@ -89,7 +89,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       {/* The rail. */}
       <div className="border-b-2 border-night bg-cream text-night">
         <div className="shell-w flex flex-col items-center gap-3 py-4 text-center lg:flex-row lg:justify-center lg:gap-7">
-          <p className="font-display text-[clamp(1.3rem,2.4vw,1.625rem)] leading-[1.05] font-extrabold tracking-[-.02em]">Every event you attend, <em className="whitespace-nowrap not-italic">stamped on your profile.</em></p>
+          <p className="font-display text-[clamp(1.07rem,1.97vw,1.33rem)] leading-[1.05] font-extrabold tracking-[-.02em]">Every event you attend, <em className="whitespace-nowrap not-italic">stamped on your profile.</em></p>
           <span aria-hidden="true" className="hidden h-7 w-[2px] bg-sand lg:block" />
           <p className="font-mono text-[12px] font-bold tracking-[.08em] text-[#5B4F78] uppercase">Free to join · Certificates when organizers offer them</p>
         </div>
@@ -126,7 +126,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
               <p className="eyebrow text-red dark:text-gold">{upcoming.length ? 'Explore events' : list.length ? 'Recently' : 'Events'}</p>
               <h2 className="band-heading mt-3">{upcoming.length ? <>Coming up <em>next.</em></> : list.length ? <>What just <em>happened.</em></> : <>First events, <em>coming soon.</em></>}</h2>
             </div>
-            <p className="max-w-[48ch] text-[1.05rem] leading-[1.55] text-muted">Register for free. Get scanned in at the door, and once the organizer finalizes attendance the stamp is yours.</p>
+            <p className="max-w-[48ch] text-[1rem] leading-[1.55] text-muted">Register for free. Get scanned in at the door, and once the organizer finalizes attendance the stamp is yours.</p>
           </div>
           {list.length ? (
             <ul className="border-b-2 border-night">
@@ -137,7 +137,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                     {/* A cream tile, so the icon reads on paper and on the dark theme alike. */}
                     <span className="block border-2 border-night bg-cream p-1.5 shadow-[3px_3px_0_#190A38]"><PixelIcon name={iconFor(e.type)} /></span>
                     <div className="min-w-0">
-                      <h3 className="font-display text-[clamp(1.4rem,2.2vw,1.75rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
+                      <h3 className="font-display text-[clamp(1.15rem,1.8vw,1.43rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
                         <Link href={`/events/${e.slug}`} className="underline-offset-4 hover:underline">{cleanTitle(e.title)}</Link>
                         {live ? <span className="ml-2 inline-flex translate-y-[-3px] items-center gap-1.5 border-2 border-night bg-night px-1.5 py-0.5 align-middle font-mono text-[10px] font-bold tracking-[.08em] text-cream uppercase"><span className="size-1.5 rounded-full bg-red" />Live</span> : null}
                       </h3>

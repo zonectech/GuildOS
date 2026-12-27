@@ -101,7 +101,7 @@ export function EventCard({ event, priority, attended }: { event: Event; priorit
         </div>
         <div className="flex flex-1 flex-col gap-2.5 p-5">
           <span className="font-mono text-[12px] font-bold tracking-[.08em] text-red uppercase dark:text-gold">{st.label}</span>
-          <h3 className="line-clamp-2 text-[26px] leading-[1.02] font-extrabold tracking-[-.02em]">{event.title}</h3>
+          <h3 className="line-clamp-2 text-[22px] leading-[1.02] font-extrabold tracking-[-.02em]">{event.title}</h3>
           <p className="font-mono text-[13px] font-semibold text-ink">{shortWhen(event)}</p>
           <p className="flex items-center gap-1.5 truncate text-[15.5px] text-muted"><MapPin size={14} className="shrink-0" />{placeLabel(event)}</p>
           <div className="mt-auto flex items-center justify-between gap-2 border-t-2 border-dashed border-[color-mix(in_srgb,var(--ink)_22%,transparent)] pt-3">

@@ -69,7 +69,7 @@ export function PublicPassport({ username, initial = null }: { username: string;
           <Btn size="sm" kind="secondary" href="/me"><ArrowLeft size={15} />Back to your passport</Btn>
         </div>
       ) : null}
-      {blocked && !data ? <div className="flex flex-col items-center gap-3 py-24 text-center"><Lock size={32} className="text-muted" /><p className="text-[17px] font-semibold">{blocked}</p></div> : null}
+      {blocked && !data ? <div className="flex flex-col items-center gap-3 py-24 text-center"><Lock size={32} className="text-muted" /><p className="text-[16px] font-semibold">{blocked}</p></div> : null}
       {blocked && data ? <p className="flex items-center gap-2 rounded-2xl bg-mist p-4 text-[15.5px]"><Lock size={16} />{blocked}</p> : null}
       {data ? <Passport data={data} mode={own && !preview ? 'owner' : 'public'} /> : !blocked ? <div className="shimmer h-[520px] rounded-none" /> : null}
     </Band>
