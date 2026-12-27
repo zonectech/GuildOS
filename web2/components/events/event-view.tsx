@@ -43,7 +43,7 @@ const Row = ({ icon, title, sub, children }: { icon: React.ReactNode; title: Rea
     {children}
   </m.div>
 );
-const IconTile = ({ children }: { children: React.ReactNode }) => <span className="grid size-12 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface text-muted shadow-card">{children}</span>;
+const IconTile = ({ children }: { children: React.ReactNode }) => <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mist text-muted">{children}</span>;
 
 /**
  * One event, as a full page.
@@ -217,7 +217,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
         <div className="flex min-w-0 flex-col gap-6">
 
           {/* Phones: the key details lead. Desktops have them in the right column. */}
-          <div className="flex flex-col gap-4 border-2 border-line bg-surface p-4 lg:hidden">{details}</div>
+          <div className="flex flex-col gap-4 lg:hidden">{details}</div>
 
           {/* Phones: the register card comes straight after the key facts; desktops have it on the right. */}
           <div id="register" className="scroll-mt-24 lg:hidden">{viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}</div>
@@ -239,7 +239,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
               <h2 id="speakers-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Speakers</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {detail.speakers.map((s) => (
-                  <div key={s.id} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3">
+                  <div key={s.id} className="flex items-center gap-3">
                     <Avatar name={s.name} src={s.photo} size={48} />
                     <span className="min-w-0"><b className="block truncate">{s.name}</b><small className="block truncate text-[14px] text-muted">{[s.title, s.organization].filter(Boolean).join(', ')}</small></span>
                   </div>
@@ -252,9 +252,9 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
           <m.section variants={rise} aria-labelledby="hosts-h">
             <h2 id="hosts-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Hosted by</h2>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
               {[event.community, ...detail.coHosts].map((c) => (
-                <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group flex min-w-0 items-center gap-3 rounded-none border-2 border-line bg-surface p-3.5 shadow-card transition-colors hover:bg-mist sm:gap-4 sm:p-5">
+                <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group -mx-2 flex min-w-0 items-center gap-3 px-2 py-2 transition-colors hover:bg-mist sm:gap-4">
                   {c.logo ? <Image src={c.logo} alt="" width={64} height={64} className="size-12 shrink-0 rounded-full object-cover sm:size-16" /> : <span className="shrink-0"><Avatar name={c.name} size={48} /></span>}
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2"><b className="truncate text-[17px] sm:text-[19px]">{c.name}</b>{c.verified ? <span className="inline-flex items-center gap-1 rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text"><BadgeCheck size={12} />Verified</span> : null}{c.id !== event.community.id ? <span className="rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">Co-host</span> : null}</span>
@@ -265,14 +265,14 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
                 </a>
               ))}
               {detail.organizer ? (
-                <Link href={`/u/${detail.organizer.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
+                <Link href={`/u/${detail.organizer.username}`} className="group -mx-2 flex items-center gap-4 px-2 py-2 hover:bg-mist">
                   <Avatar name={detail.organizer.name} src={detail.organizer.avatar} size={56} />
                   <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{detail.organizer.name}</b><small className="block truncate text-[14px] text-muted">@{detail.organizer.username}</small></span>
                   <span className="shrink-0 rounded-none bg-tint px-2.5 py-1 text-[12px] font-bold whitespace-nowrap text-green-text">Lead organizer</span>
                 </Link>
               ) : null}
               {detail.personCoHosts.map((p) => (
-                <Link key={p.id} href={`/u/${p.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
+                <Link key={p.id} href={`/u/${p.username}`} className="group -mx-2 flex items-center gap-4 px-2 py-2 hover:bg-mist">
                   <Avatar name={p.name} src={p.avatar} size={56} />
                   <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{p.name}</b><small className="block truncate text-[14px] text-muted">@{p.username}</small></span>
                   <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[12px] font-bold whitespace-nowrap text-muted">Host</span>
@@ -298,7 +298,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           <div className="flex flex-col gap-3">
             {viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}
             {event.externalRegistration ? <p className="flex items-center gap-1.5 px-1 text-[14px] text-muted"><ExternalLink size={13} />People {past ? 'registered' : 'register'} on {event.externalRegistration.label}.</p> : null}
-            <div className="mt-2 flex flex-col gap-4 border-2 border-line bg-surface p-5">{details}</div>
+            <div className="mt-2 flex flex-col gap-4 border-t-2 border-line pt-5">{details}</div>
           </div>
         </aside>
       </div>
