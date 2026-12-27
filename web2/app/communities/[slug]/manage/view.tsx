@@ -492,6 +492,18 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
     <div className="flex min-w-0 max-w-2xl flex-col gap-6">
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
         <h2 className="text-[18px] font-extrabold">Profile</h2>
+        {/* A live look at your community header, with the logo and cover you pick. */}
+        <div className="overflow-hidden rounded-2xl border-2 border-line">
+          {coverUrl ? <img src={coverUrl} alt="" className="h-24 w-full object-cover" /> : <div className="h-24 bg-mist" />}
+          <div className="flex items-end gap-3 bg-surface px-4 pb-3">
+            <span className="-mt-9 shrink-0 rounded-full bg-surface p-1">
+              {logoUrl
+                ? <img src={logoUrl} alt="" className="size-16 rounded-full border-2 border-line object-cover" />
+                : <span className="grid size-16 place-items-center rounded-full border-2 border-line bg-mist text-green-text"><ImagePlus size={22} /></span>}
+            </span>
+            <span className="flex min-w-0 items-center gap-1.5 pb-1"><b className="block truncate text-[18px]">{name || 'Community name'}</b>{c.verified ? <VerifiedTick size={18} /> : null}</span>
+          </div>
+        </div>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Name<Req /></span><input className={field} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Short bio<Opt /></span><textarea className={`${field} min-h-[80px]`} maxLength={160} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">About<Opt /></span><textarea className={`${field} min-h-[120px]`} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
