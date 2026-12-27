@@ -288,15 +288,14 @@ export function communityAccessCodeEmail(name: string, code: string): EmailTempl
 }
 
 export function verificationEmailTemplate(name: string, verificationUrl: string): EmailTemplate {
-  const subject = `Verify your ${config.brandName} email`;
-  const text = `Hi ${firstName(name)},\n\nWelcome to ${config.brandName}! Confirm your email to get certificates and start a community. Visit:\n${verificationUrl}\n\nIf you did not create this account, you can ignore this email.\n\n${textFooter()}`;
+  const subject = `Confirm your ${config.brandName} email`;
+  const text = `Hi ${firstName(name)},\n\nConfirm your email to finish setting up your ${config.brandName} account. Visit:\n${verificationUrl}\n\nIf you did not create this account, you can ignore this email.\n\n${textFooter()}`;
   const html = shell({
-    chip: { label: 'Welcome', bg: BRAND.lime },
-    preheader: 'One tap and you’re in',
-    heading: 'Confirm your email to get started',
+    chip: { label: 'Account', bg: BRAND.lime },
+    preheader: 'One tap to confirm it’s you',
+    heading: 'Confirm your email',
     bodyHtml: `<p style="margin:0 0 14px;">Hi ${esc(firstName(name))},</p>
-      <p style="margin:0 0 14px;">Welcome to ${esc(BRAND.name)}. Find campus events, register free, get scanned in at the door, and collect a stamp on your profile for every event you attend.</p>
-      <p style="margin:0 0 14px;">Confirm your email so you can get certificates and start a community. When an organizer offers a certificate, you’ll find it on your profile once it’s issued.</p>`,
+      <p style="margin:0 0 14px;">Tap the button to confirm this is your email. You need a confirmed email to get certificates and start a community.</p>`,
     ctaLabel: 'Confirm my email',
     ctaUrl: verificationUrl,
     note: 'Button not working? Copy this link into your browser: ' + verificationUrl + '. If you didn’t sign up, you can ignore this email.',
@@ -304,11 +303,15 @@ export function verificationEmailTemplate(name: string, verificationUrl: string)
   return { subject, text, html };
 }
 
-/** For an account made with Google: the email is already confirmed, so it only says hello and where to start. */
-export function welcomeEmailTemplate(name: string): EmailTemplate {
+/**
+ * Sent once the email is confirmed: straight after a Google sign-up (Google has confirmed it), or when
+ * someone who signed up with a password taps the link in the confirm email. Says hello and where to start.
+ */
+export function welcomeEmailTemplate(name: string, opts: { viaGoogle?: boolean } = {}): EmailTemplate {
+  const googleNote = opts.viaGoogle ? 'You signed up with Google. To also sign in with a password, set one in Settings.' : '';
   const site = config.frontendUrl.replace(/\/+$/, '');
   const subject = `Welcome to ${config.brandName}`;
-  const text = `Hi ${firstName(name)},\n\nWelcome to ${config.brandName}. Find campus events, register free, get scanned in at the door, and collect a stamp on your profile for every event you attend. When an organizer offers a certificate, it shows on your profile once it's issued.\n\nFind your first event: ${site}/events\nJoin your clubs: ${site}/communities\n\nYou signed up with Google. To also sign in with a password, set one in Settings.\n\n${textFooter()}`;
+  const text = `Hi ${firstName(name)},\n\nWelcome to ${config.brandName}. Find campus events, register free, get scanned in at the door, and collect a stamp on your profile for every event you attend. When an organizer offers a certificate, it shows on your profile once it's issued.\n\nFind your first event: ${site}/events\nJoin your clubs: ${site}/communities\n\n${googleNote ? googleNote + '\n\n' : ''}${textFooter()}`;
   const html = shell({
     chip: { label: 'Welcome', bg: BRAND.lime },
     preheader: 'Here’s where to start',
@@ -318,7 +321,7 @@ export function welcomeEmailTemplate(name: string): EmailTemplate {
       <p style="margin:0 0 14px;">When an organizer offers a certificate, it shows on your profile once it’s issued. Join your clubs to hear about their events first: <a href="${esc(site + '/communities')}" style="color:${BRAND.purple};font-weight:600;">browse communities</a>.</p>`,
     ctaLabel: 'Find your first event',
     ctaUrl: `${site}/events`,
-    note: 'You signed up with Google. To also sign in with a password, set one in Settings.',
+    ...(googleNote ? { note: googleNote } : {}),
   });
   return { subject, text, html };
 }

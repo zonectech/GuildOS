@@ -17,7 +17,7 @@ describe('email content and unsubscribe security',()=>{
  });
  it('does not attach marketing unsubscribe controls to account emails',()=>{
   const mail=verificationEmailTemplate('Ada','https://example.org/verify');expect(mail.unsubscribeUrl).toBeUndefined();expect(mail.html).not.toContain('Unsubscribe from recommendations');
-  expect(mail.html).toContain('When an organizer offers a certificate');
+  expect(mail.html).toContain('get certificates');
  });
  it('escapes transactional messages too',()=>{expect(categoryEmail('INFO',{subject:'Hello',message:'<img src=x onerror=alert(1)>'}).html).not.toContain('<img src=x');});
  it('rejects forged, malformed and cross-user unsubscribe tokens',()=>{

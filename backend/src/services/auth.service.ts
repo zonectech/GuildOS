@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { siteLink } from '../utils/site-link';
 import { authStore, toPublicUser } from '../store/auth-store';
 import { config } from '../config';
-import { sendEmail, passwordResetEmailTemplate, verificationEmailTemplate } from '../utils/email';
+import { sendEmail, passwordResetEmailTemplate, verificationEmailTemplate, welcomeEmailTemplate } from '../utils/email';
 import type {
   LoginInput,
   ProfileSetupInput,
@@ -406,10 +406,15 @@ export async function confirmEmailVerification(input: VerifyEmailInput) {
     throw new Error('Invalid or expired verification token');
   }
 
+  const before = await authStore.getUserById(tokenRecord.userId.toString());
+  const wasVerified = Boolean(before?.emailVerified);
   const updatedUser = await authStore.verifyEmail(tokenRecord.userId.toString());
   if (!updatedUser) {
     throw new Error('User not found');
   }
+  // The welcome comes after the confirm email, once, the first time the address is confirmed.
+  // It never holds up the answer.
+  if (!wasVerified) void sendEmail(updatedUser.email, welcomeEmailTemplate(updatedUser.fullName)).catch(() => undefined);
 
   return {
     user: toPublicUser(updatedUser),
