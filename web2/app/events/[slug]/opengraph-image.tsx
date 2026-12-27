@@ -15,8 +15,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     const tz = e.timezone || 'Africa/Lagos';
     const time = e.startDate ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(e.startDate)).toUpperCase() : '';
     const where = e.mode === 'VIRTUAL' ? 'Online' : e.venue;
-    // With a flyer, show it, the way a shared event looks elsewhere. PNG and JPEG only; a WEBP flyer, or a
-    // slow one, falls back to the card below.
+    // With a flyer, show it, the way a shared event looks elsewhere. A slow or unreadable one falls back
+    // to the card below.
     const flyer = await picture(e.cover);
     if (flyer) {
       const day = e.startDate ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(e.startDate)).toUpperCase() : '';
