@@ -12,3 +12,11 @@ export function eventShareUrl(slug: string, origin = typeof window !== 'undefine
   const code = eventShortCode(slug);
   return `${origin}${code ? `/e/${code}` : `/events/${encodeURIComponent(slug)}`}`;
 }
+
+/**
+ * The link people share for a community: /c/<handle> when it has one, or /c/<code> for a community still
+ * on a coded address ("kintriva-test-club-please-ignore-08c51b78" → "/c/08c51b78").
+ */
+export function communityShareUrl(slug: string, origin = typeof window !== 'undefined' ? window.location.origin : ''): string {
+  return `${origin}/c/${encodeURIComponent(eventShortCode(slug) || slug)}`;
+}

@@ -31,6 +31,7 @@ import { Crest } from '@/components/brand/crest';
 import { useToast } from '@/components/ui/toast';
 import { CoverArt } from '@/components/communities/cover-art';
 import { SOCIAL_SITES, SocialIcon } from '@/components/brand/social-icon';
+import { communityShareUrl } from '@/lib/share-link';
 
 type Tab = 'upcoming' | 'past' | 'about' | 'members';
 const TABS: { value: Tab; label: string }[] = [{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }, { value: 'about', label: 'About' }, { value: 'members', label: 'Members' }];
@@ -138,7 +139,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
     setBusy(true);
     try { await leave(cid); await load(); toast('You left the community'); } catch (e) { toast(e instanceof Error ? e.message : 'Unable to leave'); } finally { setBusy(false); }
   }
-  const share = async () => { const url = window.location.href; try { if (navigator.share) await navigator.share({ url, title: c.name }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ } };
+  const share = async () => { const url = communityShareUrl(c.slug); try { if (navigator.share) await navigator.share({ url, title: c.name }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ } };
   const stack = member && user ? [{ id: 'me', name: user.fullName, avatar: user.avatar }, ...faces.filter((f) => f.id !== user.id)] : faces;
 
   return (

@@ -8,6 +8,7 @@ const NEW_SITE_PAGES: RegExp[] = [
   /^\/events(\/[^/?#]+)?(\/(attendees|scan))?([?#]|$)/,
   /^\/events\/saved([?#]|$)/,
   /^\/e\/[0-9a-f]{8}([?#]|$)/,
+  /^\/c\/[^/?#]+([?#]|$)/,
   /^\/communities(\/(join\/)?[^/?#]+)?([?#]|$)/,
   /^\/certificates\/[^/?#]+([?#]|$)/,
   /^\/u\/[^/?#]+([?#]|$)/,
