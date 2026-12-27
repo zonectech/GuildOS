@@ -54,10 +54,10 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
     <section id="memories" aria-labelledby="memories-h" className="scroll-mt-24">
       <div className="mb-3 flex items-end justify-between gap-3">
         <div>
-          <span className="font-mono text-[12px] font-bold uppercase tracking-[.1em] text-green-text">Memories</span>
+          <span className="font-mono text-[13px] font-bold uppercase tracking-[.1em] text-green-text">Memories</span>
           <h2 id="memories-h" className="text-[24px] font-extrabold">The album</h2>
         </div>
-        {album.total ? <span className="text-[13.5px] text-muted">{album.total} photo{album.total === 1 ? '' : 's'} · {album.people} {album.people === 1 ? 'person' : 'people'}</span> : null}
+        {album.total ? <span className="text-[14.5px] text-muted">{album.total} photo{album.total === 1 ? '' : 's'} · {album.people} {album.people === 1 ? 'person' : 'people'}</span> : null}
       </div>
 
       {v.canAdd ? (
@@ -65,7 +65,7 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
           <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center border-2 border-night bg-coral text-night"><Camera size={20} /></span>
           <span className="min-w-0 flex-1">
             <b className="block text-[17px] leading-tight">{v.isHost && !v.attended ? 'Add photos from your event.' : 'You were there. Add your photos.'}</b>
-            <span className="block text-[14px] text-sand">{v.remaining === MAX_PICK ? `Up to ${MAX_PICK} photos.` : `${v.remaining} more photo${v.remaining === 1 ? '' : 's'} allowed.`} They join the album{v.attended ? ' and your passport stamp' : ''}.</span>
+            <span className="block text-[15px] text-sand">{v.remaining === MAX_PICK ? `Up to ${MAX_PICK} photos.` : `${v.remaining} more photo${v.remaining === 1 ? '' : 's'} allowed.`} They join the album{v.attended ? ' and your passport stamp' : ''}.</span>
           </span>
           {v.remaining > 0 ? <Btn onClick={() => setAdding(true)}><Plus size={16} />Add photos</Btn> : null}
         </div>
@@ -77,7 +77,7 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
             <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Show photos">
               {([['all', 'All'], ...(hasHost ? [['host', 'From the organizer']] : []), ...(hasMine ? [['mine', 'Mine']] : [])] as [Filter, string][]).map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
-                  className={`h-9 border-2 border-line px-3 text-[13px] font-semibold ${filter === k ? 'bg-night text-cream' : 'bg-surface text-ink hover:bg-mist'}`}>{label}</button>
+                  className={`h-9 border-2 border-line px-3 text-[14px] font-semibold ${filter === k ? 'bg-night text-cream' : 'bg-surface text-ink hover:bg-mist'}`}>{label}</button>
               ))}
             </div>
           ) : null}
@@ -134,10 +134,10 @@ function PhotoView({ memory, isHost, signedIn, position, onMove, onClose, onDele
       <div className="flex items-center justify-between gap-3 p-3" onClick={(e) => e.stopPropagation()}>
         <span className="flex min-w-0 items-center gap-2.5">
           <Avatar name={memory.by.name} src={memory.by.avatar} size={36} />
-          <span className="min-w-0"><b className="block truncate text-[14.5px]">{memory.by.name}{memory.fromHost ? ' · Host' : ''}</b>{memory.audience === 'ATTENDEES' ? <small className="block text-[12px] text-sand">In the attendee album only</small> : null}</span>
+          <span className="min-w-0"><b className="block truncate text-[15.5px]">{memory.by.name}{memory.fromHost ? ' · Host' : ''}</b>{memory.audience === 'ATTENDEES' ? <small className="block text-[12px] text-sand">In the attendee album only</small> : null}</span>
         </span>
         <span className="flex shrink-0 items-center gap-3">
-          {position.of > 1 ? <span className="font-mono text-[12.5px] text-sand">{position.at} / {position.of}</span> : null}
+          {position.of > 1 ? <span className="font-mono text-[13.5px] text-sand">{position.at} / {position.of}</span> : null}
           <button ref={close} type="button" onClick={onClose} aria-label="Close photo" className="grid size-11 place-items-center border-2 border-cream/40 hover:bg-cream/10"><X size={20} /></button>
         </span>
       </div>
@@ -154,17 +154,17 @@ function PhotoView({ memory, isHost, signedIn, position, onMove, onClose, onDele
         {hasNext ? <button type="button" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); onMove(1); }} className={`${arrow} right-2`}><ChevronRight size={24} /></button> : null}
       </div>
       <div className="flex flex-col gap-3 p-4" onClick={(e) => e.stopPropagation()}>
-        {memory.caption ? <p className="text-[15px]">{memory.caption}</p> : null}
+        {memory.caption ? <p className="text-[16px]">{memory.caption}</p> : null}
         <div className="flex flex-wrap gap-2">
           {memory.mine || isHost ? (confirming ? (
             <span className="flex flex-wrap items-center gap-2" role="group" aria-label="Delete this photo?">
-              <span className="text-[13.5px] font-semibold">Delete for good?</span>
-              <button type="button" onClick={onDelete} className="inline-flex h-11 items-center gap-2 border-2 border-coral bg-coral px-3 text-[13.5px] font-bold text-night"><Trash2 size={16} />Yes, delete</button>
-              <button type="button" onClick={() => setConfirming(false)} className="inline-flex h-11 items-center border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10">Keep it</button>
+              <span className="text-[14.5px] font-semibold">Delete for good?</span>
+              <button type="button" onClick={onDelete} className="inline-flex h-11 items-center gap-2 border-2 border-coral bg-coral px-3 text-[14.5px] font-bold text-night"><Trash2 size={16} />Yes, delete</button>
+              <button type="button" onClick={() => setConfirming(false)} className="inline-flex h-11 items-center border-2 border-cream/40 px-3 text-[14.5px] font-semibold hover:bg-cream/10">Keep it</button>
             </span>
-          ) : <button type="button" onClick={() => setConfirming(true)} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10"><Trash2 size={16} />Delete</button>) : null}
-          {isHost ? <button type="button" onClick={() => onHide(!memory.hidden)} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10">{memory.hidden ? <><Eye size={16} />Show in the album</> : <><EyeOff size={16} />Hide from the album</>}</button> : null}
-          {signedIn && !memory.mine && !isHost ? <button type="button" onClick={onReport} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[13.5px] font-semibold hover:bg-cream/10"><Flag size={16} />Report</button> : null}
+          ) : <button type="button" onClick={() => setConfirming(true)} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[14.5px] font-semibold hover:bg-cream/10"><Trash2 size={16} />Delete</button>) : null}
+          {isHost ? <button type="button" onClick={() => onHide(!memory.hidden)} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[14.5px] font-semibold hover:bg-cream/10">{memory.hidden ? <><Eye size={16} />Show in the album</> : <><EyeOff size={16} />Hide from the album</>}</button> : null}
+          {signedIn && !memory.mine && !isHost ? <button type="button" onClick={onReport} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[14.5px] font-semibold hover:bg-cream/10"><Flag size={16} />Report</button> : null}
         </div>
       </div>
     </div>
@@ -214,7 +214,7 @@ function AddPhotosSheet({ open, onClose, eventId, eventTitle, remaining, onAdded
   return (
     <Sheet open={open} onClose={onClose} title="Add your photos">
       <div className="flex flex-col gap-4 p-4">
-        <p className="font-mono text-[11.5px] font-bold uppercase tracking-[.08em] text-muted">{eventTitle}</p>
+        <p className="font-mono text-[12.5px] font-bold uppercase tracking-[.08em] text-muted">{eventTitle}</p>
         <div className="grid grid-cols-4 gap-2">
           {picked.map((p, i) => (
             <span key={p.url} className="relative aspect-square overflow-hidden border-2 border-line bg-mist">
@@ -230,26 +230,26 @@ function AddPhotosSheet({ open, onClose, eventId, eventTitle, remaining, onAdded
             </label>
           ) : null}
         </div>
-        <p className="text-[13px] text-muted">{picked.length} of {remaining} photo{remaining === 1 ? '' : 's'} · made smaller before upload to save data</p>
+        <p className="text-[14px] text-muted">{picked.length} of {remaining} photo{remaining === 1 ? '' : 's'} · made smaller before upload to save data</p>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-bold">Caption (optional)</span>
+          <span className="text-[15px] font-bold">Caption (optional)</span>
           <textarea rows={2} maxLength={200} value={caption} onChange={(e) => setCaption(e.target.value)}
-            className="resize-none border-2 border-line bg-surface px-3 py-2.5 text-[15px]" placeholder="What was happening?" />
+            className="resize-none border-2 border-line bg-surface px-3 py-2.5 text-[16px]" placeholder="What was happening?" />
         </label>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[14px] font-bold">Who can see them</legend>
+          <legend className="mb-2 text-[15px] font-bold">Who can see them</legend>
           {([['PUBLIC', 'Everyone who views the event', 'Shown in the public album'], ['ATTENDEES', 'The attendee album only', "Left out of the public album; shown to people who were checked in. Anyone you send a photo's link to can still open it."]] as [MemoryAudience, string, string][]).map(([k, label, hint]) => (
             <label key={k} className={`flex cursor-pointer items-start gap-3 border-2 border-line p-3 ${audience === k ? 'bg-coral text-night' : 'bg-surface'}`}>
               <input type="radio" name="memory-audience" checked={audience === k} onChange={() => setAudience(k)} className="mt-0.5 size-5 accent-[#190A38]" />
-              <span><b className="block text-[15px]">{label}</b><small className={`block text-[13px] ${audience === k ? 'text-night/80' : 'text-muted'}`}>{hint}</small></span>
+              <span><b className="block text-[16px]">{label}</b><small className={`block text-[14px] ${audience === k ? 'text-night/80' : 'text-muted'}`}>{hint}</small></span>
             </label>
           ))}
         </fieldset>
 
-        <p className="text-[13px] text-muted">Only add photos you took or have permission to share. The organizers can hide any photo. Deleting a photo removes it for good.</p>
-        {error ? <p role="alert" className="text-[14px] font-semibold text-coral-text">{error}</p> : null}
+        <p className="text-[14px] text-muted">Only add photos you took or have permission to share. The organizers can hide any photo. Deleting a photo removes it for good.</p>
+        {error ? <p role="alert" className="text-[15px] font-semibold text-coral-text">{error}</p> : null}
         <Btn wide size="lg" onClick={submit} disabled={!picked.length || busy}>
           {busy ? 'Adding…' : picked.length ? `Add ${picked.length} photo${picked.length === 1 ? '' : 's'} to the album` : 'Choose photos first'}
         </Btn>

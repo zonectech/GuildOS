@@ -48,18 +48,18 @@ export function GoingLine({ event, phase }: { event: Event; phase: EventPhase })
     io.observe(el);
     return () => { active = false; io.disconnect(); };
   }, [user, cacheKey, faces, event, phase]);
-  if (phase === 'CANCELLED') return <span className="text-[13px] font-semibold text-muted">Called off</span>;
+  if (phase === 'CANCELLED') return <span className="text-[14px] font-semibold text-muted">Called off</span>;
   // External listings: no head count from us, just where registration happens.
-  if (event.external) return <span className="truncate text-[13px] font-semibold text-muted">{event.externalRegistration ? `Registration on ${event.externalRegistration.label}` : 'Registration on another site'}</span>;
+  if (event.external) return <span className="truncate text-[14px] font-semibold text-muted">{event.externalRegistration ? `Registration on ${event.externalRegistration.label}` : 'Registration on another site'}</span>;
   const guests = faces ?? emptyGuestList(event);
   const verb = countWord(event);
-  if (!guests.count) return <span ref={ref} className="text-[13px] font-semibold text-muted">{verb === 'attended' ? 'No attendance recorded' : verb === 'registered' ? 'Attendance not final yet' : 'Be the first to go'}</span>;
+  if (!guests.count) return <span ref={ref} className="text-[14px] font-semibold text-muted">{verb === 'attended' ? 'No attendance recorded' : verb === 'registered' ? 'Attendance not final yet' : 'Be the first to go'}</span>;
   const pictured = user ? guests.entries.slice(0, Math.min(4, guests.count)).map((g) => ({ id: g.id, name: g.name, avatar: g.avatar })) : [];
   const others = guests.count - pictured.length;
   const names = pictured.slice(0, 2).map((p) => p.name);
   const label = `${guests.count} ${verb}${names.length ? `, including ${names.join(' and ')}` : ''}`;
   return (
-    <span ref={ref} className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-muted" aria-label={label}>
+    <span ref={ref} className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-muted" aria-label={label}>
       {pictured.length ? <AvatarStack people={pictured} total={0} max={4} size={26} cascade={false} label={label} /> : null}
       <span className="truncate tabular-nums">{others > 0 && pictured.length ? `+${others} ${verb}` : `${guests.count} ${verb}`}</span>
     </span>
@@ -94,21 +94,21 @@ export function EventCard({ event, priority, attended }: { event: Event; priorit
           <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
             <DateTile value={event.startDate} tz={event.timezone} size="sm" />
             {live ? <LiveBadge />
-              : phase === 'CANCELLED' ? <span className="border-2 border-night bg-night px-2 py-[3px] font-mono text-[10.5px] font-bold tracking-[.08em] text-cream uppercase">Cancelled</span>
-              : phase === 'AFTER' ? <span className="border-2 border-night bg-cream px-2 py-[3px] font-mono text-[10.5px] font-bold tracking-[.08em] text-night uppercase">Past event</span> : null}
+              : phase === 'CANCELLED' ? <span className="border-2 border-night bg-night px-2 py-[3px] font-mono text-[11.5px] font-bold tracking-[.08em] text-cream uppercase">Cancelled</span>
+              : phase === 'AFTER' ? <span className="border-2 border-night bg-cream px-2 py-[3px] font-mono text-[11.5px] font-bold tracking-[.08em] text-night uppercase">Past event</span> : null}
           </div>
           {attended ? <AttendedSeal event={event} /> : null}
         </div>
         <div className="flex flex-1 flex-col gap-2.5 p-5">
-          <span className="font-mono text-[11px] font-bold tracking-[.08em] text-red uppercase dark:text-gold">{st.label}</span>
+          <span className="font-mono text-[12px] font-bold tracking-[.08em] text-red uppercase dark:text-gold">{st.label}</span>
           <h3 className="line-clamp-2 text-[26px] leading-[1.02] font-extrabold tracking-[-.02em]">{event.title}</h3>
-          <p className="font-mono text-[12px] font-semibold text-ink">{shortWhen(event)}</p>
-          <p className="flex items-center gap-1.5 truncate text-[14.5px] text-muted"><MapPin size={14} className="shrink-0" />{placeLabel(event)}</p>
+          <p className="font-mono text-[13px] font-semibold text-ink">{shortWhen(event)}</p>
+          <p className="flex items-center gap-1.5 truncate text-[15.5px] text-muted"><MapPin size={14} className="shrink-0" />{placeLabel(event)}</p>
           <div className="mt-auto flex items-center justify-between gap-2 border-t-2 border-dashed border-[color-mix(in_srgb,var(--ink)_22%,transparent)] pt-3">
             <GoingLine event={event} phase={phase} />
-            {event.certificate !== 'NONE' && phase !== 'CANCELLED' && !event.external ? <span title="Certificate for attendees, issued after the organizer finalizes attendance" className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-night uppercase"><Award size={12} />Cert</span> : null}
+            {event.certificate !== 'NONE' && phase !== 'CANCELLED' && !event.external ? <span title="Certificate for attendees, issued after the organizer finalizes attendance" className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[11.5px] font-bold text-night uppercase"><Award size={12} />Cert</span> : null}
           </div>
-          <span className="truncate text-[13px] text-muted">by <b className="font-semibold text-ink">{event.community.name}</b></span>
+          <span className="truncate text-[14px] text-muted">by <b className="font-semibold text-ink">{event.community.name}</b></span>
         </div>
       </div>
     </m.article>

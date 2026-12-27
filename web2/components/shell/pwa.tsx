@@ -89,9 +89,9 @@ export function Pwa() {
   if (waiting) {
     return (
       <div role="status" className={`${place} flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-paper shadow-lift`}>
-        <span className="flex items-center gap-2 text-[14.5px] font-semibold"><RefreshCw size={16} />New version available</span>
+        <span className="flex items-center gap-2 text-[15.5px] font-semibold"><RefreshCw size={16} />New version available</span>
         <span className="flex items-center gap-1">
-          <button type="button" onClick={refresh} className="bg-paper px-3.5 py-1.5 text-[14px] font-bold text-ink">Refresh</button>
+          <button type="button" onClick={refresh} className="bg-paper px-3.5 py-1.5 text-[15px] font-bold text-ink">Refresh</button>
           <button type="button" onClick={() => setWaiting(null)} aria-label="Later" className="grid size-8 place-items-center hover:bg-white/10"><X size={16} /></button>
         </span>
       </div>
@@ -103,8 +103,8 @@ export function Pwa() {
       <div className="flex items-start gap-3">
         <img src="/icons/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <b className="block text-[15.5px]">Add Kintriva to your home screen</b>
-          <span className="text-[14px] text-muted">
+          <b className="block text-[16.5px]">Add Kintriva to your home screen</b>
+          <span className="text-[15px] text-muted">
             {offer === 'ios'
               ? <>Your pass then opens even with no signal. Tap <Share size={14} className="inline align-[-2px]" aria-label="Share" /> Share, then <b>Add to Home Screen</b>.</>
               : 'Your pass then opens in one tap, even with no signal.'}

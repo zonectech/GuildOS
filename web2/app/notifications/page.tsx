@@ -112,7 +112,7 @@ export default function NotificationsPage() {
       {failed && raw === null ? <ErrorState compact error={failed} onRetry={() => void load()} title="Notifications didn’t load." /> : raw === null ? <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <div key={i} className="shimmer h-[76px] rounded-2xl" />)}</div>
         : items.length ? groups.map(([g, list]) => (
           <section key={g} className="flex flex-col gap-2" aria-label={g}>
-            <h2 className="text-[13px] font-bold tracking-[.08em] text-muted font-mono uppercase">{g}</h2>
+            <h2 className="text-[14px] font-bold tracking-[.08em] text-muted font-mono uppercase">{g}</h2>
             <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-none border-2 border-line bg-surface">
               <AnimatePresence initial={false}>{list.map((it, i) => (
                 <m.li key={it.key} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.soft, delay: Math.min(i, 8) * 0.03 }}
@@ -120,9 +120,9 @@ export default function NotificationsPage() {
                   <button type="button" onClick={() => open(it)} className="shrink-0" aria-label={it.title}><Icon kind={it.kind} /></button>
                   <span className="min-w-0 flex-1">
                     <button type="button" onClick={() => open(it)} className="block w-full text-left">
-                      <b className={`block text-[15px] ${it.read ? 'font-semibold' : 'font-extrabold'}`}>{it.title}</b>
-                      {it.body ? <span className="line-clamp-2 text-[14px] text-muted">{it.body}</span> : null}
-                      {it.when ? <span className="mt-0.5 block text-[13px] font-semibold">{it.when}</span> : null}
+                      <b className={`block text-[16px] ${it.read ? 'font-semibold' : 'font-extrabold'}`}>{it.title}</b>
+                      {it.body ? <span className="line-clamp-2 text-[15px] text-muted">{it.body}</span> : null}
+                      {it.when ? <span className="mt-0.5 block text-[14px] font-semibold">{it.when}</span> : null}
                       <small className="mt-0.5 block text-[12.5px] text-muted">{ago(it.createdAt)}</small>
                     </button>
                     {it.actions.length ? <span className="mt-2 flex flex-wrap gap-2">{it.actions.map((a) => <Btn key={a.label} size="sm" kind="secondary" onClick={() => open(it, a.href)}>{a.label}</Btn>)}</span> : null}

@@ -71,7 +71,7 @@ export function CommunitiesView() {
     sort === 'members' ? b.memberCount - a.memberCount : sort === 'new' ? b.createdAt.localeCompare(a.createdAt) : sort === 'az' ? a.name.localeCompare(b.name) : score(b) - score(a));
   const filtering = Boolean(s || cats.length || schoolPick || withEvents || verifiedOnly);
   const clear = () => { setQ(''); setCats([]); setSchoolPick(''); setWithEvents(false); setVerifiedOnly(false); };
-  const select = 'h-10 border-2 border-line bg-surface pr-8 pl-3.5 text-[13.5px] font-semibold outline-none focus:border-green-text';
+  const select = 'h-10 border-2 border-line bg-surface pr-8 pl-3.5 text-[14.5px] font-semibold outline-none focus:border-green-text';
   const yours = list.filter((c) => mine.includes(c.id));
   const board = list.map((c) => ({ c, checkIns: checkIns.get(c.id) ?? 0 })).filter((r) => r.checkIns > 0).sort((a, b) => b.checkIns - a.checkIns).slice(0, 5);
   const filters = <div className="flex flex-col gap-4">
@@ -97,12 +97,12 @@ export function CommunitiesView() {
             <Search size={19} />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clubs, schools, topics" aria-label="Search communities" className="h-full w-full bg-transparent text-[16px] outline-none placeholder:text-[#5B4F78]" />
           </label>
-          <button type="button" onClick={() => (wide ? setPanel((v) => !v) : setSheet(true))} aria-expanded={wide ? showPanel : sheet} aria-controls="community-filter-panel" className="press relative hidden h-14 shrink-0 items-center gap-2 border-2 border-night bg-coral px-5 font-mono text-[13px] font-[650] text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] lg:inline-flex">
+          <button type="button" onClick={() => (wide ? setPanel((v) => !v) : setSheet(true))} aria-expanded={wide ? showPanel : sheet} aria-controls="community-filter-panel" className="press relative hidden h-14 shrink-0 items-center gap-2 border-2 border-night bg-coral px-5 font-mono text-[14px] font-[650] text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] lg:inline-flex">
             {showPanel ? <PanelRightClose size={17} /> : <SlidersHorizontal size={17} />}{showPanel ? 'Hide filters' : 'Filters'}
             {filtering && !showPanel ? <span className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}
           </button></div>
       <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 lg:hidden">
-        <button type="button" onClick={() => setSheet(true)} aria-expanded={sheet} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[11.5px] font-bold text-night"><SlidersHorizontal size={15} />Filters{filtering ? <span className="absolute -top-1.5 -right-1.5 size-3 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}</button>
+        <button type="button" onClick={() => setSheet(true)} aria-expanded={sheet} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[12.5px] font-bold text-night"><SlidersHorizontal size={15} />Filters{filtering ? <span className="absolute -top-1.5 -right-1.5 size-3 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}</button>
         {school ? <Chip on={schoolPick === MINE} onClick={() => setSchoolPick((v) => v === MINE ? '' : MINE)}>My school</Chip> : null}
         <Chip on={withEvents} onClick={() => setWithEvents((v) => !v)}>Has events coming up</Chip>
         <Chip on={verifiedOnly} onClick={() => setVerifiedOnly((v) => !v)}>Verified</Chip>
@@ -113,7 +113,7 @@ export function CommunitiesView() {
     <Rail group="explore" />
     <div className={`shell-w grid gap-8 pt-8 pb-16 lg:gap-10 lg:pt-10 ${showPanel ? 'grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
       <div className="flex min-w-0 flex-col gap-8">
-      {filtering ? <div className="flex flex-wrap items-center gap-2 text-[13.5px] text-muted"><span>{shown.length} matching communit{shown.length === 1 ? 'y' : 'ies'}</span><button type="button" onClick={clear} className="inline-flex items-center gap-1 font-semibold text-green-text hover:underline"><X size={14} />Clear filters</button></div> : null}
+      {filtering ? <div className="flex flex-wrap items-center gap-2 text-[14.5px] text-muted"><span>{shown.length} matching communit{shown.length === 1 ? 'y' : 'ies'}</span><button type="button" onClick={clear} className="inline-flex items-center gap-1 font-semibold text-green-text hover:underline"><X size={14} />Clear filters</button></div> : null}
 
       {error && all === null ? <ErrorState error={error} onRetry={load} title="Communities didn’t load." /> : error ? <ErrorState compact error={error} onRetry={load} /> : null}
 
@@ -124,7 +124,7 @@ export function CommunitiesView() {
             {yours.map((c) => (
               <Link key={c.id} href={`/communities/${c.slug}`} className="flex w-[220px] shrink-0 items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3 shadow-card hover:bg-mist">
                 <CommunityLogo c={c} size={44} />
-                <span className="min-w-0"><b className="flex items-center gap-1 text-[14.5px]"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick size={14} /> : null}</b><small className="block truncate text-[12.5px] text-muted">{next.get(c.id) ? 'Event coming up' : `${c.memberCount} members`}</small></span>
+                <span className="min-w-0"><b className="flex items-center gap-1 text-[15.5px]"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick size={14} /> : null}</b><small className="block truncate text-[12.5px] text-muted">{next.get(c.id) ? 'Event coming up' : `${c.memberCount} members`}</small></span>
               </Link>
             ))}
           </div>
@@ -140,7 +140,7 @@ export function CommunitiesView() {
                 {suggested.slice(0, 4).map((c) => (
                   <Link key={c.id} href={`/communities/${c.slug}`} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-mist">
                     <CommunityLogo c={c} size={40} />
-                    <span className="min-w-0 flex-1"><b className="block truncate text-[14.5px]">{c.name}</b><small className="block truncate text-[12.5px] text-muted">{c.reason || c.school}</small></span>
+                    <span className="min-w-0 flex-1"><b className="block truncate text-[15.5px]">{c.name}</b><small className="block truncate text-[12.5px] text-muted">{c.reason || c.school}</small></span>
                     <ArrowRight size={16} className="shrink-0 text-muted" />
                   </Link>
                 ))}
@@ -164,18 +164,18 @@ export function CommunitiesView() {
           <m.div variants={page} initial="hidden" animate="show" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
             {shown.map((c) => <m.div key={c.id} variants={rise}><CommunityCard c={c} next={next.get(c.id)} live={live.has(c.id)} /></m.div>)}
           </m.div>
-        ) : filtering ? <p className="py-12 text-center text-[15.5px] text-muted">No communities match. <button type="button" onClick={clear} className="font-semibold text-green-text hover:underline">Clear filters</button></p>
-          : <p className="py-12 text-center text-[15.5px] text-muted">No communities yet. Be the first to bring your club to Kintriva.</p>}
+        ) : filtering ? <p className="py-12 text-center text-[16.5px] text-muted">No communities match. <button type="button" onClick={clear} className="font-semibold text-green-text hover:underline">Clear filters</button></p>
+          : <p className="py-12 text-center text-[16.5px] text-muted">No communities yet. Be the first to bring your club to Kintriva.</p>}
       </section>
 
       <Link href="/communities/request" className="group flex flex-wrap items-center gap-5 rounded-none border-2 border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-6 shadow-card">
         <m.span whileHover={{ rotate: 0 }} initial={{ rotate: -10 }} transition={spring.soft}><Crest name="Your community" size={84} tilt={0} /></m.span>
-        <span className="min-w-0 flex-1"><b className="block font-display text-[22px]">Run a student community?</b><span className="text-[15px] text-muted">Request to create one. A reviewer checks it once, then you run events and every attendee gets your crest on their stamp.</span></span>
+        <span className="min-w-0 flex-1"><b className="block font-display text-[22px]">Run a student community?</b><span className="text-[16px] text-muted">Request to create one. A reviewer checks it once, then you run events and every attendee gets your crest on their stamp.</span></span>
         <span className="inline-flex items-center gap-1.5 font-bold text-green-text">Request to create one<ArrowRight size={17} className="transition-transform group-hover:translate-x-1" /></span>
       </Link>
       </div>
       {showPanel ? <m.aside id="community-filter-panel" aria-label="Community filters" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={spring.soft}>
-        <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3"><div className="box p-5"><p className="eyebrow mb-4">Filter communities</p>{filters}</div>{filtering ? <button type="button" onClick={clear} className="self-start font-mono text-[12px] font-bold underline underline-offset-4 hover:decoration-2">Clear all filters</button> : null}</div>
+        <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3"><div className="box p-5"><p className="eyebrow mb-4">Filter communities</p>{filters}</div>{filtering ? <button type="button" onClick={clear} className="self-start font-mono text-[13px] font-bold underline underline-offset-4 hover:decoration-2">Clear all filters</button> : null}</div>
       </m.aside> : null}
       <Sheet open={sheet && !showPanel} onClose={() => setSheet(false)} title="Filters" width={380}>
         <div className="px-5 pb-4">{filters}</div>

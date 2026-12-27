@@ -74,7 +74,7 @@ const KIND: Record<BtnKind, string> = {
   gold: 'press border-2 border-night bg-gold text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]',
 };
 const base = 'inline-flex select-none items-center justify-center gap-2 font-mono font-[650] tracking-[.01em] whitespace-nowrap transition-[transform,box-shadow,background-color] disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none';
-const SIZE = { sm: 'h-9 px-3.5 text-[12px]', md: 'h-11 px-5 text-[13px]', lg: 'h-14 px-6 text-[14px]' };
+const SIZE = { sm: 'h-9 px-3.5 text-[13px]', md: 'h-11 px-5 text-[14px]', lg: 'h-14 px-6 text-[15px]' };
 
 /** Buttons squish on press (scale .96). */
 export function Btn({ kind = 'primary', size = 'md', wide, href, className = '', children, ...rest }: {

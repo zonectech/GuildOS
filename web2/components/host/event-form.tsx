@@ -27,8 +27,8 @@ import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
 
 const STEPS = ['Basics', 'How students join', 'Certificate', 'Preview'];
-const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none transition-colors focus:border-green-text';
-const label = 'text-[14px] font-semibold';
+const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none transition-colors focus:border-green-text';
+const label = 'text-[15px] font-semibold';
 /** Africa/Lagos is UTC+1 all year (no daylight saving), so the conversion is a fixed offset. */
 const toLagosInput = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 3600_000).toISOString().slice(0, 16) : '');
 const fromLagosInput = (v: string) => (v ? new Date(`${v}:00+01:00`).toISOString() : '');
@@ -204,18 +204,18 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
 
   return (
     <>
-    <PageHero compact id="event-form-h" eyebrow={<Link href={ev && published0 ? `/events/${ev.slug}/manage` : community ? `/communities/${community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 font-mono text-[12.5px] text-[#F8F7F0]/80 hover:text-[#F8F7F0] hover:underline"><ArrowLeft size={17} />{published0 ? 'Event workspace' : 'Back'}</Link>}
+    <PageHero compact id="event-form-h" eyebrow={<Link href={ev && published0 ? `/events/${ev.slug}/manage` : community ? `/communities/${community.slug}/manage?tab=events` : '/events'} className="inline-flex items-center gap-1.5 font-mono text-[13.5px] text-[#F8F7F0]/80 hover:text-[#F8F7F0] hover:underline"><ArrowLeft size={17} />{published0 ? 'Event workspace' : 'Back'}</Link>}
       title={existing ? (published0 ? <>Edit <em>event.</em></> : <>Finish your <em>draft.</em></>) : <>Create an <em>event.</em></>}
       lead={published0 ? 'Review your changes, then save them on the final step.' : 'Drafts save as you type. Nothing goes live until you publish.'}
       actions={<>
-        {templates.length ? <label className="flex h-10 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3 text-[13.5px] font-semibold"><LayoutTemplate size={15} className="text-green-text" /><select aria-label="Use an event template" defaultValue="" onChange={(e) => { applyTemplate(e.target.value); e.target.value = ''; }} className="max-w-[240px] bg-transparent outline-none"><option value="" disabled>Use a saved template</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label> : null}
+        {templates.length ? <label className="flex h-10 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3 text-[14.5px] font-semibold"><LayoutTemplate size={15} className="text-green-text" /><select aria-label="Use an event template" defaultValue="" onChange={(e) => { applyTemplate(e.target.value); e.target.value = ''; }} className="max-w-[240px] bg-transparent outline-none"><option value="" disabled>Use a saved template</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label> : null}
         <Btn kind="secondary" size="sm" onClick={() => { setTemplateName(draft.title.trim() || 'Event template'); setTemplateSheet(true); }}><BookmarkPlus size={15} />Save as template</Btn>
       </>} />
-    <Rail group="organize" active="/events/hosting" aside={<span aria-live="polite" className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${save.state === 'error' ? 'text-coral-text' : 'text-muted'}`}>
+    <Rail group="organize" active="/events/hosting" aside={<span aria-live="polite" className={`inline-flex items-center gap-1.5 text-[14px] font-semibold ${save.state === 'error' ? 'text-coral-text' : 'text-muted'}`}>
           {save.state === 'saved' ? <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring.bouncy}><Check size={14} className="text-green-text" /></m.span> : null}{saveLabel}
         </span>} />
     <div className="shell-w flex flex-col gap-6 pt-8 pb-28">
-      <div className="sm:hidden"><span aria-live="polite" className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${save.state === 'error' ? 'text-coral-text' : 'text-muted'}`}> {save.state === 'saved' ? <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring.bouncy}><Check size={14} className="text-green-text" /></m.span> : null}{saveLabel} </span></div>
+      <div className="sm:hidden"><span aria-live="polite" className={`inline-flex items-center gap-1.5 text-[14px] font-semibold ${save.state === 'error' ? 'text-coral-text' : 'text-muted'}`}> {save.state === 'saved' ? <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring.bouncy}><Check size={14} className="text-green-text" /></m.span> : null}{saveLabel} </span></div>
       <RequiredNote />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">
@@ -225,7 +225,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                 {led.length > 1 && !existing ? (
                   <div className="flex flex-col gap-2"><span className={label}>Hosted by<Req /></span>
                     <div className="flex flex-wrap gap-2">{led.map((c) => (
-                      <button key={c.communityId} type="button" onClick={() => setCommunityId(c.communityId)} aria-pressed={communityId === c.communityId} className={`flex items-center gap-2 rounded-2xl border-2 py-1.5 pr-3.5 pl-1.5 text-[14px] font-semibold ${communityId === c.communityId ? 'border-green-text bg-tint' : 'border-line'}`}><CommunityLogo c={c} size={28} />{c.name}</button>
+                      <button key={c.communityId} type="button" onClick={() => setCommunityId(c.communityId)} aria-pressed={communityId === c.communityId} className={`flex items-center gap-2 rounded-2xl border-2 py-1.5 pr-3.5 pl-1.5 text-[15px] font-semibold ${communityId === c.communityId ? 'border-green-text bg-tint' : 'border-line'}`}><CommunityLogo c={c} size={28} />{c.name}</button>
                     ))}</div>
                   </div>
                 ) : null}
@@ -243,11 +243,11 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                 <div className="flex flex-col gap-2"><span className={label}>Where<Req /></span>
                   <div role="radiogroup" aria-label="Where" className="grid grid-cols-3 gap-2">
                     {([['PHYSICAL', 'In person', MapPin], ['VIRTUAL', 'Online', Video], ['HYBRID', 'Both', Sparkles]] as const).map(([v, t, Icon]) => (
-                      <button key={v} type="button" role="radio" aria-checked={draft.mode === v} onClick={() => set('mode', v)} className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-3 text-[14px] font-semibold ${draft.mode === v ? 'border-green-text bg-tint' : 'border-line'}`}><Icon size={18} />{t}</button>
+                      <button key={v} type="button" role="radio" aria-checked={draft.mode === v} onClick={() => set('mode', v)} className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-3 text-[15px] font-semibold ${draft.mode === v ? 'border-green-text bg-tint' : 'border-line'}`}><Icon size={18} />{t}</button>
                     ))}
                   </div>
                   {draft.mode !== 'VIRTUAL' ? <input className={field} value={draft.venue} onChange={(e) => set('venue', e.target.value)} placeholder="Venue, e.g. LT 2, Faculty of Engineering" aria-label="Venue" /> : null}
-                  {draft.mode !== 'VIRTUAL' ? <label className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">How to find it <span className="font-normal text-muted">(optional)</span></span><textarea className={`${field} min-h-[84px] resize-y`} maxLength={400} value={draft.address} onChange={(e) => set('address', e.target.value)} placeholder="If the map can’t find the place: e.g. Enter by the main gate, walk past the library, it’s the blue building on your left, first floor." /></label> : null}
+                  {draft.mode !== 'VIRTUAL' ? <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">How to find it <span className="font-normal text-muted">(optional)</span></span><textarea className={`${field} min-h-[84px] resize-y`} maxLength={400} value={draft.address} onChange={(e) => set('address', e.target.value)} placeholder="If the map can’t find the place: e.g. Enter by the main gate, walk past the library, it’s the blue building on your left, first floor." /></label> : null}
                   {draft.mode !== 'PHYSICAL' ? <input className={field} inputMode="url" value={draft.meetingLink} onChange={(e) => set('meetingLink', e.target.value)} placeholder="Online link (shared with registered students)" aria-label="Online link" /> : null}
                 </div>
               </div>
@@ -258,14 +258,14 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
             ) : (
               <div className="flex flex-col gap-5">
                 <div className="lg:hidden"><EventCard event={preview} /></div>
-                <ul className="flex flex-col gap-2 rounded-none border-2 border-line bg-surface p-5 text-[14.5px]">
+                <ul className="flex flex-col gap-2 rounded-none border-2 border-line bg-surface p-5 text-[15.5px]">
                   <li><b>{draft.type === 'OTHER' && draft.typeLabel.trim() ? draft.typeLabel.trim() : typeLabel(draft.type)}</b> · {draft.mode === 'PHYSICAL' ? draft.venue || 'Venue not set' : draft.mode === 'VIRTUAL' ? 'Online' : `${draft.venue || 'Venue not set'} + online`}</li>
                   <li>{draft.attendanceSource === 'EXTERNAL' ? <>Listing only: students register on <b>{draft.partnerRegistrationLabel || 'the partner site'}</b>. No Kintriva check-in at the door.</> : <>Register on Kintriva · {draft.capacity ? `${draft.capacity} places` : 'no limit'} · {draft.audience === 'SCHOOL' ? 'my school only' : 'open to everyone'} · guest list {draft.guestListVisible ? 'visible' : 'hidden'} · {draft.qrEnabled ? `QR check-in${draft.checkOutRequired ? ' and check-out' : ''}` : 'no check-in'}</>}</li>
                   <li>{draft.visibility === 'UNLISTED' ? 'Only with the link: not in the events list, and nobody is told' : 'Listed in the events list, and your members are told'}</li>
                   <li>{draft.certificateEnabled ? (draft.certificateMode === 'CUSTOM' ? 'Your own certificate artwork' : 'Kintriva participation certificate') + ' for eligible, finalized attendees' : 'No certificate'}</li>
                 </ul>
                 {problems.length ? (
-                  <div className="rounded-2xl bg-[color-mix(in_srgb,var(--gold)_22%,var(--surface))] p-4 text-[14.5px]"><b>{published0 ? 'Before you save' : 'Before you publish'}</b><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p.message}><button type="button" className="text-left underline underline-offset-2" onClick={() => go(p.step)}>{p.message}</button></li>)}</ul></div>
+                  <div className="rounded-2xl bg-[color-mix(in_srgb,var(--gold)_22%,var(--surface))] p-4 text-[15.5px]"><b>{published0 ? 'Before you save' : 'Before you publish'}</b><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p.message}><button type="button" className="text-left underline underline-offset-2" onClick={() => go(p.step)}>{p.message}</button></li>)}</ul></div>
                 ) : null}
               </div>
             )}
@@ -279,18 +279,18 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
 
         <aside className="hidden lg:block" aria-label="Live preview">
           <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3">
-            <p className="flex items-center gap-1.5 text-[13px] font-bold tracking-[.08em] text-muted font-mono uppercase"><Eye size={15} />Live preview</p>
+            <p className="flex items-center gap-1.5 text-[14px] font-bold tracking-[.08em] text-muted font-mono uppercase"><Eye size={15} />Live preview</p>
             <EventCard event={preview} />
             <p className="text-[12.5px] text-muted">This is how your event appears on Events and on {community?.name ?? 'your community'}&apos;s page.</p>
           </div>
         </aside>
       </div>
 
-      <button type="button" onClick={() => setShowPreview(true)} className="fixed right-4 bottom-[calc(84px+env(safe-area-inset-bottom))] z-30 inline-flex h-11 items-center gap-2 rounded-none bg-ink px-4 text-[14px] font-bold text-paper shadow-lift lg:hidden"><Eye size={17} />Preview</button>
+      <button type="button" onClick={() => setShowPreview(true)} className="fixed right-4 bottom-[calc(84px+env(safe-area-inset-bottom))] z-30 inline-flex h-11 items-center gap-2 rounded-none bg-ink px-4 text-[15px] font-bold text-paper shadow-lift lg:hidden"><Eye size={17} />Preview</button>
       <Sheet open={showPreview} onClose={() => setShowPreview(false)} title="Preview"><div className="px-5 pb-6"><EventCard event={preview} /></div></Sheet>
       <Sheet open={templateSheet} onClose={() => setTemplateSheet(false)} title="Save event template">
         <div className="flex flex-col gap-4 px-5 pb-6">
-          <p className="text-[14px] text-muted">Keep the event description, registration rules, questions and certificate setup for the next edition. Templates stay on this device; event dates are always set fresh.</p>
+          <p className="text-[15px] text-muted">Keep the event description, registration rules, questions and certificate setup for the next edition. Templates stay on this device; event dates are always set fresh.</p>
           <label className="flex flex-col gap-1.5"><span className={label}>Template name<Req /></span><input autoFocus className={field} value={templateName} onChange={(e) => setTemplateName(e.target.value)} maxLength={80} placeholder="e.g. Monthly design meetup" /></label>
           <Btn wide size="lg" onClick={saveTemplate} disabled={!templateName.trim()}>Save template</Btn>
         </div>
@@ -316,7 +316,7 @@ function PublishedBody({ event, community, preview, unlisted }: { event: HostEve
       <span>{unlisted ? <>It&apos;s live but not listed: only people with the link can find it, and nobody was told. Share the link below with the people you want there.</> : <>It&apos;s now on Events and in {community?.name ?? 'your community'}&apos;s Upcoming list. Members who follow you get a notification.</>}</span>
       {unlisted ? null : (
       <m.div initial={{ y: -90, scale: 0.85, rotate: -4, opacity: 0 }} animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.5 }} className="pointer-events-none">
-          <div className="rounded-2xl border-2 border-line bg-surface p-2 text-ink"><p className="px-2 pb-1 text-[11px] font-bold tracking-[.08em] text-muted font-mono uppercase">Upcoming · {community?.name}</p><div className="max-h-[150px] overflow-hidden rounded-xl"><EventCard event={{ ...preview, id: event.id, slug: event.slug }} /></div></div>
+          <div className="rounded-2xl border-2 border-line bg-surface p-2 text-ink"><p className="px-2 pb-1 text-[12px] font-bold tracking-[.08em] text-muted font-mono uppercase">Upcoming · {community?.name}</p><div className="max-h-[150px] overflow-hidden rounded-xl"><EventCard event={{ ...preview, id: event.id, slug: event.slug }} /></div></div>
         </m.div>
       )}
       <div className="flex flex-wrap gap-2">
@@ -339,7 +339,7 @@ function ImportBox({ communityId, onImport }: { communityId: string; onImport: (
     catch (e) { toast(e instanceof Error ? e.message : 'Could not read that page'); }
     finally { setBusy(false); }
   }
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-2 rounded-none border-2 border-dashed border-line px-3.5 py-2 text-[13.5px] font-semibold text-muted hover:border-green-text hover:text-ink"><Link2 size={15} />Import from a Luma or Eventbrite link</button>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-2 rounded-none border-2 border-dashed border-line px-3.5 py-2 text-[14.5px] font-semibold text-muted hover:border-green-text hover:text-ink"><Link2 size={15} />Import from a Luma or Eventbrite link</button>;
   return (
     <div className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-surface p-4">
       <span className={label}>Event page link</span>
@@ -367,18 +367,18 @@ function CoverPicker({ draft, onUpload, onClear, onType }: { draft: EventDraft; 
           const st = typeStyle(t);
           return (
             <m.button key={t} type="button" whileTap={{ scale: 0.94 }} onClick={() => onType(t)} aria-pressed={draft.type === t}
-              className={`flex shrink-0 items-center gap-2 rounded-full border-2 py-1 pr-3 pl-1 text-[13.5px] font-semibold ${draft.type === t ? 'border-green-text' : 'border-transparent bg-mist'}`}>
+              className={`flex shrink-0 items-center gap-2 rounded-full border-2 py-1 pr-3 pl-1 text-[14.5px] font-semibold ${draft.type === t ? 'border-green-text' : 'border-transparent bg-mist'}`}>
               <span className="size-6 rounded-full" style={{ background: `radial-gradient(circle at 30% 30%, ${st.accent}, ${st.bg})` }} />{st.label}
             </m.button>
           );
         })}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <label className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-3.5 py-2.5 text-[14px] font-semibold hover:bg-mist ${busy ? 'opacity-60' : ''}`}>
+        <label className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-3.5 py-2.5 text-[15px] font-semibold hover:bg-mist ${busy ? 'opacity-60' : ''}`}>
           <ImagePlus size={17} className="text-green-text" />{busy ? 'Uploading…' : draft.bannerImage ? 'Change photo' : 'Upload a cover photo'}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} disabled={busy} />
         </label>
-        {draft.bannerImage ? <button type="button" onClick={onClear} className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-muted hover:text-ink"><X size={14} />Use the {typeStyle(draft.type).label.toLowerCase()} pattern instead</button>
+        {draft.bannerImage ? <button type="button" onClick={onClear} className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-muted hover:text-ink"><X size={14} />Use the {typeStyle(draft.type).label.toLowerCase()} pattern instead</button>
           : <span className="text-[12.5px] text-muted">No photo? The cover uses a pattern for the type you pick.</span>}
       </div>
     </div>
@@ -388,7 +388,7 @@ function CoverPicker({ draft, onUpload, onClear, onType }: { draft: EventDraft; 
 function Toggle({ on, onChange, title, body }: { on: boolean; onChange: (v: boolean) => void; title: string; body: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-line p-4 text-left hover:bg-mist">
-      <span><b className="block text-[15px]">{title}</b><small className="text-[13px] text-muted">{body}</small></span>
+      <span><b className="block text-[16px]">{title}</b><small className="text-[14px] text-muted">{body}</small></span>
       <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-green' : 'bg-line'}`}><m.span layout transition={spring.snap} className={`absolute top-1 size-5 rounded-full bg-white shadow ${on ? 'right-1' : 'left-1'}`} /></span>
     </button>
   );
@@ -401,7 +401,7 @@ function JoinStep({ draft, set }: { draft: EventDraft; set: <K extends keyof Eve
       <div role="radiogroup" aria-label="How students join" className="grid gap-2 sm:grid-cols-2">
         {([['GUILDOS', 'On Kintriva', 'Students register here, get a QR pass, and earn a stamp when attendance is finalized.', Ticket], ['EXTERNAL', 'External link', 'Students register on Luma, Eventbrite or another site. A listing only.', Link2]] as const).map(([v, t, s, Icon]) => (
           <button key={v} type="button" role="radio" aria-checked={draft.attendanceSource === v} onClick={() => set('attendanceSource', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.attendanceSource === v ? 'border-green-text bg-tint' : 'border-line'}`}>
-            <Icon size={20} className="text-green-text" /><b className="text-[15.5px]">{t}</b><small className="text-[13px] text-muted">{s}</small>
+            <Icon size={20} className="text-green-text" /><b className="text-[16.5px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
           </button>
         ))}
       </div>
@@ -411,7 +411,7 @@ function JoinStep({ draft, set }: { draft: EventDraft; set: <K extends keyof Eve
             <>
               <label className="flex flex-col gap-1.5"><span className={label}>Official registration link<Req /></span><input className={field} inputMode="url" value={draft.partnerRegistrationUrl} onChange={(e) => set('partnerRegistrationUrl', e.target.value)} placeholder="https://lu.ma/your-event" /></label>
               <label className="flex flex-col gap-1.5"><span className={label}>Organizer or site name<Opt /></span><input className={field} value={draft.partnerRegistrationLabel} maxLength={60} onChange={(e) => set('partnerRegistrationLabel', e.target.value)} placeholder="Luma" /></label>
-              <p className="rounded-2xl bg-mist p-4 text-[14px]">This is a listing only. Kintriva doesn&apos;t see who registers or attends there, so the event page won&apos;t claim verified attendance, and there are no stamps or certificates. <b>Pilot:</b> after the event you can upload that site&apos;s attendance report; only people whose verified email matches are counted.</p>
+              <p className="rounded-2xl bg-mist p-4 text-[15px]">This is a listing only. Kintriva doesn&apos;t see who registers or attends there, so the event page won&apos;t claim verified attendance, and there are no stamps or certificates. <b>Pilot:</b> after the event you can upload that site&apos;s attendance report; only people whose verified email matches are counted.</p>
             </>
           ) : (
             <>
@@ -423,7 +423,7 @@ function JoinStep({ draft, set }: { draft: EventDraft; set: <K extends keyof Eve
                 <div role="radiogroup" aria-label="Registration access" className="grid gap-2 sm:grid-cols-3">
                   {([['OPEN', 'Open', 'Anyone can register'], ['APPROVAL', 'Approval', 'Review each request'], ['INVITE', 'Invite only', 'Private registration link']] as const).map(([v, t, sub]) => (
                     <button key={v} type="button" role="radio" aria-checked={draft.registrationPolicy === v} onClick={() => set('registrationPolicy', v)} className={`flex flex-col items-start rounded-2xl border-2 p-3 text-left ${draft.registrationPolicy === v ? 'border-green-text bg-tint' : 'border-line'}`}>
-                      <span className="text-[14.5px] font-semibold">{t}</span><span className="text-[12.5px] text-muted">{sub}</span>
+                      <span className="text-[15.5px] font-semibold">{t}</span><span className="text-[12.5px] text-muted">{sub}</span>
                     </button>
                   ))}
                 </div>
@@ -432,7 +432,7 @@ function JoinStep({ draft, set }: { draft: EventDraft; set: <K extends keyof Eve
               <div className="flex flex-col gap-2"><span className={label}>Who can attend<Req /></span>
                 <div role="radiogroup" aria-label="Who can attend" className="grid grid-cols-2 gap-2">
                   {([['EVERYONE', 'Everyone'], ['SCHOOL', 'My school only']] as const).map(([v, t]) => (
-                    <button key={v} type="button" role="radio" aria-checked={draft.audience === v} onClick={() => set('audience', v)} className={`rounded-2xl border-2 p-3 text-[14.5px] font-semibold ${draft.audience === v ? 'border-green-text bg-tint' : 'border-line'}`}>{t}</button>
+                    <button key={v} type="button" role="radio" aria-checked={draft.audience === v} onClick={() => set('audience', v)} className={`rounded-2xl border-2 p-3 text-[15.5px] font-semibold ${draft.audience === v ? 'border-green-text bg-tint' : 'border-line'}`}>{t}</button>
                   ))}
                 </div>
               </div>
@@ -440,12 +440,12 @@ function JoinStep({ draft, set }: { draft: EventDraft; set: <K extends keyof Eve
                 <div role="radiogroup" aria-label="Who can find it" className="grid grid-cols-2 gap-2">
                   {([['PUBLIC', 'Listed', 'In the events list; your members are told'], ['UNLISTED', 'Only with the link', 'Not listed, nobody is told']] as const).map(([v, t, sub]) => (
                     <button key={v} type="button" role="radio" aria-checked={draft.visibility === v} onClick={() => set('visibility', v)} className={`flex flex-col items-start rounded-2xl border-2 p-3 text-left ${draft.visibility === v ? 'border-green-text bg-tint' : 'border-line'}`}>
-                      <span className="text-[14.5px] font-semibold">{t}</span><span className="text-[12.5px] text-muted">{sub}</span>
+                      <span className="text-[15.5px] font-semibold">{t}</span><span className="text-[12.5px] text-muted">{sub}</span>
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="flex flex-col gap-3 rounded-2xl border-2 border-line p-4"><h3 className="font-bold">Registration questions</h3><p className="text-[14px] text-muted">Name, email, school and department come from the attendee’s account. Add up to 8 extra questions.</p><QuestionEditor questions={draft.registrationQuestions} onChange={(questions) => set('registrationQuestions', questions)} /></div>
+              <div className="flex flex-col gap-3 rounded-2xl border-2 border-line p-4"><h3 className="font-bold">Registration questions</h3><p className="text-[15px] text-muted">Name, email, school and department come from the attendee’s account. Add up to 8 extra questions.</p><QuestionEditor questions={draft.registrationQuestions} onChange={(questions) => set('registrationQuestions', questions)} /></div>
               <Toggle on={draft.waitlistEnabled} onChange={(v) => set('waitlistEnabled', v)} title="Allow a waitlist when full" body="Students can queue when all places are taken. The next eligible student is confirmed when a place opens." />
               <Toggle on={draft.guestListVisible} onChange={(v) => set('guestListVisible', v)} title="Show the guest list" body="Attendees see who else is going. Each student can still hide themselves." />
               <Toggle on={draft.qrEnabled} onChange={(v) => set('qrEnabled', v)} title="QR check-in" body="Scan passes at the door. Attendance only counts for scanned students." />
@@ -464,13 +464,13 @@ function CertificateStep({ draft, set }: { draft: EventDraft; set: <K extends ke
       <div role="radiogroup" aria-label="Certificate" className="grid gap-2 sm:grid-cols-2">
         {([[true, 'Give certificates', 'For attendees you verify, your event team, or both. Use the Kintriva design or your own artwork.'], [false, 'No certificate', 'Attendees still get their stamp.']] as const).map(([v, t, s]) => (
           <button key={t} type="button" role="radio" aria-checked={draft.certificateEnabled === v} onClick={() => set('certificateEnabled', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateEnabled === v ? 'border-green-text bg-tint' : 'border-line'}`}>
-            {v ? <Award size={20} className="text-[var(--stamp-gold)]" /> : <X size={20} className="text-muted" />}<b className="text-[15.5px]">{t}</b><small className="text-[13px] text-muted">{s}</small>
+            {v ? <Award size={20} className="text-[var(--stamp-gold)]" /> : <X size={20} className="text-muted" />}<b className="text-[16.5px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
           </button>
         ))}
       </div>
       {draft.certificateEnabled ? <CertificateDesigner draft={draft} set={set} /> : null}
       {draft.certificateEnabled ? (
-        <div className="rounded-2xl border-2 border-line bg-surface p-5 text-[14.5px]">
+        <div className="rounded-2xl border-2 border-line bg-surface p-5 text-[15.5px]">
           <b>{draft.certificateAudience === 'TEAM' ? 'How helpers qualify' : 'How attendees qualify'}</b>
           <ul className="mt-2 flex flex-col gap-1.5">
             {(draft.certificateAudience === 'TEAM' ? ['On the event team for this event', 'Marked as here on the day', 'You finalize attendance after the event'] : draft.attendanceSource === 'EXTERNAL' ? ['Matched by verified email from the attendance list you upload after the event', 'You finalize attendance'] : [draft.qrEnabled ? 'Scanned in at the door' : 'Checked in (turn on QR check-in in the previous step)', ...(draft.qrEnabled && draft.checkOutRequired ? ['Scanned out at or after the end time'] : []), 'You finalize attendance after the event', ...(draft.certificateAudience === 'ALL' ? ['Helpers qualify when you mark them as here'] : [])]).map((r) => <li key={r} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green-text" />{r}</li>)}

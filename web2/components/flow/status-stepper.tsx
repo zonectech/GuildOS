@@ -36,12 +36,12 @@ export function StatusStepper({ stages }: { stages: Stage[] }) {
             <span className="relative">
               {active ? <m.span aria-hidden="true" className={`absolute inset-0 rounded-full ${s.state === 'info' ? 'bg-gold' : 'bg-ink'}`} animate={{ scale: [1, 1.7], opacity: [0.35, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }} /> : null}
               <m.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring.bouncy, delay: i * 0.08 }}
-                className={`relative grid size-8 place-items-center rounded-full text-[13px] font-extrabold ${DOT[s.state]}`}>
+                className={`relative grid size-8 place-items-center rounded-full text-[14px] font-extrabold ${DOT[s.state]}`}>
                 {s.state === 'done' || s.state === 'approved' ? <Check size={16} strokeWidth={3} /> : s.state === 'declined' ? <X size={16} strokeWidth={3} /> : s.state === 'info' ? <MessageCircleQuestion size={16} /> : i + 1}
               </m.span>
             </span>
             <span className="flex flex-col pt-1 sm:pt-0">
-              <b className="text-[14.5px]">{s.label}</b>
+              <b className="text-[15.5px]">{s.label}</b>
               {s.sub ? <small className="text-[12.5px] text-muted">{s.sub}</small> : null}
             </span>
           </li>

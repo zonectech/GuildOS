@@ -21,16 +21,16 @@ export function Ticker({ events }: { events: Event[] }) {
   const todays = events.filter((e) => phaseOf(e) === 'BEFORE' && e.startDate && dayKey(new Date(e.startDate)) === today);
   const busiest = [...events].filter((e) => phaseOf(e) === 'BEFORE' && !e.external).sort((a, b) => b.goingCount - a.goingCount)[0];
   const items: { icon: React.ReactNode; text: React.ReactNode; href?: string }[] = [
-    ...live.map((e) => ({ icon: <span className="font-mono text-[11px] font-bold tracking-[.06em] text-gold uppercase">Live</span>, text: <><b>{e.community.name}</b> is live now: {e.title}</>, href: `/events/${e.slug}` })),
-    ...(todays.length ? [{ icon: <span className="font-mono text-[11px] font-bold tracking-[.06em] text-gold uppercase">Today</span>, text: <><b>{todays.length}</b> event{todays.length === 1 ? '' : 's'} starting later today</> }] : []),
-    ...(busiest && busiest.goingCount ? [{ icon: <span className="font-mono text-[11px] font-bold tracking-[.06em] text-gold uppercase">Busiest</span>, text: <>Busiest this week: <b>{busiest.title}</b>, {busiest.goingCount} going</>, href: `/events/${busiest.slug}` }] : []),
+    ...live.map((e) => ({ icon: <span className="font-mono text-[12px] font-bold tracking-[.06em] text-gold uppercase">Live</span>, text: <><b>{e.community.name}</b> is live now: {e.title}</>, href: `/events/${e.slug}` })),
+    ...(todays.length ? [{ icon: <span className="font-mono text-[12px] font-bold tracking-[.06em] text-gold uppercase">Today</span>, text: <><b>{todays.length}</b> event{todays.length === 1 ? '' : 's'} starting later today</> }] : []),
+    ...(busiest && busiest.goingCount ? [{ icon: <span className="font-mono text-[12px] font-bold tracking-[.06em] text-gold uppercase">Busiest</span>, text: <>Busiest this week: <b>{busiest.title}</b>, {busiest.goingCount} going</>, href: `/events/${busiest.slug}` }] : []),
   ];
   if (!items.length) return null;
   const row = [...items, ...items, ...items];
   return (
     <div className="ticker relative flex items-center overflow-hidden border-b-2 border-[#2D1566] bg-night text-cream" aria-label="What's happening">
-      <span className="relative z-[2] flex shrink-0 items-center gap-3 self-stretch border-r-2 border-[#2D1566] bg-night px-4 font-mono text-[11px] font-bold tracking-[.04em] whitespace-nowrap"><span className="size-2.5 animate-[ring_2.4s_ease-in-out_infinite] rounded-full bg-red shadow-[0_0_0_4px_rgb(229_57_39/.3)]" />On now</span>
-      <div className="ticker-track flex w-max gap-10 py-3 pl-8 text-[14px] motion-reduce:animate-none">
+      <span className="relative z-[2] flex shrink-0 items-center gap-3 self-stretch border-r-2 border-[#2D1566] bg-night px-4 font-mono text-[12px] font-bold tracking-[.04em] whitespace-nowrap"><span className="size-2.5 animate-[ring_2.4s_ease-in-out_infinite] rounded-full bg-red shadow-[0_0_0_4px_rgb(229_57_39/.3)]" />On now</span>
+      <div className="ticker-track flex w-max gap-10 py-3 pl-8 text-[15px] motion-reduce:animate-none">
         {[...row, ...row].map((it, i) => (
           <span key={i} aria-hidden={i >= items.length ? true : undefined} className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             {it.icon}{it.href ? <Link href={it.href} onClick={rememberList} tabIndex={i >= items.length ? -1 : 0} className="underline-offset-4 hover:underline">{it.text}</Link> : it.text}
@@ -120,13 +120,13 @@ export function HappeningNow({ events, attended, live = true }: { events: Event[
                 className="pop group flex h-full flex-col overflow-hidden border-2 border-night bg-surface">
                 <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-night">
                   <div className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105"><EventCover src={e.cover} title={e.title} type={e.type} sizes="330px" /></div>
-                  <span className="absolute top-3 left-3">{live ? <LiveBadge /> : <span className="inline-flex border-2 border-night bg-cream px-2 py-[3px] font-mono text-[10.5px] font-bold text-night">{startsIn(e)}</span>}</span>
+                  <span className="absolute top-3 left-3">{live ? <LiveBadge /> : <span className="inline-flex border-2 border-night bg-cream px-2 py-[3px] font-mono text-[11.5px] font-bold text-night">{startsIn(e)}</span>}</span>
                   {attended?.has(e.id) ? <AttendedSeal event={e} /> : null}
                 </div>
                 <div className="flex flex-1 flex-col gap-1.5 p-4">
                   <b className="line-clamp-2 font-display text-[24px] leading-[1.02] font-extrabold tracking-[-.02em]">{e.title}</b>
-                  <span className="truncate font-mono text-[11.5px] text-muted">{shortWhen(e)} · {e.mode === 'VIRTUAL' ? 'Online' : e.venue || e.state || 'Venue to be announced'}</span>
-                  <span className="truncate text-[13px] text-muted">by <b className="font-semibold text-ink">{e.community.name}</b></span>
+                  <span className="truncate font-mono text-[12.5px] text-muted">{shortWhen(e)} · {e.mode === 'VIRTUAL' ? 'Online' : e.venue || e.state || 'Venue to be announced'}</span>
+                  <span className="truncate text-[14px] text-muted">by <b className="font-semibold text-ink">{e.community.name}</b></span>
                   <span className="mt-auto pt-1"><GoingLine event={e} phase={phase} /></span>
                 </div>
               </Link>
@@ -161,7 +161,7 @@ export function MiniCalendar({ value, onChange, marked }: { value: string; onCha
           const key = dayKey(d); const on = key === value; const out = d.getMonth() !== month.getMonth();
           return (
             <button key={key} type="button" aria-pressed={on} aria-label={d.toDateString()} onClick={() => onChange(on ? '' : key)}
-              className={`relative mx-auto grid size-9 place-items-center rounded-full text-[13.5px] font-semibold ${out ? 'text-muted/50' : ''} ${key === today && !on ? 'bg-mist' : ''} ${on ? 'text-paper' : 'hover:bg-mist'}`}>
+              className={`relative mx-auto grid size-9 place-items-center rounded-full text-[14.5px] font-semibold ${out ? 'text-muted/50' : ''} ${key === today && !on ? 'bg-mist' : ''} ${on ? 'text-paper' : 'hover:bg-mist'}`}>
               {on ? <m.span layoutId="cal-on" className="absolute inset-0 rounded-full bg-ink" transition={spring.snap} /> : null}
               {on ? <m.span className="absolute inset-0 rounded-full border-2 border-ink" initial={{ scale: 1, opacity: 0.6 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 0.5 }} /> : null}
               <span className="relative">{d.getDate()}</span>
@@ -189,7 +189,7 @@ export function CheckGroup({ title, all, options, value, onChange }: { title: st
 
 export function CheckRow({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <label className={`flex cursor-pointer items-center gap-3 rounded-lg py-1.5 text-[14.5px] ${on ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}>
+    <label className={`flex cursor-pointer items-center gap-3 rounded-lg py-1.5 text-[15.5px] ${on ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}>
       <input type="checkbox" checked={on} onChange={onClick} className="peer sr-only" />
       <m.span animate={{ scale: on ? [1, 1.18, 1] : 1 }} transition={{ duration: 0.28, ease: "easeOut" }}
         className={`grid size-5 shrink-0 place-items-center rounded-md border-[1.5px] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green-text ${on ? 'border-green bg-green text-white' : 'border-line bg-surface'}`}>
@@ -209,7 +209,7 @@ export function RadioGroup({ title, name, options, value, onChange }: { title: s
       {options.map((o) => {
         const on = o.value === value;
         return (
-          <label key={o.value} className={`flex cursor-pointer items-center gap-3 rounded-lg py-1.5 text-[14.5px] ${on ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}>
+          <label key={o.value} className={`flex cursor-pointer items-center gap-3 rounded-lg py-1.5 text-[15.5px] ${on ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}>
             <input type="radio" name={name} value={o.value} checked={on} onChange={() => onChange(o.value)} className="peer sr-only" />
             <span className={`grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green-text ${on ? 'border-green' : 'border-line bg-surface'}`}>
               {on ? <m.span layoutId={`radio-${name}`} className="size-2.5 rounded-full bg-green" transition={spring.snap} /> : null}

@@ -55,9 +55,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <>
                   {t.icon ? <span className="shrink-0">{t.icon}</span> : null}
                   <span className="min-w-0 flex-1 text-left">
-                    {t.title ? <b className="block truncate text-[13.5px]">{t.title}</b> : null}
+                    {t.title ? <b className="block truncate text-[14.5px]">{t.title}</b> : null}
                     {t.subtitle ? <span className="block truncate text-[12px] font-semibold text-muted">{t.subtitle}</span> : null}
-                    <span className={rich ? 'mt-0.5 line-clamp-2 text-[13.5px] font-medium' : ''}>{t.text}</span>
+                    <span className={rich ? 'mt-0.5 line-clamp-2 text-[14.5px] font-medium' : ''}>{t.text}</span>
                   </span>
                 </>
               );
@@ -67,7 +67,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   animate={{ opacity: depth > 2 ? 0 : 1 - depth * 0.08, x: 0, y: -depth * OFFSET, scale: 1 - depth * 0.04, transition: spring.bouncy }}
                   exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.18 } }}
                   style={{ zIndex: 10 - depth, position: depth === 0 ? 'relative' : 'absolute', inset: depth === 0 ? undefined : 'auto 0 0 0', transformOrigin: 'bottom center' }}
-                  className={`glass pointer-events-auto flex w-full items-center gap-2.5 rounded-2xl border-2 border-line px-3.5 py-3 text-[14px] font-semibold text-ink shadow-lift ${depth ? 'pointer-events-none' : ''}`}>
+                  className={`glass pointer-events-auto flex w-full items-center gap-2.5 rounded-2xl border-2 border-line px-3.5 py-3 text-[15px] font-semibold text-ink shadow-lift ${depth ? 'pointer-events-none' : ''}`}>
                   {t.onClick ? <button type="button" onClick={() => { t.onClick?.(); dismiss(t.id); }} className="flex min-w-0 flex-1 items-center gap-2.5">{body}</button> : <span className="flex min-w-0 flex-1 items-center gap-2.5">{body}</span>}
                   <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="grid size-7 shrink-0 place-items-center rounded-full text-muted hover:bg-mist"><X size={14} /></button>
                 </m.div>

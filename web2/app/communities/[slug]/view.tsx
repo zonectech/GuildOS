@@ -167,7 +167,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
             )}
             <div className="min-w-0 pt-4">
               <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{[c.school, c.category].filter(Boolean).join(' · ') || 'Community'}</p>
-              <h1 id="community-h" className="mt-2 break-words [overflow-wrap:anywhere] text-[clamp(2rem,4.4vw,3.4rem)] leading-[.94] font-extrabold tracking-[-.04em]">
+              <h1 id="community-h" className="mt-2 break-words [overflow-wrap:anywhere] text-[clamp(2rem,4.4vw,3.4rem)] leading-[1] font-extrabold tracking-[-.03em]">
                 {c.name}{c.verified ? <span className="ml-2 inline-block align-middle"><VerifiedTick size={26} /></span> : null}
               </h1>
             </div>
@@ -208,34 +208,34 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
               <div className="flex flex-col gap-1.5 border-2 border-dashed border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-5">
                 <span className="w-fit bg-green px-2.5 py-0.5 text-[12px] font-bold text-white">New community</span>
                 <b className="text-[17px]">Be one of the first members</b>
-                <span className="text-[14px] text-muted">Join now and you&apos;ll hear about its first events before anyone else.</span>
+                <span className="text-[15px] text-muted">Join now and you&apos;ll hear about its first events before anyone else.</span>
               </div>
             ) : null}
             <dl className="box flex flex-col gap-4 p-5">
               <div className="flex flex-col gap-2.5">
-                <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[30px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[13px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
-                  <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="text-[13.5px] font-semibold text-green-text hover:underline">See all</button></div>
+                <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[30px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[14px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
+                  <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="text-[14.5px] font-semibold text-green-text hover:underline">See all</button></div>
                 {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} members`} blurred={!user} /> : null}
               </div>
               {!isNew ? (
                 <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
                   {([['Events hosted', eventCount], ['Total check-ins', checkIns]] as const).filter(([, v]) => v > 0).map(([k, v]) => (
-                    <div key={k as string}><dd className="font-display text-[26px] leading-none font-extrabold"><CountUp to={v as number} /></dd><dt className="mt-1 text-[13px] text-muted">{k}</dt></div>
+                    <div key={k as string}><dd className="font-display text-[26px] leading-none font-extrabold"><CountUp to={v as number} /></dd><dt className="mt-1 text-[14px] text-muted">{k}</dt></div>
                   ))}
                 </div>
               ) : null}
               {!isNew && showRating ? (
                 <div className="border-t border-line pt-4">
-                  {rating?.totalRatings ? <><dd className="flex items-center gap-1.5 font-display text-[26px] leading-none font-extrabold"><Star size={20} className="fill-gold text-gold" />{rating.averageRating.toFixed(1)}</dd><dt className="mt-1 text-[13px] text-muted">Average rating · {rating.totalRatings}</dt></>
-                    : <><dd className="text-[15px] font-bold">No ratings yet</dd><dt className="text-[13px] text-muted">Attendees rate events after they end</dt></>}
+                  {rating?.totalRatings ? <><dd className="flex items-center gap-1.5 font-display text-[26px] leading-none font-extrabold"><Star size={20} className="fill-gold text-gold" />{rating.averageRating.toFixed(1)}</dd><dt className="mt-1 text-[14px] text-muted">Average rating · {rating.totalRatings}</dt></>
+                    : <><dd className="text-[16px] font-bold">No ratings yet</dd><dt className="text-[14px] text-muted">Attendees rate events after they end</dt></>}
                 </div>
               ) : null}
             </dl>
             {links.length ? (
               <div className="box flex flex-col p-2">
-                <p className="px-3 pt-2 pb-1 font-mono text-[11px] font-bold tracking-[.08em] text-muted uppercase">Find them on</p>
+                <p className="px-3 pt-2 pb-1 font-mono text-[12px] font-bold tracking-[.08em] text-muted uppercase">Find them on</p>
                 {links.map((l) => (
-                  <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 py-2.5 text-[14.5px] font-semibold hover:bg-mist">
+                  <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 py-2.5 text-[15.5px] font-semibold hover:bg-mist">
                     {l.icon}<span className="min-w-0 flex-1 truncate">{l.label}</span><ExternalLink size={14} className="text-muted" />
                   </a>
                 ))}
@@ -250,7 +250,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
 
       <nav id="community-tabs" aria-label="Community" className="no-bar flex scroll-mt-24 gap-7 overflow-x-auto border-b border-line">
         {TABS.map((t) => (
-          <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative whitespace-nowrap pb-3 text-[15px] font-semibold ${tab === t.value ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+          <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative whitespace-nowrap pb-3 text-[16px] font-semibold ${tab === t.value ? 'text-ink' : 'text-muted hover:text-ink'}`}>
             {t.label}{t.value === 'upcoming' && upcoming.length ? <span className="ml-1 text-muted tabular-nums">{upcoming.length}</span> : null}
             {tab === t.value ? <m.span layoutId="community-tab" className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-ink" transition={spring.snap} /> : null}
           </button>
@@ -306,10 +306,10 @@ function JoinedButton({ onLeave, busy, owner }: { onLeave: () => void; busy: boo
   return (
     <span className="relative">
       <m.button type="button" layout initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy} onClick={() => !owner && setOpen(!open)}
-        className="inline-flex h-11 items-center gap-2 rounded-2xl bg-tint px-5 text-[15px] font-bold text-green-text">
+        className="inline-flex h-11 items-center gap-2 rounded-2xl bg-tint px-5 text-[16px] font-bold text-green-text">
         <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring.bouncy, delay: 0.15 }}><Check size={18} strokeWidth={3} /></m.span>Joined
       </m.button>
-      {open ? <button type="button" disabled={busy} onClick={() => { setOpen(false); onLeave(); }} className="absolute top-[calc(100%+6px)] right-0 z-20 rounded-xl border-2 border-line bg-raised px-4 py-2 text-[14px] font-semibold whitespace-nowrap shadow-lift hover:bg-mist">Leave community</button> : null}
+      {open ? <button type="button" disabled={busy} onClick={() => { setOpen(false); onLeave(); }} className="absolute top-[calc(100%+6px)] right-0 z-20 rounded-xl border-2 border-line bg-raised px-4 py-2 text-[15px] font-semibold whitespace-nowrap shadow-lift hover:bg-mist">Leave community</button> : null}
     </span>
   );
 }
@@ -323,8 +323,8 @@ function StampsRow({ stamps, name }: { stamps: StampT[]; name: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <b className="text-[16px]">You have {n} stamp{n === 1 ? '' : 's'} from {name}</b>
         {regular ? (
-          <m.span initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-gold px-3 py-1 text-[13px] font-extrabold text-[#190A38]">★ Regular</m.span>
-        ) : <span className="text-[13px] text-muted">{5 - n} more to become a Regular</span>}
+          <m.span initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-gold px-3 py-1 text-[14px] font-extrabold text-[#190A38]">★ Regular</m.span>
+        ) : <span className="text-[14px] text-muted">{5 - n} more to become a Regular</span>}
       </div>
       {!regular ? <div className="h-2 overflow-hidden rounded-full bg-mist"><m.div className="h-full origin-left rounded-full bg-gold" initial={{ scaleX: 0 }} animate={{ scaleX: n / 5 }} transition={spring.soft} /></div> : null}
       <div className="no-bar flex gap-3 overflow-x-auto pb-1">
@@ -373,7 +373,7 @@ function Empty({ member, manager, slug, onJoin }: { member: boolean; manager: bo
     <div className="flex flex-col items-center gap-4 py-12 text-center">
       <m.span animate={{ rotate: [-10, -4, -10], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
       <p className="max-w-xs text-[16px] text-muted">No events yet. Check back soon!</p>
-      {member ? <span className="inline-flex items-center gap-1.5 rounded-none bg-tint px-3 py-1.5 text-[13.5px] font-semibold text-green-text"><Check size={15} />You&apos;ll be notified when they post one</span>
+      {member ? <span className="inline-flex items-center gap-1.5 rounded-none bg-tint px-3 py-1.5 text-[14.5px] font-semibold text-green-text"><Check size={15} />You&apos;ll be notified when they post one</span>
         : onJoin ? <Btn kind="secondary" onClick={onJoin}>Notify me (join)</Btn> : null}
     </div>
   );
@@ -387,7 +387,7 @@ function About({ ctx }: { ctx: CommunityPage }) {
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
       <div className="prose-ev">{c.description ? renderMarkdown(c.description) : <p>{c.summary}</p>}</div>
       <aside className="flex flex-col gap-4">
-        <dl className="grid grid-cols-[90px_1fr] gap-y-2 rounded-2xl border-2 border-line bg-surface p-4 text-[14px]">
+        <dl className="grid grid-cols-[90px_1fr] gap-y-2 rounded-2xl border-2 border-line bg-surface p-4 text-[15px]">
           <dt className="text-muted">School</dt><dd>{c.school || '—'}</dd>
           <dt className="text-muted">Category</dt><dd>{c.category || '—'}</dd>
           {c.createdAt ? <><dt className="text-muted">Since</dt><dd>{new Date(c.createdAt).getFullYear()}</dd></> : null}
@@ -395,8 +395,8 @@ function About({ ctx }: { ctx: CommunityPage }) {
         </dl>
         {leaders.length ? (
           <div className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-surface p-4">
-            <b className="text-[15px]">Leaders</b>
-            {leaders.map((p) => <span key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} src={p.avatar} size={34} /><span className="min-w-0"><b className="block truncate text-[14px]">{p.name}</b><small className="text-[12px] text-muted">{ROLE_LABEL[p.role]}</small></span></span>)}
+            <b className="text-[16px]">Leaders</b>
+            {leaders.map((p) => <span key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} src={p.avatar} size={34} /><span className="min-w-0"><b className="block truncate text-[15px]">{p.name}</b><small className="text-[12px] text-muted">{ROLE_LABEL[p.role]}</small></span></span>)}
           </div>
         ) : null}
         {!canManage(ctx.viewerRole) ? <ContactButton communityId={c.id} communityName={c.name} label="Message the community" /> : <Btn kind="secondary" href={`/inbox/team/${c.slug}`}><MessageCircle size={17} />Community inbox</Btn>}
@@ -419,12 +419,12 @@ function Members({ id, signedIn, canSee }: { id: string; signedIn: boolean; canS
     const t = setTimeout(() => people(id, { q }).then((r) => { setList(r.people); setCursor(r.nextCursor); setTotal(r.total); }).catch(() => setList([])), 250);
     return () => clearTimeout(t);
   }, [id, q, signedIn, canSee]);
-  if (!signedIn) return <p className="rounded-2xl bg-mist px-4 py-6 text-center text-[15px]">Sign in to see who&apos;s a member. <Link href={`/login?next=${encodeURIComponent(path || '/communities')}`} className="font-semibold text-green-text hover:underline">Sign in</Link></p>;
-  if (!canSee) return <p className="rounded-2xl bg-mist px-4 py-6 text-center text-[15px]">Only members can see who&apos;s in this community.</p>;
+  if (!signedIn) return <p className="rounded-2xl bg-mist px-4 py-6 text-center text-[16px]">Sign in to see who&apos;s a member. <Link href={`/login?next=${encodeURIComponent(path || '/communities')}`} className="font-semibold text-green-text hover:underline">Sign in</Link></p>;
+  if (!canSee) return <p className="rounded-2xl bg-mist px-4 py-6 text-center text-[16px]">Only members can see who&apos;s in this community.</p>;
   return (
     <div className="flex flex-col gap-3">
       <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm">
-        <Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
+        <Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted" />
       </label>
       {list === null ? <SkeletonCard /> : (
         <>
@@ -433,7 +433,7 @@ function Members({ id, signedIn, canSee }: { id: string; signedIn: boolean; canS
               <m.li key={p.membershipId} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.soft, delay: Math.min(i, 10) * 0.03 }}
                 className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-mist">
                 <Avatar name={p.name} src={p.avatar} size={42} />
-                <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{p.name}</b><small className="block truncate text-[12.5px] text-muted">{p.school || (p.username ? `@${p.username}` : '')}</small></span>
+                <span className="min-w-0 flex-1"><b className="block truncate text-[16px]">{p.name}</b><small className="block truncate text-[12.5px] text-muted">{p.school || (p.username ? `@${p.username}` : '')}</small></span>
                 {p.role !== 'MEMBER' ? <span className="rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text">{ROLE_LABEL[p.role]}</span> : null}
               </m.li>
             ))}

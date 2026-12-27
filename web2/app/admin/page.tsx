@@ -18,7 +18,7 @@ import {
 
 type Tab = 'overview' | 'communities' | 'users' | 'log';
 const TABS: { value: Tab; label: string }[] = [{ value: 'overview', label: 'Overview' }, { value: 'communities', label: 'Communities' }, { value: 'users', label: 'Accounts' }, { value: 'log', label: 'Admin log' }];
-const field = 'h-12 w-full border-2 border-line bg-surface pl-11 pr-4 text-[15px] outline-none focus:border-green-text';
+const field = 'h-12 w-full border-2 border-line bg-surface pl-11 pr-4 text-[16px] outline-none focus:border-green-text';
 const box = 'border-2 border-line bg-surface';
 
 /** The admin console: how the platform is doing, and the few actions admins take. Each one is logged. */
@@ -67,14 +67,14 @@ function Overview() {
   return (
     <>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map(([k, v, sub]) => <div key={k} className={`${box} min-w-0 p-4`}><b className="block font-display text-[30px] leading-none tabular-nums"><CountUp to={v} /></b><span className="mt-1.5 block text-[14px] font-semibold">{k}</span><small className="block text-[12.5px] text-muted">{sub}</small></div>)}
+        {tiles.map(([k, v, sub]) => <div key={k} className={`${box} min-w-0 p-4`}><b className="block font-display text-[30px] leading-none tabular-nums"><CountUp to={v} /></b><span className="mt-1.5 block text-[15px] font-semibold">{k}</span><small className="block text-[12.5px] text-muted">{sub}</small></div>)}
       </section>
       <section className="grid gap-4 sm:grid-cols-2">
         {charts.map(([title, values, color]) => {
           const max = Math.max(1, ...values);
           return (
             <div key={title} className={`${box} p-5`}>
-              <h2 className="mb-4 flex items-baseline justify-between gap-2 text-[17px] font-extrabold">{title}<span className="text-[13px] font-semibold text-muted">last {data.labels.length} months</span></h2>
+              <h2 className="mb-4 flex items-baseline justify-between gap-2 text-[17px] font-extrabold">{title}<span className="text-[14px] font-semibold text-muted">last {data.labels.length} months</span></h2>
               <div className="flex h-28 items-end gap-2" role="img" aria-label={`${title}: ${data.labels.map((l, i) => `${l} ${values[i] ?? 0}`).join(', ')}`}>
                 {data.labels.map((l, i) => (
                   <div key={l} className="flex min-w-0 flex-1 flex-col items-center gap-1">
@@ -127,8 +127,8 @@ function Communities() {
           {shown.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
               <span className="min-w-0 flex-1">
-                <Link href={`/communities/${c.slug}`} className="block truncate text-[15.5px] font-bold hover:underline">{c.name}</Link>
-                <small className="block truncate text-[13px] text-muted">{c.university || 'No school'} · {c.memberCount} members · {c.eventCount} events{c.founderName ? ` · founded by ${c.founderName}` : ''}</small>
+                <Link href={`/communities/${c.slug}`} className="block truncate text-[16.5px] font-bold hover:underline">{c.name}</Link>
+                <small className="block truncate text-[14px] text-muted">{c.university || 'No school'} · {c.memberCount} members · {c.eventCount} events{c.founderName ? ` · founded by ${c.founderName}` : ''}</small>
                 {c.suspended ? <small className="mt-1 block text-[12.5px] font-semibold text-[var(--danger)]">Suspended{c.archiveReason ? `: ${c.archiveReason}` : ''}</small> : null}
               </span>
               <Btn size="sm" kind="secondary" onClick={() => { setTarget(c); setReason(''); }}>{c.suspended ? <><RotateCcw size={15} />Restore</> : <><Ban size={15} />Suspend</>}</Btn>
@@ -138,9 +138,9 @@ function Communities() {
       )}
       <Sheet open={Boolean(target)} onClose={() => setTarget(null)} title={target?.suspended ? 'Restore community' : 'Suspend community'}>
         <div className="flex flex-col gap-3 px-5 pb-6">
-          {target?.suspended ? <p className="text-[15px]">Restore <b>{target?.name}</b>? Its page and events show again.</p> : <>
-            <p className="text-[15px]">Suspend <b>{target?.name}</b>? Its page and events are hidden until you restore it. Members keep their stamps.</p>
-            <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Reason, kept in the admin log</span><textarea className="min-h-[90px] w-full border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} /></label>
+          {target?.suspended ? <p className="text-[16px]">Restore <b>{target?.name}</b>? Its page and events show again.</p> : <>
+            <p className="text-[16px]">Suspend <b>{target?.name}</b>? Its page and events are hidden until you restore it. Members keep their stamps.</p>
+            <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Reason, kept in the admin log</span><textarea className="min-h-[90px] w-full border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} /></label>
           </>}
           <Btn wide size="lg" disabled={busy || (!target?.suspended && reason.trim().length < 5)} onClick={() => target && void act(target)} className={target?.suspended ? '' : '!bg-[var(--danger)] !shadow-none text-white hover:!bg-[var(--danger-hover)]'}>{busy ? 'Working…' : target?.suspended ? 'Restore' : 'Suspend'}</Btn>
         </div>
@@ -174,13 +174,13 @@ function Accounts({ selfId }: { selfId: string }) {
       <label className="relative"><Search size={18} className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" /><input className={field} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email or username" aria-label="Search accounts" /></label>
       {error ? <ErrorState compact error={error} onRetry={() => load(q)} /> : data === null ? <div className="shimmer h-40" /> : (
         <>
-          <p className="flex items-center gap-2 text-[13.5px] text-muted"><Users size={15} />{q.trim().length >= 2 ? `${data.total} match${data.total === 1 ? '' : 'es'}` : `${data.total} accounts · newest first`}</p>
+          <p className="flex items-center gap-2 text-[14.5px] text-muted"><Users size={15} />{q.trim().length >= 2 ? `${data.total} match${data.total === 1 ? '' : 'es'}` : `${data.total} accounts · newest first`}</p>
           <ul className={`${box} divide-y-2 divide-line`}>
             {data.users.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-3 p-4">
                 <span className="min-w-0 flex-1">
-                  <b className="block truncate text-[15.5px]">{u.fullName}{u.username ? <span className="ml-1.5 font-normal text-muted">@{u.username}</span> : null}</b>
-                  <small className="block truncate text-[13px] text-muted">{u.email} · joined {fmtDate(u.createdAt, null, { year: true })}{u.emailVerified ? '' : ' · email not verified'}</small>
+                  <b className="block truncate text-[16.5px]">{u.fullName}{u.username ? <span className="ml-1.5 font-normal text-muted">@{u.username}</span> : null}</b>
+                  <small className="block truncate text-[14px] text-muted">{u.email} · joined {fmtDate(u.createdAt, null, { year: true })}{u.emailVerified ? '' : ' · email not verified'}</small>
                   <span className="mt-1.5 flex flex-wrap gap-1.5">
                     <span className="bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">{u.role.replace('_', ' ').toLowerCase()}</span>
                     {u.blocked ? <span className="bg-[color-mix(in_srgb,var(--danger)_20%,var(--surface))] px-2 py-0.5 text-[11.5px] font-bold">Blocked{u.blockReason ? `: ${u.blockReason}` : ''}</span> : null}
@@ -195,9 +195,9 @@ function Accounts({ selfId }: { selfId: string }) {
       )}
       <Sheet open={Boolean(target)} onClose={() => setTarget(null)} title={target?.blocked ? 'Unblock account' : 'Block account'}>
         <div className="flex flex-col gap-3 px-5 pb-6">
-          {target?.blocked ? <p className="text-[15px]">Let <b>{target?.fullName}</b> sign in again?</p> : <>
-            <p className="text-[15px]">Block <b>{target?.fullName}</b>? They&apos;re signed out and can&apos;t sign in until you unblock them. Their records stay.</p>
-            <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Reason, kept with the account</span><textarea className="min-h-[90px] w-full border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} /></label>
+          {target?.blocked ? <p className="text-[16px]">Let <b>{target?.fullName}</b> sign in again?</p> : <>
+            <p className="text-[16px]">Block <b>{target?.fullName}</b>? They&apos;re signed out and can&apos;t sign in until you unblock them. Their records stay.</p>
+            <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Reason, kept with the account</span><textarea className="min-h-[90px] w-full border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} /></label>
           </>}
           <Btn wide size="lg" disabled={busy || (!target?.blocked && reason.trim().length < 5)} onClick={() => target && void act(target)} className={target?.blocked ? '' : '!bg-[var(--danger)] !shadow-none text-white hover:!bg-[var(--danger-hover)]'}>{busy ? 'Working…' : target?.blocked ? 'Unblock' : 'Block'}</Btn>
         </div>
@@ -223,20 +223,20 @@ function Log() {
   if (!data.entries.length) return <p className="py-12 text-center text-muted">No admin actions recorded yet.</p>;
   return (
     <>
-      <p className="flex items-center gap-2 text-[13.5px] text-muted"><ClipboardList size={15} />{data.total} actions, newest first</p>
+      <p className="flex items-center gap-2 text-[14.5px] text-muted"><ClipboardList size={15} />{data.total} actions, newest first</p>
       <ol className={`${box} divide-y-2 divide-line`}>
         {data.entries.map((e) => (
           <li key={e.id} className="flex flex-col gap-0.5 p-4">
-            <b className="text-[15px]">{ACTION[e.action] ?? e.action.replace(/_/g, ' ').toLowerCase()}</b>
-            <small className="text-[13px] text-muted">{e.admin} · {fmtDate(e.createdAt, null, { year: true })} · {e.targetType.toLowerCase()} {e.targetId.slice(-6)}</small>
-            {e.note ? <small className="text-[13px]">“{e.note}”</small> : null}
+            <b className="text-[16px]">{ACTION[e.action] ?? e.action.replace(/_/g, ' ').toLowerCase()}</b>
+            <small className="text-[14px] text-muted">{e.admin} · {fmtDate(e.createdAt, null, { year: true })} · {e.targetType.toLowerCase()} {e.targetId.slice(-6)}</small>
+            {e.note ? <small className="text-[14px]">“{e.note}”</small> : null}
           </li>
         ))}
       </ol>
       {data.pages > 1 ? (
         <div className="flex items-center justify-between gap-3">
           <Btn kind="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Newer</Btn>
-          <span className="text-[13px] text-muted">Page {page} of {data.pages}</span>
+          <span className="text-[14px] text-muted">Page {page} of {data.pages}</span>
           <Btn kind="secondary" size="sm" disabled={page >= data.pages} onClick={() => setPage((p) => p + 1)}>Older</Btn>
         </div>
       ) : null}

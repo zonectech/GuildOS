@@ -30,7 +30,7 @@ const roleOf = (d: Draft) => (d.role === 'Other' ? d.otherRole.trim() : d.role);
 const field = 'h-12 w-full rounded-2xl border-2 border-line bg-surface px-4 text-[16px] outline-none transition-colors focus:border-green-text';
 /** A field label; `required` adds a red asterisk (screen readers hear "required"). */
 const Label = ({ children, hint, required }: { children: React.ReactNode; hint?: string; required?: boolean }) => (
-  <span className="flex flex-col gap-0.5"><span className="text-[14px] font-semibold">{children}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}</span>{hint ? <small className="text-[12.5px] text-muted">{hint}</small> : null}</span>
+  <span className="flex flex-col gap-0.5"><span className="text-[15px] font-semibold">{children}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}</span>{hint ? <small className="text-[12.5px] text-muted">{hint}</small> : null}</span>
 );
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
@@ -140,10 +140,10 @@ export function RequestFlow() {
     <PageHero compact width="narrow" id="request-h" eyebrow="Organize · Start a community" title={<>Start a <em>community.</em></>}
       lead="Tell us about your community and show you’re allowed to run it. A reviewer checks every request once; after that you run events freely."
       actions={<Btn kind="secondary" href="/communities/request/status">Your requests</Btn>} />
-    <Rail width="narrow" group="organize" aside={<span className="font-mono text-[12px] text-[#5B4F78]" aria-live="polite">{saved ? 'Draft saved on this device' : ' '}</span>} />
+    <Rail width="narrow" group="organize" aside={<span className="font-mono text-[13px] text-[#5B4F78]" aria-live="polite">{saved ? 'Draft saved on this device' : ' '}</span>} />
     <Band width="narrow" tight inner="flex flex-col gap-7 pb-16">
 
-      <p className="-mb-2 text-[13px] text-muted"><span aria-hidden className="text-coral-text">*</span> Required</p>
+      <p className="-mb-2 text-[14px] text-muted"><span aria-hidden className="text-coral-text">*</span> Required</p>
       <StepFlow steps={['Details', 'Evidence', 'Review']} current={step} direction={dir}>
         {step === 0 ? (
           <section className="flex flex-col gap-5">
@@ -184,14 +184,14 @@ export function RequestFlow() {
                   <span className="-mt-9 shrink-0 rounded-full bg-surface p-1">
                     {logoUrl ? <img src={logoUrl} alt="" className="size-16 rounded-full border-2 border-line object-cover" /> : <span className="block size-16"><Crest name={d.name || 'Community'} size={64} tilt={0} /></span>}
                   </span>
-                  <span className="min-w-0 pb-1"><b className="block truncate text-[18px]">{d.name || 'Community name'}</b><small className="block truncate text-[13px] text-muted">{d.school || 'Your school'}</small></span>
+                  <span className="min-w-0 pb-1"><b className="block truncate text-[18px]">{d.name || 'Community name'}</b><small className="block truncate text-[14px] text-muted">{d.school || 'Your school'}</small></span>
                 </div>
               </div>
             </div>
           </section>
         ) : step === 1 ? (
           <section className="flex flex-col gap-5">
-            <p className="flex items-start gap-3 rounded-2xl border-2 border-line bg-surface p-4 text-[14.5px]">
+            <p className="flex items-start gap-3 rounded-2xl border-2 border-line bg-surface p-4 text-[15.5px]">
               <Info size={18} className="mt-0.5 shrink-0 text-green-text" />
               <span>A school email shows you&apos;re a student there. It doesn&apos;t prove you lead this community, so reviewers check both <b>who you are</b> and <b>that you&apos;re allowed to run it</b>. Choose the evidence you have.</span>
             </p>
@@ -199,7 +199,7 @@ export function RequestFlow() {
               {([['SCHOOL_EMAIL', Mail, 'Verify a school email', 'Get a 6-digit code at your school address.'], ['LETTER', FileText, 'Upload an authorization letter', 'From your adviser, SUG or faculty. PDF or photo.']] as const).map(([v, Icon, title, sub]) => (
                 <m.button key={v} type="button" role="radio" aria-checked={d.method === v} onClick={() => set('method', v)} whileTap={{ scale: 0.98 }}
                   className={`flex flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-colors ${d.method === v ? 'border-green-text bg-tint' : 'border-line bg-surface hover:border-[color-mix(in_srgb,var(--ink)_20%,var(--line))]'}`}>
-                  <Icon size={22} className="text-green-text" /><b className="text-[15.5px]">{title}</b><small className="text-[13px] text-muted">{sub}</small>
+                  <Icon size={22} className="text-green-text" /><b className="text-[16.5px]">{title}</b><small className="text-[14px] text-muted">{sub}</small>
                 </m.button>
               ))}
             </div>
@@ -208,7 +208,7 @@ export function RequestFlow() {
               {d.method === 'SCHOOL_EMAIL' ? (
                 <m.div key="email" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-col gap-3">
                   {schoolVerified ? (
-                    <p className="flex items-center gap-2.5 rounded-2xl bg-tint px-4 py-3 text-[15px] font-semibold text-green-text"><BadgeCheck size={20} />{proof?.email} is verified for {proof?.matchedSchool || d.school}.</p>
+                    <p className="flex items-center gap-2.5 rounded-2xl bg-tint px-4 py-3 text-[16px] font-semibold text-green-text"><BadgeCheck size={20} />{proof?.email} is verified for {proof?.matchedSchool || d.school}.</p>
                   ) : (
                     <>
                       <label className="flex flex-col gap-1.5"><Label required hint="Your official address, like name@abu.edu.ng. Gmail and Outlook do not count.">School email</Label>
@@ -221,7 +221,7 @@ export function RequestFlow() {
                             <Btn onClick={() => void confirmCode()} disabled={busy || code.length !== 6}>Confirm</Btn></span>
                         </label>
                       ) : null}
-                      {proof && proof.verified && !proof.selectedMatches ? <p className="text-[13.5px] text-coral-text">Your verified school email is for {proof.matchedSchool}, not {d.school}. Use an address from {d.school}, or upload a letter.</p> : null}
+                      {proof && proof.verified && !proof.selectedMatches ? <p className="text-[14.5px] text-coral-text">Your verified school email is for {proof.matchedSchool}, not {d.school}. Use an address from {d.school}, or upload a letter.</p> : null}
                     </>
                   )}
                   <label className="flex flex-col gap-1.5"><Label hint="Anything that helps the reviewer.">Note to the reviewer <span className="font-normal text-muted">(optional)</span></Label>
@@ -233,8 +233,8 @@ export function RequestFlow() {
                   <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed p-4 transition-colors ${letter ? 'border-green-text bg-tint' : 'border-line bg-surface hover:border-green-text'}`}>
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface text-green-text shadow-card">{uploading ? <Upload size={20} className="animate-pulse" /> : <FileText size={20} />}</span>
                     <span className="min-w-0 flex-1">
-                      {letter ? <><b className="block truncate text-[15px]">{letter.file.name}</b><small className="text-[13px] text-muted">{kb(letter.file.size)} · uploaded · tap to replace</small></>
-                        : <><b className="block text-[15px]">{uploading ? 'Uploading…' : 'Choose the letter'}</b><small className="text-[13px] text-muted">PDF, JPG or PNG, up to 4 MB</small></>}
+                      {letter ? <><b className="block truncate text-[16px]">{letter.file.name}</b><small className="text-[14px] text-muted">{kb(letter.file.size)} · uploaded · tap to replace</small></>
+                        : <><b className="block text-[16px]">{uploading ? 'Uploading…' : 'Choose the letter'}</b><small className="text-[14px] text-muted">PDF, JPG or PNG, up to 4 MB</small></>}
                     </span>
                     <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void chooseLetter(e.target.files?.[0]); e.target.value = ''; }} />
                   </label>
@@ -253,22 +253,22 @@ export function RequestFlow() {
                 <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card">
                   {logoUrl ? <img src={logoUrl} alt="" className="size-24 rounded-full object-cover" /> : <Crest name={d.name || 'Community'} size={96} tilt={0} />}
                 </div>
-                <div className="min-w-0 pb-1"><b className="block truncate font-display text-[22px]">{d.name}</b><small className="text-[13.5px] text-muted">{d.school} · {categoryOf(d)}</small></div>
+                <div className="min-w-0 pb-1"><b className="block truncate font-display text-[22px]">{d.name}</b><small className="text-[14.5px] text-muted">{d.school} · {categoryOf(d)}</small></div>
               </div>
-              <p className="border-t border-line px-5 py-4 text-[15px]">{d.summary}</p>
+              <p className="border-t border-line px-5 py-4 text-[16px]">{d.summary}</p>
             </div>
-            <dl className="grid gap-2 rounded-2xl border-2 border-line bg-surface p-4 text-[14.5px] sm:grid-cols-[150px_1fr]">
+            <dl className="grid gap-2 rounded-2xl border-2 border-line bg-surface p-4 text-[15.5px] sm:grid-cols-[150px_1fr]">
               <dt className="text-muted">Your role</dt><dd className="font-semibold">{roleOf(d)}</dd>
               <dt className="text-muted">Evidence</dt><dd className="font-semibold">{d.method === 'SCHOOL_EMAIL' ? `School email: ${proof?.email}` : `Letter: ${letter?.file.name}`}</dd>
               <dt className="text-muted">Group chat</dt><dd className="truncate font-semibold">{d.chatLink}</dd>
               {d.note ? <><dt className="text-muted">Note</dt><dd>{d.note}</dd></> : null}
             </dl>
-            <p className="flex items-start gap-2.5 text-[13.5px] text-muted"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-green-text" />A reviewer looks at every request. You&apos;ll get a notification when there&apos;s a decision or a question; you can also check your requests any time.</p>
+            <p className="flex items-start gap-2.5 text-[14.5px] text-muted"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-green-text" />A reviewer looks at every request. You&apos;ll get a notification when there&apos;s a decision or a question; you can also check your requests any time.</p>
           </section>
         )}
       </StepFlow>
 
-      {error ? <m.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={spring.snap} role="alert" className="rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[14px] font-semibold text-coral-text">{error}</m.p> : null}
+      {error ? <m.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={spring.snap} role="alert" className="rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[15px] font-semibold text-coral-text">{error}</m.p> : null}
 
       <div className="flex items-center justify-between gap-3">
         {step > 0 ? <Btn kind="ghost" onClick={() => go(step - 1)} disabled={busy}><ArrowLeft size={17} />Back</Btn> : <span />}
@@ -295,7 +295,7 @@ function ImagePick({ label, hint, url, onPick, round, required, optional }: { la
   return (
     <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3 hover:bg-mist">
       <span className={`grid size-14 shrink-0 place-items-center overflow-hidden bg-mist text-muted ${round ? 'rounded-full' : 'rounded-xl'}`}>{url ? <img src={url} alt="" className="size-full object-cover" /> : <ImagePlus size={20} />}</span>
-      <span className="min-w-0"><b className="block text-[14.5px]">{label}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}{optional ? <span className="ml-1 font-normal text-muted">(optional)</span> : null}</b><small className="text-[12.5px] text-muted">{hint}</small></span>
+      <span className="min-w-0"><b className="block text-[15.5px]">{label}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}{optional ? <span className="ml-1 font-normal text-muted">(optional)</span> : null}</b><small className="text-[12.5px] text-muted">{hint}</small></span>
       {/* Reset the value so picking the same file again still fires onChange (re-crop / re-preview). */}
       <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { onPick(e.target.files?.[0] ?? null); e.target.value = ''; }} />
     </label>

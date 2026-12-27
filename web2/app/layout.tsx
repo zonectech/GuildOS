@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script id="theme-init" strategy="afterInteractive">{themeScript}</Script>
       </head>
       <body className="min-h-dvh">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:border-2 focus:border-night focus:bg-coral focus:px-4 focus:py-2.5 focus:font-mono focus:text-[13px] focus:font-bold focus:text-night">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:border-2 focus:border-night focus:bg-coral focus:px-4 focus:py-2.5 focus:font-mono focus:text-[14px] focus:font-bold focus:text-night">Skip to content</a>
         <PreconnectApi />
         <ErrorAlerts />
         <Providers>

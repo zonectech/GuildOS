@@ -78,8 +78,8 @@ export function LogoCropper({ file, onDone, onCancel }: { file: File | null; onD
           <input type="range" min={Number(fit.toFixed(2))} max={3} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Zoom" className="flex-1 accent-[var(--green-text)]" />
           <Plus size={16} className="text-muted" aria-hidden />
         </label>
-        {fit < 1 ? <button type="button" onClick={() => setZoom(Number(fit.toFixed(2)))} className="text-[14px] font-semibold text-green-text underline underline-offset-4">Fit the whole logo</button> : null}
-        <p className="text-[13px] text-muted">Drag to position. The round frame is how it shows everywhere. Zoom out to keep your logo&apos;s corners.</p>
+        {fit < 1 ? <button type="button" onClick={() => setZoom(Number(fit.toFixed(2)))} className="text-[15px] font-semibold text-green-text underline underline-offset-4">Fit the whole logo</button> : null}
+        <p className="text-[14px] text-muted">Drag to position. The round frame is how it shows everywhere. Zoom out to keep your logo&apos;s corners.</p>
         <div className="flex w-full gap-2">
           <Btn kind="secondary" wide onClick={onCancel}>Cancel</Btn>
           <Btn wide onClick={() => void save()} disabled={!img}>Use this logo</Btn>

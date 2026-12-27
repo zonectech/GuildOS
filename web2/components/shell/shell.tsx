@@ -56,7 +56,7 @@ const Pop = ({ children, className = '' }: { children: React.ReactNode; classNam
   <m.div role="menu" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1, transition: spring.snap }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
     className={`absolute z-50 border-2 border-night bg-raised p-1.5 text-ink shadow-lift ${className}`}>{children}</m.div>
 );
-const itemCls = 'flex w-full items-center gap-3 px-3 py-2.5 text-left text-[14.5px] font-semibold text-ink transition-colors hover:bg-mist focus-visible:bg-mist';
+const itemCls = 'flex w-full items-center gap-3 px-3 py-2.5 text-left text-[15.5px] font-semibold text-ink transition-colors hover:bg-mist focus-visible:bg-mist';
 
 function CreateMenu({ className = '' }: { className?: string }) {
   const { open, setOpen, box } = useMenu();
@@ -118,7 +118,7 @@ function AccountMenu({ up, compact }: { up?: boolean; compact?: boolean }) {
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label="Your account" onClick={() => setOpen(!open)}
         className={compact ? 'flex min-h-11 items-center gap-1 rounded-full px-0.5 transition-shadow hover:shadow-[0_0_0_2px_var(--gold)]' : 'flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-mist'}>
         <Avatar name={user.fullName} src={user.avatar} size={compact ? 34 : 36} framed />
-        {compact ? null : <span className="min-w-0 flex-1"><b className="block truncate text-[14px]">{user.fullName}</b><small className="block truncate text-[12px] text-muted">{user.email}</small></span>}
+        {compact ? null : <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{user.fullName}</b><small className="block truncate text-[12px] text-muted">{user.email}</small></span>}
         <ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>{open ? (
@@ -159,7 +159,7 @@ function RecordChip() {
         <span aria-hidden="true" className="hex absolute inset-[2px] bg-gold" />
         <span className="relative font-display text-[17px] leading-none font-extrabold text-night"><Odometer value={count} /></span>
       </span>
-      <span className="font-mono text-[11px] font-bold tracking-[.06em] text-cream uppercase group-hover:underline group-hover:underline-offset-4">Stamps</span>
+      <span className="font-mono text-[12px] font-bold tracking-[.06em] text-cream uppercase group-hover:underline group-hover:underline-offset-4">Stamps</span>
     </Link>
   );
 }
@@ -207,7 +207,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b-2 border-night bg-bar text-cream before:absolute before:inset-x-0 before:-top-[120px] before:h-[120px] before:bg-forest before:content-['']">
         <nav aria-label="Main" className="shell-w flex min-h-[var(--nav-h)] items-center justify-between gap-3 md:gap-[30px]">
           <Logo />
-          <div className="hidden min-w-0 flex-1 items-center justify-end gap-5 font-mono text-[12.5px] lg:flex xl:gap-[27px]">
+          <div className="hidden min-w-0 flex-1 items-center justify-end gap-5 font-mono text-[13.5px] lg:flex xl:gap-[27px]">
             {links.map((l) => (
               <Link key={l.href} href={l.href} aria-current={l.on ? 'page' : undefined}
                 className={`relative whitespace-nowrap underline-offset-[6px] hover:underline ${l.on ? 'text-coral underline decoration-2' : ''}`}>
@@ -224,7 +224,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <AccountMenu compact />
             </div>
           ) : (
-            <div className="flex shrink-0 items-center gap-4 font-mono text-[12.5px]">
+            <div className="flex shrink-0 items-center gap-4 font-mono text-[13.5px]">
               <ThemeCycle />
               <Link href="/login" className="whitespace-nowrap underline-offset-[6px] hover:underline">Sign in</Link>
               <Link href="/signup" className={ctaCls}>Sign up</Link>
@@ -238,8 +238,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             aside for this visit, which lets the profile nudge show instead. */}
         {verifyBanner ? <VerifyEmailBanner onDismiss={dismissVerify} /> : null}
         {!verifyBanner && user && user.onboarded === false && !/^\/(onboarding|login|signup)/.test(path) ? (
-          <Link href="/onboarding" className="flex items-center justify-center gap-3 border-b-2 border-night bg-night px-4 py-2.5 text-[14px] text-cream">
-            <span className="font-mono text-[11px] font-bold tracking-[.06em] text-gold uppercase">Next step</span>
+          <Link href="/onboarding" className="flex items-center justify-center gap-3 border-b-2 border-night bg-night px-4 py-2.5 text-[15px] text-cream">
+            <span className="font-mono text-[12px] font-bold tracking-[.06em] text-gold uppercase">Next step</span>
             <span className="underline-offset-4 hover:underline">Finish setting up your profile so we can suggest the right events →</span>
           </Link>
         ) : null}

@@ -34,23 +34,23 @@ export function DeskGuestList({ title, startDate, timezone, entries, startOpen =
       </div>
       <label className="no-print flex items-center gap-2 border-2 border-line bg-paper px-3 py-2">
         <Search size={16} className="text-muted" aria-hidden="true" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a guest" aria-label="Find a guest" className="w-full bg-transparent text-[15px] outline-none" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a guest" aria-label="Find a guest" className="w-full bg-transparent text-[16px] outline-none" />
       </label>
       <div id="desk-print" className="flex flex-col gap-3">
         <div className="hidden print:block">
-          <p className="text-[13px]">Guest list · {entries.length} registered</p>
+          <p className="text-[14px]">Guest list · {entries.length} registered</p>
           <h1 className="text-[22px] font-bold">{title}</h1>
-          <p className="text-[13px]">{fmtWhen(startDate, timezone)}</p>
+          <p className="text-[14px]">{fmtWhen(startDate, timezone)}</p>
         </div>
         {shown.length ? (
-          <table className="w-full border-collapse text-left text-[14.5px]">
+          <table className="w-full border-collapse text-left text-[15.5px]">
             <thead><tr className="border-b-2 border-night"><th className="w-10 py-2 pr-2">#</th><th className="py-2 pr-2">Name</th><th className="py-2 pr-2">At the door</th><th className="w-14 py-2 text-center">Tick</th></tr></thead>
             <tbody>
               {shown.map((e, i) => (
                 <tr key={e.id} className="border-b border-line">
                   <td className="py-2 pr-2 tabular-nums text-muted">{i + 1}</td>
                   <td className="py-2 pr-2 font-semibold">{e.name}</td>
-                  <td className="py-2 pr-2 text-[13.5px] text-muted">{status(e)}</td>
+                  <td className="py-2 pr-2 text-[14.5px] text-muted">{status(e)}</td>
                   <td className="py-2 text-center"><span aria-hidden="true" className="inline-block size-4 border-2 border-night" /></td>
                 </tr>
               ))}

@@ -76,22 +76,22 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
 
       {!viewer ? (
         count ? <div className="mt-4 p-1"><AvatarStack people={stack} total={count} max={5} size={44} label={label} blurred /></div>
-          : <p className="mt-3 text-[15px] text-muted">{nobody}</p>
+          : <p className="mt-3 text-[16px] text-muted">{nobody}</p>
       ) : list.entries.length > 0 || (list.listVisible && (meFirst || list.nextOffset !== null)) ? (
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog"
           className="group mt-4 flex w-full items-center justify-between gap-3 rounded-2xl p-1 text-left hover:bg-mist">
           <AvatarStack people={stack} total={Math.max(count, meFirst ? 1 : 0)} max={8} size={44} label={label} />
-          {list.entries.length > 0 || list.nextOffset !== null ? <span className="flex items-center gap-1 text-[14px] font-semibold text-green-text">See all<ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" /></span> : null}
+          {list.entries.length > 0 || list.nextOffset !== null ? <span className="flex items-center gap-1 text-[15px] font-semibold text-green-text">See all<ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" /></span> : null}
         </button>
       ) : !list.listVisible ? null : count > 0 && list.entries.length === 0 ? (
-        <p className="mt-3 text-[15px] text-muted">Guests here chose not to show their names, so only the count shows.</p>
-      ) : <p className="mt-3 text-[15px] text-muted">{nobody}</p>}
+        <p className="mt-3 text-[16px] text-muted">Guests here chose not to show their names, so only the count shows.</p>
+      ) : <p className="mt-3 text-[16px] text-muted">{nobody}</p>}
 
-      {waiting && count ? <p className="mt-3 flex items-start gap-2 text-[13.5px] text-muted"><Info size={14} className="mt-0.5 shrink-0" />Attendance isn&apos;t final yet. The organizer still has to confirm who attended.</p> : null}
+      {waiting && count ? <p className="mt-3 flex items-start gap-2 text-[14.5px] text-muted"><Info size={14} className="mt-0.5 shrink-0" />Attendance isn&apos;t final yet. The organizer still has to confirm who attended.</p> : null}
 
       {!viewer && count ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-3">
-          <span className="text-[14px] font-semibold">{verb === 'attended' ? 'Sign in to see who attended' : waiting ? 'Sign in to see who registered' : 'Sign in to see who’s going'}</span>
+          <span className="text-[15px] font-semibold">{verb === 'attended' ? 'Sign in to see who attended' : waiting ? 'Sign in to see who registered' : 'Sign in to see who’s going'}</span>
           <Btn size="sm" href={`/login?next=${encodeURIComponent(`/events/${event.slug}`)}`}>Sign in</Btn>
         </div>
       ) : null}
@@ -104,7 +104,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
 }
 
 const Highlight = ({ children }: { children: React.ReactNode }) => (
-  <m.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-tint px-3 py-1.5 text-[13px] font-bold text-green-text">
+  <m.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-tint px-3 py-1.5 text-[14px] font-bold text-green-text">
     <Users size={13} />{children}
   </m.span>
 );
@@ -114,7 +114,7 @@ function CheckedInBar({ done, total }: { done: number; total: number }) {
   const pct = total ? Math.min(100, (done / total) * 100) : 0;
   return (
     <div className="mt-4">
-      <div className="mb-1.5 flex justify-between text-[13.5px] font-semibold"><span><span className="tabular-nums">{done}</span> of <span className="tabular-nums">{total}</span> checked in</span><span className="text-muted tabular-nums">{Math.round(pct)}%</span></div>
+      <div className="mb-1.5 flex justify-between text-[14.5px] font-semibold"><span><span className="tabular-nums">{done}</span> of <span className="tabular-nums">{total}</span> checked in</span><span className="text-muted tabular-nums">{Math.round(pct)}%</span></div>
       <div className="h-2.5 overflow-hidden rounded-full bg-mist" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total} aria-label="Checked in">
         <m.div className="h-full origin-left rounded-full bg-green-text" initial={{ scaleX: 0 }} animate={{ scaleX: pct / 100 }} transition={spring.soft} />
       </div>
@@ -194,14 +194,14 @@ function GuestSheet({ open, onClose, phase, listName, event, loaded, viewer }: {
       <div className="flex flex-col gap-3 px-5 pb-6">
         <div role="tablist" className="flex gap-1 rounded-2xl bg-mist p-1">
           {tabs.map((t) => (
-            <button key={t.value} type="button" role="tab" aria-selected={tab === t.value} onClick={() => setTab(t.value)} className={`relative flex-1 rounded-xl py-2 text-[14px] font-bold ${tab === t.value ? 'text-ink' : 'text-muted'}`}>
+            <button key={t.value} type="button" role="tab" aria-selected={tab === t.value} onClick={() => setTab(t.value)} className={`relative flex-1 rounded-xl py-2 text-[15px] font-bold ${tab === t.value ? 'text-ink' : 'text-muted'}`}>
               {tab === t.value ? <m.span layoutId="guest-tab" className="absolute inset-0 rounded-xl bg-surface shadow-card" transition={spring.snap} /> : null}
               <span className="relative">{t.label}</span>
             </button>
           ))}
         </div>
         <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text">
-          <Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name" aria-label="Search guests" className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
+          <Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name" aria-label="Search guests" className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted" />
         </label>
         <div className="no-bar -mx-5 flex gap-2 overflow-x-auto px-5">
           {viewer.school ? <Chip on={filters.includes('SCHOOL')} onClick={() => flip('SCHOOL')}>My school</Chip> : null}
@@ -227,10 +227,10 @@ function GuestSheet({ open, onClose, phase, listName, event, loaded, viewer }: {
             </AnimatePresence>
           </ul>
         </LayoutGroup>
-        {!list.length && nextOffset === null ? <p className="py-8 text-center text-[15px] text-muted">Nobody matches.</p> : null}
-        {loaded.more > 0 && loaded.nextOffset === null ? <p className="py-3 text-center text-[13px] text-muted">This guest list is incomplete. More guests are not available from this server yet.</p> : null}
-        {loadingMore ? <p className="py-3 text-center text-[13px] text-muted" role="status">Loading more guests…</p> : null}
-        {loadError ? <button type="button" onClick={() => void loadMore()} className="py-3 text-center text-[13px] font-bold text-green-text">Couldn’t load more guests. Try again</button> : null}
+        {!list.length && nextOffset === null ? <p className="py-8 text-center text-[16px] text-muted">Nobody matches.</p> : null}
+        {loaded.more > 0 && loaded.nextOffset === null ? <p className="py-3 text-center text-[14px] text-muted">This guest list is incomplete. More guests are not available from this server yet.</p> : null}
+        {loadingMore ? <p className="py-3 text-center text-[14px] text-muted" role="status">Loading more guests…</p> : null}
+        {loadError ? <button type="button" onClick={() => void loadMore()} className="py-3 text-center text-[14px] font-bold text-green-text">Couldn’t load more guests. Try again</button> : null}
         <div ref={end} />
       </div>
     </Sheet>
@@ -241,8 +241,8 @@ function GuestRow({ guest: g, phase }: { guest: GuestListEntry; phase: EventPhas
   return <>
     <Avatar name={shownName(g)} src={g.avatar} size={44} checked={phase === 'LIVE' && g.checkedIn} stamped={g.attended} />
     <span className="min-w-0 flex-1">
-      <b className="flex items-center gap-1.5 text-[15px]"><span className="truncate">{g.name}</span>{g.visibility === 'HIDDEN' ? <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[11px] font-bold text-muted">Hidden from other students</span> : null}</b>
-      <small className="block truncate text-[13px] text-muted">{guestDetails(g)}</small>
+      <b className="flex items-center gap-1.5 text-[16px]"><span className="truncate">{g.name}</span>{g.visibility === 'HIDDEN' ? <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[11px] font-bold text-muted">Hidden from other students</span> : null}</b>
+      <small className="block truncate text-[14px] text-muted">{guestDetails(g)}</small>
     </span>
   </>;
 }

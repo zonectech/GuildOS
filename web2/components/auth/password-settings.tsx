@@ -33,7 +33,7 @@ export function PasswordSettings() {
   return (
     <section id="password" className="flex scroll-mt-28 flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
       <h2 className="text-[20px] font-extrabold">{has ? 'Change password' : 'Set a password'}</h2>
-      {!has ? <p className="text-[14px] text-muted">You signed up with Google. Set a password to also sign in with your email and password.</p> : null}
+      {!has ? <p className="text-[15px] text-muted">You signed up with Google. Set a password to also sign in with your email and password.</p> : null}
       <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
         {has ? <PasswordField label="Current password" autoComplete="current-password" rules={false} value={current} onChange={setCurrent} /> : null}
         <PasswordField label={has ? 'New password' : 'Password'} value={next} onChange={setNext} />

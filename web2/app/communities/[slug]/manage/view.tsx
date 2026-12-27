@@ -84,7 +84,7 @@ export function ManageView({ slug }: { slug: string }) {
       <div role="status" className="shell-w pt-6">
         <div className="border-2 border-night bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))] p-4 text-ink">
           <p className="font-bold">{c.review === 'pending' ? 'Waiting for review' : 'Not approved'}</p>
-          <p className="mt-1 text-[15px] leading-[1.55]">{c.review === 'pending'
+          <p className="mt-1 text-[16px] leading-[1.55]">{c.review === 'pending'
             ? 'A reviewer checks every new community once. You can set up your page now, and create events as soon as it’s approved.'
             : 'This community wasn’t approved, so it can’t host events.'}{' '}
             <Link href="/communities/request/status" className="font-semibold underline">See your request</Link></p>
@@ -152,13 +152,13 @@ function Overview({ ctx, events, pending, go }: { ctx: CommunityPage; events: Ev
             ['Engaged · 60 days', a?.engagedLast60Days ?? 0],
             ['Followers', a?.followerCount ?? 0],
           ].map(([k, v]) => (
-            <div key={k as string} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[28px]"><CountUp to={v as number} /></b><span className="block text-[13px] text-muted">{k}</span></div>
+            <div key={k as string} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[28px]"><CountUp to={v as number} /></b><span className="block text-[14px] text-muted">{k}</span></div>
           ))}
-          <div className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[28px]">{events === null ? '—' : <CountUp to={events.filter(isCommunityEventCounted).length} />}</b><span className="block text-[13px] text-muted">Events hosted</span></div>
+          <div className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[28px]">{events === null ? '—' : <CountUp to={events.filter(isCommunityEventCounted).length} />}</b><span className="block text-[14px] text-muted">Events hosted</span></div>
         </m.section>
         {a ? (
           <m.section variants={rise} className="grid gap-4 rounded-none border-2 border-line bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-            <div><h2 className="mb-1 text-[18px] font-extrabold">Member health</h2><p className="text-[13.5px] text-muted">{a.totalMembers ? Math.round((a.engagedLast60Days / a.totalMembers) * 100) : 0}% engaged recently · {a.newLast30Days} new members · {a.dormantMembers} dormant</p><div className="mt-3 h-3 max-w-xl overflow-hidden rounded-full bg-mist"><m.span initial={{ width: 0 }} animate={{ width: `${a.totalMembers ? Math.round((a.engagedLast60Days / a.totalMembers) * 100) : 0}%` }} transition={spring.soft} className="block h-full rounded-full bg-green-text" /></div></div>
+            <div><h2 className="mb-1 text-[18px] font-extrabold">Member health</h2><p className="text-[14.5px] text-muted">{a.totalMembers ? Math.round((a.engagedLast60Days / a.totalMembers) * 100) : 0}% engaged recently · {a.newLast30Days} new members · {a.dormantMembers} dormant</p><div className="mt-3 h-3 max-w-xl overflow-hidden rounded-full bg-mist"><m.span initial={{ width: 0 }} animate={{ width: `${a.totalMembers ? Math.round((a.engagedLast60Days / a.totalMembers) * 100) : 0}%` }} transition={spring.soft} className="block h-full rounded-full bg-green-text" /></div></div>
             <div className="flex items-center gap-2 rounded-2xl bg-mist px-4 py-3"><Star size={20} className="fill-gold text-gold" /><span><b className="block font-display text-[24px] leading-none">{r?.totalRatings ? r.averageRating.toFixed(1) : '—'}</b><small className="text-[12px] text-muted">{r?.totalRatings ? `${r.totalRatings} event ratings` : 'No event ratings'}</small></span></div>
           </m.section>
         ) : null}
@@ -176,7 +176,7 @@ function Overview({ ctx, events, pending, go }: { ctx: CommunityPage; events: Ev
           <h2 className="flex items-center gap-2 text-[18px] font-extrabold"><ListTodo size={18} />To do</h2>
           {setupDone < setup.length ? (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] text-muted">Page setup · {setupDone} of {setup.length} done</span>
+              <span className="text-[14px] text-muted">Page setup · {setupDone} of {setup.length} done</span>
               <div className="h-2.5 overflow-hidden rounded-full bg-mist"><m.span initial={{ width: 0 }} animate={{ width: `${Math.round((setupDone / setup.length) * 100)}%` }} transition={spring.soft} className="block h-full rounded-full bg-coral" /></div>
             </div>
           ) : null}
@@ -184,16 +184,16 @@ function Overview({ ctx, events, pending, go }: { ctx: CommunityPage; events: Ev
             <ul className="flex flex-col gap-1">
               {todo.map((t) => (
                 <li key={t.text}>
-                  {'href' in t && t.href ? <a href={t.href} className="flex items-center gap-2.5 rounded-xl px-2 py-2 text-[14.5px] font-semibold hover:bg-mist"><span className="size-2 shrink-0 rounded-full bg-coral" />{t.text}</a>
-                    : <button type="button" onClick={'act' in t ? t.act : undefined} className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left text-[14.5px] font-semibold hover:bg-mist"><span className="size-2 shrink-0 rounded-full bg-coral" />{t.text}</button>}
+                  {'href' in t && t.href ? <a href={t.href} className="flex items-center gap-2.5 rounded-xl px-2 py-2 text-[15.5px] font-semibold hover:bg-mist"><span className="size-2 shrink-0 rounded-full bg-coral" />{t.text}</a>
+                    : <button type="button" onClick={'act' in t ? t.act : undefined} className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left text-[15.5px] font-semibold hover:bg-mist"><span className="size-2 shrink-0 rounded-full bg-coral" />{t.text}</button>}
                 </li>
               ))}
             </ul>
-          ) : <p className="flex items-center gap-2 text-[14.5px] text-muted"><CircleCheck size={18} className="text-green-text" />All caught up.</p>}
+          ) : <p className="flex items-center gap-2 text-[15.5px] text-muted"><CircleCheck size={18} className="text-green-text" />All caught up.</p>}
         </m.section>
         <m.section variants={rise} className="flex flex-col gap-3">
           <h2 className="text-[18px] font-extrabold">Next event</h2>
-          {events === null ? <div className="shimmer h-28 rounded-2xl" /> : next ? <EventTicket event={next} /> : <div className="rounded-2xl border-2 border-dashed border-line p-5 text-center text-[14.5px] text-muted">Nothing scheduled. <Link href={`/events/new?community=${c.slug}`} className="font-semibold text-green-text hover:underline">Create an event</Link></div>}
+          {events === null ? <div className="shimmer h-28 rounded-2xl" /> : next ? <EventTicket event={next} /> : <div className="rounded-2xl border-2 border-dashed border-line p-5 text-center text-[15.5px] text-muted">Nothing scheduled. <Link href={`/events/new?community=${c.slug}`} className="font-semibold text-green-text hover:underline">Create an event</Link></div>}
         </m.section>
       </div>
     </m.div>
@@ -303,7 +303,7 @@ function MembersTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promise
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex h-11 flex-1 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-xs">
-            <Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
+            <Search size={17} className="text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted" />
           </label>
           <Btn kind="secondary" onClick={() => void exportCsv()}><Download size={16} />Export CSV</Btn>
           <Btn kind="secondary" onClick={() => setInviting(true)}><UserPlus size={16} />Invite members</Btn>
@@ -327,7 +327,7 @@ function MembersTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promise
                 {mayEdit && p.role !== 'OWNER' ? (
                   <span className="flex items-center gap-1.5">
                     <select aria-label={`Role for ${p.name}`} value={p.role} disabled={busy === p.membershipId} onChange={(e) => void changeRole(p, e.target.value as Exclude<CommunityRole, 'OWNER'>)}
-                      className="h-9 rounded-xl border-2 border-line bg-surface px-2.5 text-[13.5px] font-semibold outline-none focus:border-green-text">
+                      className="h-9 rounded-xl border-2 border-line bg-surface px-2.5 text-[14.5px] font-semibold outline-none focus:border-green-text">
                       <option value="ADMIN">Admin</option><option value="HELPER">Volunteer</option><option value="MEMBER">Member</option>
                     </select>
                     <button type="button" onClick={() => setRemoving(p)} aria-label={`Remove ${p.name}`} className="grid size-9 place-items-center rounded-xl text-muted hover:bg-mist hover:text-coral-text"><UserMinus size={17} /></button>
@@ -339,12 +339,12 @@ function MembersTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promise
           </ul>
         )}
         {cursor && list ? <Btn kind="secondary" className="self-center" onClick={() => members(c.id, { q, role: raw, cursor }).then((r) => { setList((x) => [...(x ?? []), ...r.people]); setCursor(r.nextCursor); })}>Load more ({total - list.length} more)</Btn> : null}
-        {!mayEdit ? <p className="text-[13px] text-muted">Changing roles and removing members is for the Owner and senior Admins.</p> : null}
+        {!mayEdit ? <p className="text-[14px] text-muted">Changing roles and removing members is for the Owner and senior Admins.</p> : null}
       </section>
 
       <Sheet open={Boolean(removing)} onClose={() => setRemoving(null)} title="Remove member">
         <div className="flex flex-col gap-4 px-5 pb-6">
-          <p className="text-[15px]">Remove <b>{removing?.name}</b> from {c.name}? Their stamps and certificates from your events stay on their profile.</p>
+          <p className="text-[16px]">Remove <b>{removing?.name}</b> from {c.name}? Their stamps and certificates from your events stay on their profile.</p>
           <Btn wide size="lg" onClick={() => void remove()} disabled={Boolean(busy)} className="!bg-[var(--danger)] !shadow-none text-white hover:!bg-[var(--danger-hover)]">Remove member</Btn>
         </div>
       </Sheet>
@@ -385,8 +385,8 @@ function InviteMembersSheet({ open, onClose, communityId, canCreateLink }: { ope
   return (
     <Sheet open={open} onClose={onClose} title="Invite members" width={480}>
       <div className="flex flex-col gap-4 px-5 pb-6">
-        <p className="text-[14.5px] text-muted">Paste up to 50 email addresses. Existing members are skipped, and every invitation uses the community&apos;s branded join flow.</p>
-        <textarea value={emails} onChange={(e) => setEmails(e.target.value)} maxLength={6000} placeholder={'student1@example.com\nstudent2@example.com'} aria-label="Email addresses" className="min-h-[150px] w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" />
+        <p className="text-[15.5px] text-muted">Paste up to 50 email addresses. Existing members are skipped, and every invitation uses the community&apos;s branded join flow.</p>
+        <textarea value={emails} onChange={(e) => setEmails(e.target.value)} maxLength={6000} placeholder={'student1@example.com\nstudent2@example.com'} aria-label="Email addresses" className="min-h-[150px] w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text" />
         <p className="text-[12.5px] text-muted">{parsed.length}/50 unique addresses</p>
         <Btn wide size="lg" onClick={() => void send()} disabled={busy || !parsed.length || parsed.length > 50}>{busy ? 'Working…' : `Send ${parsed.length || ''} invitation${parsed.length === 1 ? '' : 's'}`}</Btn>
         {canCreateLink ? <><div className="flex items-center gap-3 text-[12px] font-bold text-muted"><span className="h-px flex-1 bg-line" />OR<span className="h-px flex-1 bg-line" /></div><Btn wide kind="secondary" onClick={() => void copyLink()} disabled={busy}>Copy shareable join link</Btn></> : null}
@@ -420,7 +420,7 @@ function EventsTab({ events, slug }: { events: Event[] | null; slug: string }) {
       {list.length ? list.map((e) => (
         <div key={e.id} className="flex flex-col gap-1.5">
           <EventTicket event={e} />
-          <div className="flex flex-wrap gap-2 pl-1 text-[13px]">
+          <div className="flex flex-wrap gap-2 pl-1 text-[14px]">
             <span className={`rounded-none px-2 py-0.5 font-bold ${e.status === 'DRAFT' ? 'bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))]' : phaseOf(e) === 'AFTER' && e.status !== 'COMPLETED' ? 'bg-[color-mix(in_srgb,var(--coral)_22%,var(--surface))]' : 'bg-mist text-muted'}`}>
               {e.status === 'DRAFT' ? 'Draft' : phaseOf(e) === 'LIVE' ? 'Live' : phaseOf(e) === 'CANCELLED' ? 'Cancelled' : phaseOf(e) === 'AFTER' ? (e.status === 'COMPLETED' ? 'Attendance finalized' : 'Attendance to finalize') : 'Published'}
             </span>
@@ -461,7 +461,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
   const [confirmName, setConfirmName] = useState('');
   useEffect(() => { members(c.id, {}).then((r) => setAdmins(r.people.filter((p) => p.role === 'ADMIN'))).catch(() => undefined); }, [c.id]);
 
-  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none focus:border-green-text';
   async function save() {
     setBusy(true);
     try {
@@ -504,21 +504,21 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
             <span className="flex min-w-0 items-center gap-1.5 pb-1"><b className="block truncate text-[18px]">{name || 'Community name'}</b>{c.verified ? <VerifiedTick size={18} /> : null}</span>
           </div>
         </div>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Name<Req /></span><input className={field} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Short bio<Opt /></span><textarea className={`${field} min-h-[80px]`} maxLength={160} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">About<Opt /></span><textarea className={`${field} min-h-[120px]`} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Name<Req /></span><input className={field} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Short bio<Opt /></span><textarea className={`${field} min-h-[80px]`} maxLength={160} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">About<Opt /></span><textarea className={`${field} min-h-[120px]`} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           {([['Logo', setLogo, logo, logoUrl], ['Cover', setCover, cover, coverUrl]] as const).map(([label, set, f, url]) => (
             <label key={label} className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line p-3 hover:bg-mist">
               {url ? <img src={url} alt="" className={`shrink-0 border-2 border-line object-cover ${label === 'Logo' ? 'size-11 rounded-full' : 'h-11 w-16'}`} /> : <ImagePlus size={20} className="text-green-text" />}
-              <span className="min-w-0"><b className="block text-[14.5px]">{label}</b><small className="block truncate text-[12.5px] text-muted">{f ? f.name : url ? 'Tap to change' : 'Upload one'}</small></span>
+              <span className="min-w-0"><b className="block text-[15.5px]">{label}</b><small className="block truncate text-[12.5px] text-muted">{f ? f.name : url ? 'Tap to change' : 'Upload one'}</small></span>
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { (label === 'Logo' ? setRawLogo : set)(e.target.files?.[0] ?? null); e.target.value = ''; }} />
             </label>
           ))}
         </div>
         <LogoCropper file={rawLogo} onDone={(f) => { setLogo(f); setRawLogo(null); }} onCancel={() => setRawLogo(null)} />
         <div className="flex flex-col gap-2">
-          <span className="text-[14px] font-semibold">Accent colour</span>
+          <span className="text-[15px] font-semibold">Accent colour</span>
           <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-2.5">
             {(Object.keys(ACCENTS) as Accent[]).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={accent === k} aria-label={k} onClick={() => setAccent(k)}
@@ -533,39 +533,39 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
 
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
         <h2 className="text-[18px] font-extrabold">Links</h2>
-        <label className="flex flex-col gap-1.5"><span className="flex items-center gap-1.5 text-[14px] font-semibold">Group chat link{chat ? <ChatIcon url={chat} size={16} /> : null}</span><input className={field} inputMode="url" value={chat} onChange={(e) => setChat(e.target.value)} placeholder="https://chat.whatsapp.com/…" /></label>
+        <label className="flex flex-col gap-1.5"><span className="flex items-center gap-1.5 text-[15px] font-semibold">Group chat link{chat ? <ChatIcon url={chat} size={16} /> : null}</span><input className={field} inputMode="url" value={chat} onChange={(e) => setChat(e.target.value)} placeholder="https://chat.whatsapp.com/…" /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           {SOCIAL_SITES.map(({ site, label, hint }) => (
-            <label key={site} className="flex flex-col gap-1.5"><span className="flex items-center gap-2 text-[14px] font-semibold"><SocialIcon site={site} size={16} />{label}</span><input className={field} value={socials[site]} onChange={(e) => setSocials((cur) => ({ ...cur, [site]: e.target.value }))} placeholder={hint} /></label>
+            <label key={site} className="flex flex-col gap-1.5"><span className="flex items-center gap-2 text-[15px] font-semibold"><SocialIcon site={site} size={16} />{label}</span><input className={field} value={socials[site]} onChange={(e) => setSocials((cur) => ({ ...cur, [site]: e.target.value }))} placeholder={hint} /></label>
           ))}
         </div>
       </section>
 
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
         <h2 className="text-[18px] font-extrabold">Joining and rules</h2>
-        <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">How replies appear</span>
+        <div className="flex flex-col gap-2"><span className="text-[15px] font-semibold">How replies appear</span>
           <div role="radiogroup" aria-label="How replies appear" className="grid gap-2 sm:grid-cols-2">
             {([['NAME_AND_TITLE', 'Name and title', 'e.g. Amina Yusuf · Publicity Secretary'], ['TITLE_ONLY', 'Title only', 'e.g. Publicity Secretary']] as const).map(([v, t, s]) => (
-              <button key={v} type="button" role="radio" aria-checked={replyIdentity === v} onClick={() => setReplyIdentity(v)} className={`flex flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left ${replyIdentity === v ? 'border-green-text bg-tint' : 'border-line'}`}><b>{t}</b><small className="text-[13px] text-muted">{s}</small></button>
+              <button key={v} type="button" role="radio" aria-checked={replyIdentity === v} onClick={() => setReplyIdentity(v)} className={`flex flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left ${replyIdentity === v ? 'border-green-text bg-tint' : 'border-line'}`}><b>{t}</b><small className="text-[14px] text-muted">{s}</small></button>
             ))}
           </div>
           <small className="text-[12.5px] text-muted">For chats and announcements students see. Your team always sees who really replied.</small>
         </div>
         <div role="radiogroup" aria-label="Joining policy" className="grid gap-2 sm:grid-cols-2">
           {([[true, 'Open', 'Anyone can join instantly.'], [false, 'By approval', 'You approve each request.']] as const).map(([v, t, s]) => (
-            <button key={t} type="button" role="radio" aria-checked={open === v} onClick={() => setOpen(v)} className={`flex flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left ${open === v ? 'border-green-text bg-tint' : 'border-line'}`}><b>{t}</b><small className="text-[13px] text-muted">{s}</small></button>
+            <button key={t} type="button" role="radio" aria-checked={open === v} onClick={() => setOpen(v)} className={`flex flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left ${open === v ? 'border-green-text bg-tint' : 'border-line'}`}><b>{t}</b><small className="text-[14px] text-muted">{s}</small></button>
           ))}
         </div>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Community rules</span><small className="text-[12.5px] text-muted">One rule per line.</small><textarea className={`${field} min-h-[110px]`} value={rules} onChange={(e) => setRules(e.target.value)} placeholder={'Be kind and respectful.\nNo spam or self-promotion.'} /></label>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Community rules</span><small className="text-[12.5px] text-muted">One rule per line.</small><textarea className={`${field} min-h-[110px]`} value={rules} onChange={(e) => setRules(e.target.value)} placeholder={'Be kind and respectful.\nNo spam or self-promotion.'} /></label>
       </section>
       <Btn size="lg" onClick={() => void save()} disabled={busy} className="self-start">{busy ? 'Saving…' : 'Save changes'}</Btn>
 
       <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
         <h2 className="flex items-center gap-2 text-[18px] font-extrabold"><Crown size={18} className="text-[var(--stamp-gold)]" />Hand over leadership</h2>
-        <p className="text-[14.5px] text-muted">At the end of your term, make another Admin the Owner. Members, events, history and everyone&apos;s stamps stay as they are; you stay on as an Admin.</p>
+        <p className="text-[15.5px] text-muted">At the end of your term, make another Admin the Owner. Members, events, history and everyone&apos;s stamps stay as they are; you stay on as an Admin.</p>
         {admins.length ? (
           <div className="flex flex-wrap gap-2">{admins.map((p) => <Btn key={p.membershipId} kind="secondary" size="sm" onClick={() => { setHandTo(p); setConfirmName(''); }}><Avatar name={p.name} src={p.avatar} size={22} ring={false} />{p.name}</Btn>)}</div>
-        ) : <p className="text-[14px]">Make someone an Admin first (Members tab), then hand over to them.</p>}
+        ) : <p className="text-[15px]">Make someone an Admin first (Members tab), then hand over to them.</p>}
       </section>
 
     </div>
@@ -577,14 +577,14 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
           <div className="flex flex-col gap-1.5 px-4 pb-4">
             <span className="relative z-10 -mt-8 block size-16 overflow-hidden rounded-full border-4 bg-surface" style={{ borderColor: ACCENTS[accent] }}>{logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center font-display text-[18px] font-extrabold">{name.trim().slice(0, 2).toUpperCase() || '?'}</span>}</span>
             <b className="font-display text-[19px] leading-tight font-extrabold break-words">{name.trim() || 'Community name'}</b>
-            <span className="text-[13.5px] text-muted">{summary.trim() || 'Your short bio shows here.'}</span>
+            <span className="text-[14.5px] text-muted">{summary.trim() || 'Your short bio shows here.'}</span>
           </div>
         </div>
       </aside>
       <Sheet open={Boolean(handTo)} onClose={() => setHandTo(null)} title="Hand over leadership">
         <div className="flex flex-col gap-4 px-5 pb-6">
-          <p className="text-[15px]">Make <b>{handTo?.name}</b> the Owner of {c.name}? Only they can hand it back.</p>
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Type the community name to confirm<Req /></span><input className={field} value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder={c.name} /></label>
+          <p className="text-[16px]">Make <b>{handTo?.name}</b> the Owner of {c.name}? Only they can hand it back.</p>
+          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Type the community name to confirm<Req /></span><input className={field} value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder={c.name} /></label>
           <Btn wide size="lg" onClick={() => void handover()} disabled={busy || confirmName.trim() !== c.name} className="!bg-[var(--danger)] !shadow-none text-white hover:!bg-[var(--danger-hover)]">Hand over</Btn>
         </div>
       </Sheet>

@@ -37,20 +37,20 @@ export function ConfirmSheet({
     catch (e) { setError(e instanceof Error ? e.message : 'That didn’t work. Try again.'); }
     finally { setBusy(false); }
   }
-  const input = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text';
+  const input = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text';
   return (
     <Sheet open={open} onClose={close} title={title}>
       <div className="flex flex-col gap-4 px-5 pb-6">
-        <div className="text-[15px] leading-relaxed">{body}</div>
+        <div className="text-[16px] leading-relaxed">{body}</div>
         {field ? (
           <label className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-semibold">{field.label}{field.required ? null : <span className="font-normal text-muted"> (optional)</span>}</span>
+            <span className="text-[15px] font-semibold">{field.label}{field.required ? null : <span className="font-normal text-muted"> (optional)</span>}</span>
             {field.multiline
               ? <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={field.placeholder} maxLength={field.maxLength ?? 500} rows={3} className={input} />
               : <input value={text} onChange={(e) => setText(e.target.value)} placeholder={field.placeholder} maxLength={field.maxLength ?? 120} className={`${input} h-12 py-0`} />}
           </label>
         ) : null}
-        {error ? <p role="alert" className="rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[14px] font-semibold text-coral-text">{error}</p> : null}
+        {error ? <p role="alert" className="rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[15px] font-semibold text-coral-text">{error}</p> : null}
         {extra}
         <Btn wide size="lg" onClick={() => void go()} disabled={busy}
           className={danger ? '!bg-[var(--danger)] !shadow-none text-white hover:!bg-[var(--danger-hover)]' : ''}>{busy ? 'One moment…' : confirmLabel}</Btn>
