@@ -306,7 +306,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
  */
 function Cover({ c }: { c: CommunityPage['community'] }) {
   return (
-    <div className="relative aspect-[8/3] max-h-[320px] w-full overflow-hidden rounded-none" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
+    <div className="relative aspect-[3/1] max-h-[220px] w-full overflow-hidden rounded-none sm:aspect-[7/2]" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
       {c.cover ? <CoverArt src={c.cover} sizes="(min-width: 1100px) 1060px, 100vw" priority /> : (
         <>
           <span className="absolute -right-5 -bottom-7 opacity-25 sm:hidden"><Crest name={c.name} size={120} tilt={-12} /></span>
