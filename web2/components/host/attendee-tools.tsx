@@ -75,5 +75,5 @@ export function AttendeeTools({ people, filteredPeople, questions, slug, externa
 }
 
 function Metric({ label, value }: { label: string; value: number }) {
-  return <div className="rounded-2xl border-2 border-line p-4"><b className="block text-[28px] tabular-nums">{value}</b><span className="text-[12px] text-muted">{label}</span></div>;
+  return <div className="rounded-2xl border-2 border-line p-4"><b className="block text-[24px] tabular-nums">{value}</b><span className="text-[12px] text-muted">{label}</span></div>;
 }

@@ -64,7 +64,7 @@ export function RequestStatusView() {
       {failed && list === null ? <ErrorState compact error={failed} onRetry={retry} /> : list === null ? <div className="grid gap-4"><SkeletonCard /></div> : !list.length ? (
         <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center">
           <Crest name="Your community" size={110} tilt={-6} />
-          <p className="max-w-sm text-[16.5px] text-muted">You haven&apos;t asked to start a community yet.</p>
+          <p className="max-w-sm text-[16px] text-muted">You haven&apos;t asked to start a community yet.</p>
           <Btn href="/communities/request">Start a community</Btn>
         </div>
       ) : (
@@ -90,7 +90,7 @@ function RequestCard({ r, onAnswer }: { r: CommunityVerificationRequest; onAnswe
     <m.article variants={rise} className="overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
       <div className="flex items-center gap-4 border-b border-line p-5">
         <Crest name={r.name} logo={r.logo} size={64} tilt={-6} />
-        <div className="min-w-0"><b className="block truncate font-display text-[20px]">{r.name}</b><small className="text-[14.5px] text-muted">{r.school} · {r.category} · {r.method === 'SCHOOL_EMAIL' ? 'School email' : 'Authorization letter'}</small></div>
+        <div className="min-w-0"><b className="block truncate font-display text-[18px]">{r.name}</b><small className="text-[14.5px] text-muted">{r.school} · {r.category} · {r.method === 'SCHOOL_EMAIL' ? 'School email' : 'Authorization letter'}</small></div>
       </div>
       <div className="p-5"><StatusStepper stages={stagesFor(r.status, r.submittedAt, r.decidedAt)} /></div>
 
@@ -160,7 +160,7 @@ function AnswerSheet({ request, onClose, onDone }: { request: CommunityVerificat
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to send'); }
     finally { setBusy(false); }
   };
-  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text';
   return (
     <Sheet open={Boolean(request)} onClose={onClose} title="Update your request">
       <div className="flex flex-col gap-4 px-5 pb-6">

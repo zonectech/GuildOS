@@ -150,7 +150,7 @@ export function Workspace({ slug }: { slug: string }) {
       {phase === 'AFTER' ? (external ? <ExternalAfter ev={ev} reload={load} reloadPeople={loadPeople} /> : <After ev={ev} people={people} reload={load} reloadPeople={loadPeople} />) : null}
       {openReports ? (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-none border-2 border-line bg-surface p-5">
-          <div className="min-w-0"><h2 className="text-[18px] font-extrabold">{openReports === 1 ? '1 report from a student' : `${openReports} reports from students`}</h2><p className="mt-1 text-[15px] text-muted">Students who think their attendance record is wrong. Each one waits for your reply.</p></div>
+          <div className="min-w-0"><h2 className="text-[17px] font-extrabold">{openReports === 1 ? '1 report from a student' : `${openReports} reports from students`}</h2><p className="mt-1 text-[15px] text-muted">Students who think their attendance record is wrong. Each one waits for your reply.</p></div>
           <Btn onClick={() => setTab('reports')}>Open reports</Btn>
         </section>
       ) : null}
@@ -258,7 +258,7 @@ function EventInvite({ ev }: { ev: Loaded }) {
   }
   return (
     <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5 sm:flex-row sm:items-center">
-      <div className="min-w-0 flex-1"><h2 className="text-[18px] font-extrabold">Invite-only event</h2><p className="mt-1 text-[15px] text-muted">Only people with this private link can register. Share it directly or copy it again later.</p>{link ? <p className="mt-2 truncate font-mono text-[13px] text-muted">{link}</p> : null}</div>
+      <div className="min-w-0 flex-1"><h2 className="text-[17px] font-extrabold">Invite-only event</h2><p className="mt-1 text-[15px] text-muted">Only people with this private link can register. Share it directly or copy it again later.</p>{link ? <p className="mt-2 truncate font-mono text-[13px] text-muted">{link}</p> : null}</div>
       <Btn kind="secondary" onClick={() => void copy()} disabled={busy}><Copy size={16} />{busy ? 'Creating…' : 'Copy invite link'}</Btn>
     </section>
   );
@@ -280,7 +280,7 @@ function EventInsights({ ev }: { ev: Loaded }) {
       : data.waitlistCount ? `${data.waitlistCount} were waitlisted` : `${data.completedCount} completed`;
   return (
     <section className="rounded-none border-2 border-line bg-surface p-5">
-      <div className="mb-4 flex items-center gap-2"><TrendingUp size={18} className="text-green-text" /><h2 className="text-[18px] font-extrabold">Event performance</h2></div>
+      <div className="mb-4 flex items-center gap-2"><TrendingUp size={18} className="text-green-text" /><h2 className="text-[17px] font-extrabold">Event performance</h2></div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Insight label="Registrations" value={data.registrationCount} sub={registrationRate === null ? 'No capacity limit' : `${registrationRate}% of capacity`} />
         <Insight label="Check-in rate" value={`${data.checkInRate}%`} sub={`${data.checkedInCount} checked in`} />
@@ -318,7 +318,7 @@ function AutomationStatus({ ev, phase }: { ev: Loaded; phase: Phase }) {
 }
 
 function Insight({ label, value, sub }: { label: string; value: number | string; sub: string }) {
-  return <div className="min-w-0 rounded-2xl bg-mist p-3.5"><b className="block font-display text-[25px] tabular-nums">{value}</b><span className="block truncate text-[14px] font-semibold">{label}</span><small className="mt-1 block text-[11.5px] text-muted">{sub}</small></div>;
+  return <div className="min-w-0 rounded-2xl bg-mist p-3.5"><b className="block font-display text-[22px] tabular-nums">{value}</b><span className="block truncate text-[14px] font-semibold">{label}</span><small className="mt-1 block text-[11.5px] text-muted">{sub}</small></div>;
 }
 
 function RegistrationManager({ ev, people, phase, reload }: { ev: Loaded; people: AttendanceRecord[] | null; phase: Phase; reload: () => Promise<unknown> }) {
@@ -343,7 +343,7 @@ function RegistrationManager({ ev, people, phase, reload }: { ev: Loaded; people
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="flex items-center gap-2 text-[20px] font-extrabold"><ClipboardCheck size={20} />Registration control</h2><p className="mt-1 text-[15px] text-muted">Manage access, queues and submitted answers from one place.</p></div>
+        <div><h2 className="flex items-center gap-2 text-[18px] font-extrabold"><ClipboardCheck size={20} />Registration control</h2><p className="mt-1 text-[15px] text-muted">Manage access, queues and submitted answers from one place.</p></div>
         {phase !== 'AFTER' && phase !== 'CANCELLED' ? (
           <button type="button" role="switch" aria-checked={!closed} disabled={busy} onClick={() => void toggle()} className={`inline-flex h-11 items-center gap-2 rounded-2xl px-3.5 text-[15px] font-bold transition-colors disabled:opacity-50 ${closed ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}>
             <span className={`relative h-6 w-10 rounded-full ${closed ? 'bg-line' : 'bg-green'}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${closed ? 'left-1' : 'left-5'}`} /></span>{busy ? 'Saving…' : closed ? 'Registration closed' : 'Registration open'}
@@ -379,7 +379,7 @@ function Ring({ value, max, label }: { value: number; max: number; label: string
     <div className="relative grid size-[132px] shrink-0 place-items-center">
       <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90"><circle cx="60" cy="60" r={r} fill="none" stroke="var(--mist)" strokeWidth="10" />
         <m.circle cx="60" cy="60" r={r} fill="none" stroke="var(--green-text)" strokeWidth="10" strokeLinecap="round" strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - (max ? pct : 0.02)) }} transition={spring.soft} /></svg>
-      <span className="text-center"><b className="block font-display text-[28px] leading-none"><CountUp to={value} /></b><small className="text-[12px] text-muted">{label}</small></span>
+      <span className="text-center"><b className="block font-display text-[24px] leading-none"><CountUp to={value} /></b><small className="text-[12px] text-muted">{label}</small></span>
     </div>
   );
 }
@@ -403,7 +403,7 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
     try { await cancelEvent(ev.id, reason.trim()); toast('Event cancelled. Registered students were told why'); setSheet(null); await reload(); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to cancel'); } finally { setBusy(false); }
   }
-  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text';
   const updateTemplates = [
     ['Reminder', `Reminder: ${ev.draft.title}`, 'A reminder that the event is coming up. Please arrive on time and bring what you need.'],
     ['Venue update', `Venue update: ${ev.draft.title}`, 'The event venue has changed. Check the event page for the latest location before you travel.'],
@@ -488,13 +488,13 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
     <section className="flex flex-col gap-4">
       <div className="grid grid-cols-3 gap-3">
         {([['Checked in', counts?.checkedIn], ['Checked out', counts?.checkedOut], ['Not yet arrived', counts?.pendingArrivals]] as const).map(([k, v]) => (
-          <div key={k} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[30px] tabular-nums">{v === undefined ? '–' : <CountUp to={v} />}</b><span className="block text-[14px] text-muted">{k}</span></div>
+          <div key={k} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[26px] tabular-nums">{v === undefined ? '–' : <CountUp to={v} />}</b><span className="block text-[14px] text-muted">{k}</span></div>
         ))}
       </div>
       {notOpen ? (
         <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[16px]">Check-in opens by itself 30 minutes before the start. To let people in sooner, open it now.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in now</Btn></div>
       ) : (
-        <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => { setMode(ev.status === 'CHECK_OUT' ? 'out' : 'in'); setScanning(true); }} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[20px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
+        <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => { setMode(ev.status === 'CHECK_OUT' ? 'out' : 'in'); setScanning(true); }} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[18px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
       )}
       {running && !multiDay ? (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-2 border-line bg-surface px-4 py-3 text-[15px]">
@@ -539,7 +539,7 @@ function Step({ n, done, title, children }: { n: number; done: boolean; title: s
       <m.span animate={{ scale: done ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.35 }} className={`grid size-9 shrink-0 place-items-center rounded-full font-extrabold ${done ? 'bg-green text-white' : 'bg-mist text-muted'}`}>
         <AnimatePresence mode="wait" initial={false}>{done ? <m.span key="d" initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} transition={spring.bouncy}><Check size={18} strokeWidth={3} /></m.span> : <m.span key="n">{n}</m.span>}</AnimatePresence>
       </m.span>
-      <div className="flex min-w-0 flex-1 flex-col gap-2 pb-6"><b className={`text-[17px] ${done ? 'text-muted' : ''}`}>{title}</b>{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 pb-6"><b className={`text-[16px] ${done ? 'text-muted' : ''}`}>{title}</b>{children}</div>
     </li>
   );
 }
@@ -574,7 +574,7 @@ function After({ ev, people, reload, reloadPeople }: { ev: Loaded; people: Atten
   }
   return (
     <section className="rounded-none border-2 border-line bg-surface p-5 sm:p-6">
-      <h2 className="mb-5 text-[20px] font-extrabold">After the event</h2>
+      <h2 className="mb-5 text-[18px] font-extrabold">After the event</h2>
       <ol>
         <Step n={1} done={incomplete.length === 0} title="Review incomplete attendance">
           {incomplete.length ? (
@@ -617,7 +617,7 @@ function After({ ev, people, reload, reloadPeople }: { ev: Loaded; people: Atten
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Finalize attendance">
         <div className="flex flex-col gap-4 px-5 pb-6">
           <div className="grid grid-cols-3 gap-2 text-center">
-            {([['Complete', complete], ['Incomplete', incomplete.length], ['No-shows', noShows]] as const).map(([k, v]) => <div key={k} className="rounded-2xl bg-mist p-3"><b className="block font-display text-[26px]">{v}</b><small className="text-muted">{k}</small></div>)}
+            {([['Complete', complete], ['Incomplete', incomplete.length], ['No-shows', noShows]] as const).map(([k, v]) => <div key={k} className="rounded-2xl bg-mist p-3"><b className="block font-display text-[22px]">{v}</b><small className="text-muted">{k}</small></div>)}
           </div>
           <p className="text-[15.5px]">Complete attendees get their stamp{ev.draft.certificateEnabled ? ' and become eligible for a certificate' : ''}. Incomplete and no-show records are kept but don&apos;t count. {incomplete.length ? 'Correct missing check-outs first if you know when people left.' : ''}</p>
           <Btn wide size="lg" onClick={() => void doFinalize()} disabled={busy}>{busy ? 'Finalizing…' : 'Finalize attendance'}</Btn>
@@ -637,7 +637,7 @@ function CorrectSheet({ ev, person, onClose, onDone }: { ev: Loaded; person: Att
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (person) { setAt(endLocal); setReason(''); } }, [person, endLocal]);
-  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text';
   async function save() {
     if (!person) return;
     setBusy(true);
@@ -676,7 +676,7 @@ function ExternalAfter({ ev, reload, reloadPeople }: { ev: Loaded; reload: () =>
   }
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5 sm:p-6">
-      <h2 className="text-[20px] font-extrabold">Attendance list</h2>
+      <h2 className="text-[18px] font-extrabold">Attendance list</h2>
       <p className="text-[15.5px] text-muted">Upload the attendance export from {ev.draft.partnerRegistrationLabel || 'the partner site'} (CSV with an email column). Only rows whose email matches a student&apos;s <b>verified</b> email are counted. Nobody is guessed; everything else stays unresolved.</p>
       <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-4 py-2.5 font-semibold hover:bg-mist"><FileUp size={18} className="text-green-text" />{busy ? 'Reading…' : 'Upload CSV'}<input type="file" accept=".csv,.tsv,text/csv" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} /></label>
       {report ? (
@@ -754,7 +754,7 @@ function ReportsTab({ ev, reports, people, reload, reloadPeople, openPeople }: {
   return (
     <section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[20px] font-extrabold">Reports from students</h2>
+        <h2 className="text-[18px] font-extrabold">Reports from students</h2>
         <p className="text-[15.5px] text-muted">Students send these from the stamp on their passport when they think their attendance is wrong. If one is right, fix the record first, then reply. They see your reply on their passport.</p>
       </div>
       <div role="radiogroup" aria-label="Show" className="flex flex-wrap gap-2">
@@ -789,7 +789,7 @@ function ReportsTab({ ev, reports, people, reload, reloadPeople, openPeople }: {
               <div className="flex items-start gap-3">
                 {view === 'SENT' && open.length > 1 ? <input type="checkbox" checked={picked.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.studentName}'s report`} className="mt-1 size-5 shrink-0 accent-[#7B5BD6]" /> : null}
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="flex flex-wrap items-center justify-between gap-2"><b className="text-[16.5px]">{r.studentName}</b><span className="text-[12.5px] text-muted">{fmtAgo(r.createdAt)}</span></span>
+                  <span className="flex flex-wrap items-center justify-between gap-2"><b className="text-[16px]">{r.studentName}</b><span className="text-[12.5px] text-muted">{fmtAgo(r.createdAt)}</span></span>
                   <span>“{r.message}”</span>
                   {record ? <span className="text-[14.5px] text-muted">Their record: {record}{p?.certificateIssued ? ' · certificate issued' : ''}</span> : null}
                 </div>
@@ -937,7 +937,7 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-[18px] font-extrabold">Event team</h2>
+        <h2 className="text-[17px] font-extrabold">Event team</h2>
         <span className="font-mono text-[13px] text-muted">{canMark && list.length ? `${hereCount} of ${list.length} here${days ? ` on day ${markDay}` : ''}` : `${list.length} on this event`}</span>
       </div>
       {days && dayOf && latestDay > 0 && list.length ? (
@@ -1117,7 +1117,7 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
   return (
     <section id="attendees" className="scroll-mt-24 flex flex-col gap-3" aria-labelledby="att-h">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="att-h" className="text-[20px] font-extrabold">Attendees <span className="text-muted tabular-nums">{(people ?? []).filter((p) => FILTERS[0].match(p.status)).length}</span></h2>
+        <h2 id="att-h" className="text-[18px] font-extrabold">Attendees <span className="text-muted tabular-nums">{(people ?? []).filter((p) => FILTERS[0].match(p.status)).length}</span></h2>
         {people !== null ? <AttendeeTools people={people} filteredPeople={shown} questions={ev.draft.registrationQuestions} slug={ev.slug} external={ev.draft.attendanceSource === 'EXTERNAL'} onRefresh={refresh} /> : null}
       </div>
       {people?.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <DeskGuestList title={ev.draft.title} startDate={ev.draft.startDate} timezone={ev.draft.timezone}
@@ -1151,7 +1151,7 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
       <p className="text-[14px] text-muted">Select an attendee to see their contact details, registration answers and attendance record.</p>
       <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title="Attendee details">
         {selected ? <div className="flex flex-col gap-5 px-5 pb-6">
-          <div><Avatar name={selected.name} size={48} /><h3 className="mt-3 break-words text-[22px] font-extrabold">{selected.name}</h3><p className="mt-1 text-[14px] text-muted">Information shared for this event. Only event managers can access this panel.</p></div>
+          <div><Avatar name={selected.name} size={48} /><h3 className="mt-3 break-words text-[20px] font-extrabold">{selected.name}</h3><p className="mt-1 text-[14px] text-muted">Information shared for this event. Only event managers can access this panel.</p></div>
           {['WAITLISTED', 'PENDING_APPROVAL'].includes(selected.status) && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap gap-2">{selected.status === 'PENDING_APPROVAL' ? <Btn size="sm" onClick={() => void manageQueue('approve')} disabled={queueBusy}>Approve request</Btn> : <p className="text-[14px] text-muted">Use “Confirm next eligible” in the queue to fill an available place in order.</p>}<Btn kind="secondary" size="sm" onClick={() => setDeclining(true)} disabled={queueBusy}>Decline request</Btn></div> : null}
           <dl className="flex flex-col gap-3 text-[15px]">{[
             ['Email', selected.email || 'Not available'], ['School', selected.school || 'Not provided'], ['Department', selected.department || 'Not provided'], ['Faculty', selected.faculty || 'Not provided'],

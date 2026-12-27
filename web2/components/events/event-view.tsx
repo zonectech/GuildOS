@@ -39,7 +39,7 @@ import { Btn } from '@/components/ui/bits';
 const Row = ({ icon, title, sub, children }: { icon: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) => (
   <m.div variants={rise} className="flex items-center gap-3.5">
     {icon}
-    <div className="min-w-0"><b className="block text-[16.5px] leading-snug">{title}</b>{sub ? <span className="block text-[15px] text-muted">{sub}</span> : null}</div>
+    <div className="min-w-0"><b className="block text-[16px] leading-snug">{title}</b>{sub ? <span className="block text-[15px] text-muted">{sub}</span> : null}</div>
     {children}
   </m.div>
 );
@@ -258,7 +258,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
                 <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group -mx-2 flex min-w-0 items-center gap-3 px-2 py-2 transition-colors hover:bg-mist sm:gap-4">
                   {c.logo ? <Image src={c.logo} alt="" width={64} height={64} className="size-12 shrink-0 rounded-full object-cover sm:size-16" /> : <span className="shrink-0"><Avatar name={c.name} size={48} /></span>}
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2"><b className="truncate text-[17px] sm:text-[19px]">{c.name}</b>{c.verified ? <span className="inline-flex items-center gap-1 rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text"><BadgeCheck size={12} />Verified</span> : null}{c.id !== event.community.id ? <span className="rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">Co-host</span> : null}</span>
+                    <span className="flex flex-wrap items-center gap-2"><b className="truncate text-[16px] sm:text-[17px]">{c.name}</b>{c.verified ? <span className="inline-flex items-center gap-1 rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text"><BadgeCheck size={12} />Verified</span> : null}{c.id !== event.community.id ? <span className="rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">Co-host</span> : null}</span>
                     {c.bio || c.school || c.category ? <span className="mt-1 line-clamp-2 block text-[14.5px] text-muted">{c.bio || [c.category, c.school].filter(Boolean).join(' · ')}</span> : <span className="mt-1 block text-[14.5px] text-muted">Student community hosting this event</span>}
                     {c.memberCount || c.eventCount ? <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] font-semibold">{c.eventCount ? <span>{c.eventCount} event{c.eventCount === 1 ? '' : 's'} hosted</span> : null}{c.memberCount ? <span>{c.memberCount} member{c.memberCount === 1 ? '' : 's'}</span> : null}</span> : null}
                   </span>
@@ -268,14 +268,14 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
               {detail.organizer ? (
                 <Link href={`/u/${detail.organizer.username}`} className="group -mx-2 flex items-center gap-4 px-2 py-2 hover:bg-mist">
                   <Avatar name={detail.organizer.name} src={detail.organizer.avatar} size={56} />
-                  <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{detail.organizer.name}</b><small className="block truncate text-[14px] text-muted">@{detail.organizer.username}</small></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[16px]">{detail.organizer.name}</b><small className="block truncate text-[14px] text-muted">@{detail.organizer.username}</small></span>
                   <span className="shrink-0 rounded-none bg-tint px-2.5 py-1 text-[12px] font-bold whitespace-nowrap text-green-text">Lead organizer</span>
                 </Link>
               ) : null}
               {detail.personCoHosts.map((p) => (
                 <Link key={p.id} href={`/u/${p.username}`} className="group -mx-2 flex items-center gap-4 px-2 py-2 hover:bg-mist">
                   <Avatar name={p.name} src={p.avatar} size={56} />
-                  <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{p.name}</b><small className="block truncate text-[14px] text-muted">@{p.username}</small></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[16px]">{p.name}</b><small className="block truncate text-[14px] text-muted">@{p.username}</small></span>
                   <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[12px] font-bold whitespace-nowrap text-muted">Host</span>
                 </Link>
               ))}

@@ -157,7 +157,7 @@ function RecordChip() {
       <span className="relative grid size-[38px] place-items-center drop-shadow-[-2px_3px_0_rgb(16_32_29/.35)] transition-transform duration-200 group-hover:-rotate-6">
         <span aria-hidden="true" className="hex absolute inset-0 bg-night" />
         <span aria-hidden="true" className="hex absolute inset-[2px] bg-gold" />
-        <span className="relative font-display text-[17px] leading-none font-extrabold text-night"><Odometer value={count} /></span>
+        <span className="relative font-display text-[16px] leading-none font-extrabold text-night"><Odometer value={count} /></span>
       </span>
       <span className="font-mono text-[12px] font-bold tracking-[.06em] text-cream uppercase group-hover:underline group-hover:underline-offset-4">Stamps</span>
     </Link>

@@ -67,14 +67,14 @@ function Overview() {
   return (
     <>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map(([k, v, sub]) => <div key={k} className={`${box} min-w-0 p-4`}><b className="block font-display text-[30px] leading-none tabular-nums"><CountUp to={v} /></b><span className="mt-1.5 block text-[15px] font-semibold">{k}</span><small className="block text-[12.5px] text-muted">{sub}</small></div>)}
+        {tiles.map(([k, v, sub]) => <div key={k} className={`${box} min-w-0 p-4`}><b className="block font-display text-[26px] leading-none tabular-nums"><CountUp to={v} /></b><span className="mt-1.5 block text-[15px] font-semibold">{k}</span><small className="block text-[12.5px] text-muted">{sub}</small></div>)}
       </section>
       <section className="grid gap-4 sm:grid-cols-2">
         {charts.map(([title, values, color]) => {
           const max = Math.max(1, ...values);
           return (
             <div key={title} className={`${box} p-5`}>
-              <h2 className="mb-4 flex items-baseline justify-between gap-2 text-[17px] font-extrabold">{title}<span className="text-[14px] font-semibold text-muted">last {data.labels.length} months</span></h2>
+              <h2 className="mb-4 flex items-baseline justify-between gap-2 text-[16px] font-extrabold">{title}<span className="text-[14px] font-semibold text-muted">last {data.labels.length} months</span></h2>
               <div className="flex h-28 items-end gap-2" role="img" aria-label={`${title}: ${data.labels.map((l, i) => `${l} ${values[i] ?? 0}`).join(', ')}`}>
                 {data.labels.map((l, i) => (
                   <div key={l} className="flex min-w-0 flex-1 flex-col items-center gap-1">
@@ -127,7 +127,7 @@ function Communities() {
           {shown.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
               <span className="min-w-0 flex-1">
-                <Link href={`/communities/${c.slug}`} className="block truncate text-[16.5px] font-bold hover:underline">{c.name}</Link>
+                <Link href={`/communities/${c.slug}`} className="block truncate text-[16px] font-bold hover:underline">{c.name}</Link>
                 <small className="block truncate text-[14px] text-muted">{c.university || 'No school'} · {c.memberCount} members · {c.eventCount} events{c.founderName ? ` · founded by ${c.founderName}` : ''}</small>
                 {c.suspended ? <small className="mt-1 block text-[12.5px] font-semibold text-[var(--danger)]">Suspended{c.archiveReason ? `: ${c.archiveReason}` : ''}</small> : null}
               </span>
@@ -179,7 +179,7 @@ function Accounts({ selfId }: { selfId: string }) {
             {data.users.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-3 p-4">
                 <span className="min-w-0 flex-1">
-                  <b className="block truncate text-[16.5px]">{u.fullName}{u.username ? <span className="ml-1.5 font-normal text-muted">@{u.username}</span> : null}</b>
+                  <b className="block truncate text-[16px]">{u.fullName}{u.username ? <span className="ml-1.5 font-normal text-muted">@{u.username}</span> : null}</b>
                   <small className="block truncate text-[14px] text-muted">{u.email} · joined {fmtDate(u.createdAt, null, { year: true })}{u.emailVerified ? '' : ' · email not verified'}</small>
                   <span className="mt-1.5 flex flex-wrap gap-1.5">
                     <span className="bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">{u.role.replace('_', ' ').toLowerCase()}</span>

@@ -188,7 +188,7 @@ export function RequestFlow() {
                   <span className="-mt-9 shrink-0 rounded-full bg-surface p-1">
                     {logoUrl ? <img src={logoUrl} alt="" className="size-16 rounded-full border-2 border-line object-cover" /> : <span className="block size-16"><Crest name={d.name || 'Community'} size={64} tilt={0} /></span>}
                   </span>
-                  <span className="min-w-0 pb-1"><b className="block truncate text-[18px]">{d.name || 'Community name'}</b><small className="block truncate text-[14px] text-muted">{d.school || 'Your school'}</small></span>
+                  <span className="min-w-0 pb-1"><b className="block truncate text-[17px]">{d.name || 'Community name'}</b><small className="block truncate text-[14px] text-muted">{d.school || 'Your school'}</small></span>
                 </div>
               </div>
             </div>
@@ -203,7 +203,7 @@ export function RequestFlow() {
               {([['SCHOOL_EMAIL', Mail, 'Verify a school email', 'Get a 6-digit code at your school address.'], ['LETTER', FileText, 'Upload an authorization letter', 'From your adviser, SUG or faculty. PDF or photo.']] as const).map(([v, Icon, title, sub]) => (
                 <m.button key={v} type="button" role="radio" aria-checked={d.method === v} onClick={() => set('method', v)} whileTap={{ scale: 0.98 }}
                   className={`flex flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-colors ${d.method === v ? 'border-green-text bg-tint' : 'border-line bg-surface hover:border-[color-mix(in_srgb,var(--ink)_20%,var(--line))]'}`}>
-                  <Icon size={22} className="text-green-text" /><b className="text-[16.5px]">{title}</b><small className="text-[14px] text-muted">{sub}</small>
+                  <Icon size={22} className="text-green-text" /><b className="text-[16px]">{title}</b><small className="text-[14px] text-muted">{sub}</small>
                 </m.button>
               ))}
             </div>
@@ -257,7 +257,7 @@ export function RequestFlow() {
                 <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card">
                   {logoUrl ? <img src={logoUrl} alt="" className="size-24 rounded-full object-cover" /> : <Crest name={d.name || 'Community'} size={96} tilt={0} />}
                 </div>
-                <div className="min-w-0 pb-1"><b className="block truncate font-display text-[22px]">{d.name}</b><small className="text-[14.5px] text-muted">{d.school} · {categoryOf(d)}</small></div>
+                <div className="min-w-0 pb-1"><b className="block truncate font-display text-[20px]">{d.name}</b><small className="text-[14.5px] text-muted">{d.school} · {categoryOf(d)}</small></div>
               </div>
               <p className="border-t border-line px-5 py-4 text-[16px]">{d.summary}</p>
             </div>

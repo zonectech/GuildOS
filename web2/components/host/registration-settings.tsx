@@ -34,10 +34,10 @@ export function RegistrationSettings({ eventId, initial, external, locked, onSav
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to save the form'); }
     finally { setBusy(false); }
   }
-  if (external) return <section id="registration" className="scroll-mt-24 rounded-none border-2 border-line bg-surface p-5"><h2 className="text-[20px] font-extrabold">Registration</h2><p className="mt-2 text-muted">This event uses an external registration link. Manage questions and guest responses on the partner site. Kintriva only shows details shared here.</p></section>;
+  if (external) return <section id="registration" className="scroll-mt-24 rounded-none border-2 border-line bg-surface p-5"><h2 className="text-[18px] font-extrabold">Registration</h2><p className="mt-2 text-muted">This event uses an external registration link. Manage questions and guest responses on the partner site. Kintriva only shows details shared here.</p></section>;
   return (
     <section id="registration" className="scroll-mt-24 flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
-      <div><h2 className="text-[20px] font-extrabold">Registration form</h2><p className="mt-1 text-[15px] text-muted">Name and email come from the attendee’s account. School and department are included when available. Ask only for extra details you need for this event.</p></div>
+      <div><h2 className="text-[18px] font-extrabold">Registration form</h2><p className="mt-1 text-[15px] text-muted">Name and email come from the attendee’s account. School and department are included when available. Ask only for extra details you need for this event.</p></div>
       <div className="rounded-xl bg-mist p-3 text-[15px]"><b>Already included</b><p>Name · Email · School · Department</p></div>
       <p className="text-[14px] text-muted">Up to 8 extra questions. Changes apply to future registrations. Earlier answers stay with each attendee.</p>
       {locked ? <p className="text-[15px] text-muted">This event has ended. Registration questions are read-only.</p> : null}

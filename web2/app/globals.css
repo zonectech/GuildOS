@@ -86,8 +86,8 @@
   --color-sand: #E9E4F2;
   --color-night: #190A38;
   --font-display: var(--font-archivo), 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  /* Archivo headings run at 900; "extrabold" maps there so every heading class picks it up. */
-  --font-weight-extrabold: 900;
+  /* Headings run at Archivo 700: "extrabold" maps there so every heading class picks it up. */
+  --font-weight-extrabold: 700;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: var(--font-martian), ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
   --shadow-card: var(--shadow-card);
@@ -107,7 +107,7 @@
   html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--deep); scroll-padding-top: 84px; }
   body { overflow-x: clip; position: relative; isolation: isolate; }
   body { background: var(--paper); color: var(--ink); font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-  h1, h2, h3, .display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
+  h1, h2, h3, .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
   h1 { letter-spacing: -0.03em; line-height: 1; }
   /* Emphasis inside a heading is a colour, never italics. */
   h1 em, h2 em, .display em { font-style: normal; color: inherit; }
@@ -125,9 +125,9 @@ body::after { content: ''; position: fixed; z-index: 1000; inset: 0; pointer-eve
 
 /* ── Reference pieces ──────────────────────────────────────────── */
 /* Eyebrow: the small mono caps line above a heading. */
-.eyebrow { margin: 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.eyebrow { margin: 0; font-family: var(--font-mono); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 /* Big band heading. */
-.band-heading { font-family: var(--font-display); font-size: clamp(2.6rem, 4.8vw, 4.5rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; text-wrap: balance; }
+.band-heading { font-family: var(--font-display); font-size: clamp(2.1rem, 3.9vw, 3.7rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; text-wrap: balance; }
 /* A full-width colour band, ruled off with ink. */
 .band { border-bottom: 2px solid #190A38; }
 .shell-w { width: min(calc(100% - 30px), 1280px); margin-inline: auto; }
@@ -190,7 +190,7 @@ body::after { content: ''; position: fixed; z-index: 1000; inset: 0; pointer-eve
 
 /* Markdown descriptions. */
 .prose-ev { color: color-mix(in srgb, var(--ink) 88%, var(--muted)); font-size: 16px; line-height: 1.65; }
-.prose-ev h3, .prose-ev h2 { font-size: 24px; margin: 22px 0 8px; color: var(--ink); }
+.prose-ev h3, .prose-ev h2 { font-size: 21px; margin: 22px 0 8px; color: var(--ink); }
 .prose-ev p { margin: 0 0 12px; }
 .prose-ev ul, .prose-ev ol { margin: 0 0 12px; padding-left: 20px; }
 .prose-ev ul { list-style: disc; } .prose-ev ol { list-style: decimal; }

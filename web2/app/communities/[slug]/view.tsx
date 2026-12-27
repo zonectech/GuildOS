@@ -181,12 +181,12 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
               : <Btn onClick={() => void onJoin()} disabled={busy}>{busy ? 'Joining…' : approval ? 'Request to join' : 'Join'}</Btn>}
           </div>
         </div>
-        <h1 id="community-h" className="mt-4 break-words [overflow-wrap:anywhere] text-[clamp(1.75rem,3.6vw,2.8rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
+        <h1 id="community-h" className="mt-4 break-words [overflow-wrap:anywhere] text-[clamp(1.43rem,2.95vw,2.3rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
           {c.name}{c.verified ? <span className="ml-2 inline-block align-middle"><VerifiedTick size={22} /></span> : null}
         </h1>
         {/* Older communities still have a random code in their address; they show no handle until a leader picks one. */}
         {/^.+-[0-9a-f]{8}$/.test(c.slug) ? null : <p className="mt-1 text-[15px] text-[#D9CFF2]">@{c.slug}</p>}
-        {c.summary ? <p className="mt-3 max-w-[62ch] text-[1.05rem] leading-[1.55]">{c.summary}</p> : null}
+        {c.summary ? <p className="mt-3 max-w-[62ch] text-[1rem] leading-[1.55]">{c.summary}</p> : null}
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-[#D9CFF2]">
           {c.school ? <li className="inline-flex items-center gap-1.5"><MapPin size={16} aria-hidden="true" />{c.school}</li> : null}
           {c.category ? <li className="inline-flex items-center gap-1.5"><Tag size={16} aria-hidden="true" />{c.category}</li> : null}
@@ -220,26 +220,26 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
             {isNew ? (
               <div className="flex flex-col gap-1.5">
                 <span className="w-fit bg-green px-2.5 py-0.5 text-[12px] font-bold text-white">New community</span>
-                <b className="text-[17px]">Be one of the first members</b>
+                <b className="text-[16px]">Be one of the first members</b>
                 <span className="text-[15px] text-muted">Join now and you&apos;ll hear about its first events before anyone else.</span>
               </div>
             ) : null}
             <dl className="flex flex-col gap-4 border-t-2 border-line pt-5">
               <div className="flex flex-col gap-2.5">
-                <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[30px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[14px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
+                <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[26px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[14px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
                   <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="text-[14.5px] font-semibold text-green-text hover:underline">See all</button></div>
                 {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} members`} blurred={!user} /> : null}
               </div>
               {!isNew ? (
                 <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
                   {([['Events hosted', eventCount], ['Total check-ins', checkIns]] as const).filter(([, v]) => v > 0).map(([k, v]) => (
-                    <div key={k as string}><dd className="font-display text-[26px] leading-none font-extrabold"><CountUp to={v as number} /></dd><dt className="mt-1 text-[14px] text-muted">{k}</dt></div>
+                    <div key={k as string}><dd className="font-display text-[22px] leading-none font-extrabold"><CountUp to={v as number} /></dd><dt className="mt-1 text-[14px] text-muted">{k}</dt></div>
                   ))}
                 </div>
               ) : null}
               {!isNew && showRating ? (
                 <div className="border-t border-line pt-4">
-                  {rating?.totalRatings ? <><dd className="flex items-center gap-1.5 font-display text-[26px] leading-none font-extrabold"><Star size={20} className="fill-gold text-gold" />{rating.averageRating.toFixed(1)}</dd><dt className="mt-1 text-[14px] text-muted">Average rating · {rating.totalRatings}</dt></>
+                  {rating?.totalRatings ? <><dd className="flex items-center gap-1.5 font-display text-[22px] leading-none font-extrabold"><Star size={20} className="fill-gold text-gold" />{rating.averageRating.toFixed(1)}</dd><dt className="mt-1 text-[14px] text-muted">Average rating · {rating.totalRatings}</dt></>
                     : <><dd className="text-[16px] font-bold">No ratings yet</dd><dt className="text-[14px] text-muted">Attendees rate events after they end</dt></>}
                 </div>
               ) : null}

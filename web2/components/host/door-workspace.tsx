@@ -43,7 +43,7 @@ export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?
       {counts ? (
         <div className="grid grid-cols-3 gap-2 text-center">
           {([['Registered', counts.total], ['Checked in', counts.inside], ['Checked out', counts.out]] as const).map(([k, v]) => (
-            <div key={k} className="rounded-none bg-mist p-3"><b className="block font-display text-[24px] tabular-nums">{v}</b><small className="text-muted">{k}</small></div>
+            <div key={k} className="rounded-none bg-mist p-3"><b className="block font-display text-[21px] tabular-nums">{v}</b><small className="text-muted">{k}</small></div>
           ))}
         </div>
       ) : null}

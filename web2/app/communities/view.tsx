@@ -119,7 +119,7 @@ export function CommunitiesView() {
 
       {!filtering && yours.length ? (
         <section className="flex flex-col gap-3" aria-labelledby="yours-h">
-          <h2 id="yours-h" className="text-[22px] font-extrabold">Your communities</h2>
+          <h2 id="yours-h" className="text-[20px] font-extrabold">Your communities</h2>
           <div className="no-bar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             {yours.map((c) => (
               <Link key={c.id} href={`/communities/${c.slug}`} className="flex w-[220px] shrink-0 items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3 shadow-card hover:bg-mist">
@@ -135,7 +135,7 @@ export function CommunitiesView() {
         <div className="grid gap-6 lg:grid-cols-2">
           {suggested.length ? (
             <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5 shadow-card" aria-labelledby="sugg-h">
-              <h2 id="sugg-h" className="flex items-center gap-2 text-[20px] font-extrabold"><Sparkles size={18} className="text-[var(--stamp-gold)]" />Suggested for you</h2>
+              <h2 id="sugg-h" className="flex items-center gap-2 text-[18px] font-extrabold"><Sparkles size={18} className="text-[var(--stamp-gold)]" />Suggested for you</h2>
               <div className="flex flex-col gap-1">
                 {suggested.slice(0, 4).map((c) => (
                   <Link key={c.id} href={`/communities/${c.slug}`} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-mist">
@@ -149,7 +149,7 @@ export function CommunitiesView() {
           ) : null}
           {board.length ? (
             <section className="flex min-w-0 flex-col gap-3 rounded-none border-2 border-line bg-surface p-5 shadow-card" aria-labelledby="board-h">
-              <h2 id="board-h" className="text-[20px] font-extrabold">Most active this month</h2>
+              <h2 id="board-h" className="text-[18px] font-extrabold">Most active this month</h2>
               <Leaderboard rows={board} />
             </section>
           ) : null}
@@ -157,20 +157,20 @@ export function CommunitiesView() {
       ) : null}
 
       <section className="flex flex-col gap-3" aria-labelledby="all-h">
-        <h2 id="all-h" className="text-[22px] font-extrabold">{filtering ? `${shown.length} result${shown.length === 1 ? '' : 's'}` : 'All communities'}</h2>
+        <h2 id="all-h" className="text-[20px] font-extrabold">{filtering ? `${shown.length} result${shown.length === 1 ? '' : 's'}` : 'All communities'}</h2>
         {all === null ? (error ? null :
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">{Array.from({ length: 6 }, (_, i) => <div key={i} className="shimmer h-[270px] rounded-none" />)}</div>
         ) : shown.length ? (
           <m.div variants={page} initial="hidden" animate="show" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
             {shown.map((c) => <m.div key={c.id} variants={rise}><CommunityCard c={c} next={next.get(c.id)} live={live.has(c.id)} /></m.div>)}
           </m.div>
-        ) : filtering ? <p className="py-12 text-center text-[16.5px] text-muted">No communities match. <button type="button" onClick={clear} className="font-semibold text-green-text hover:underline">Clear filters</button></p>
-          : <p className="py-12 text-center text-[16.5px] text-muted">No communities yet. Be the first to bring your club to Kintriva.</p>}
+        ) : filtering ? <p className="py-12 text-center text-[16px] text-muted">No communities match. <button type="button" onClick={clear} className="font-semibold text-green-text hover:underline">Clear filters</button></p>
+          : <p className="py-12 text-center text-[16px] text-muted">No communities yet. Be the first to bring your club to Kintriva.</p>}
       </section>
 
       <Link href="/communities/request" className="group flex flex-wrap items-center gap-5 rounded-none border-2 border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-6 shadow-card">
         <m.span whileHover={{ rotate: 0 }} initial={{ rotate: -10 }} transition={spring.soft}><Crest name="Your community" size={84} tilt={0} /></m.span>
-        <span className="min-w-0 flex-1"><b className="block font-display text-[22px]">Run a student community?</b><span className="text-[16px] text-muted">Request to create one. A reviewer checks it once, then you run events and every attendee gets your crest on their stamp.</span></span>
+        <span className="min-w-0 flex-1"><b className="block font-display text-[20px]">Run a student community?</b><span className="text-[16px] text-muted">Request to create one. A reviewer checks it once, then you run events and every attendee gets your crest on their stamp.</span></span>
         <span className="inline-flex items-center gap-1.5 font-bold text-green-text">Request to create one<ArrowRight size={17} className="transition-transform group-hover:translate-x-1" /></span>
       </Link>
       </div>

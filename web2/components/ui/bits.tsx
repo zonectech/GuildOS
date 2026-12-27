@@ -10,7 +10,7 @@ import { dateTile } from '@/lib/events';
 export function DateTile({ value, tz, size = 'md', className = '' }: { value: string | null; tz?: string; size?: 'sm' | 'md' | 'lg'; className?: string }) {
   const d = dateTile(value, tz);
   if (!d) return null;
-  const s = { sm: ['w-10', 'text-[9px]', 'text-[17px]'], md: ['w-12', 'text-[10px]', 'text-[21px]'], lg: ['w-14', 'text-[11px]', 'text-[25px]'] }[size];
+  const s = { sm: ['w-10', 'text-[9px]', 'text-[16px]'], md: ['w-12', 'text-[10px]', 'text-[19px]'], lg: ['w-14', 'text-[11px]', 'text-[22px]'] }[size];
   return (
     <span aria-label={`${d.day} ${d.month}`} className={`inline-flex ${s[0]} shrink-0 flex-col overflow-hidden border-2 border-night bg-cream text-center text-night shadow-[3px_3px_0_#190A38] ${className}`}>
       <i className={`border-b-2 border-night bg-night py-[3px] font-mono font-bold not-italic uppercase tracking-[.08em] text-gold ${s[1]}`}>{d.month}</i>

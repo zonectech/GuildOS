@@ -247,7 +247,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       <div ref={copy} className="relative shrink-0 px-[max(5vw,16px)] pt-[clamp(24px,4vw,52px)] pb-2">
         <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
           <div>
-            <h1 className="max-w-[13em] text-[clamp(2.6rem,5.4vw,4.5rem)] leading-[1] font-extrabold tracking-[-.03em]">
+            <h1 className="max-w-[13em] text-[clamp(2.13rem,4.43vw,3.69rem)] leading-[1] font-extrabold tracking-[-.03em]">
               {result ? (result.best ? <>New best: <em className="not-italic">{tickets(result.n)}</em></> : <>Campus run: <em className="not-italic">{tickets(result.n)}</em></>) : title}
             </h1>
             <p className="mt-4 max-w-[46ch] text-[1.08rem] leading-[1.55] text-[#D9CFF2]">
@@ -265,7 +265,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
           </div>
         </div>
         {/* The game's score line, shown only while playing. */}
-        {playing ? <div className="absolute inset-x-[max(5vw,16px)] top-[clamp(24px,4vw,52px)] mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 font-display text-[clamp(18px,3vw,28px)] leading-none font-extrabold">
+        {playing ? <div className="absolute inset-x-[max(5vw,16px)] top-[clamp(24px,4vw,52px)] mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 font-display text-[clamp(15px,2.46vw,23px)] leading-none font-extrabold">
           <span>Tickets {score}</span><span>Level {level} / 8 {levelUp ? <span className="text-gold">· Level up!</span> : null}</span><span>Best this visit {best}</span>
           <div className="flex basis-full flex-wrap items-center justify-between gap-3 font-mono text-[13px] font-semibold">
             <span>{tip ? 'Tap the scene or press space to jump' : 'Collect tickets · dodge book stacks'}</span>

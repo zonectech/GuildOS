@@ -32,7 +32,7 @@ export function ContactButton({ communityId, communityName, eventId, eventTitle,
       <Sheet open={open} onClose={() => setOpen(false)} title={`Message ${communityName}`}>
         <div className="flex flex-col gap-3 px-5 pb-6">
           <p className="text-[15px] text-muted">Goes to the community&apos;s leaders. Replies show up in your Inbox.</p>
-          <textarea value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={2000} aria-label="Your message" className="min-h-[120px] rounded-none border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none focus:border-green-text" />
+          <textarea value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={2000} aria-label="Your message" className="min-h-[120px] rounded-none border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text" />
           {opener && question.length < 2 ? <small className="-mt-1 text-[12.5px] text-muted">Write your question after the colon.</small> : null}
           <Btn wide size="lg" onClick={() => void send()} disabled={busy || question.length < 2}>{busy ? 'Sending…' : 'Send'}</Btn>
         </div>

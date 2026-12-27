@@ -52,15 +52,15 @@ export default function ReviewRequestPage() {
         <div className="relative h-36 overflow-hidden bg-mist">{r.cover ? <CoverArt src={r.cover} local /> : <div className="size-full bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}</div>
         <div className="flex items-end gap-4 px-5 pb-4">
           <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card"><Crest name={r.name} logo={r.logo} size={96} tilt={0} /></div>
-          <div className="min-w-0 pb-1"><h2 className="truncate text-[28px] font-extrabold">{r.name}</h2><p className="text-[15px] text-muted">{r.school} · {r.category}</p></div>
+          <div className="min-w-0 pb-1"><h2 className="truncate text-[24px] font-extrabold">{r.name}</h2><p className="text-[15px] text-muted">{r.school} · {r.category}</p></div>
         </div>
-        <p className="border-t border-line px-5 py-4 text-[16.5px]">{r.summary}</p>
+        <p className="border-t border-line px-5 py-4 text-[16px]">{r.summary}</p>
         {r.description ? <p className="border-t border-line px-5 py-4 text-[15.5px] whitespace-pre-line text-muted">{r.description}</p> : null}
       </m.section>
 
       {r.infoRequest ? (
         <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-          <h2 className="flex items-center gap-2 text-[19px] font-extrabold"><MessageCircle size={18} />Question and answer</h2>
+          <h2 className="flex items-center gap-2 text-[17px] font-extrabold"><MessageCircle size={18} />Question and answer</h2>
           <p className="text-[15.5px]"><b className="text-muted">You asked:</b> {r.infoRequest.message}</p>
           {r.infoRequest.response ? <p className="rounded-2xl bg-tint px-4 py-3 text-[15.5px]"><b>They answered:</b> {r.infoRequest.response}</p> : <p className="text-[15px] text-muted">No answer yet.</p>}
         </m.section>
@@ -68,7 +68,7 @@ export default function ReviewRequestPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-          <h2 className="text-[19px] font-extrabold">Who is asking</h2>
+          <h2 className="text-[17px] font-extrabold">Who is asking</h2>
           <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2">
             <Row k="Name">{r.applicant?.fullName ?? 'Unknown'}</Row>
             <Row k="Account">{r.applicant?.email}</Row>
@@ -78,7 +78,7 @@ export default function ReviewRequestPage() {
           </dl>
         </m.section>
         <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-          <h2 className="text-[19px] font-extrabold">Evidence</h2>
+          <h2 className="text-[17px] font-extrabold">Evidence</h2>
           <p className="flex items-start gap-2 text-[14.5px] text-muted"><CircleAlert size={15} className="mt-0.5 shrink-0" />A school email shows identity, not authority. Check that they&apos;re allowed to run this community.</p>
           {r.letter ? (
             <a href={r.letter} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-2 rounded-2xl border-2 border-line p-3 hover:bg-mist">

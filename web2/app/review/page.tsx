@@ -57,7 +57,7 @@ export default function ReviewQueuePage() {
         ))}
       </nav>
       {error ? <ErrorState compact error={error} onRetry={() => void load()} /> : null}
-      {list === null ? (error ? null : <SkeletonCard />) : !shown.length ? <p className="py-16 text-center text-[16.5px] text-muted">Nothing here. All caught up.</p> : (
+      {list === null ? (error ? null : <SkeletonCard />) : !shown.length ? <p className="py-16 text-center text-[16px] text-muted">Nothing here. All caught up.</p> : (
         <ul className="flex flex-col gap-3">
           <AnimatePresence initial={false}>
             {shown.map((r, i) => (

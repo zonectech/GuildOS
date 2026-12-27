@@ -9,7 +9,7 @@ import { Opt } from '@/components/ui/req';
 type Set = <K extends keyof EventDraft>(k: K, v: EventDraft[K]) => void;
 type Target = 'name' | 'qr' | 'signature';
 
-const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none transition-colors focus:border-green-text';
+const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none transition-colors focus:border-green-text';
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -35,7 +35,7 @@ export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Se
   return (
     <div className="flex flex-col gap-4">
       {external ? null : <div className="flex flex-col gap-2">
-        <b className="text-[16.5px]">Who gets a certificate</b>
+        <b className="text-[16px]">Who gets a certificate</b>
         <div role="radiogroup" aria-label="Who gets a certificate" className="grid gap-2 sm:grid-cols-3">
           {([
             ['ALL', 'Everyone', 'Attendees you verify, and helpers you mark as here.'],
@@ -51,7 +51,7 @@ export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Se
       <div role="radiogroup" aria-label="Certificate design" className="grid gap-2 sm:grid-cols-2">
         {([['STANDARD', 'Kintriva design', 'Cream certificate with a seal, the signer and a QR code that opens its check page.'], ['CUSTOM', 'Upload your own', 'Your artwork. You place the name, the QR code and the signature on it.']] as const).map(([v, t, s]) => (
           <button key={v} type="button" role="radio" aria-checked={draft.certificateMode === v} onClick={() => set('certificateMode', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateMode === v ? 'border-green-text bg-tint' : 'border-line'}`}>
-            <b className="text-[16.5px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
+            <b className="text-[16px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
           </button>
         ))}
       </div>
@@ -68,7 +68,7 @@ function Signer({ draft, set }: { draft: EventDraft; set: Set }) {
   const up = useUpload('signature', (image) => put({ image }));
   return (
     <div className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-surface p-5">
-      <div><b className="text-[16.5px]">Signed by</b><p className="mt-1 text-[14.5px] text-muted">One person signs every certificate for this event.</p></div>
+      <div><b className="text-[16px]">Signed by</b><p className="mt-1 text-[14.5px] text-muted">One person signs every certificate for this event.</p></div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Name</span><input id="cert-signer-name" className={field} value={signer.name} maxLength={80} onChange={(e) => put({ name: e.target.value })} placeholder="e.g. Amina Bello" /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Title</span><input id="cert-signer-title" className={field} value={signer.title} maxLength={80} onChange={(e) => put({ title: e.target.value })} placeholder="e.g. Lead organizer" /></label>
@@ -149,7 +149,7 @@ function Artwork({ draft, set, which, required = true }: { draft: EventDraft; se
     <div className="flex flex-col gap-4 rounded-2xl border-2 border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <b className="text-[16.5px]">{which === 'team' ? <>Artwork for the event team {required ? null : <Opt />}</> : draft.certificateAudience === 'ALL' ? 'Artwork for attendees' : 'Your artwork'}</b>
+          <b className="text-[16px]">{which === 'team' ? <>Artwork for the event team {required ? null : <Opt />}</> : draft.certificateAudience === 'ALL' ? 'Artwork for attendees' : 'Your artwork'}</b>
           <p className="mt-1 text-[14.5px] text-muted">
             {which === 'team' && !required ? 'Helpers get the Kintriva design without it, since attendee artwork would say the wrong thing. ' : ''}
             {shared ? 'Name, QR code and signature go in the same spots as on the attendee artwork. ' : ''}

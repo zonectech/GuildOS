@@ -22,8 +22,8 @@ export function AuthCard({ stamp, title, lead, children, onSubmit }: { stamp: st
           <Stamp label={stamp} size={120} tilt={0} />
         </m.span>
         <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{stamp}</p>
-        <h1 id="auth-h" className="mt-3.5 max-w-[12ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[1] font-extrabold tracking-[-.03em]">{title}</h1>
-        <p className="mt-4 max-w-[44ch] text-[1.05rem] leading-[1.55] text-[#D9CFF2]">{lead}</p>
+        <h1 id="auth-h" className="mt-3.5 max-w-[12ch] text-[clamp(1.97rem,4.43vw,3.69rem)] leading-[1] font-extrabold tracking-[-.03em]">{title}</h1>
+        <p className="mt-4 max-w-[44ch] text-[1rem] leading-[1.55] text-[#D9CFF2]">{lead}</p>
       </section>
       <div className="flex items-start justify-center bg-paper px-4 py-10 sm:px-8 lg:pt-20 lg:pb-16">
         <Body onSubmit={onSubmit} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0, transition: spring.soft }} className="flex w-full max-w-[440px] flex-col gap-4">

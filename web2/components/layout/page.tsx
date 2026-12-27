@@ -36,8 +36,8 @@ export function PageHero({ eyebrow, title, lead, actions, aside, asideFirst, chi
         <div className={aside ? 'grid items-end gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1fr)_auto]' : ''}>
           <div className={center ? 'flex flex-col items-center' : ''}>
             {eyebrow ? <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{eyebrow}</p> : null}
-            <h1 id={id ?? 'page-h'} className={`${eyebrow ? 'mt-3.5' : ''} ${compact ? 'text-[clamp(2.2rem,4.4vw,3.5rem)]' : 'text-[clamp(2.6rem,5.6vw,4.5rem)]'} leading-[1] font-extrabold tracking-[-.03em] break-words [&_em]:not-italic`}>{title}</h1>
-            {lead ? <div className={`mt-4 max-w-[60ch] text-[1.05rem] leading-[1.55] text-[#D9CFF2] ${center ? 'mx-auto' : ''}`}>{lead}</div> : null}
+            <h1 id={id ?? 'page-h'} className={`${eyebrow ? 'mt-3.5' : ''} ${compact ? 'text-[clamp(1.8rem,3.61vw,2.87rem)]' : 'text-[clamp(2.13rem,4.59vw,3.69rem)]'} leading-[1] font-extrabold tracking-[-.03em] break-words [&_em]:not-italic`}>{title}</h1>
+            {lead ? <div className={`mt-4 max-w-[60ch] text-[1rem] leading-[1.55] text-[#D9CFF2] ${center ? 'mx-auto' : ''}`}>{lead}</div> : null}
             {actions ? <div className={`mt-7 flex flex-wrap gap-3.5 pr-1.5 pb-1.5 ${center ? 'justify-center' : ''}`}>{actions}</div> : null}
           </div>
           {aside ? <div className={`min-w-0 ${asideFirst ? 'order-first lg:order-none' : ''}`}>{aside}</div> : null}
@@ -54,7 +54,7 @@ export function HeroStats({ items }: { items: { value: React.ReactNode; label: s
     <ul className="grid grid-cols-2 gap-x-8 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-[clamp(28px,3.4vw,48px)]">
       {items.map((s, i) => (
         <li key={s.label}>
-          <span className={`block font-display leading-[.9] font-extrabold tracking-[-.03em] ${i === 0 ? 'text-[3rem] text-gold' : 'text-[2.4rem]'}`}>{s.value}</span>
+          <span className={`block font-display leading-[.9] font-extrabold tracking-[-.03em] ${i === 0 ? 'text-[2.5rem] text-gold' : 'text-[2rem]'}`}>{s.value}</span>
           <span className="mt-2 block font-mono text-[.68rem] tracking-[.08em] text-[#D9CFF2] uppercase">{s.label}</span>
         </li>
       ))}
@@ -81,7 +81,7 @@ export function BandHead({ eyebrow, title, lead, action, small }: { eyebrow?: st
     <div className="mb-8 flex flex-col items-start gap-5 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {eyebrow ? <p className="eyebrow text-red dark:text-gold">{eyebrow}</p> : null}
-        <h2 className={`${eyebrow ? 'mt-3' : ''} ${small ? 'text-[clamp(1.8rem,3vw,2.4rem)]' : 'text-[clamp(2rem,3.6vw,3rem)]'} leading-[1] font-extrabold tracking-[-.03em]`}>{title}</h2>
+        <h2 className={`${eyebrow ? 'mt-3' : ''} ${small ? 'text-[clamp(1.48rem,2.46vw,1.97rem)]' : 'text-[clamp(1.64rem,2.95vw,2.46rem)]'} leading-[1] font-extrabold tracking-[-.03em]`}>{title}</h2>
         {lead ? <div className="mt-3 max-w-[60ch] text-[1.02rem] leading-[1.55] text-muted">{lead}</div> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
@@ -157,7 +157,7 @@ export function Notice({ eyebrow, title, body, actions }: { eyebrow?: string; ti
     <>
       <PageHero compact eyebrow={eyebrow} title={title} width="narrow" />
       <Band width="narrow" tight>
-        {body ? <div className="text-[1.05rem] leading-[1.6] text-muted">{body}</div> : null}
+        {body ? <div className="text-[1rem] leading-[1.6] text-muted">{body}</div> : null}
         {actions ? <div className="mt-6 flex flex-wrap gap-3.5">{actions}</div> : null}
       </Band>
     </>
