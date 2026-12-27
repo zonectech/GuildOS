@@ -193,6 +193,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
   return (
     <>
+    <div className="lg:hidden">
     <PageHero id="event-h" compact eyebrow={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[#F5A060]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></span>}
       title={event.title}
       lead={<Link href={event.community.slug ? `/communities/${event.community.slug}` : '/communities'} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></Link>}
@@ -202,6 +203,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} />
         </ParallaxCover>
       </div>} />
+    </div>
     <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="shell-w pt-8 pb-10">
       {detail.viewerPersonHostInvite || detail.viewerPartnershipInvite ? (
         <section className="mb-4 flex flex-col gap-3 rounded-none border-2 border-line bg-tint p-4 sm:flex-row sm:items-center">
@@ -211,44 +213,16 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
       ) : null}
       {offline ? <p role="status" className="mb-4 flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15px]"><CloudOff size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>You&apos;re offline.</b> Your pass below is the one saved on this device; it works at the door.</span></p> : null}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
-        <div className="flex min-w-0 flex-col gap-6">
-
-          {/* Phones: the key details lead. Desktops have them in the right column. */}
-          <div className="flex flex-col gap-4 border-2 border-line bg-surface p-4 lg:hidden">{details}</div>
-
-          {/* Phones: the register card comes straight after the key facts; desktops have it on the right. */}
-          <div id="register" className="scroll-mt-24 lg:hidden">{viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}</div>
-
-          {/* The guest list sits after registering. */}
-          <m.div variants={rise}>{viewerReady ? <GuestSection event={event} viewer={user} me={me} /> : <div className="shimmer h-[92px]" />}</m.div>
-
-          {eligibility.length ? <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15.5px]"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-green-text" />{eligibility.join(' ')}</m.p> : null}
-
-          {event.description || event.summary ? (
-            <m.section variants={rise} aria-labelledby="about-h">
-              <h2 id="about-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">About</h2>
-              <div className="prose-ev">{event.description ? renderMarkdown(event.description) : <p>{event.summary}</p>}</div>
-            </m.section>
-          ) : null}
-
-          {detail.speakers.length ? (
-            <m.section variants={rise} aria-labelledby="speakers-h">
-              <h2 id="speakers-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Speakers</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {detail.speakers.map((s) => (
-                  <div key={s.id} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3">
-                    <Avatar name={s.name} src={s.photo} size={48} />
-                    <span className="min-w-0"><b className="block truncate">{s.name}</b><small className="block truncate text-[14px] text-muted">{[s.title, s.organization].filter(Boolean).join(', ')}</small></span>
-                  </div>
-                ))}
-              </div>
-            </m.section>
-          ) : null}
-
-          {phase === 'LIVE' || phase === 'AFTER' ? <MemoriesSection eventId={event.id} eventTitle={event.title} signedIn={Boolean(user)} /> : null}
-
-          <m.section variants={rise} aria-labelledby="hosts-h">
+      {/* Desktops: a narrow left column with the cover, the hosts and who's going, and the event itself on the right, as on Luma.
+          Phones: both columns are `contents`, so every block joins one column in the order set below. */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="contents lg:flex lg:flex-col lg:gap-6">
+          <div className="hidden border-2 border-night lg:block">
+            <ParallaxCover scroller={scroller} muted={past} badge={phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}>
+              <EventCover src={event.cover} title={event.title} type={event.type} sizes="360px" caption={event.title} />
+            </ParallaxCover>
+          </div>
+          <div className="order-[8] lg:order-none"><m.section variants={rise} aria-labelledby="hosts-h">
             <h2 id="hosts-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Hosted by</h2>
             <div className="flex flex-col gap-3">
               {[event.community, ...detail.coHosts].map((c) => (
@@ -259,7 +233,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
                     {c.bio || c.school || c.category ? <span className="mt-1 line-clamp-2 block text-[14.5px] text-muted">{c.bio || [c.category, c.school].filter(Boolean).join(' · ')}</span> : <span className="mt-1 block text-[14.5px] text-muted">Student community hosting this event</span>}
                     {c.memberCount || c.eventCount ? <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] font-semibold">{c.eventCount ? <span>{c.eventCount} event{c.eventCount === 1 ? '' : 's'} hosted</span> : null}{c.memberCount ? <span>{c.memberCount} member{c.memberCount === 1 ? '' : 's'}</span> : null}</span> : null}
                   </span>
-                  <span className="hidden shrink-0 items-center gap-1 text-[14px] font-bold text-green-text sm:flex">View community<ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
+                  <span className="hidden shrink-0 items-center gap-1 text-[14px] font-bold text-green-text sm:flex lg:hidden">View community<ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
                 </a>
               ))}
               {detail.organizer ? (
@@ -287,18 +261,40 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
                 {contact?.phone ? <a href={`tel:${contact.phone}`} className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-4 text-[15px] font-semibold hover:bg-mist"><Phone size={16} />Call</a> : null}
               </div>
             ) : null}
-          </m.section>
-
-          <Link href={`/feedback?from=${encodeURIComponent(`/events/${event.slug}`)}`} className="inline-flex w-fit items-center gap-1.5 text-[14px] text-muted hover:text-ink"><Flag size={13} />Report event</Link>
+          </m.section></div>
+          <div className="order-[3] lg:order-none"><m.div variants={rise}>{viewerReady ? <GuestSection event={event} viewer={user} me={me} /> : <div className="shimmer h-[92px]" />}</m.div></div>
         </div>
 
-        <aside className="hidden lg:block">
-          <div className="flex flex-col gap-3">
-            {viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}
-            {event.externalRegistration ? <p className="flex items-center gap-1.5 px-1 text-[14px] text-muted"><ExternalLink size={13} />People {past ? 'registered' : 'register'} on {event.externalRegistration.label}.</p> : null}
-            <div className="mt-2 flex flex-col gap-4 border-2 border-line bg-surface p-5">{details}</div>
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+          <div className="hidden lg:block">
+            <p className="font-mono text-[.78rem] font-bold tracking-[.08em] text-muted uppercase"><span className="text-[#F5A060]">{st.label}</span> · {when.day}</p>
+            <h2 className="mt-3 text-[clamp(2.2rem,3.4vw,3rem)] leading-[1.02] font-extrabold tracking-[-.03em] break-words">{event.title}</h2>
           </div>
-        </aside>
+          <div className="order-[1] flex flex-col gap-4 border-2 border-line bg-surface p-4 lg:order-none lg:p-5">{details}</div>
+          <div id="register" className="order-[2] flex scroll-mt-24 flex-col gap-3 lg:order-none">{viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}{event.externalRegistration ? <p className="flex items-center gap-1.5 px-1 text-[14px] text-muted"><ExternalLink size={13} />People {past ? 'registered' : 'register'} on {event.externalRegistration.label}.</p> : null}</div>
+          {eligibility.length ? <div className="order-[4] lg:order-none">{eligibility.length ? <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15.5px]"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-green-text" />{eligibility.join(' ')}</m.p> : null}</div> : null}
+          <div className="order-[5] empty:hidden lg:order-none">{event.description || event.summary ? (
+            <m.section variants={rise} aria-labelledby="about-h">
+              <h2 id="about-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">About</h2>
+              <div className="prose-ev">{event.description ? renderMarkdown(event.description) : <p>{event.summary}</p>}</div>
+            </m.section>
+          ) : null}</div>
+          <div className="order-[6] empty:hidden lg:order-none">{detail.speakers.length ? (
+            <m.section variants={rise} aria-labelledby="speakers-h">
+              <h2 id="speakers-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Speakers</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {detail.speakers.map((s) => (
+                  <div key={s.id} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3">
+                    <Avatar name={s.name} src={s.photo} size={48} />
+                    <span className="min-w-0"><b className="block truncate">{s.name}</b><small className="block truncate text-[14px] text-muted">{[s.title, s.organization].filter(Boolean).join(', ')}</small></span>
+                  </div>
+                ))}
+              </div>
+            </m.section>
+          ) : null}</div>
+          <div className="order-[7] empty:hidden lg:order-none">{phase === 'LIVE' || phase === 'AFTER' ? <MemoriesSection eventId={event.id} eventTitle={event.title} signedIn={Boolean(user)} /> : null}</div>
+          <div className="order-[9] lg:order-none"><Link href={`/feedback?from=${encodeURIComponent(`/events/${event.slug}`)}`} className="inline-flex w-fit items-center gap-1.5 text-[14px] text-muted hover:text-ink"><Flag size={13} />Report event</Link></div>
+        </div>
       </div>
 
       {/* Phones: a bar that stays in reach, with the going count. Its button starts registering straight away
