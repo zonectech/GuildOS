@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { Check, Clock, ExternalLink, MessageCircle, Search, Settings2, Share2, Star, X } from 'lucide-react';
+import { CalendarDays, Check, Clock, ExternalLink, MapPin, MessageCircle, Search, Settings2, Share2, Star, Tag, X } from 'lucide-react';
 import type { Event, Stamp as StampT } from '@/lib/api/types';
 import { ACCENTS, canManage, getCommunity, join, leave, memberPreview, people, ratings, ROLE_LABEL, type CommunityPage, type Person } from '@/lib/api/communities';
 import { listEvents } from '@/lib/api/events';
@@ -143,52 +143,62 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
 
   return (
     <>
-    {/* The community's header: its cover as a full-width banner, the round logo over the banner's
-        bottom edge, then the name, where it is, and Join. */}
+    {/* The community's header, laid out like a social profile: the cover as a full-width banner,
+        the round logo over its bottom-left edge with Join and Share on the right, then the name,
+        what it's for, where it is and its counts. */}
     <section aria-labelledby="community-h" className="on-dark border-b-2 border-night bg-deep text-cream">
       <div className="shell-w pt-5 md:pt-7">
         {c.cover
           ? <button type="button" onClick={() => setPreview('cover')} aria-label={`View ${c.name} cover`} className="block w-full cursor-zoom-in border-2 border-night"><Cover c={c} /></button>
           : <div className="border-2 border-night"><Cover c={c} /></div>}
       </div>
-      <div className="shell-w pb-[clamp(30px,4vw,48px)]">
-        <div className="flex flex-col gap-x-8 gap-y-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-4 sm:gap-5">
-            {c.logo ? (
-              <button type="button" onClick={() => setPreview('logo')} aria-label={`View ${c.name} logo`} className="relative z-10 -mt-10 shrink-0 cursor-zoom-in rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] transition-transform hover:scale-[1.03] sm:-mt-14">
-                <span className="block sm:hidden"><CommunityLogo c={c} size={76} /></span>
-                <span className="hidden sm:block"><CommunityLogo c={c} size={104} /></span>
-              </button>
-            ) : (
-              <span className="relative z-10 -mt-10 shrink-0 rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] sm:-mt-14">
-                <span className="block sm:hidden"><CommunityLogo c={c} size={76} /></span>
-                <span className="hidden sm:block"><CommunityLogo c={c} size={104} /></span>
-              </span>
-            )}
-            <div className="min-w-0 pt-4">
-              <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{[c.school, c.category].filter(Boolean).join(' · ') || 'Community'}</p>
-              <h1 id="community-h" className="mt-2 break-words [overflow-wrap:anywhere] text-[clamp(2rem,4.4vw,3.4rem)] leading-[1] font-extrabold tracking-[-.03em]">
-                {c.name}{c.verified ? <span className="ml-2 inline-block align-middle"><VerifiedTick size={26} /></span> : null}
-              </h1>
-            </div>
+      <div className="shell-w pb-[clamp(24px,3.4vw,40px)]">
+        <div className="flex items-start justify-between gap-3">
+          {c.logo ? (
+            <button type="button" onClick={() => setPreview('logo')} aria-label={`View ${c.name} logo`} className="relative z-10 -mt-10 shrink-0 cursor-zoom-in rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] transition-transform hover:scale-[1.03] sm:-mt-16">
+              <span className="block sm:hidden"><CommunityLogo c={c} size={80} /></span>
+              <span className="hidden sm:block"><CommunityLogo c={c} size={120} /></span>
+            </button>
+          ) : (
+            <span className="relative z-10 -mt-10 shrink-0 rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] sm:-mt-16">
+              <span className="block sm:hidden"><CommunityLogo c={c} size={80} /></span>
+              <span className="hidden sm:block"><CommunityLogo c={c} size={120} /></span>
+            </span>
+          )}
+          <div className="relative flex flex-wrap justify-end gap-2 pt-3 pr-1.5 pb-1.5">
+            <AnimatePresence>{dropped ? <m.span key={dropped} className="pointer-events-none absolute -top-16 left-2 z-20" initial={{ y: -60, scale: 1.8, rotate: -30, opacity: 0 }} animate={{ y: 0, scale: [1.8, 0.9, 1], rotate: -10, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.4, times: [0, 0.35, 0.5, 1] }}><Crest name={c.name} logo={c.logo} size={64} tilt={0} /></m.span> : null}</AnimatePresence>
+            <Btn kind="secondary" onClick={() => void share()} aria-label="Share"><Share2 size={17} /></Btn>
+            {!user ? <Btn href={`/login?next=${encodeURIComponent(`/communities/${slug}?join=1`)}`}>Join</Btn>
+              : !viewerKnown ? (
+                // While we check whether you've joined: a quiet outline the size of the button, not a blank block.
+                <span role="status" aria-label="Checking your membership" className="inline-flex h-[50px] w-[120px] items-center justify-center gap-1.5 border-2 border-dashed border-[color-mix(in_srgb,currentColor_35%,transparent)]">
+                  {[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-pulse rounded-full bg-current opacity-60" style={{ animationDelay: `${i * 150}ms` }} />)}
+                </span>
+              )
+              : member ? <JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} />
+              : ctx.viewerRequest === 'PENDING' ? <Btn kind="secondary" disabled><Clock size={17} />Requested</Btn>
+              : <Btn onClick={() => void onJoin()} disabled={busy}>{busy ? 'Joining…' : approval ? 'Request to join' : 'Join'}</Btn>}
           </div>
-          <div className="flex flex-wrap gap-3.5 pr-1.5 pb-1.5 lg:pt-5"><div className="relative flex flex-wrap gap-2">
-          <AnimatePresence>{dropped ? <m.span key={dropped} className="pointer-events-none absolute -top-16 left-2 z-20" initial={{ y: -60, scale: 1.8, rotate: -30, opacity: 0 }} animate={{ y: 0, scale: [1.8, 0.9, 1], rotate: -10, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.4, times: [0, 0.35, 0.5, 1] }}><Crest name={c.name} logo={c.logo} size={64} tilt={0} /></m.span> : null}</AnimatePresence>
-          {canManage(ctx.viewerRole) ? <Btn kind="secondary" href={`/communities/${slug}/manage`}><Settings2 size={17} />Manage</Btn> : null}
-          {!user ? <Btn href={`/login?next=${encodeURIComponent(`/communities/${slug}?join=1`)}`}>Join</Btn>
-            : !viewerKnown ? (
-              // While we check whether you've joined: a quiet outline the size of the button, not a blank block.
-              <span role="status" aria-label="Checking your membership" className="inline-flex h-[50px] w-[120px] items-center justify-center gap-1.5 border-2 border-dashed border-[color-mix(in_srgb,currentColor_35%,transparent)]">
-                {[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-pulse rounded-full bg-current opacity-60" style={{ animationDelay: `${i * 150}ms` }} />)}
-              </span>
-            )
-            : member ? <><JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} /><Btn kind="secondary" href={`/inbox?tab=groups&community=${c.id}&communitySlug=${slug}`}><MessageCircle size={17} />Group chat</Btn></>
-            : ctx.viewerRequest === 'PENDING' ? <Btn kind="secondary" disabled><Clock size={17} />Requested</Btn>
-            : <Btn onClick={() => void onJoin()} disabled={busy}>{busy ? 'Joining…' : approval ? 'Request to join' : 'Join'}</Btn>}
-          <Btn kind="secondary" onClick={() => void share()} aria-label="Share"><Share2 size={17} /></Btn>
-          </div></div>
         </div>
-        {c.summary ? <p className="mt-5 max-w-[62ch] text-[1.05rem] leading-[1.55] text-[#D9CFF2]">{c.summary}</p> : null}
+        <h1 id="community-h" className="mt-4 break-words [overflow-wrap:anywhere] text-[clamp(1.75rem,3.6vw,2.8rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
+          {c.name}{c.verified ? <span className="ml-2 inline-block align-middle"><VerifiedTick size={22} /></span> : null}
+        </h1>
+        {c.summary ? <p className="mt-3 max-w-[62ch] text-[1.05rem] leading-[1.55]">{c.summary}</p> : null}
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-[#D9CFF2]">
+          {c.school ? <li className="inline-flex items-center gap-1.5"><MapPin size={16} aria-hidden="true" />{c.school}</li> : null}
+          {c.category ? <li className="inline-flex items-center gap-1.5"><Tag size={16} aria-hidden="true" />{c.category}</li> : null}
+          {c.createdAt ? <li className="inline-flex items-center gap-1.5"><CalendarDays size={16} aria-hidden="true" />On Kintriva since {new Date(c.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</li> : null}
+        </ul>
+        <p className="mt-3 flex flex-wrap gap-x-5 text-[15px] text-[#D9CFF2]">
+          <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="hover:underline"><b className="text-cream">{c.memberCount.toLocaleString()}</b> {c.memberCount === 1 ? 'Member' : 'Members'}</button>
+          <span><b className="text-cream">{eventCount.toLocaleString()}</b> {eventCount === 1 ? 'Event' : 'Events'}</span>
+        </p>
+        {canManage(ctx.viewerRole) || (user && member) ? (
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            {canManage(ctx.viewerRole) ? <Btn kind="secondary" href={`/communities/${slug}/manage`}><Settings2 size={17} />Manage</Btn> : null}
+            {user && member ? <Btn kind="secondary" href={`/inbox?tab=groups&community=${c.id}&communitySlug=${slug}`}><MessageCircle size={17} />Group chat</Btn> : null}
+          </div>
+        ) : null}
       </div>
     </section>
     <Rail group="explore" active="/communities" />
