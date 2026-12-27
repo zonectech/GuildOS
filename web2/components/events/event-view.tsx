@@ -219,20 +219,21 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           {/* Phones: the key details lead. Desktops have them in the right column. */}
           <div className="flex flex-col gap-4 lg:hidden">{details}</div>
 
-          {/* Phones: the register card comes straight after the key facts; desktops have it on the right. */}
-          <div id="register" className="scroll-mt-24 lg:hidden">{viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}</div>
-
-          {/* The guest list sits after registering. */}
-          <m.div variants={rise}>{viewerReady ? <GuestSection event={event} viewer={user} me={me} /> : <div className="shimmer h-[92px]" />}</m.div>
-
-          {eligibility.length ? <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15.5px]"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-green-text" />{eligibility.join(' ')}</m.p> : null}
-
+          {/* What the event is, before asking anyone to register. */}
           {event.description || event.summary ? (
             <m.section variants={rise} aria-labelledby="about-h">
               <h2 id="about-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">About</h2>
               <div className="prose-ev">{event.description ? renderMarkdown(event.description) : <p>{event.summary}</p>}</div>
             </m.section>
           ) : null}
+
+          {/* Phones: the register card follows the About; desktops have it on the right. */}
+          <div id="register" className="scroll-mt-24 lg:hidden">{viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}</div>
+
+          {/* The guest list sits after registering. */}
+          <m.div variants={rise}>{viewerReady ? <GuestSection event={event} viewer={user} me={me} /> : <div className="shimmer h-[92px]" />}</m.div>
+
+          {eligibility.length ? <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15.5px]"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-green-text" />{eligibility.join(' ')}</m.p> : null}
 
           {detail.speakers.length ? (
             <m.section variants={rise} aria-labelledby="speakers-h">
