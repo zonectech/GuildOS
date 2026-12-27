@@ -10,9 +10,11 @@ const INK: Record<StampInk, string> = { green: 'var(--green-text)', gold: 'var(-
  * A clean attendance seal. Small sizes use a simplified badge; full seals show
  * the event and status without noise filters or moving rings.
  */
-export function Stamp({ label = 'Your next stamp', date, center, ink = 'green', tilt = 0, state = 'stamped', size = 120, className = '', title }: {
+export function Stamp({ label = 'Your next stamp', date, center, ink = 'green', tilt = 0, state = 'stamped', size = 120, className = '', title, status: statusText }: {
   label?: string; date?: { day: string; month: string } | null; center?: React.ReactNode; ink?: StampInk; tilt?: number;
   state?: StampState; size?: number; className?: string; title?: string;
+  /** The words round the bottom of the seal, in place of the state's own (e.g. for a seal that isn't about attendance). */
+  status?: string;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const color = state === 'locked' || state === 'empty' ? 'var(--muted)' : INK[ink];
@@ -21,7 +23,7 @@ export function Stamp({ label = 'Your next stamp', date, center, ink = 'green', 
   const squeeze = top.length > 20;
   const dashed = state === 'empty' || state === 'pending';
   const compact = size < 80;
-  const status = state === 'stamped' ? `VERIFIED BY ${BRAND.toUpperCase()}` : state === 'pending' ? 'AWAITING CONFIRMATION' : state === 'locked' ? 'ATTENDANCE RECORD' : 'ATTEND · CONNECT · GROW';
+  const status = statusText ? statusText.toUpperCase() : state === 'stamped' ? `VERIFIED BY ${BRAND.toUpperCase()}` : state === 'pending' ? 'AWAITING CONFIRMATION' : state === 'locked' ? 'ATTENDANCE RECORD' : 'ATTEND · CONNECT · GROW';
 
   return (
     <svg viewBox="0 0 200 200" width={size} height={size} role="img" aria-label={title ?? `${state === 'stamped' ? 'Stamp' : `${state} stamp`}: ${label}`}

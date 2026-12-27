@@ -297,7 +297,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
       </Sheet>
 
       <Celebration open={Boolean(published)} onClose={() => router.push(`/events/${published?.slug}/manage`)}
-      seal={<Stamp label={community?.name ?? 'Published'} center={<SealText>{"LIVE"}</SealText>} size={190} tilt={-10} />}
+      seal={<Stamp label={community?.name ?? 'Published'} status={draft.attendanceSource === 'EXTERNAL' ? 'Listed on Kintriva' : 'Published on Kintriva'} center={<SealText>{"LIVE"}</SealText>} size={190} tilt={-10} />}
         title="Your event is published"
         body={<PublishedBody event={published} community={community} preview={preview} unlisted={draft.visibility === 'UNLISTED'} />}
         action={<Btn kind="gold" size="lg" href={published ? `/events/${published.slug}/manage` : '/events'}>Open event workspace</Btn>} />
@@ -462,7 +462,7 @@ function CertificateStep({ draft, set }: { draft: EventDraft; set: <K extends ke
   return (
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label="Certificate" className="grid gap-2 sm:grid-cols-2">
-        {([[true, 'Give certificates', 'For attendees you verify, your event team, or both. Use the Kintriva design or your own artwork.'], [false, 'No certificate', 'Attendees still get their stamp.']] as const).map(([v, t, s]) => (
+        {([[true, 'Give certificates', 'For attendees you verify, your event team, or both. Use the Kintriva design or your own artwork.'], [false, 'No certificate', draft.attendanceSource === 'EXTERNAL' ? 'Listings get no stamps: attendance happens on the other site.' : 'Attendees still get their stamp.']] as const).map(([v, t, s]) => (
           <button key={t} type="button" role="radio" aria-checked={draft.certificateEnabled === v} onClick={() => set('certificateEnabled', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateEnabled === v ? 'border-green-text bg-tint' : 'border-line'}`}>
             {v ? <Award size={20} className="text-[var(--stamp-gold)]" /> : <X size={20} className="text-muted" />}<b className="text-[16.5px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
           </button>
