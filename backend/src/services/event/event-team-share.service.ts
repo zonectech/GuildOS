@@ -1,4 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { eventSharePath } from '../../utils/event-short-link';
 import { EventModel } from '../../models/event.model';
 import { EventVolunteerModel } from '../../models/event-volunteer.model';
 import { CommunityModel } from '../../models/community.model';
@@ -59,7 +60,7 @@ export async function eventCaptions(eventId: string, actorId: string, origin: st
   const event = await requireEditableEvent(eventId, actorId) as any;
   const community = await CommunityModel.findById(event.communityId).select('name').lean() as any;
   const tz = event.timezone || 'Africa/Lagos';
-  const link = `${origin.replace(/\/$/, '')}/events/${event.slug}`;
+  const link = `${origin.replace(/\/$/, '')}${eventSharePath(String(event.slug))}`;
   const where = event.mode === 'VIRTUAL' ? 'Online' : (event.venue || '');
   const date = when(event.startDate, tz);
   const host = community?.name ?? '';
