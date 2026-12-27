@@ -54,9 +54,10 @@ export function EventCover({ src, title, type, sizes, priority, caption, classNa
         <rect width="640" height="380" fill={st.bg} />
         <Pattern kind={st.pattern} color={st.accent} seed={seed} />
       </svg>
+      {/* Bottom-right so the title never sits under the date chip (bottom-left) or a Live/Past badge (top-left). */}
       {caption ? (
-        <span className="absolute inset-0 flex items-end p-[7%]">
-          <span className="line-clamp-2 max-w-[85%] font-display text-[clamp(22px,4.2vw,46px)] leading-[1.04] font-extrabold tracking-[-.03em]" style={{ color: st.fg }}>{shortTitle(caption)}</span>
+        <span className="absolute inset-0 flex items-end justify-end p-[7%]">
+          <span className="line-clamp-2 max-w-[85%] text-right font-display text-[clamp(22px,4.2vw,46px)] leading-[1.04] font-extrabold tracking-[-.03em]" style={{ color: st.fg }}>{shortTitle(caption)}</span>
         </span>
       ) : null}
     </span>

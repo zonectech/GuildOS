@@ -250,7 +250,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
           <m.section variants={rise} aria-labelledby="hosts-h">
             <div className="mb-3 flex items-end justify-between gap-3"><div><span className="text-[13px] font-bold tracking-[.1em] text-green-text font-mono uppercase">Organized by</span><h2 id="hosts-h" className="text-[24px] font-extrabold">Meet the hosts</h2></div><span className="text-[14px] text-muted">{detail.coHosts.length + detail.personCoHosts.length + 1 + (detail.organizer ? 1 : 0)} people & communities</span></div>
-            <div className="grid gap-3">
+            <div className="flex flex-col gap-3">
               {[event.community, ...detail.coHosts].map((c) => (
                 <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group flex min-w-0 items-center gap-3 rounded-none border-2 border-line bg-surface p-3.5 shadow-card transition-colors hover:bg-mist sm:gap-4 sm:p-5">
                   {c.logo ? <Image src={c.logo} alt="" width={64} height={64} className="size-12 shrink-0 rounded-full object-cover sm:size-16" /> : <span className="shrink-0"><Avatar name={c.name} size={48} /></span>}
@@ -265,15 +265,15 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
               {detail.organizer ? (
                 <Link href={`/u/${detail.organizer.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
                   <Avatar name={detail.organizer.name} src={detail.organizer.avatar} size={56} />
-                  <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{detail.organizer.name}</b><small className="text-[14px] text-muted">@{detail.organizer.username}</small></span>
-                  <span className="rounded-none bg-tint px-2.5 py-1 text-[12px] font-bold text-green-text">Lead organizer</span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{detail.organizer.name}</b><small className="block truncate text-[14px] text-muted">@{detail.organizer.username}</small></span>
+                  <span className="shrink-0 rounded-none bg-tint px-2.5 py-1 text-[12px] font-bold whitespace-nowrap text-green-text">Lead organizer</span>
                 </Link>
               ) : null}
               {detail.personCoHosts.map((p) => (
                 <Link key={p.id} href={`/u/${p.username}`} className="group flex items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card hover:bg-mist">
                   <Avatar name={p.name} src={p.avatar} size={56} />
-                  <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{p.name}</b><small className="text-[14px] text-muted">@{p.username}</small></span>
-                  <span className="rounded-none bg-mist px-2 py-0.5 text-[12px] font-bold text-muted">Host</span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[17px]">{p.name}</b><small className="block truncate text-[14px] text-muted">@{p.username}</small></span>
+                  <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[12px] font-bold whitespace-nowrap text-muted">Host</span>
                 </Link>
               ))}
             </div>
