@@ -155,6 +155,10 @@ import {
 } from '../services/event-partnership.service';
 import { EventPolicyError } from '../services/event-abuse.service';
 import { recordAdminAction } from '../services/admin-audit.service';
+import { cached, shortPublicCacheHeader } from '../utils/response-cache';
+
+// How long the public browse lists may be reused. Short, so new items still appear quickly.
+const LIST_CACHE_TTL_MS = 20_000;
 
 export const eventsRouter = Router();
 
@@ -266,9 +270,20 @@ function eventInputFromBody(body: Record<string, unknown>): EventInput {
 eventsRouter.get('/', async (req, res) => {
   try {
     const communityId = typeof req.query.communityId === 'string' ? req.query.communityId : undefined;
-    // includeCoHosted: also list events this community co-hosted (the new website's community page).
-    const events = await listEvents({ communityId, includeCoHosted: req.query.includeCoHosted === 'true' });
-    return res.json({ events: events.map((e) => stripPrivateEventFields(e)) });
+    const includeCoHosted = req.query.includeCoHosted === 'true';
+    // This public browse returns the same stripped data to everyone, so a short shared cache is safe
+    // and absorbs a burst of people opening the same page at once. See response-cache.ts.
+    const payload = await cached(
+      `events:${communityId ?? 'all'}:${includeCoHosted}`,
+      LIST_CACHE_TTL_MS,
+      async () => {
+        // includeCoHosted: also list events this community co-hosted (the new website's community page).
+        const events = await listEvents({ communityId, includeCoHosted });
+        return { events: events.map((e) => stripPrivateEventFields(e)) };
+      },
+    );
+    res.setHeader('Cache-Control', shortPublicCacheHeader(LIST_CACHE_TTL_MS / 1000));
+    return res.json(payload);
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to fetch events' });
   }

@@ -63,13 +63,21 @@ import type { CertificateNamePlacement } from '../models/event.model';
 import { buildCommunityCalendar } from '../services/calendar-feed.service';
 
 import { stripPrivateCommunityFields, toPersonCard } from '../utils/public-shapes';
+import { cached, shortPublicCacheHeader } from '../utils/response-cache';
+
+// How long the public browse lists may be reused. Short, so new items still appear quickly.
+const LIST_CACHE_TTL_MS = 20_000;
 
 export const communitiesRouter = Router();
 
 communitiesRouter.get('/', async (_req, res) => {
   try {
-    const communities = (await listCommunities()).map((c) => stripPrivateCommunityFields(c));
-    return res.json({ communities });
+    // Same public data for everyone, so a short shared cache absorbs bursts (see response-cache.ts).
+    const payload = await cached('communities:all', LIST_CACHE_TTL_MS, async () => ({
+      communities: (await listCommunities()).map((c) => stripPrivateCommunityFields(c)),
+    }));
+    res.setHeader('Cache-Control', shortPublicCacheHeader(LIST_CACHE_TTL_MS / 1000));
+    return res.json(payload);
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to fetch communities' });
   }
