@@ -5,7 +5,6 @@ import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import { FlaskConical, PanelRightClose, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
-import { DiscoveryCollections, DiscoveryCommunities } from '@/components/events/discovery-collections';
 import { COLLECTION_LABELS, discoveryCollections, type DiscoveryCollection } from '@/lib/discovery-collections';
 import { listEvents } from '@/lib/api/events';
 import { myStamps } from '@/lib/api/session';
@@ -107,7 +106,8 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   // Whether the cards have to arrive (fade in) or came with the page.
   const [appear] = useState(() => !(initial ?? cached));
   const [error, setError] = useState<unknown>(null);
-  const [collection, setCollection] = useState<DiscoveryCollection>(kept.collection);
+  // Only "for beginners" is still a pick (in the filters); school and online have their own filters.
+  const [collection, setCollection] = useState<DiscoveryCollection>(kept.collection === 'beginners' ? 'beginners' : 'all');
   const [search, setSearch] = useState(kept.search);
   const [day, setDay] = useState(kept.day);
   const [when, setWhen] = useState(kept.when);
@@ -199,6 +199,11 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
       <fieldset className="flex flex-col gap-0.5 border-t border-line pt-4"><legend className="float-left mb-2 w-full font-display text-[16px] font-bold">Certificate</legend>
         <CheckRow on={certOnly} onClick={() => setCertOnly(!certOnly)}>Only events with a certificate</CheckRow>
       </fieldset>
+      {collections.beginners.length || collection === 'beginners' ? (
+        <fieldset className="flex flex-col gap-0.5 border-t border-line pt-4"><legend className="float-left mb-2 w-full font-display text-[16px] font-bold">Level</legend>
+          <CheckRow on={collection === 'beginners'} onClick={() => { setCollection(collection === 'beginners' ? 'all' : 'beginners'); setWhen('NOW'); setDay(''); }}>Good for beginners</CheckRow>
+        </fieldset>
+      ) : null}
     </div>
   );
   const filterButton = (
@@ -259,6 +264,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
             {school ? <Chip on={schoolPick === MY_SCHOOL} onClick={() => setSchoolPick(schoolPick === MY_SCHOOL ? '' : MY_SCHOOL)}>My school</Chip> : null}
             {placeOptions.some((p) => p.value === 'ONLINE') ? <Chip on={place === 'ONLINE'} onClick={() => setPlace(place === 'ONLINE' ? '' : 'ONLINE')}>Online</Chip> : null}
             <Chip on={certOnly} onClick={() => setCertOnly(!certOnly)}>With certificate</Chip>
+            {collections.beginners.length ? <Chip on={collection === 'beginners'} onClick={() => { setCollection(collection === 'beginners' ? 'all' : 'beginners'); setWhen('NOW'); setDay(''); }}>For beginners</Chip> : null}
             {typeList.slice(0, 4).map((t) => <Chip key={t} on={types.includes(t)} onClick={() => setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t])}>{typeStyle(t).label}</Chip>)}
           </div>
 
@@ -274,7 +280,6 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
             error ? null : <div aria-busy="true" aria-label="Loading events" className="flex flex-col gap-7"><ViewSkeleton view={view} /></div>
           ) : (
             <>
-              {events.length ? <DiscoveryCollections collections={collections} value={activeCollection} school={school} signedIn={Boolean(user)} onChange={(value) => { setCollection(value); setWhen('NOW'); setDay(''); }} /> : null}
               <LayoutGroup>
               {day ? <h2 className="band-heading">On <em>{pickedDay}</em></h2> : null}
               {atSchool.length ? <Grid list={atSchool} label="At your school" attended={attended} view={view} appear={appear} moving={moving} action={phoneSwitch} /> : null}
@@ -289,13 +294,12 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
               {!shown.length && !recent.length ? (
                 <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 border-2 border-night bg-surface px-6 py-16 text-center shadow-lift">
                   <m.span animate={{ rotate: [-10, -4, -10], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
-                  <p className="max-w-xs text-[16px] text-muted">{day ? `Nothing on ${pickedDay}.` : activeCollection !== 'all' ? 'No events match this collection and your filters right now.' : filtering ? 'No events match those filters.' : 'No events yet. Check back soon.'}</p>
+                  <p className="max-w-xs text-[16px] text-muted">{day ? `Nothing on ${pickedDay}.` : activeCollection !== 'all' ? 'No beginner events match your filters right now.' : filtering ? 'No events match those filters.' : 'No events yet. Check back soon.'}</p>
                   {filtering ? <Btn kind="secondary" size="sm" onClick={reset}>Clear filters</Btn> : !events.length ? <Btn kind="secondary" size="sm" href="/communities/request">Run a club? Post the first event</Btn> : null}
                 </m.div>
               ) : null}
             </>
           )}
-          {!search.trim() && !day && when === 'NOW' && !place && !types.length && !certOnly ? <DiscoveryCommunities userId={user?.id} school={school} /> : null}
         </div>
 
         {/* 1440px and wider: the filter panel on the right, which can be folded away. */}
