@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import Link from 'next/link';
-import { Camera, Database, GraduationCap, KeyRound, ShieldCheck, UserRound, X } from 'lucide-react';
+import { Camera, Database, GraduationCap, KeyRound, Loader2, ShieldCheck, UserRound, X } from 'lucide-react';
 import type { GuestVisibility } from '@/lib/api/types';
 import { COVER_STYLE } from '@/components/profile/cover';
 import { COVER_PATTERNS, coverPatternOf, GENDERS, guestVisibility, myProfile, privateDetails, setGender, setPronouns, setGuestVisibility, updatePrivacy, updateProfile, uploadAvatar, type Gender, type Profile } from '@/lib/api/profile';
@@ -61,6 +61,9 @@ export function EditProfile() {
   const [showGender, setShowGender] = useState(false);
   const [pronouns, setPronounsValue] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // An instant local preview of a just-picked profile photo, shown while it uploads.
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const gate = useLoginGate('/me/edit');
   const [failed, setFailed] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
@@ -80,8 +83,19 @@ export function EditProfile() {
   async function photo(f: File | null) {
     if (!f) return;
     if (f.size > 5 * 1024 * 1024) { toast('That photo is over 5 MB'); return; }
-    try { const next = await uploadAvatar(f); set('avatar', next.avatar); if (user) setUser({ ...user, avatar: next.avatar }); toast('Photo updated'); }
+    // Show the picked photo at once from the local file, so there's instant feedback while it uploads
+    // (on a slow connection the upload can take a few seconds). Swap to the saved copy when it lands.
+    const localUrl = URL.createObjectURL(f);
+    setPhotoPreview(localUrl);
+    setPhotoBusy(true);
+    try {
+      const next = await uploadAvatar(f);
+      setP((x) => (x ? { ...x, avatar: next.avatar } : x));
+      if (user) setUser({ ...user, avatar: next.avatar });
+      toast('Photo updated');
+    }
     catch (e) { toast(e instanceof Error ? e.message : 'Upload failed'); }
+    finally { setPhotoBusy(false); setPhotoPreview(null); URL.revokeObjectURL(localUrl); }
   }
   async function save() {
     if (!p) return;
@@ -133,8 +147,12 @@ export function EditProfile() {
           <div className="overflow-hidden border-2 border-night">
             <div className="h-24" style={COVER_STYLE[coverPatternOf(p.cover)]} aria-hidden="true" />
             <div className="flex items-end gap-4 bg-surface px-4 pb-4">
-              <label className="relative -mt-10 shrink-0 cursor-pointer rounded-full bg-surface p-1">
-                <Avatar name={p.fullName} src={p.avatar} size={84} />
+              <label className="relative -mt-10 shrink-0 cursor-pointer rounded-full bg-surface p-1" aria-busy={photoBusy}>
+                {photoPreview
+                  // A plain img, not the Avatar's next/image, because a local blob URL can't be optimized.
+                  ? <span className={`block ${photoBusy ? 'opacity-70' : ''}`} style={{ width: 84, height: 84 }}><img src={photoPreview} alt="" width={84} height={84} className="size-full rounded-full object-cover shadow-[0_0_0_2px_var(--paper)]" /></span>
+                  : <Avatar name={p.fullName} src={p.avatar} size={84} />}
+                {photoBusy ? <span className="absolute inset-1 grid place-items-center rounded-full bg-ink/35 text-paper"><Loader2 size={22} className="animate-spin" /></span> : null}
                 <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-2 border-surface bg-ink text-paper"><Camera size={15} /></span>
                 <span className="sr-only">Change photo</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void photo(e.target.files?.[0] ?? null)} />
