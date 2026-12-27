@@ -95,7 +95,7 @@ export function uploadLetter(file: File) {
 
 export interface NewCommunity {
   name: string; school: string; category: string; summary: string; description: string; chatLink: string;
-  logo: string; cover: string; method: 'SCHOOL_EMAIL' | 'LETTER'; letter: string; note: string;
+  logo: string; cover: string; method: 'SCHOOL_EMAIL' | 'LETTER'; letter: string; note: string; handle: string;
 }
 const platformOf = (url: string) => (/whatsapp/i.test(url) ? 'WHATSAPP' : /discord/i.test(url) ? 'DISCORD' : /t\.me|telegram/i.test(url) ? 'TELEGRAM' : /slack/i.test(url) ? 'SLACK' : 'OTHER');
 
@@ -103,7 +103,7 @@ export async function submitCommunity(c: NewCommunity) {
   const r = await api<{ community: RawCommunity }>('/api/communities', {
     method: 'POST',
     body: JSON.stringify({
-      name: c.name, shortDescription: c.summary, description: c.description, category: c.category, university: c.school,
+      name: c.name, handle: c.handle, shortDescription: c.summary, description: c.description, category: c.category, university: c.school,
       logo: c.logo, coverImage: c.cover, chatLinks: [{ platform: platformOf(c.chatLink), url: c.chatLink }],
       visibility: 'PUBLIC', autoApprove: true,
       verificationMethod: c.method === 'SCHOOL_EMAIL' ? 'UNIVERSITY_EMAIL' : 'MANUAL', endorsementLetter: c.letter, requestNote: c.note,

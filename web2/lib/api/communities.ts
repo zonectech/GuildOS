@@ -140,5 +140,8 @@ export const TEAM_TITLES = ['President', 'Vice President', 'General Secretary', 
 /** Owner only: a team member's title ('' clears it). */
 export const setTitle = (id: string, membershipId: string, title: string) => api(`/api/communities/${enc(id)}/members/${enc(membershipId)}/title`, { method: 'PATCH', body: JSON.stringify({ title }) });
 
-export interface CommunityPatch { replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY'; name?: string; shortDescription?: string; description?: string; logo?: string; coverImage?: string; autoApprove?: boolean; visibility?: 'PUBLIC' | 'PRIVATE'; chatLinks?: { platform: string; url: string }[]; rules?: string[]; accentColor?: Accent; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>> }
+/** Whether a handle is free; `except` is the community's own id when it's changing its handle. */
+export const checkHandle = (h: string, except?: string) =>
+  api<{ handle: string; ok: boolean; reason?: string; suggestion?: string }>(`/api/communities/handle-check?h=${enc(h)}${except ? `&except=${enc(except)}` : ''}`);
+export interface CommunityPatch { handle?: string; replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY'; name?: string; shortDescription?: string; description?: string; logo?: string; coverImage?: string; autoApprove?: boolean; visibility?: 'PUBLIC' | 'PRIVATE'; chatLinks?: { platform: string; url: string }[]; rules?: string[]; accentColor?: Accent; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>> }
 export const updateCommunity = (id: string, patch: CommunityPatch) => api<{ community: RawCommunity }>(`/api/communities/${enc(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }).then((r) => toCommunity(r.community));

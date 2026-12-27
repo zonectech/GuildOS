@@ -178,3 +178,60 @@ export const LEADER_ROLES = ['FOUNDER', 'PRESIDENT', 'VICE_PRESIDENT', 'TREASURE
 
 // How many same-university verified-leader endorsements auto-verify a community.
 export const ENDORSEMENT_THRESHOLD = 2;
+
+// ── Handles ─────────────────────────────────────────────────────────────
+// A community's handle is its address: /communities/<handle>, shown as @<handle>.
+// 3 to 30 characters: lower-case letters, digits and single hyphens, not at either end.
+export const HANDLE_MIN = 3;
+export const HANDLE_MAX = 30;
+export const HANDLE_CHANGE_DAYS = 30;
+const HANDLE_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+/** Words the site uses in its own addresses, or that would pass for Kintriva itself. */
+const RESERVED_HANDLES = new Set([
+  'request', 'new', 'manage', 'mine', 'managed', 'calendar', 'leaders-certificates', 'search', 'explore', 'admin',
+  'administrator', 'kintriva', 'support', 'help', 'settings', 'official', 'api', 'edit', 'staff', 'team', 'moderator',
+  'handle-check', 'roles', 'join', 'invite', 'feed',
+]);
+
+/** Turns typed text into handle form: lower case, hyphens between words, at most 30 characters. */
+export function normalizeHandle(raw: unknown) {
+  return slugify(String(raw ?? '')).slice(0, HANDLE_MAX).replace(/-+$/g, '');
+}
+
+/** Why a handle can't be used, in words for the person, or null when its shape is fine. */
+export function handleProblem(handle: string): string | null {
+  if (handle.length < HANDLE_MIN) return `Use at least ${HANDLE_MIN} letters or numbers`;
+  if (handle.length > HANDLE_MAX) return `Use ${HANDLE_MAX} characters at most`;
+  if (!HANDLE_RE.test(handle)) return 'Use letters, numbers and hyphens only';
+  if (/^[0-9a-f]{24}$/.test(handle)) return 'Pick a handle with a word in it';
+  if (RESERVED_HANDLES.has(handle)) return 'That handle is kept for Kintriva';
+  return null;
+}
+
+/** True when another community has this handle now, or had it before (its old links still point there). */
+export async function handleTaken(handle: string, exceptId?: unknown) {
+  const filter: Record<string, unknown> = { $or: [{ slug: handle }, { previousSlugs: handle }] };
+  if (exceptId) filter._id = { $ne: exceptId };
+  return Boolean(await CommunityModel.exists(filter));
+}
+
+/** A free handle made from the name: the name itself, then name-2, name-3 and so on. */
+export async function suggestHandle(name: string) {
+  let base = normalizeHandle(name);
+  if (base.length < HANDLE_MIN || handleProblem(base)) base = 'community';
+  base = base.slice(0, HANDLE_MAX - 3).replace(/-+$/g, '');
+  if (!(await handleTaken(base))) return base;
+  for (let n = 2; n < 100; n += 1) {
+    const next = `${base}-${n}`;
+    if (!(await handleTaken(next))) return next;
+  }
+  return `${base}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+/** Finds a community by its handle, or by a handle it used to have. */
+export async function findCommunityByHandle(raw: string) {
+  const handle = String(raw ?? '').trim().toLowerCase();
+  if (!handle) return null;
+  return (await CommunityModel.findOne({ slug: handle }).lean())
+    ?? (await CommunityModel.findOne({ previousSlugs: handle }).lean());
+}

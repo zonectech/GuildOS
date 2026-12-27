@@ -5,6 +5,7 @@ import { UserModel } from '../models/user.model';
 import { EventModel } from '../models/event.model';
 import { EventRegistrationModel } from '../models/event-registration.model';
 import { CommunityModel } from '../models/community.model';
+import { findCommunityByHandle } from './community/community-shared';
 
 /**
  * Personal iCal subscription feed ("subscribe once, every event you register for
@@ -140,8 +141,8 @@ export async function buildUserCalendar(calendarToken: string): Promise<string> 
 
 /** Public calendar for a community's listed events; no attendee or private event data. */
 export async function buildCommunityCalendar(slug: string): Promise<{ name: string; ics: string }> {
-  const community = await CommunityModel.findOne({ slug: slug.toLowerCase(), archivedAt: null }).select('_id name visibility verificationStatus').lean();
-  if (!community || community.visibility === 'PRIVATE') throw new Error('Community calendar not found');
+  const community = await findCommunityByHandle(slug);
+  if (!community || community.archivedAt || community.visibility === 'PRIVATE') throw new Error('Community calendar not found');
   const cutoff = new Date(Date.now() - 30 * 86400_000);
   const events = await EventModel.find({
     communityId: community._id,

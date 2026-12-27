@@ -1,5 +1,6 @@
 'use client';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
+import { HandleField, type HandleState } from '@/components/communities/handle-field';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { isNotFound } from '@/lib/api/client';
 import { NotFoundPanel } from '@/components/ui/not-found-panel';
@@ -439,6 +440,8 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
   const toast = useToast();
   const c = ctx.community;
   const [name, setName] = useState(c.name);
+  const [handle, setHandle] = useState(c.slug);
+  const [handleState, setHandleState] = useState<HandleState>('ok');
   const [summary, setSummary] = useState(c.summary);
   const [description, setDescription] = useState(c.description);
   const [rules, setRules] = useState(c.rules.join('\n'));
@@ -467,15 +470,21 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
     try {
       const images = logo || cover ? await uploadImages(logo, cover) : null;
       const platform = /whatsapp/i.test(chat) ? 'WHATSAPP' : /discord/i.test(chat) ? 'DISCORD' : /t\.me|telegram/i.test(chat) ? 'TELEGRAM' : 'OTHER';
+      const nextHandle = handle.replace(/-+$/, '');
+      if (nextHandle !== c.slug && handleState === 'bad') throw new Error('Pick a free handle first');
       await updateCommunity(c.id, {
         ...(name.trim() !== c.name ? { name: name.trim() } : {}),
+        ...(nextHandle !== c.slug ? { handle: nextHandle } : {}),
         shortDescription: summary.trim(), description: description.trim(),
         rules: rules.split('\n').map((r) => r.trim()).filter(Boolean),
         visibility: c.visibility, autoApprove: open, accentColor: accent, replyIdentity, socialLinks: Object.fromEntries(Object.entries(socials).map(([k, v]) => [k, v.trim()])),
         ...(chat.trim() ? { chatLinks: [{ platform, url: chat.trim() }] } : {}),
         ...(images?.logo ? { logo: images.logo } : {}), ...(images?.coverImage ? { coverImage: images.coverImage } : {}),
       });
-      toast('Community settings saved'); setLogo(null); setCover(null); await reload();
+      toast('Community settings saved'); setLogo(null); setCover(null);
+      // A new handle is a new address: move this page there (the old one keeps working for others).
+      if (nextHandle !== c.slug) { window.location.replace(`/communities/${nextHandle}/manage?tab=settings`); return; }
+      await reload();
     } catch (e) { toast(e instanceof Error ? e.message : 'Unable to save'); }
     finally { setBusy(false); }
   }
@@ -505,6 +514,9 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
           </div>
         </div>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Name<Req /></span><input className={field} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+        <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Handle</span>
+          <HandleField value={handle} onChange={setHandle} exceptId={c.id} onState={setHandleState} />
+          <small className="text-[14px] text-muted">You can change it once every 30 days. Old links keep working.</small></div>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Short bio<Opt /></span><textarea className={`${field} min-h-[80px]`} maxLength={160} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">About<Opt /></span><textarea className={`${field} min-h-[120px]`} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         <div className="grid gap-3 sm:grid-cols-2">

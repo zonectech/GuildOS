@@ -16,13 +16,14 @@ import { ChatIcon } from '@/components/brand/chat-icon';
 import { useToast } from '@/components/ui/toast';
 import { LogoCropper } from '@/components/ui/logo-cropper';
 import { CoverArt } from '@/components/communities/cover-art';
+import { HandleField, toHandle, type HandleState } from '@/components/communities/handle-field';
 
 const CATEGORIES = ['Tech', 'Faith', 'Career', 'Arts', 'Sports', 'Departmental', 'Social', 'Health', 'Entrepreneurship', 'Other'];
 const ROLES = ['Founder', 'President', 'Executive member', 'Faculty adviser', 'Other'];
 const DRAFT = 'otr-community-request';
 
-type Draft = { name: string; school: string; category: string; otherCategory: string; summary: string; description: string; role: string; otherRole: string; chatLink: string; method: 'SCHOOL_EMAIL' | 'LETTER'; note: string };
-const EMPTY: Draft = { name: '', school: '', category: '', otherCategory: '', summary: '', description: '', role: '', otherRole: '', chatLink: '', method: 'LETTER', note: '' };
+type Draft = { handle: string; name: string; school: string; category: string; otherCategory: string; summary: string; description: string; role: string; otherRole: string; chatLink: string; method: 'SCHOOL_EMAIL' | 'LETTER'; note: string };
+const EMPTY: Draft = { handle: '', name: '', school: '', category: '', otherCategory: '', summary: '', description: '', role: '', otherRole: '', chatLink: '', method: 'LETTER', note: '' };
 /** "Other" means what they typed. */
 const categoryOf = (d: Draft) => (d.category === 'Other' ? d.otherCategory.trim() : d.category);
 const roleOf = (d: Draft) => (d.role === 'Other' ? d.otherRole.trim() : d.role);
@@ -59,6 +60,7 @@ export function RequestFlow() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const loaded = useRef(false);
+  const [handleState, setHandleState] = useState<HandleState>('checking');
 
   const gate = useLoginGate('/communities/request');
   // Pick up a saved draft, or start with the student's own school.
@@ -83,7 +85,7 @@ export function RequestFlow() {
   const schoolVerified = Boolean(proof?.verified && proof.selectedMatches);
 
   const missingDetails = [
-    d.name.trim().length < 3 ? 'community name' : '', d.school.trim().length < 2 ? 'school' : '', !d.category ? 'category' : d.category === 'Other' && d.otherCategory.trim().length < 2 ? 'your category' : '',
+    d.name.trim().length < 3 ? 'community name' : '', handleState === 'bad' ? 'a free handle' : '', d.school.trim().length < 2 ? 'school' : '', !d.category ? 'category' : d.category === 'Other' && d.otherCategory.trim().length < 2 ? 'your category' : '',
     d.summary.trim().length < 10 ? 'what your community does' : '', !d.role ? 'your role' : d.role === 'Other' && d.otherRole.trim().length < 2 ? 'what your role is' : '',
     !/^https?:\/\/\S+\.\S+/.test(d.chatLink.trim()) ? 'group chat link' : '', !logo ? 'logo' : '',
   ].filter(Boolean);
@@ -120,7 +122,7 @@ export function RequestFlow() {
       // Logo required, cover optional.
       const images = await uploadImages(logo, cover);
       const req = await submitCommunity({
-        name: d.name.trim(), school: d.school.trim(), category: categoryOf(d), summary: d.summary.trim(), description: d.description.trim(),
+        name: d.name.trim(), handle: (d.handle || toHandle(d.name)).replace(/-+$/, ''), school: d.school.trim(), category: categoryOf(d), summary: d.summary.trim(), description: d.description.trim(),
         chatLink: d.chatLink.trim(), logo: images.logo, cover: images.coverImage, method: d.method, letter: letter?.path ?? '',
         note: [`Role: ${roleOf(d)}.`, d.note.trim()].filter(Boolean).join(' '),
       });
@@ -148,6 +150,8 @@ export function RequestFlow() {
         {step === 0 ? (
           <section className="flex flex-col gap-5">
             <label className="flex flex-col gap-1.5"><Label required>Community name</Label><input className={field} value={d.name} maxLength={80} onChange={(e) => set('name', e.target.value)} placeholder="e.g. AI Society FUT Minna" /></label>
+            <div className="flex flex-col gap-1.5"><Label required hint="Your community's address on Kintriva. Letters, numbers and hyphens.">Handle</Label>
+              <HandleField value={d.handle || toHandle(d.name)} onChange={(v) => set('handle', v)} onState={setHandleState} /></div>
             <label className="flex flex-col gap-1.5"><Label required hint="Communities belong to one school.">School</Label><input className={field} value={d.school} onChange={(e) => set('school', e.target.value)} placeholder="e.g. FUT Minna" /></label>
             <div className="flex flex-col gap-2"><Label required>Category</Label>
               <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Chip key={c} on={d.category === c} onClick={() => { pickedOther.current = c === 'Other' ? 'category' : null; set('category', c); }}>{c}</Chip>)}</div>
