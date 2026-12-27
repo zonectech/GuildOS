@@ -12,7 +12,7 @@ import { respondCommunityPartnership, respondPersonHost } from '@/lib/api/host';
 import { isNotFound } from '@/lib/api/client';
 import { ErrorState } from '@/components/ui/error-state';
 import { NotFoundPanel } from '@/components/ui/not-found-panel';
-import { phaseOf, placeLabel, registrationOpen, typeStyle, whenLabel } from '@/lib/events';
+import { phaseOf, placeLabel, registrationOpen, shortWhen, typeStyle, whenLabel } from '@/lib/events';
 import { renderMarkdown } from '@/lib/markdown';
 import { page, rise, spring } from '@/lib/motion';
 import { usePoll } from '@/lib/poll';
@@ -196,8 +196,9 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
     <PageHero id="event-h" eyebrow={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[#F5A060]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></span>}
       title={event.title}
       lead={<Link href={event.community.slug ? `/communities/${event.community.slug}` : '/communities'} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></Link>}
+      asideFirst
       aside={<div className="w-full border-2 border-night lg:w-[460px]">
-        <ParallaxCover scroller={scroller} muted={past} badge={phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}>
+        <ParallaxCover scroller={scroller} muted={past} badge={<>{phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}{event.startDate ? <DateTile value={event.startDate} tz={event.timezone} size="lg" className="absolute bottom-3 left-3 lg:hidden" /> : null}</>}>
           <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} />
         </ParallaxCover>
       </div>} />
@@ -214,7 +215,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
         <div className="flex min-w-0 flex-col gap-6">
 
           {/* Phones: the key details lead. Desktops have them in the right column. */}
-          <div className="flex flex-col gap-4 lg:hidden">{details}</div>
+          <div className="flex flex-col gap-4 border-2 border-line bg-surface p-4 lg:hidden">{details}</div>
 
           {/* The guest list sits right after the key details. */}
           <m.div variants={rise}>{viewerReady ? <GuestSection event={event} viewer={user} me={me} /> : <div className="shimmer h-[92px]" />}</m.div>
@@ -251,8 +252,8 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             <div className="mb-3 flex items-end justify-between gap-3"><div><span className="text-[13px] font-bold tracking-[.1em] text-green-text font-mono uppercase">Organized by</span><h2 id="hosts-h" className="text-[24px] font-extrabold">Meet the hosts</h2></div><span className="text-[14px] text-muted">{detail.coHosts.length + detail.personCoHosts.length + 1 + (detail.organizer ? 1 : 0)} people & communities</span></div>
             <div className="grid gap-3">
               {[event.community, ...detail.coHosts].map((c) => (
-                <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group flex min-w-0 items-center gap-4 rounded-none border-2 border-line bg-surface p-4 shadow-card transition-colors hover:bg-mist sm:p-5">
-                  {c.logo ? <Image src={c.logo} alt="" width={64} height={64} className="size-14 shrink-0 rounded-full object-cover sm:size-16" /> : <Avatar name={c.name} size={64} />}
+                <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group flex min-w-0 items-center gap-3 rounded-none border-2 border-line bg-surface p-3.5 shadow-card transition-colors hover:bg-mist sm:gap-4 sm:p-5">
+                  {c.logo ? <Image src={c.logo} alt="" width={64} height={64} className="size-12 shrink-0 rounded-full object-cover sm:size-16" /> : <span className="shrink-0"><Avatar name={c.name} size={48} /></span>}
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2"><b className="truncate text-[17px] sm:text-[19px]">{c.name}</b>{c.verified ? <span className="inline-flex items-center gap-1 rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text"><BadgeCheck size={12} />Verified</span> : null}{c.id !== event.community.id ? <span className="rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">Co-host</span> : null}</span>
                     {c.bio || c.school || c.category ? <span className="mt-1 line-clamp-2 block text-[14.5px] text-muted">{c.bio || [c.category, c.school].filter(Boolean).join(' · ')}</span> : <span className="mt-1 block text-[14.5px] text-muted">Student community hosting this event</span>}
@@ -305,7 +306,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
       {viewerReady && !detail.canManage && !me && detail.viewerRegistration?.status !== 'REJECTED' && (phase === 'BEFORE' || phase === 'LIVE') && registrationOpen(event) ? (
         <div className={`glass sticky z-10 mt-6 flex items-center justify-between gap-3 rounded-2xl border-2 border-line p-2.5 pl-4 shadow-lift lg:hidden ${scroller ? 'bottom-3' : 'bottom-[calc(92px+env(safe-area-inset-bottom))]'}`}>
           {detail.viewerRegistration?.status === 'WAITLISTED' ? <span className="text-[15px] font-semibold">On the waitlist</span> : detail.viewerRegistration?.status === 'PENDING_APPROVAL' ? <span className="text-[15px] font-semibold">Awaiting approval</span> : ext ? <span className="min-w-0 truncate text-[15px] font-semibold">Registration on {ext}</span>
-            : <span className="min-w-0 text-[15px]"><b className="tabular-nums">{event.goingCount}</b> going{event.capacity ? <span className="text-muted"> · {Math.max(0, event.capacity - event.goingCount)} spots left</span> : null}</span>}
+            : <span className="min-w-0 leading-tight"><b className="block text-[16px]">Free{event.capacity ? <span className="font-semibold text-muted"> · {Math.max(0, event.capacity - event.goingCount)} spots left</span> : event.goingCount ? <span className="font-semibold text-muted"> · {event.goingCount} going</span> : null}</b><span className="block truncate text-[14px] text-muted">{shortWhen(event)}</span></span>}
           <button type="button" onClick={startFromBar} className="h-11 shrink-0 rounded-xl bg-green px-5 text-[16px] font-bold text-white">{detail.viewerRegistration?.status === 'WAITLISTED' ? 'Waitlist status' : detail.viewerRegistration?.status === 'PENDING_APPROVAL' ? 'Request status' : event.capacity > 0 && event.goingCount >= event.capacity ? event.waitlistEnabled && !event.external ? 'Join waitlist' : 'View status' : 'Register'}</button>
         </div>
       ) : null}
