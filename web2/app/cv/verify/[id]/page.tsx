@@ -50,7 +50,7 @@ export default async function CvVerifyPage({ params }: Props) {
           <div key={k as string} className="flex flex-col-reverse bg-surface p-5"><dt className="eyebrow">{k}</dt><dd className="font-display text-[clamp(2rem,5vw,3rem)] leading-none font-extrabold tabular-nums">{v}</dd></div>
         ))}
       </dl>
-      <p className="mt-6 max-w-xl text-[15px] text-muted">If the CV you were given says something different from this page or from the PDF above, it was changed after it was made.</p>
+      <p className="mt-6 max-w-xl text-[16px] text-muted">If the CV you were given says something different from this page or from the PDF above, it was changed after it was made.</p>
     </Band>
     </>
   );

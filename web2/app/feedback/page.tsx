@@ -27,7 +27,7 @@ function FeedbackForm() {
   return (
     <AuthCard stamp="Tell us" title="What did you think?" lead="Something confusing, broken or missing? Tell us in your own words." onSubmit={submit}>
       <textarea required value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} aria-label="Your feedback" placeholder="e.g. I couldn't find where my QR pass was after registering." className="min-h-[150px] rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text" />
-      {!user ? <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Email <span className="font-normal text-muted">(optional, if you'd like a reply)</span></span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} /></label> : null}
+      {!user ? <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Email <span className="font-normal text-muted">(optional, if you'd like a reply)</span></span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} /></label> : null}
       <ErrorNote text={error} />
       <Btn size="lg" wide type="submit" disabled={busy || message.trim().length < 3}>{busy ? 'Sending…' : 'Send feedback'}</Btn>
     </AuthCard>

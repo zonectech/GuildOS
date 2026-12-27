@@ -23,7 +23,7 @@ function Swatches() {
       {COLORS.map(([token, use]) => (
         <div key={token} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface p-2.5">
           <span className="size-11 shrink-0 rounded-xl border-2 border-line" style={{ background: `var(--${token})` }} />
-          <span className="min-w-0"><b className="block text-[13.5px] text-ink">--{token}</b><small className="block truncate text-[12px] text-muted">{use}</small></span>
+          <span className="min-w-0"><b className="block text-[14.5px] text-ink">--{token}</b><small className="block truncate text-[12px] text-muted">{use}</small></span>
         </div>
       ))}
     </div>
@@ -32,7 +32,7 @@ function Swatches() {
 
 const Section = ({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-4 border-t border-line pt-8">
-    <div><h2 className="text-[28px] font-extrabold">{title}</h2>{note ? <p className="mt-1 max-w-2xl text-[15px] text-muted">{note}</p> : null}</div>
+    <div><h2 className="text-[28px] font-extrabold">{title}</h2>{note ? <p className="mt-1 max-w-2xl text-[16px] text-muted">{note}</p> : null}</div>
     {children}
   </section>
 );
@@ -50,30 +50,30 @@ export function DesignSystem() {
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-10 px-4 pt-8 pb-16 sm:px-8 lg:pt-12">
       <header className="mesh">
-        <span className="text-[13px] font-bold font-mono uppercase tracking-[.14em] text-green-text">Kintriva</span>
+        <span className="text-[14px] font-bold font-mono uppercase tracking-[.14em] text-green-text">Kintriva</span>
         <h1 className="mt-2 text-[48px] font-extrabold sm:text-[64px]">Design system</h1>
         <p className="mt-2 max-w-xl text-[17px] text-muted">The stamp is the signature. Everything else is warm paper, confident type and green ink, with motion that feels physical.</p>
       </header>
 
       <Section title="Colour" note="One set of tokens, two themes. Gold and coral are fills with ink text, never white. In dark mode, brand text uses a lighter green (#2FBF7F) so it reads on near-black.">
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="light rounded-none border-2 border-line bg-paper p-4"><b className="mb-3 block text-[14px] text-ink">Light</b><Swatches /></div>
+          <div className="light rounded-none border-2 border-line bg-paper p-4"><b className="mb-3 block text-[15px] text-ink">Light</b><Swatches /></div>
           {/* The .dark class re-scopes every token, so this panel previews dark mode on any page theme. */}
-          <div className="dark rounded-none border-2 border-line bg-paper p-4"><b className="mb-3 block text-[14px] text-ink">Dark</b><Swatches /></div>
+          <div className="dark rounded-none border-2 border-line bg-paper p-4"><b className="mb-3 block text-[15px] text-ink">Dark</b><Swatches /></div>
         </div>
       </Section>
 
       <Section title="Type" note="Archivo 900 for headings, Inter for body text, Martian Mono for labels and buttons.">
         <div className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-6">
-          <span className="font-display text-[64px] font-extrabold leading-none tracking-[-.04em]">Every event counts</span>
+          <span className="font-display text-[64px] font-extrabold leading-none tracking-[-.03em]">Every event counts</span>
           <span className="font-display text-[40px] font-extrabold leading-none tracking-[-.03em]">Happening now</span>
           <span className="font-display text-[24px] font-extrabold tracking-[-.02em]">Guest list</span>
           <span className="text-[17px]">Body large: register and get your QR pass.</span>
-          <span className="text-[15px]">Body: Thursday 14 November, 2:00 pm – 5:00 pm.</span>
-          <span className="text-[13px] text-muted">Small: 86 of 128 checked in.</span>
-          <span className="text-[12px] font-bold font-mono uppercase tracking-[.12em] text-green-text">Label: Workshop</span>
+          <span className="text-[16px]">Body: Thursday 14 November, 2:00 pm – 5:00 pm.</span>
+          <span className="text-[14px] text-muted">Small: 86 of 128 checked in.</span>
+          <span className="text-[13px] font-bold font-mono uppercase tracking-[.12em] text-green-text">Label: Workshop</span>
         </div>
-        <p className="text-[14px] text-muted">Spacing runs on a 4px grid (4, 8, 12, 16, 20, 24, 32, 40, 56). Cards round to 22px, sheets to 28px, chips and pills fully.</p>
+        <p className="text-[15px] text-muted">Spacing runs on a 4px grid (4, 8, 12, 16, 20, 24, 32, 40, 56). Cards round to 22px, sheets to 28px, chips and pills fully.</p>
       </Section>
 
       <Section title="Motion" note="Springs, not linear easing. Only transform and opacity animate. With reduce motion on, movement becomes simple fades.">
@@ -86,11 +86,11 @@ export function DesignSystem() {
           ].map(([name, use, tr]) => (
             <button key={name as string} type="button" onClick={() => setReplay((r) => r + 1)} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-4 text-left hover:bg-mist">
               <m.span key={`${name}-${replay}`} initial={{ x: -30, opacity: 0, scale: 0.7 }} animate={{ x: 0, opacity: 1, scale: 1 }} transition={tr as object} className="size-10 rounded-xl bg-green" />
-              <span><b className="block font-display text-[17px]">spring.{name as string}</b><small className="text-[13px] text-muted">{use as string}</small></span>
+              <span><b className="block font-display text-[17px]">spring.{name as string}</b><small className="text-[14px] text-muted">{use as string}</small></span>
             </button>
           ))}
         </div>
-        <p className="text-[13.5px] text-muted">Tap a tile to replay. Pages: content rises 12px and children stagger 50ms apart; avatars cascade 40ms apart; buttons squish to 0.96 on press.</p>
+        <p className="text-[14.5px] text-muted">Tap a tile to replay. Pages: content rises 12px and children stagger 50ms apart; avatars cascade 40ms apart; buttons squish to 0.96 on press.</p>
       </Section>
 
       <Section title="The stamp" note="A crisp SVG seal with an event label and state-specific status. Small sizes use a simplified badge. Four states, four inks.">
@@ -98,7 +98,7 @@ export function DesignSystem() {
           {(['stamped', 'pending', 'empty', 'locked'] as StampState[]).map((st) => (
             <div key={st} className="flex flex-col items-center gap-2 rounded-none border-2 border-line bg-surface p-4">
               <Stamp state={st} label="AI Bootcamp 2026" date={{ day: '14', month: 'Nov' }} size={130} tilt={st === 'stamped' ? -8 : 0} />
-              <b className="text-[14px] capitalize">{st}</b>
+              <b className="text-[15px] capitalize">{st}</b>
             </div>
           ))}
         </div>
@@ -118,7 +118,7 @@ export function DesignSystem() {
             </AnimatePresence>
           </div>
           <Btn kind="secondary" size="sm" onClick={() => setDrop((d) => d + 1)}>Replay the stamp drop</Btn>
-          <p className="text-center text-[13px] text-muted">The full moment (ink splat, confetti, haptics, flying into your profile) is built with the profile stage.</p>
+          <p className="text-center text-[14px] text-muted">The full moment (ink splat, confetti, haptics, flying into your profile) is built with the profile stage.</p>
         </div>
       </Section>
 
@@ -127,7 +127,7 @@ export function DesignSystem() {
           {['Ada', 'Tobi B', 'Kemi O', 'Musa', 'Zainab I', 'Chidi'].map((n) => <Avatar key={n} name={n} size={52} />)}
           <Avatar name="Checked in" size={52} checked />
           <Avatar name="Attended" size={52} stamped />
-          <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[13px] font-bold"><MiniStamp size={15} />14 stamps</span>
+          <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[14px] font-bold"><MiniStamp size={15} />14 stamps</span>
         </div>
         <div className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
           <div className="flex flex-wrap items-center gap-4">
@@ -139,7 +139,7 @@ export function DesignSystem() {
             <Btn size="sm" kind="secondary" onClick={() => setCount((c) => c + 37)}>+37 (odometer)</Btn>
             <Btn size="sm" kind="ghost" onClick={() => { setStack(PEOPLE.slice(0, 4)); setCount(128); }}>Reset</Btn>
           </div>
-          <div className="flex items-center gap-3"><AvatarStack people={PEOPLE} total={0} max={5} size={36} label="Signed-out view" blurred /><span className="text-[14px] text-muted">Signed out: faces blurred</span></div>
+          <div className="flex items-center gap-3"><AvatarStack people={PEOPLE} total={0} max={5} size={36} label="Signed-out view" blurred /><span className="text-[15px] text-muted">Signed out: faces blurred</span></div>
         </div>
       </Section>
 

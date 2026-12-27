@@ -65,12 +65,12 @@ export function PublicPassport({ username, initial = null }: { username: string;
     <Band width="medium" tight inner="flex flex-col gap-5 pb-20">
       {own && preview ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-paper">
-          <span className="flex items-center gap-2 text-[14.5px] font-semibold"><Eye size={17} />Preview: this is what other students see</span>
+          <span className="flex items-center gap-2 text-[15.5px] font-semibold"><Eye size={17} />Preview: this is what other students see</span>
           <Btn size="sm" kind="secondary" href="/me"><ArrowLeft size={15} />Back to your passport</Btn>
         </div>
       ) : null}
       {blocked && !data ? <div className="flex flex-col items-center gap-3 py-24 text-center"><Lock size={32} className="text-muted" /><p className="text-[17px] font-semibold">{blocked}</p></div> : null}
-      {blocked && data ? <p className="flex items-center gap-2 rounded-2xl bg-mist p-4 text-[14.5px]"><Lock size={16} />{blocked}</p> : null}
+      {blocked && data ? <p className="flex items-center gap-2 rounded-2xl bg-mist p-4 text-[15.5px]"><Lock size={16} />{blocked}</p> : null}
       {data ? <Passport data={data} mode={own && !preview ? 'owner' : 'public'} /> : !blocked ? <div className="shimmer h-[520px] rounded-none" /> : null}
     </Band>
     </>

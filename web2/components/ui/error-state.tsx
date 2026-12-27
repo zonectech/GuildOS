@@ -14,7 +14,7 @@ export function ErrorState({ error, onRetry, title, compact }: { error: unknown;
   const message = friendlyError(error);
   if (compact) {
     return (
-      <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[14px] font-semibold text-coral-text">
+      <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[15px] font-semibold text-coral-text">
         <span>{title ? `${title} ` : ''}{message}</span>
         {onRetry ? <Btn size="sm" kind="secondary" onClick={onRetry}>Try again</Btn> : null}
       </div>

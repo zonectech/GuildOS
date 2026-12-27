@@ -20,6 +20,6 @@ export function SubmissionPie({ title, values }: { title: string; values: { labe
         : parts.filter((part) => part.count > 0).map((part) => part.count === total ? <circle key={part.label} cx="80" cy="80" r="72" fill={part.color}><title>{part.label}: {part.count} ({part.percent}%)</title></circle>
           : <path key={part.label} d={part.d} fill={part.color} stroke="var(--surface)" strokeWidth="2"><title>{part.label}: {part.count} ({part.percent}%)</title></path>)}
     </svg>
-    <ul className="flex w-full min-w-0 flex-col gap-2">{parts.map((part) => <li key={part.label} className="flex min-w-0 items-start gap-2 text-[13px]"><span aria-hidden="true" className="mt-1 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: part.color }} /><span className="min-w-0 flex-1 break-words">{part.label}</span><b className="shrink-0 tabular-nums">{part.count} · {part.percent}%</b></li>)}</ul>
+    <ul className="flex w-full min-w-0 flex-col gap-2">{parts.map((part) => <li key={part.label} className="flex min-w-0 items-start gap-2 text-[14px]"><span aria-hidden="true" className="mt-1 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: part.color }} /><span className="min-w-0 flex-1 break-words">{part.label}</span><b className="shrink-0 tabular-nums">{part.count} · {part.percent}%</b></li>)}</ul>
   </div>;
 }

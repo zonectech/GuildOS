@@ -119,7 +119,7 @@ export function GoingView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">{(['UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={when === k} onClick={() => setWhen(k)}>{k === 'UPCOMING' ? 'Upcoming' : 'Past'} {rows ? split[k].length : ''}</Chip>)}</div>
       </div>
-      {offlineAt ? <p role="status" className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[14px]"><CloudOff size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>You&apos;re offline.</b> This is your list as saved on this device {fmtWhen(offlineAt)}. Your passes still work at the door.</span></p> : null}
+      {offlineAt ? <p role="status" className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15px]"><CloudOff size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>You&apos;re offline.</b> This is your list as saved on this device {fmtWhen(offlineAt)}. Your passes still work at the door.</span></p> : null}
       {when === 'UPCOMING' && duties.length ? (
         <section aria-labelledby="duties-h" className="flex flex-col gap-2 border-2 border-night bg-tint p-4">
           <h2 id="duties-h" className="flex items-center gap-2 text-[16px] font-extrabold"><Users size={17} />Your duties</h2>
@@ -128,7 +128,7 @@ export function GoingView() {
               <li key={d.event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
                 <span className="min-w-0">
                   <Link href={`/events/${d.event.slug}`} className="font-bold hover:underline">{d.event.title}</Link>
-                  <span className="block text-[13px] text-muted">{fmtWhen(d.event.startDate, d.event.timezone)}{d.reportAt ? ` · arrive by ${fmtWhen(d.reportAt, d.event.timezone)}` : ''}{d.note ? ` · “${d.note}”` : ''}</span>
+                  <span className="block text-[14px] text-muted">{fmtWhen(d.event.startDate, d.event.timezone)}{d.reportAt ? ` · arrive by ${fmtWhen(d.reportAt, d.event.timezone)}` : ''}{d.note ? ` · “${d.note}”` : ''}</span>
                 </span>
                 <span className={`shrink-0 px-2.5 py-0.5 text-[12.5px] font-bold ${d.duty === 'Door' ? 'bg-[var(--deep)] text-white' : d.duty ? 'bg-surface text-green-text' : 'bg-surface text-muted'}`}>{d.duty || (d.volunteer ? 'Volunteer' : 'Event helper')}</span>
               </li>
@@ -142,7 +142,7 @@ export function GoingView() {
             <EventTicket event={r.event} attended={attendanceState(r.event, r.attended) === 'ATTENDED'} />
             <span className="flex flex-wrap items-center gap-2">
               <span className={`ml-1 w-fit rounded-none px-2.5 py-0.5 text-[12px] font-bold ${howItWent(r)[1]}`}>{howItWent(r)[0]}</span>
-              {r.pass && when === 'UPCOMING' ? <button type="button" onClick={() => setShowing(r)} className="inline-flex items-center gap-1.5 rounded-none border-2 border-line bg-surface px-3 py-1 text-[13px] font-semibold hover:bg-mist"><Ticket size={14} />Show pass</button> : null}
+              {r.pass && when === 'UPCOMING' ? <button type="button" onClick={() => setShowing(r)} className="inline-flex items-center gap-1.5 rounded-none border-2 border-line bg-surface px-3 py-1 text-[14px] font-semibold hover:bg-mist"><Ticket size={14} />Show pass</button> : null}
             </span>
           </div>
         ) }))} />
@@ -154,7 +154,7 @@ export function GoingView() {
         {showing?.pass ? (
           <div className="px-5 pb-6">
             <Pass reg={{ id: '', status: showing.status as never, qrToken: showing.pass.qrToken, passCode: showing.pass.passCode, checkInAt: showing.checkInAt, checkOutAt: null }} title={showing.event.title} name={user?.fullName ?? ''} />
-            <p className="mt-3 text-center text-[13px] text-muted">{fmtWhen(showing.event.startDate, showing.event.timezone)}{showing.event.venue ? ` · ${showing.event.venue}` : ''}</p>
+            <p className="mt-3 text-center text-[14px] text-muted">{fmtWhen(showing.event.startDate, showing.event.timezone)}{showing.event.venue ? ` · ${showing.event.venue}` : ''}</p>
           </div>
         ) : null}
       </Sheet>
@@ -220,16 +220,16 @@ export function HostingView() {
     <Frame next="/events/hosting" group="organize" eyebrow="Organize" title={<>Events you <em>run.</em></>}
       lead="Edit details, set registration questions, run the door and finalize attendance, across all your communities."
       actions={<Btn href="/events/new"><CalendarPlus size={16} />New event</Btn>}>
-      {(urgent || groups.DRAFTS.length) ? <section className="grid gap-3 rounded-none border-2 border-line bg-tint p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"><div><b className="text-[16px]">{urgent ? `${urgent} event${urgent === 1 ? '' : 's'} need attendance review` : `${groups.DRAFTS.length} draft${groups.DRAFTS.length === 1 ? '' : 's'} ready to finish`}</b><p className="mt-1 text-[13.5px] text-muted">{urgent ? 'Finalize the records so stamps, certificates and wrap-up messages can continue automatically.' : 'Finish and publish before sharing the event.'}</p></div><Btn size="sm" onClick={() => { if (urgent) { setSub('PAST'); setReviewOnly(true); } else { setReviewOnly(false); setSub('DRAFTS'); } }}>{urgent ? 'Review events' : 'Open drafts'}</Btn></section> : null}
+      {(urgent || groups.DRAFTS.length) ? <section className="grid gap-3 rounded-none border-2 border-line bg-tint p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"><div><b className="text-[16px]">{urgent ? `${urgent} event${urgent === 1 ? '' : 's'} need attendance review` : `${groups.DRAFTS.length} draft${groups.DRAFTS.length === 1 ? '' : 's'} ready to finish`}</b><p className="mt-1 text-[14.5px] text-muted">{urgent ? 'Finalize the records so stamps, certificates and wrap-up messages can continue automatically.' : 'Finish and publish before sharing the event.'}</p></div><Btn size="sm" onClick={() => { if (urgent) { setSub('PAST'); setReviewOnly(true); } else { setReviewOnly(false); setSub('DRAFTS'); } }}>{urgent ? 'Review events' : 'Open drafts'}</Btn></section> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">{(['DRAFTS', 'UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={!reviewOnly && sub === k} onClick={() => { setReviewOnly(false); setSub(k); }}>{k === 'DRAFTS' ? 'Drafts' : k === 'UPCOMING' ? 'Upcoming' : 'Past'} {list ? groups[k].length : ''}</Chip>)}</div>
       </div>
-      {reviewOnly ? <div className="flex flex-wrap items-center justify-between gap-2 border-l-4 border-gold bg-tint px-4 py-3"><p className="text-[14px] font-semibold">Showing {shown.length} event{shown.length === 1 ? '' : 's'} awaiting attendance review.</p><button type="button" onClick={() => setReviewOnly(false)} className="text-[13px] font-bold text-green-text underline underline-offset-2">Show all past events</button></div> : null}
+      {reviewOnly ? <div className="flex flex-wrap items-center justify-between gap-2 border-l-4 border-gold bg-tint px-4 py-3"><p className="text-[15px] font-semibold">Showing {shown.length} event{shown.length === 1 ? '' : 's'} awaiting attendance review.</p><button type="button" onClick={() => setReviewOnly(false)} className="text-[14px] font-bold text-green-text underline underline-offset-2">Show all past events</button></div> : null}
       {failed && list === null ? <ErrorState compact error={failed} onRetry={load} /> : list === null ? <Loading /> : shown.length ? (
         <List items={shown.map((e) => ({ key: e.id, node: (
           <div className="flex flex-col gap-1.5">
             <EventTicket event={e} href={`/events/${e.slug}/${e.status === 'DRAFT' ? 'edit' : 'manage'}`} actionLabel={e.status === 'DRAFT' ? 'Finish draft' : 'Manage event'} />
-            <span className="flex flex-wrap gap-3 pl-1 text-[13.5px]">
+            <span className="flex flex-wrap gap-3 pl-1 text-[14.5px]">
               {e.status === 'DRAFT' ? <Link href={`/events/${e.slug}/edit`} className="font-semibold text-green-text hover:underline">Finish draft</Link> : <Link href={`/events/${e.slug}/manage`} className="inline-flex items-center gap-1 font-semibold text-green-text hover:underline"><Settings2 size={13} />Manage event</Link>}
               {e.status !== 'DRAFT' ? <Link href={`/events/${e.slug}`} className="font-semibold text-muted hover:text-ink hover:underline">View event page</Link> : null}
               {e.status !== 'DRAFT' ? <button type="button" onClick={() => void runAgain(e.id)} disabled={Boolean(cloning)} className="font-semibold text-muted hover:text-ink hover:underline disabled:opacity-50">{cloning === e.id ? 'Creating draft…' : 'Run again'}</button> : null}
@@ -237,7 +237,7 @@ export function HostingView() {
             </span>
           </div>
         ) }))} />
-      ) : reviewOnly ? <Empty title="No events need review" body="All ended events are finalized. Their stamps and certificates are up to date." action={<button type="button" onClick={() => setReviewOnly(false)} className="text-[14px] font-bold text-green-text underline underline-offset-2">Show all past events</button>} /> : list.length === 0
+      ) : reviewOnly ? <Empty title="No events need review" body="All ended events are finalized. Their stamps and certificates are up to date." action={<button type="button" onClick={() => setReviewOnly(false)} className="text-[15px] font-bold text-green-text underline underline-offset-2">Show all past events</button>} /> : list.length === 0
         ? <Empty title="You're not hosting anything" body="Events you run with your communities show up here, drafts included." action={<Btn href="/events/new">Create an event</Btn>} />
         : <p className="py-10 text-center text-muted">Nothing here.</p>}
     </Frame>

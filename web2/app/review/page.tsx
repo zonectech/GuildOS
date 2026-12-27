@@ -50,14 +50,14 @@ export default function ReviewQueuePage() {
     <div className="mx-auto w-[min(calc(100%-30px),1040px)] md:w-[min(calc(100%-40px),1040px)] flex flex-col gap-6 pt-8 pb-16">
       <nav className="no-bar flex gap-6 overflow-x-auto border-b border-line" aria-label="Filter">
         {TABS.map(([label, f], i) => (
-          <button key={label} type="button" onClick={() => setTab(i)} aria-pressed={tab === i} className={`relative whitespace-nowrap pb-3 text-[15px] font-semibold ${tab === i ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+          <button key={label} type="button" onClick={() => setTab(i)} aria-pressed={tab === i} className={`relative whitespace-nowrap pb-3 text-[16px] font-semibold ${tab === i ? 'text-ink' : 'text-muted hover:text-ink'}`}>
             {label} <span className="tabular-nums text-muted">{(list ?? []).filter(f).length}</span>
             {tab === i ? <m.span layoutId="review-tab" className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-ink" transition={spring.snap} /> : null}
           </button>
         ))}
       </nav>
       {error ? <ErrorState compact error={error} onRetry={() => void load()} /> : null}
-      {list === null ? (error ? null : <SkeletonCard />) : !shown.length ? <p className="py-16 text-center text-[15.5px] text-muted">Nothing here. All caught up.</p> : (
+      {list === null ? (error ? null : <SkeletonCard />) : !shown.length ? <p className="py-16 text-center text-[16.5px] text-muted">Nothing here. All caught up.</p> : (
         <ul className="flex flex-col gap-3">
           <AnimatePresence initial={false}>
             {shown.map((r, i) => (
@@ -67,7 +67,7 @@ export default function ReviewQueuePage() {
                     <Crest name={r.name} logo={r.logo} size={58} tilt={-6} />
                     <span className="min-w-0 flex-1">
                       <b className="block truncate text-[16px]">{r.name}</b>
-                      <small className="block truncate text-[13px] text-muted">{r.school} · {r.applicant?.fullName ?? 'Applicant'} · {ago(r.submittedAt)}</small>
+                      <small className="block truncate text-[14px] text-muted">{r.school} · {r.applicant?.fullName ?? 'Applicant'} · {ago(r.submittedAt)}</small>
                       <span className="mt-1.5 flex flex-wrap gap-1.5">
                         <span className={`rounded-none px-2 py-0.5 text-[11.5px] font-bold ${CHIP[r.status][1]}`}>{CHIP[r.status][0]}</span>
                         <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">

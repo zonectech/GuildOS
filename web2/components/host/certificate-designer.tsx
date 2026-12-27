@@ -9,7 +9,7 @@ import { Opt } from '@/components/ui/req';
 type Set = <K extends keyof EventDraft>(k: K, v: EventDraft[K]) => void;
 type Target = 'name' | 'qr' | 'signature';
 
-const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none transition-colors focus:border-green-text';
+const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none transition-colors focus:border-green-text';
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -35,7 +35,7 @@ export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Se
   return (
     <div className="flex flex-col gap-4">
       {external ? null : <div className="flex flex-col gap-2">
-        <b className="text-[15.5px]">Who gets a certificate</b>
+        <b className="text-[16.5px]">Who gets a certificate</b>
         <div role="radiogroup" aria-label="Who gets a certificate" className="grid gap-2 sm:grid-cols-3">
           {([
             ['ALL', 'Everyone', 'Attendees you verify, and helpers you mark as here.'],
@@ -43,7 +43,7 @@ export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Se
             ['TEAM', 'Event team only', 'Only helpers marked as here. Attendees get their stamp.'],
           ] as const).map(([v, t, sub]) => (
             <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => set('certificateAudience', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${audience === v ? 'border-green-text bg-tint' : 'border-line bg-surface hover:bg-mist'}`}>
-              <b className="text-[15px]">{t}</b><small className="text-[13px] text-muted">{sub}</small>
+              <b className="text-[16px]">{t}</b><small className="text-[14px] text-muted">{sub}</small>
             </button>
           ))}
         </div>
@@ -51,7 +51,7 @@ export function CertificateDesigner({ draft, set }: { draft: EventDraft; set: Se
       <div role="radiogroup" aria-label="Certificate design" className="grid gap-2 sm:grid-cols-2">
         {([['STANDARD', 'Kintriva design', 'Cream certificate with a seal, the signer and a QR code that opens its check page.'], ['CUSTOM', 'Upload your own', 'Your artwork. You place the name, the QR code and the signature on it.']] as const).map(([v, t, s]) => (
           <button key={v} type="button" role="radio" aria-checked={draft.certificateMode === v} onClick={() => set('certificateMode', v)} className={`flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4 text-left ${draft.certificateMode === v ? 'border-green-text bg-tint' : 'border-line'}`}>
-            <b className="text-[15.5px]">{t}</b><small className="text-[13px] text-muted">{s}</small>
+            <b className="text-[16.5px]">{t}</b><small className="text-[14px] text-muted">{s}</small>
           </button>
         ))}
       </div>
@@ -68,10 +68,10 @@ function Signer({ draft, set }: { draft: EventDraft; set: Set }) {
   const up = useUpload('signature', (image) => put({ image }));
   return (
     <div className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-surface p-5">
-      <div><b className="text-[15.5px]">Signed by</b><p className="mt-1 text-[13.5px] text-muted">One person signs every certificate for this event.</p></div>
+      <div><b className="text-[16.5px]">Signed by</b><p className="mt-1 text-[14.5px] text-muted">One person signs every certificate for this event.</p></div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Name</span><input id="cert-signer-name" className={field} value={signer.name} maxLength={80} onChange={(e) => put({ name: e.target.value })} placeholder="e.g. Amina Bello" /></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Title</span><input id="cert-signer-title" className={field} value={signer.title} maxLength={80} onChange={(e) => put({ title: e.target.value })} placeholder="e.g. Lead organizer" /></label>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Name</span><input id="cert-signer-name" className={field} value={signer.name} maxLength={80} onChange={(e) => put({ name: e.target.value })} placeholder="e.g. Amina Bello" /></label>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Title</span><input id="cert-signer-title" className={field} value={signer.title} maxLength={80} onChange={(e) => put({ title: e.target.value })} placeholder="e.g. Lead organizer" /></label>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         {signer.image ? (
@@ -85,7 +85,7 @@ function Signer({ draft, set }: { draft: EventDraft; set: Set }) {
           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={up.busy} onChange={(e) => void up.pick(e.target.files?.[0] ?? null)} />
         </label>
       </div>
-      <p className="text-[13px] text-muted">A PNG with a clear background looks best. With no picture, the name prints on the signature line.</p>
+      <p className="text-[14px] text-muted">A PNG with a clear background looks best. With no picture, the name prints on the signature line.</p>
     </div>
   );
 }
@@ -149,8 +149,8 @@ function Artwork({ draft, set, which, required = true }: { draft: EventDraft; se
     <div className="flex flex-col gap-4 rounded-2xl border-2 border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <b className="text-[15.5px]">{which === 'team' ? <>Artwork for the event team {required ? null : <Opt />}</> : draft.certificateAudience === 'ALL' ? 'Artwork for attendees' : 'Your artwork'}</b>
-          <p className="mt-1 text-[13.5px] text-muted">
+          <b className="text-[16.5px]">{which === 'team' ? <>Artwork for the event team {required ? null : <Opt />}</> : draft.certificateAudience === 'ALL' ? 'Artwork for attendees' : 'Your artwork'}</b>
+          <p className="mt-1 text-[14.5px] text-muted">
             {which === 'team' && !required ? 'Helpers get the Kintriva design without it, since attendee artwork would say the wrong thing. ' : ''}
             {shared ? 'Name, QR code and signature go in the same spots as on the attendee artwork. ' : ''}
             Landscape A4 works best: JPG, PNG or WebP, up to 5 MB. Leave the name area blank.
@@ -163,17 +163,17 @@ function Artwork({ draft, set, which, required = true }: { draft: EventDraft; se
       </div>
 
       {art && which === 'team' && !required ? (
-        <button type="button" onClick={() => set(key, '')} className="self-start text-[14px] font-semibold underline">Remove the team artwork</button>
+        <button type="button" onClick={() => set(key, '')} className="self-start text-[15px] font-semibold underline">Remove the team artwork</button>
       ) : null}
       {art ? (
         <>
           <div role="radiogroup" aria-label="What to place" className="flex flex-wrap gap-2">
             {targets.map((t) => (
               <button key={t.v} type="button" role="radio" aria-checked={target === t.v} disabled={t.off} onClick={() => setTarget(t.v)}
-                className={`inline-flex h-10 items-center gap-1.5 border-2 px-3.5 text-[14px] font-semibold disabled:opacity-45 ${target === t.v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>{t.icon}{t.label}</button>
+                className={`inline-flex h-10 items-center gap-1.5 border-2 px-3.5 text-[15px] font-semibold disabled:opacity-45 ${target === t.v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>{t.icon}{t.label}</button>
             ))}
           </div>
-          <p className="text-[13.5px] text-muted">Tap the artwork where the {target === 'qr' ? 'QR code' : target === 'signature' ? 'signature' : 'name'} should go, or move it with the arrows.{target === 'signature' && !hasSigPicture ? ' Add a signature picture above first.' : ''}</p>
+          <p className="text-[14.5px] text-muted">Tap the artwork where the {target === 'qr' ? 'QR code' : target === 'signature' ? 'signature' : 'name'} should go, or move it with the arrows.{target === 'signature' && !hasSigPicture ? ' Add a signature picture above first.' : ''}</p>
 
           <button ref={frame} type="button" onClick={tap} aria-label={`Artwork preview. Tap to place the ${target === 'qr' ? 'QR code' : target}`} className="relative block w-full cursor-crosshair overflow-hidden border-2 border-[#190A38] bg-white">
             <img src={mediaUrl(art)} alt="" className="block h-auto w-full select-none" draggable={false} />
@@ -201,10 +201,10 @@ function Artwork({ draft, set, which, required = true }: { draft: EventDraft; se
             </span>
             {target === 'name' ? (
               <>
-                <label className="flex items-center gap-2 text-[14px] font-semibold">Size
+                <label className="flex items-center gap-2 text-[15px] font-semibold">Size
                   <input id="cert-name-size" type="range" min={2} max={14} step={0.5} value={name.fontSize} onChange={(e) => set('certificateNamePlacement', { ...name, fontSize: Number(e.target.value) })} className="w-32 accent-[#7B5BD6]" />
                 </label>
-                <label className="flex items-center gap-2 text-[14px] font-semibold">Colour
+                <label className="flex items-center gap-2 text-[15px] font-semibold">Colour
                   <input id="cert-name-colour" type="color" value={name.color} onChange={(e) => set('certificateNamePlacement', { ...name, color: e.target.value })} className="h-11 w-14 cursor-pointer border-2 border-line bg-surface" />
                 </label>
               </>
@@ -212,25 +212,25 @@ function Artwork({ draft, set, which, required = true }: { draft: EventDraft; se
             {target === 'qr' ? (
               qr ? (
                 <>
-                  <label className="flex items-center gap-2 text-[14px] font-semibold">Size
+                  <label className="flex items-center gap-2 text-[15px] font-semibold">Size
                     <input id="cert-qr-size" type="range" min={8} max={30} step={1} value={qr.size} onChange={(e) => set('certificateQrBox', { ...qr, size: Number(e.target.value) })} className="w-32 accent-[#7B5BD6]" />
                   </label>
-                  <button type="button" onClick={() => set('certificateQrBox', null)} className="text-[14px] font-semibold underline">No QR code</button>
+                  <button type="button" onClick={() => set('certificateQrBox', null)} className="text-[15px] font-semibold underline">No QR code</button>
                 </>
-              ) : <span className="text-[14px] text-muted">No QR code yet. Tap the artwork to add one.</span>
+              ) : <span className="text-[15px] text-muted">No QR code yet. Tap the artwork to add one.</span>
             ) : null}
             {target === 'signature' && hasSigPicture ? (
               sig ? (
                 <>
-                  <label className="flex items-center gap-2 text-[14px] font-semibold">Width
+                  <label className="flex items-center gap-2 text-[15px] font-semibold">Width
                     <input id="cert-sig-size" type="range" min={8} max={40} step={1} value={sig.size} onChange={(e) => set('certificateSignatureBox', { ...sig, size: Number(e.target.value) })} className="w-32 accent-[#7B5BD6]" />
                   </label>
-                  <button type="button" onClick={() => set('certificateSignatureBox', null)} className="text-[14px] font-semibold underline">Leave it off the artwork</button>
+                  <button type="button" onClick={() => set('certificateSignatureBox', null)} className="text-[15px] font-semibold underline">Leave it off the artwork</button>
                 </>
-              ) : <span className="text-[14px] text-muted">Not on the artwork. Tap where it goes, or leave it off if your artwork already has one.</span>
+              ) : <span className="text-[15px] text-muted">Not on the artwork. Tap where it goes, or leave it off if your artwork already has one.</span>
             ) : null}
           </div>
-          <p className="text-[13px] text-muted">The name in the preview is a sample. Long names shrink to fit.</p>
+          <p className="text-[14px] text-muted">The name in the preview is a sample. Long names shrink to fit.</p>
         </>
       ) : null}
     </div>

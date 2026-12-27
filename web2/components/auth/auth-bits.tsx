@@ -22,7 +22,7 @@ export function AuthCard({ stamp, title, lead, children, onSubmit }: { stamp: st
           <Stamp label={stamp} size={120} tilt={0} />
         </m.span>
         <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{stamp}</p>
-        <h1 id="auth-h" className="mt-3.5 max-w-[12ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[.94] font-extrabold tracking-[-.04em]">{title}</h1>
+        <h1 id="auth-h" className="mt-3.5 max-w-[12ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[1] font-extrabold tracking-[-.03em]">{title}</h1>
         <p className="mt-4 max-w-[44ch] text-[1.05rem] leading-[1.55] text-[#D9CFF2]">{lead}</p>
       </section>
       <div className="flex items-start justify-center bg-paper px-4 py-10 sm:px-8 lg:pt-20 lg:pb-16">
@@ -35,7 +35,7 @@ export function AuthCard({ stamp, title, lead, children, onSubmit }: { stamp: st
 }
 
 export function ErrorNote({ text }: { text: string }) {
-  return text ? <p role="alert" className="rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[14px] font-semibold text-coral-text">{text}</p> : null;
+  return text ? <p role="alert" className="rounded-2xl bg-[color-mix(in_srgb,var(--coral)_14%,transparent)] px-4 py-3 text-[15px] font-semibold text-coral-text">{text}</p> : null;
 }
 
 /** The backend's password rules, ticked off as you type. */
@@ -48,7 +48,7 @@ export function PasswordField({ value, onChange, label = 'Password', autoComplet
   const [show, setShow] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">{label}{required ? <Req /> : null}</span>
+      <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">{label}{required ? <Req /> : null}</span>
         <span className="relative">
           <input type={show ? 'text' : 'password'} required autoComplete={autoComplete} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} pr-12`} />
           <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-xl text-muted hover:bg-mist">{show ? <EyeOff size={18} /> : <Eye size={18} />}</button>

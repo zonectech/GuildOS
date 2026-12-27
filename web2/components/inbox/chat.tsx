@@ -138,7 +138,7 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
         {team ? <Avatar name={chat.student?.name ?? 'Student'} src={chat.student?.avatar} size={38} ring={false} /> : chat.community ? <CommunityLogo c={chat.community} size={38} /> : null}
         <span className="min-w-0 flex-1">{!team && chat.community ? <Link href={`/communities/${chat.community.slug}`} className="block truncate font-bold hover:underline">{chat.community.name}</Link> : <b className="block truncate">{team ? chat.student?.name : chat.community?.name}</b>}<small className="block truncate text-[12.5px] text-muted">{team ? 'Student' : 'Answered by its leaders'}</small></span>
         {team ? <Btn size="sm" kind="secondary" onClick={() => void toggleResolved()}>{chat.status === 'OPEN' ? <><CheckCheck size={15} />Mark resolved</> : <><RotateCcw size={15} />Reopen</>}</Btn>
-          : chat.community ? <Link href={`/communities/${chat.community.slug}`} className="hidden shrink-0 text-[13px] font-semibold text-green-text hover:underline sm:inline">Community</Link> : null}
+          : chat.community ? <Link href={`/communities/${chat.community.slug}`} className="hidden shrink-0 text-[14px] font-semibold text-green-text hover:underline sm:inline">Community</Link> : null}
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-4" aria-live="polite">
@@ -152,7 +152,7 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
                 {msg.fromTeam && !msg.pending && chat.community ? <TeamSignature community={chat.community} name={msg.senderName} pronouns={msg.senderPronouns} title={msg.senderTitle} former={msg.former} align={own ? 'end' : 'start'} /> : null}
                 <span onPointerDown={(e) => startHold(msg, e)} onPointerMove={moveHold} onPointerUp={endHold} onPointerCancel={endHold}
                   onContextMenu={(e) => { if (msg.pending) return; e.preventDefault(); endHold(); setActionsFor(msg); }}
-                  className={`rounded-none px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap select-none [-webkit-touch-callout:none] sm:select-text ${own ? 'rounded-br-md bg-green text-white' : 'rounded-bl-md border border-line bg-surface'}`}>{msg.content}</span>
+                  className={`rounded-none px-3.5 py-2 text-[16px] leading-snug whitespace-pre-wrap select-none [-webkit-touch-callout:none] sm:select-text ${own ? 'rounded-br-md bg-green text-white' : 'rounded-bl-md border border-line bg-surface'}`}>{msg.content}</span>
                 <span className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-muted">{time(msg.createdAt)}{msg.editedAt ? ' · edited' : ''}
                   {canEdit(msg) ? <button type="button" onClick={() => { setEditing(msg); setEditText(msg.content); }} className="ml-1 inline-flex items-center gap-0.5 font-semibold hover:text-ink"><Pencil size={11} />Edit</button> : null}
                   {own ? (msg.pending ? <span className="size-3 animate-pulse rounded-full bg-line" aria-label="Sending" /> : <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring.bouncy} aria-label="Sent"><Check size={12} className="text-green-text" /></m.span>) : null}
@@ -165,23 +165,23 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
         <div ref={end} />
       </div>
 
-      {team && others.length ? <p role="status" className="flex items-center gap-2 border-t border-line bg-[color-mix(in_srgb,var(--gold)_18%,var(--surface))] px-4 py-2 text-[13px] font-semibold"><span className="size-2 animate-pulse rounded-full bg-[var(--stamp-gold)]" />{others.join(', ')} {others.length === 1 ? 'is' : 'are'} viewing. Check before replying.</p> : null}
-      {chat.blocked ? <p className="border-t border-line px-4 py-3 text-[14px] text-muted">{team ? 'This student has paused messages from your community.' : 'You paused messages from this community. Unblock it from Announcements to reply.'}</p> : (
+      {team && others.length ? <p role="status" className="flex items-center gap-2 border-t border-line bg-[color-mix(in_srgb,var(--gold)_18%,var(--surface))] px-4 py-2 text-[14px] font-semibold"><span className="size-2 animate-pulse rounded-full bg-[var(--stamp-gold)]" />{others.join(', ')} {others.length === 1 ? 'is' : 'are'} viewing. Check before replying.</p> : null}
+      {chat.blocked ? <p className="border-t border-line px-4 py-3 text-[15px] text-muted">{team ? 'This student has paused messages from your community.' : 'You paused messages from this community. Unblock it from Announcements to reply.'}</p> : (
         <div className="border-t border-line p-3">
-          {team ? <div className="mb-2"><p className="mb-1.5 px-1 text-[11.5px] font-semibold text-muted">Quick reply templates · tap to review before sending</p><div className="no-bar -mx-3 flex gap-2 overflow-x-auto px-3">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => setDraft(q)} className="shrink-0 rounded-none border-2 border-line px-3 py-1 text-[13px] font-semibold hover:bg-mist">{q}</button>)}</div></div> : null}
+          {team ? <div className="mb-2"><p className="mb-1.5 px-1 text-[11.5px] font-semibold text-muted">Quick reply templates · tap to review before sending</p><div className="no-bar -mx-3 flex gap-2 overflow-x-auto px-3">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => setDraft(q)} className="shrink-0 rounded-none border-2 border-line px-3 py-1 text-[14px] font-semibold hover:bg-mist">{q}</button>)}</div></div> : null}
           {editing ? (
             <form onSubmit={(e) => { e.preventDefault(); void saveEdit(); }} className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2 border-2 border-line bg-mist px-3 py-2 text-[12.5px]"><b className="inline-flex items-center gap-1"><Pencil size={12} />Editing your message</b><button type="button" onClick={() => { setEditing(null); setEditText(''); }} className="px-2 py-1 font-semibold text-muted hover:text-ink">Cancel</button></div>
               <div className="flex items-end gap-2">
                 <textarea autoFocus value={editText} onChange={(e) => setEditText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void saveEdit(); } if (e.key === 'Escape') { setEditing(null); setEditText(''); } }} rows={2} maxLength={2000} aria-label="Edit your message"
-                  className="max-h-32 min-h-[46px] min-w-0 flex-1 resize-none rounded-none border-2 border-green-text bg-surface px-4 py-3 text-[15px] outline-none" />
+                  className="max-h-32 min-h-[46px] min-w-0 flex-1 resize-none rounded-none border-2 border-green-text bg-surface px-4 py-3 text-[16px] outline-none" />
                 <m.button type="submit" whileTap={{ scale: 0.88 }} disabled={sending || !editText.trim()} aria-label="Save the edited message" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-green text-white disabled:opacity-40"><Check size={19} /></m.button>
               </div>
             </form>
           ) : (
           <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2">
             <textarea value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} rows={1} maxLength={2000} placeholder={team ? 'Reply as the community' : `Message ${chat.community?.name ?? 'the community'}`} aria-label="Message"
-              className="max-h-32 min-h-[46px] min-w-0 flex-1 resize-none rounded-none border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" />
+              className="max-h-32 min-h-[46px] min-w-0 flex-1 resize-none rounded-none border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text" />
             <m.button type="submit" whileTap={{ scale: 0.88 }} disabled={sending || !draft.trim()} aria-label="Send" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-green text-white disabled:opacity-40"><SendHorizontal size={19} /></m.button>
           </form>
           )}
@@ -193,10 +193,10 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
           const target = actionsFor;
           const own = mine(target);
           const close = () => setActionsFor(null);
-          const row = 'flex min-h-[52px] w-full items-center gap-3 border-b-2 border-mist px-4 text-left text-[15px] font-semibold last:border-b-0 hover:bg-mist';
+          const row = 'flex min-h-[52px] w-full items-center gap-3 border-b-2 border-mist px-4 text-left text-[16px] font-semibold last:border-b-0 hover:bg-mist';
           return (
             <div className="space-y-4 px-5 pb-6">
-              <p className="line-clamp-2 text-[13.5px] text-muted"><b className="text-ink">{own ? 'You' : target.senderName || 'Them'}:</b> {target.content}</p>
+              <p className="line-clamp-2 text-[14.5px] text-muted"><b className="text-ink">{own ? 'You' : target.senderName || 'Them'}:</b> {target.content}</p>
               <div className="border-2 border-night bg-surface">
                 <button type="button" className={row} onClick={() => { close(); void copyText(target.content); }}><Copy size={17} />Copy text</button>
                 {canEdit(target) ? <button type="button" className={row} onClick={() => { close(); setEditing(target); setEditText(target.content); }}><Pencil size={17} />Edit message</button> : null}

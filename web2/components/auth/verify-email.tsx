@@ -32,7 +32,7 @@ export function VerifyEmailBanner({ onDismiss }: { onDismiss?: () => void }) {
   const { user } = useSession();
   if (!user || user.emailVerified !== false) return null;
   return (
-    <div role="status" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-[color-mix(in_srgb,var(--gold)_32%,var(--surface))] px-4 py-2.5 text-center text-[14px] font-semibold text-ink">
+    <div role="status" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-[color-mix(in_srgb,var(--gold)_32%,var(--surface))] px-4 py-2.5 text-center text-[15px] font-semibold text-ink">
       <MailWarning size={16} className="shrink-0" />
       <span>Verify your email to get certificates and start a community. We sent a link to <b>{user.email}</b>.</span>
       <ResendVerification email={user.email} />
@@ -70,11 +70,11 @@ export function ChangeEmail() {
   return (
     <section id="email" className="flex scroll-mt-28 flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
       <h2 className="text-[20px] font-extrabold">Email</h2>
-      <p className="text-[15px]"><b>{user.email}</b> <span className="text-muted">· {user.emailVerified === false ? 'not verified yet' : 'verified'}</span></p>
+      <p className="text-[16px]"><b>{user.email}</b> <span className="text-muted">· {user.emailVerified === false ? 'not verified yet' : 'verified'}</span></p>
       {user.emailVerified === false ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
-          <p className="text-[14px] text-muted">Typed it wrong? Enter the right address and your password, and we&apos;ll send a new link there.</p>
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">New email</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@gmail.com" className={inputCls} /></label>
+          <p className="text-[15px] text-muted">Typed it wrong? Enter the right address and your password, and we&apos;ll send a new link there.</p>
+          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">New email</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@gmail.com" className={inputCls} /></label>
           <PasswordField label="Your password" autoComplete="current-password" rules={false} value={password} onChange={setPassword} />
           <ErrorNote text={error} />
           <div><Btn type="submit" disabled={busy || !ok}>{busy ? 'Changing…' : 'Change email'}</Btn></div>

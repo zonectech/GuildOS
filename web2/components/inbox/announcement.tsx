@@ -36,7 +36,7 @@ export function AnnouncementCard({ a, onChange, onBlocked, preview, isNew }: { a
       <header className="flex items-center gap-3">
         {a.community ? <CommunityLogo c={a.community} size={40} /> : null}
         <span className="min-w-0 flex-1">
-          <b className="flex items-center gap-1 truncate text-[15px]">{a.community?.name}{a.community?.verified ? <VerifiedTick size={14} /> : null}</b>
+          <b className="flex items-center gap-1 truncate text-[16px]">{a.community?.name}{a.community?.verified ? <VerifiedTick size={14} /> : null}</b>
           <small className="flex items-center gap-1 text-[12.5px] text-muted">{preview ? 'Preview' : when(a.createdAt)}{a.audience.kind !== 'ALL' ? <><span>·</span><Users size={11} />{a.audience.kind === 'REGISTERED' ? 'to people registered' : 'to people who attended'}</> : null}{isNew ? <span className="ml-1 rounded-none bg-coral px-1.5 text-[10.5px] font-bold text-[#190A38]">NEW</span> : null}</small>
         </span>
         {!preview ? (
@@ -44,8 +44,8 @@ export function AnnouncementCard({ a, onChange, onBlocked, preview, isNew }: { a
             <button type="button" onClick={() => setMenu(!menu)} aria-label="More" aria-expanded={menu} className="grid size-8 place-items-center rounded-full text-muted hover:bg-mist"><MoreHorizontal size={18} /></button>
             {menu ? (
               <span className="absolute top-9 right-0 z-10 flex w-[220px] flex-col rounded-2xl border-2 border-line bg-raised p-1.5 shadow-lift">
-                <button type="button" onClick={() => void report()} className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-[14px] font-semibold hover:bg-mist"><Flag size={15} />Report</button>
-                <button type="button" onClick={() => void block()} className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-[14px] font-semibold text-coral-text hover:bg-mist"><Ban size={15} />Pause this community</button>
+                <button type="button" onClick={() => void report()} className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-[15px] font-semibold hover:bg-mist"><Flag size={15} />Report</button>
+                <button type="button" onClick={() => void block()} className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-[15px] font-semibold text-coral-text hover:bg-mist"><Ban size={15} />Pause this community</button>
               </span>
             ) : null}
           </span>
@@ -60,18 +60,18 @@ export function AnnouncementCard({ a, onChange, onBlocked, preview, isNew }: { a
           {a.sender.former ? <span className="rounded-none bg-mist px-1.5 py-px font-bold" title="No longer holds this role">former</span> : null}
         </p>
       ) : null}
-      <p className="text-[15.5px] leading-relaxed whitespace-pre-wrap">{a.text}</p>
+      <p className="text-[16.5px] leading-relaxed whitespace-pre-wrap">{a.text}</p>
       {a.image ? <span className="relative block aspect-[16/10] overflow-hidden rounded-2xl bg-mist"><Image src={a.image} alt="" fill sizes="(min-width: 768px) 560px, 92vw" className="object-cover" /></span> : null}
       {a.event ? (
         <Link href={`/events/${a.event.slug}`} className="flex items-center gap-3 rounded-2xl border-2 border-line p-3 hover:bg-mist">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-green-text"><CalendarDays size={20} /></span>
-          <span className="min-w-0"><b className="block truncate text-[14.5px]">{a.event.title}</b><small className="text-[12.5px] text-muted">{a.event.startDate ? fmtWhen(a.event.startDate) : ''}{a.event.venue ? ` · ${a.event.venue}` : ''}</small></span>
+          <span className="min-w-0"><b className="block truncate text-[15.5px]">{a.event.title}</b><small className="text-[12.5px] text-muted">{a.event.startDate ? fmtWhen(a.event.startDate) : ''}{a.event.venue ? ` · ${a.event.venue}` : ''}</small></span>
         </Link>
       ) : null}
       <div className="flex flex-wrap gap-1.5">
         {a.reactions.map((r) => (
           <m.button key={r.emoji} type="button" whileTap={{ scale: 0.85 }} onClick={() => void tap(r.emoji)} aria-pressed={r.mine} aria-label={`${r.emoji} ${r.count}`}
-            className={`inline-flex h-8 items-center gap-1 rounded-none border-2 px-2.5 text-[14px] ${r.mine ? 'border-green-text bg-tint' : 'border-line hover:bg-mist'}`}>
+            className={`inline-flex h-8 items-center gap-1 rounded-none border-2 px-2.5 text-[15px] ${r.mine ? 'border-green-text bg-tint' : 'border-line hover:bg-mist'}`}>
             <span>{r.emoji}</span>{r.count ? <m.span key={r.count} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={spring.snap} className="text-[12.5px] font-bold tabular-nums">{r.count}</m.span> : null}
           </m.button>
         ))}

@@ -84,7 +84,7 @@ function Inbox() {
     <div className="mx-auto w-[min(calc(100%-30px),1040px)] md:w-[min(calc(100%-40px),1040px)] relative flex flex-col gap-5 pt-6 pb-24 lg:pt-8">
       <nav aria-label="Inbox" className="no-bar relative z-[1] flex gap-7 overflow-x-auto border-2 border-line bg-surface px-4 pt-3">
         {tabs.map(([v, label, n]) => (
-          <button key={v} type="button" onClick={() => go(v)} aria-pressed={tab === v} className={`relative flex items-center whitespace-nowrap pb-3 text-[14px] font-semibold ${tab === v ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+          <button key={v} type="button" onClick={() => go(v)} aria-pressed={tab === v} className={`relative flex items-center whitespace-nowrap pb-3 text-[15px] font-semibold ${tab === v ? 'text-ink' : 'text-muted hover:text-ink'}`}>
             {label}{badge(n)}{tab === v ? <m.span layoutId="inbox-tab" className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-ink" transition={spring.snap} /> : null}
           </button>
         ))}
@@ -98,8 +98,8 @@ function Inbox() {
                 <li key={c.id}>
                   <button type="button" onClick={() => openChat(c.id)} className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-mist ${chatId === c.id ? 'bg-mist' : ''}`}>
                     {c.community ? <CommunityLogo c={c.community} size={44} /> : null}
-                    <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className={`truncate text-[15px] ${c.unread ? 'font-extrabold' : ''}`}>{c.community?.name}</b><small className="shrink-0 text-[12px] text-muted">{ago(c.lastMessageAt)}</small></span>
-                      <span className="flex items-center gap-2"><span className={`truncate text-[13.5px] ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{c.lastFromTeam ? '' : 'You: '}{c.lastMessage}</span>{c.unread ? <span className="ml-auto size-2.5 shrink-0 rounded-full bg-coral" /> : null}</span></span>
+                    <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className={`truncate text-[16px] ${c.unread ? 'font-extrabold' : ''}`}>{c.community?.name}</b><small className="shrink-0 text-[12px] text-muted">{ago(c.lastMessageAt)}</small></span>
+                      <span className="flex items-center gap-2"><span className={`truncate text-[14.5px] ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{c.lastFromTeam ? '' : 'You: '}{c.lastMessage}</span>{c.unread ? <span className="ml-auto size-2.5 shrink-0 rounded-full bg-coral" /> : null}</span></span>
                   </button>
                 </li>
               )) : <li className="p-6"><Empty title="No chats yet" body="Use “Contact the host” on any event or community page to ask a question." action={<Btn href="/events">Find an event</Btn>} /></li>}
@@ -124,7 +124,7 @@ function Inbox() {
               ))}</AnimatePresence>
             ) : <Empty title="No announcements yet" body="Communities you join post updates here, like a channel." action={<Btn href="/communities">Find communities</Btn>} />}
           {blocked.length ? (
-            <section className="flex flex-col gap-2 rounded-2xl bg-mist p-4 text-[14px]"><b>Paused communities</b>
+            <section className="flex flex-col gap-2 rounded-2xl bg-mist p-4 text-[15px]"><b>Paused communities</b>
               {blocked.map((c) => <span key={c.id} className="flex items-center gap-2"><CommunityLogo c={c} size={26} /><span className="flex-1">{c.name}</span><button type="button" onClick={() => void unblockCommunity(c.id).then(() => { setBlocked((l) => l.filter((x) => x.id !== c.id)); setAnns(null); toast(`${c.name} unpaused`); })} className="font-semibold text-green-text hover:underline">Unpause</button></span>)}
             </section>
           ) : null}
@@ -135,7 +135,7 @@ function Inbox() {
             : updates.length ? updates.map((n) => (
               <li key={n.id}><Link href={n.link} onClick={() => { if (!n.read) void markRead(n.id); }} className={`flex items-start gap-3 px-4 py-3.5 hover:bg-mist ${n.read ? '' : 'bg-[color-mix(in_srgb,var(--tint)_55%,transparent)]'}`}>
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mist"><BellRing size={18} className="text-green-text" /></span>
-                <span className="min-w-0 flex-1"><b className="block text-[15px]">{n.title}</b>{n.body ? <span className="line-clamp-2 text-[14px] text-muted">{n.body}</span> : null}{n.eventStart ? <span className="block text-[13px] font-semibold">{fmtWhen(n.eventStart, n.eventTimezone)}</span> : null}<small className="text-[12.5px] text-muted">{ago(n.createdAt)}</small></span>
+                <span className="min-w-0 flex-1"><b className="block text-[16px]">{n.title}</b>{n.body ? <span className="line-clamp-2 text-[15px] text-muted">{n.body}</span> : null}{n.eventStart ? <span className="block text-[14px] font-semibold">{fmtWhen(n.eventStart, n.eventTimezone)}</span> : null}<small className="text-[12.5px] text-muted">{ago(n.createdAt)}</small></span>
               </Link></li>
             )) : <li className="p-6"><Empty title="No event updates" body="Venue changes, reminders and cancellations for events you registered for show up here." /></li>}
         </ul>
@@ -167,8 +167,8 @@ function MyGroupRooms({ userId }: { userId: string }) {
             <Link href={`/inbox?tab=groups&community=${c.communityId}&communitySlug=${c.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-mist">
               <CommunityLogo c={{ name: c.name, logo: c.logo }} size={40} />
               <span className="min-w-0 flex-1">
-                <b className="block truncate text-[15px]">{c.name}</b>
-                <small className="block truncate text-[13px] text-muted">{what}{rooms ? `: ${c.events.slice(0, 2).map((e) => e.title).join(', ')}${rooms > 2 ? ` and ${rooms - 2} more` : ''}` : ''}</small>
+                <b className="block truncate text-[16px]">{c.name}</b>
+                <small className="block truncate text-[14px] text-muted">{what}{rooms ? `: ${c.events.slice(0, 2).map((e) => e.title).join(', ')}${rooms > 2 ? ` and ${rooms - 2} more` : ''}` : ''}</small>
               </span>
               <Users size={18} className="shrink-0 text-muted" />
             </Link>

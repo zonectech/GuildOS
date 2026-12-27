@@ -149,7 +149,7 @@ export function Workspace({ slug }: { slug: string }) {
       {phase === 'AFTER' ? (external ? <ExternalAfter ev={ev} reload={load} reloadPeople={loadPeople} /> : <After ev={ev} people={people} reload={load} reloadPeople={loadPeople} />) : null}
       {openReports ? (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-none border-2 border-line bg-surface p-5">
-          <div className="min-w-0"><h2 className="text-[18px] font-extrabold">{openReports === 1 ? '1 report from a student' : `${openReports} reports from students`}</h2><p className="mt-1 text-[14px] text-muted">Students who think their attendance record is wrong. Each one waits for your reply.</p></div>
+          <div className="min-w-0"><h2 className="text-[18px] font-extrabold">{openReports === 1 ? '1 report from a student' : `${openReports} reports from students`}</h2><p className="mt-1 text-[15px] text-muted">Students who think their attendance record is wrong. Each one waits for your reply.</p></div>
           <Btn onClick={() => setTab('reports')}>Open reports</Btn>
         </section>
       ) : null}
@@ -190,11 +190,11 @@ function Captions({ ev }: { ev: Loaded }) {
       <Btn kind="secondary" size="sm" onClick={() => { setOpen(true); if (!caps && !busy) void write(); }}><Sparkles size={15} />Write a caption</Btn>
       <Sheet open={open} onClose={() => setOpen(false)} title="Captions for your event" width={560}>
         <div className="flex flex-col gap-4 px-5 pb-6">
-          <p className="text-[13.5px] text-muted">Written from your event&apos;s title, time, place and description. Check them and change anything before you post.{caps?.source === 'template' ? ' The AI writer isn\u2019t available right now, so these are simple ready-made versions.' : ''}</p>
+          <p className="text-[14.5px] text-muted">Written from your event&apos;s title, time, place and description. Check them and change anything before you post.{caps?.source === 'template' ? ' The AI writer isn\u2019t available right now, so these are simple ready-made versions.' : ''}</p>
           {busy && !caps ? [0, 1, 2].map((i) => <div key={i} className="shimmer h-28 rounded-none" />) : caps ? rows.map(([k, label, lines]) => (
             <div key={k} className="flex flex-col gap-2 border-2 border-line bg-surface p-3">
-              <div className="flex items-center justify-between gap-2"><b className="text-[14px]">{label}</b>{k === 'x' ? <small className={`font-mono text-[11.5px] ${edit.x.length > 280 ? 'text-coral-text' : 'text-muted'}`}>{edit.x.length}/280</small> : null}</div>
-              <textarea value={edit[k]} onChange={(e) => setEdit((x) => ({ ...x, [k]: e.target.value }))} rows={lines} aria-label={`${label} caption`} className="w-full resize-y border-2 border-line bg-paper px-3 py-2 text-[14px] outline-none focus:border-night" />
+              <div className="flex items-center justify-between gap-2"><b className="text-[15px]">{label}</b>{k === 'x' ? <small className={`font-mono text-[11.5px] ${edit.x.length > 280 ? 'text-coral-text' : 'text-muted'}`}>{edit.x.length}/280</small> : null}</div>
+              <textarea value={edit[k]} onChange={(e) => setEdit((x) => ({ ...x, [k]: e.target.value }))} rows={lines} aria-label={`${label} caption`} className="w-full resize-y border-2 border-line bg-paper px-3 py-2 text-[15px] outline-none focus:border-night" />
               <div className="flex flex-wrap gap-2">
                 <Btn kind="secondary" size="sm" onClick={() => copy(edit[k])}><Copy size={14} />Copy</Btn>
                 {k === 'whatsapp' ? <Btn size="sm" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(edit.whatsapp)}`, '_blank', 'noopener,noreferrer')}><Megaphone size={14} />Post on WhatsApp</Btn> : null}
@@ -257,7 +257,7 @@ function EventInvite({ ev }: { ev: Loaded }) {
   }
   return (
     <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5 sm:flex-row sm:items-center">
-      <div className="min-w-0 flex-1"><h2 className="text-[18px] font-extrabold">Invite-only event</h2><p className="mt-1 text-[14px] text-muted">Only people with this private link can register. Share it directly or copy it again later.</p>{link ? <p className="mt-2 truncate font-mono text-[12px] text-muted">{link}</p> : null}</div>
+      <div className="min-w-0 flex-1"><h2 className="text-[18px] font-extrabold">Invite-only event</h2><p className="mt-1 text-[15px] text-muted">Only people with this private link can register. Share it directly or copy it again later.</p>{link ? <p className="mt-2 truncate font-mono text-[13px] text-muted">{link}</p> : null}</div>
       <Btn kind="secondary" onClick={() => void copy()} disabled={busy}><Copy size={16} />{busy ? 'Creating…' : 'Copy invite link'}</Btn>
     </section>
   );
@@ -308,7 +308,7 @@ function AutomationStatus({ ev, phase }: { ev: Loaded; phase: Phase }) {
         {steps.map(({ icon: Icon, title, body, state }) => (
           <li key={title} className="flex gap-3 rounded-2xl bg-mist p-3.5">
             <span className={`grid size-9 shrink-0 place-items-center rounded-full ${state === 'active' ? 'bg-green text-white' : state === 'done' ? 'bg-tint text-green-text' : 'border border-line bg-surface text-muted'}`}>{state === 'done' ? <Check size={16} /> : <Icon size={16} />}</span>
-            <span className="min-w-0"><b className="block text-[14.5px]">{title}</b><small className="mt-0.5 block text-[12px] leading-snug text-muted">{body}</small></span>
+            <span className="min-w-0"><b className="block text-[15.5px]">{title}</b><small className="mt-0.5 block text-[12px] leading-snug text-muted">{body}</small></span>
           </li>
         ))}
       </ol>
@@ -317,7 +317,7 @@ function AutomationStatus({ ev, phase }: { ev: Loaded; phase: Phase }) {
 }
 
 function Insight({ label, value, sub }: { label: string; value: number | string; sub: string }) {
-  return <div className="min-w-0 rounded-2xl bg-mist p-3.5"><b className="block font-display text-[25px] tabular-nums">{value}</b><span className="block truncate text-[13px] font-semibold">{label}</span><small className="mt-1 block text-[11.5px] text-muted">{sub}</small></div>;
+  return <div className="min-w-0 rounded-2xl bg-mist p-3.5"><b className="block font-display text-[25px] tabular-nums">{value}</b><span className="block truncate text-[14px] font-semibold">{label}</span><small className="mt-1 block text-[11.5px] text-muted">{sub}</small></div>;
 }
 
 function RegistrationManager({ ev, people, phase, reload }: { ev: Loaded; people: AttendanceRecord[] | null; phase: Phase; reload: () => Promise<unknown> }) {
@@ -342,9 +342,9 @@ function RegistrationManager({ ev, people, phase, reload }: { ev: Loaded; people
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="flex items-center gap-2 text-[20px] font-extrabold"><ClipboardCheck size={20} />Registration control</h2><p className="mt-1 text-[14px] text-muted">Manage access, queues and submitted answers from one place.</p></div>
+        <div><h2 className="flex items-center gap-2 text-[20px] font-extrabold"><ClipboardCheck size={20} />Registration control</h2><p className="mt-1 text-[15px] text-muted">Manage access, queues and submitted answers from one place.</p></div>
         {phase !== 'AFTER' && phase !== 'CANCELLED' ? (
-          <button type="button" role="switch" aria-checked={!closed} disabled={busy} onClick={() => void toggle()} className={`inline-flex h-11 items-center gap-2 rounded-2xl px-3.5 text-[14px] font-bold transition-colors disabled:opacity-50 ${closed ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}>
+          <button type="button" role="switch" aria-checked={!closed} disabled={busy} onClick={() => void toggle()} className={`inline-flex h-11 items-center gap-2 rounded-2xl px-3.5 text-[15px] font-bold transition-colors disabled:opacity-50 ${closed ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}>
             <span className={`relative h-6 w-10 rounded-full ${closed ? 'bg-line' : 'bg-green'}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${closed ? 'left-1' : 'left-5'}`} /></span>{busy ? 'Saving…' : closed ? 'Registration closed' : 'Registration open'}
           </button>
         ) : null}
@@ -402,7 +402,7 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
     try { await cancelEvent(ev.id, reason.trim()); toast('Event cancelled. Registered students were told why'); setSheet(null); await reload(); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to cancel'); } finally { setBusy(false); }
   }
-  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none focus:border-green-text';
   const updateTemplates = [
     ['Reminder', `Reminder: ${ev.draft.title}`, 'A reminder that the event is coming up. Please arrive on time and bring what you need.'],
     ['Venue update', `Venue update: ${ev.draft.title}`, 'The event venue has changed. Check the event page for the latest location before you travel.'],
@@ -412,8 +412,8 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
     <section className="flex flex-col gap-5 rounded-none border-2 border-line bg-surface p-5 sm:flex-row sm:items-center">
       {ev.draft.attendanceSource === 'GUILDOS' ? <Ring value={going} max={ev.draft.capacity} label={ev.draft.capacity ? `of ${ev.draft.capacity} places` : 'confirmed'} /> : null}
       <div className="flex flex-1 flex-col gap-3">
-        <p className="text-[15px]">{ev.draft.attendanceSource === 'EXTERNAL' ? <>Students register on {ev.draft.partnerRegistrationLabel || 'the partner site'}. This page is a listing.</> : <>Registration is open{ev.draft.registrationDeadline ? ` until ${fmtWhen(ev.draft.registrationDeadline)}` : ''}. The door scanner appears here two hours before the start.</>}</p>
-        {ev.draft.attendanceSource === 'GUILDOS' ? <p className="text-[13px] text-muted">Automatic reminders are enabled for registered students. Saved-event reminders also run for people who have not registered yet.</p> : null}
+        <p className="text-[16px]">{ev.draft.attendanceSource === 'EXTERNAL' ? <>Students register on {ev.draft.partnerRegistrationLabel || 'the partner site'}. This page is a listing.</> : <>Registration is open{ev.draft.registrationDeadline ? ` until ${fmtWhen(ev.draft.registrationDeadline)}` : ''}. The door scanner appears here two hours before the start.</>}</p>
+        {ev.draft.attendanceSource === 'GUILDOS' ? <p className="text-[14px] text-muted">Automatic reminders are enabled for registered students. Saved-event reminders also run for people who have not registered yet.</p> : null}
         <div className="flex flex-wrap gap-2">
           {ev.draft.attendanceSource === 'GUILDOS' ? <Btn onClick={() => setSheet('update')}><Megaphone size={16} />Send update to registered students</Btn> : null}
           <Btn kind="secondary" onClick={() => setSheet('cancel')}><Ban size={16} />Cancel event</Btn>
@@ -421,8 +421,8 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
       </div>
       <Sheet open={sheet === 'update'} onClose={() => setSheet(null)} title="Send an update">
         <div className="flex flex-col gap-3 px-5 pb-6">
-          <p className="text-[14px] text-muted">Goes to everyone registered, as a notification and email. Use it for venue changes and reminders.</p>
-          <div><span className="mb-2 block text-[12.5px] font-bold text-muted">Start from a template</span><div className="flex flex-wrap gap-2">{updateTemplates.map(([label, nextSubject, nextMessage]) => <button key={label} type="button" onClick={() => { setSubject(nextSubject); setMessage(nextMessage); }} className="rounded-none border-2 border-line px-3 py-1.5 text-[13px] font-semibold hover:bg-mist">{label}</button>)}</div></div>
+          <p className="text-[15px] text-muted">Goes to everyone registered, as a notification and email. Use it for venue changes and reminders.</p>
+          <div><span className="mb-2 block text-[12.5px] font-bold text-muted">Start from a template</span><div className="flex flex-wrap gap-2">{updateTemplates.map(([label, nextSubject, nextMessage]) => <button key={label} type="button" onClick={() => { setSubject(nextSubject); setMessage(nextMessage); }} className="rounded-none border-2 border-line px-3 py-1.5 text-[14px] font-semibold hover:bg-mist">{label}</button>)}</div></div>
           <input className={field} value={subject} maxLength={120} onChange={(e) => setSubject(e.target.value)} placeholder="Subject, e.g. Venue moved to LT 3" aria-label="Subject" />
           <textarea className={`${field} min-h-[120px]`} value={message} maxLength={2000} onChange={(e) => setMessage(e.target.value)} placeholder="Your message" aria-label="Message" />
           <p className="rounded-xl bg-mist px-3 py-2 text-[12.5px] text-muted">This sends to <b>{going}</b> confirmed registered student{going === 1 ? '' : 's'} by in-app notification and email.</p>
@@ -431,8 +431,8 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
       </Sheet>
       <Sheet open={sheet === 'cancel'} onClose={() => setSheet(null)} title="Cancel event">
         <div className="flex flex-col gap-3 px-5 pb-6">
-          <p className="text-[15px]">Cancelling tells everyone registered and shows your reason on the event page. It can&apos;t be undone.</p>
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Public reason<Req /></span><textarea className={`${field} min-h-[90px]`} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="e.g. The hall booking fell through. We'll share a new date soon." /></label>
+          <p className="text-[16px]">Cancelling tells everyone registered and shows your reason on the event page. It can&apos;t be undone.</p>
+          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Public reason<Req /></span><textarea className={`${field} min-h-[90px]`} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="e.g. The hall booking fell through. We'll share a new date soon." /></label>
           <Btn wide size="lg" onClick={() => void cancel()} disabled={busy || reason.trim().length < 10} className="!bg-[var(--danger)] !shadow-none text-white hover:!bg-[var(--danger-hover)]">{busy ? 'Cancelling…' : 'Cancel event'}</Btn>
         </div>
       </Sheet>
@@ -487,25 +487,25 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
     <section className="flex flex-col gap-4">
       <div className="grid grid-cols-3 gap-3">
         {([['Checked in', counts?.checkedIn], ['Checked out', counts?.checkedOut], ['Not yet arrived', counts?.pendingArrivals]] as const).map(([k, v]) => (
-          <div key={k} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[30px] tabular-nums">{v === undefined ? '–' : <CountUp to={v} />}</b><span className="block text-[13px] text-muted">{k}</span></div>
+          <div key={k} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[30px] tabular-nums">{v === undefined ? '–' : <CountUp to={v} />}</b><span className="block text-[14px] text-muted">{k}</span></div>
         ))}
       </div>
       {notOpen ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[15px]">Check-in opens by itself 30 minutes before the start. To let people in sooner, open it now.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in now</Btn></div>
+        <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[16px]">Check-in opens by itself 30 minutes before the start. To let people in sooner, open it now.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in now</Btn></div>
       ) : (
         <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => { setMode(ev.status === 'CHECK_OUT' ? 'out' : 'in'); setScanning(true); }} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[20px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
       )}
       {running && !multiDay ? (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-2 border-line bg-surface px-4 py-3 text-[14px]">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-2 border-line bg-surface px-4 py-3 text-[15px]">
           <span className="inline-flex items-center gap-1.5 text-muted"><Clock3 size={15} />{beforeEnd ? `Ends ${fmtTime(ev.draft.endDate, ev.draft.timezone)}` : `Ended ${fmtTime(ev.draft.endDate, ev.draft.timezone)}`}{beforeEnd && ev.draft.checkOutRequired && ev.status === 'CHECK_IN' ? ' · check-out opens then' : ''}</span>
           {ev.status === 'CHECK_IN' && !(counts?.checkedOut) ? <button type="button" onClick={() => setExtending(true)} className="font-semibold text-green-text hover:underline">Running late? Extend</button> : null}
           {beforeEnd ? <button type="button" onClick={() => setEnding(true)} className="font-semibold text-green-text hover:underline">Finished early? End now</button> : null}
         </div>
       ) : null}
-      {ev.status === 'CHECK_IN' && ev.draft.checkOutRequired && (multiDay || !beforeEnd) ? <button type="button" onClick={() => void open('CHECK_OUT')} className="w-fit text-[14px] font-semibold text-green-text hover:underline">Start check-out (people are leaving)</button> : null}
+      {ev.status === 'CHECK_IN' && ev.draft.checkOutRequired && (multiDay || !beforeEnd) ? <button type="button" onClick={() => void open('CHECK_OUT')} className="w-fit text-[15px] font-semibold text-green-text hover:underline">Start check-out (people are leaving)</button> : null}
       <Sheet open={extending} onClose={() => setExtending(false)} title="Move the end time later" width={440}>
         <div className="flex flex-col gap-4 px-5 pb-6">
-          <p className="text-[14.5px] text-muted">The event now ends {fmtTime(ev.draft.endDate, ev.draft.timezone)}. Check-out and certificates follow the new time. You can only do this before anyone checks out.</p>
+          <p className="text-[15.5px] text-muted">The event now ends {fmtTime(ev.draft.endDate, ev.draft.timezone)}. Check-out and certificates follow the new time. You can only do this before anyone checks out.</p>
           <div className="grid grid-cols-2 gap-2">
             {[15, 30, 60, 90].map((min) => <Btn key={min} kind="secondary" disabled={busy} onClick={() => void extend(min)}>{min < 60 ? `${min} minutes` : `${min / 60 === 1 ? '1 hour' : '1½ hours'}`}</Btn>)}
           </div>
@@ -518,13 +518,13 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
         <div className="flex flex-col gap-4 px-5 pb-6">
           <div role="radiogroup" aria-label="Scan mode" className="flex rounded-none border-2 border-night bg-surface p-1">
             {(['in', 'out'] as const).map((v) => (
-              <button key={v} type="button" role="radio" aria-checked={mode === v} onClick={() => setMode(v)} disabled={v === 'out' && ev.status !== 'CHECK_OUT'} className={`relative h-10 flex-1 rounded-none text-[14.5px] font-bold disabled:opacity-40 ${mode === v ? 'text-paper' : 'text-muted'}`}>
+              <button key={v} type="button" role="radio" aria-checked={mode === v} onClick={() => setMode(v)} disabled={v === 'out' && ev.status !== 'CHECK_OUT'} className={`relative h-10 flex-1 rounded-none text-[15.5px] font-bold disabled:opacity-40 ${mode === v ? 'text-paper' : 'text-muted'}`}>
                 {mode === v ? <m.span layoutId="scan-mode" className="absolute inset-0 rounded-none bg-ink" transition={spring.snap} /> : null}<span className="relative">{v === 'in' ? 'Check-in' : 'Check-out'}</span>
               </button>
             ))}
           </div>
           {scanning ? <Scanner eventId={ev.id} mode={mode} onScanned={() => void refresh()} /> : null}
-          <p className="text-[13px] text-muted">{counts ? `${counts.checkedIn} in · ${counts.checkedOut} out · ${counts.pendingArrivals} not yet arrived` : ''}</p>
+          <p className="text-[14px] text-muted">{counts ? `${counts.checkedIn} in · ${counts.checkedOut} out · ${counts.pendingArrivals} not yet arrived` : ''}</p>
         </div>
       </Sheet>
     </section>
@@ -578,37 +578,37 @@ function After({ ev, people, reload, reloadPeople }: { ev: Loaded; people: Atten
         <Step n={1} done={incomplete.length === 0} title="Review incomplete attendance">
           {incomplete.length ? (
             <>
-              <p className="text-[14.5px] text-muted">{incomplete.length} {incomplete.length === 1 ? 'person' : 'people'} checked in but {incomplete.length === 1 ? 'was' : 'were'}n&apos;t scanned out. If you know when they left, correct it; every change is recorded with your reason.</p>
+              <p className="text-[15.5px] text-muted">{incomplete.length} {incomplete.length === 1 ? 'person' : 'people'} checked in but {incomplete.length === 1 ? 'was' : 'were'}n&apos;t scanned out. If you know when they left, correct it; every change is recorded with your reason.</p>
               <ul className="flex flex-col divide-y divide-line rounded-2xl border-2 border-line">
-                {incomplete.map((p) => <li key={p.id} className="flex items-center gap-3 px-3 py-2.5"><Avatar name={p.name} size={32} /><span className="min-w-0 flex-1"><b className="block truncate text-[14.5px]">{p.name}</b><small className="text-muted">In {time(p.checkInAt)} · no check-out</small></span><Btn size="sm" kind="secondary" onClick={() => setFixing(p)}>Correct</Btn></li>)}
+                {incomplete.map((p) => <li key={p.id} className="flex items-center gap-3 px-3 py-2.5"><Avatar name={p.name} size={32} /><span className="min-w-0 flex-1"><b className="block truncate text-[15.5px]">{p.name}</b><small className="text-muted">In {time(p.checkInAt)} · no check-out</small></span><Btn size="sm" kind="secondary" onClick={() => setFixing(p)}>Correct</Btn></li>)}
               </ul>
             </>
-          ) : <p className="text-[14.5px] text-muted">Everyone who checked in was checked out.</p>}
-          {audit.length ? <details className="text-[13px] text-muted"><summary className="cursor-pointer font-semibold">Corrections log ({audit.length})</summary><ul className="mt-2 flex flex-col gap-1">{audit.map((a) => <li key={a.id}>{fmtWhen(a.at)}: {a.kind === 'MANUAL' ? `check-out set to ${time(a.after)}` : 'attendance report applied'} · {a.previousStatus} → {a.status}{a.reason ? ` · “${a.reason}”` : ''}</li>)}</ul></details> : null}
+          ) : <p className="text-[15.5px] text-muted">Everyone who checked in was checked out.</p>}
+          {audit.length ? <details className="text-[14px] text-muted"><summary className="cursor-pointer font-semibold">Corrections log ({audit.length})</summary><ul className="mt-2 flex flex-col gap-1">{audit.map((a) => <li key={a.id}>{fmtWhen(a.at)}: {a.kind === 'MANUAL' ? `check-out set to ${time(a.after)}` : 'attendance report applied'} · {a.previousStatus} → {a.status}{a.reason ? ` · “${a.reason}”` : ''}</li>)}</ul></details> : null}
         </Step>
         <Step n={2} done={finalized} title="Finalize attendance">
-          {finalized ? <p className="text-[14.5px] text-muted">Finalized {fmtDate(ev.finalizedAt)}. Stamps are on attendees&apos; passports.</p> : (
+          {finalized ? <p className="text-[15.5px] text-muted">Finalized {fmtDate(ev.finalizedAt)}. Stamps are on attendees&apos; passports.</p> : (
             <>
-              <p className="text-[14.5px] text-muted">Attendance only counts once you finalize it. Stamps appear on passports, and certificate eligibility is locked in.</p>
-              {ev.finalizesAt ? <p className="text-[14px] font-semibold">If you don&apos;t, it&apos;s finalized automatically on {fmtWhen(ev.finalizesAt, ev.draft.timezone)}.</p> : null}
+              <p className="text-[15.5px] text-muted">Attendance only counts once you finalize it. Stamps appear on passports, and certificate eligibility is locked in.</p>
+              {ev.finalizesAt ? <p className="text-[15px] font-semibold">If you don&apos;t, it&apos;s finalized automatically on {fmtWhen(ev.finalizesAt, ev.draft.timezone)}.</p> : null}
               <Btn className="self-start" onClick={() => setConfirm(true)}>Review and finalize</Btn>
             </>
           )}
         </Step>
         {ev.draft.certificateEnabled ? (
           <Step n={3} done={finalized && eligible > 0 && (issued ?? alreadyIssued) >= eligible} title="Issue certificates">
-            <p className="text-[14.5px]"><b className="tabular-nums">{eligible}</b> eligible · <b className="tabular-nums"><CountUp to={issued ?? alreadyIssued} /></b> issued</p>
+            <p className="text-[15.5px]"><b className="tabular-nums">{eligible}</b> eligible · <b className="tabular-nums"><CountUp to={issued ?? alreadyIssued} /></b> issued</p>
             {finalized && eligible > (issued ?? alreadyIssued) ? <Btn className="self-start" kind="gold" onClick={() => void issue()} disabled={busy}>Issue {eligible - (issued ?? alreadyIssued)} certificate{eligible - (issued ?? alreadyIssued) === 1 ? '' : 's'}</Btn>
-              : !finalized ? <p className="text-[13px] text-muted">Finalize attendance first.</p> : null}
+              : !finalized ? <p className="text-[14px] text-muted">Finalize attendance first.</p> : null}
           </Step>
         ) : null}
         <Step n={ev.draft.certificateEnabled ? 4 : 3} done={Boolean(ratings?.count)} title="View ratings">
           {ratings?.count ? (
             <div className="flex flex-col gap-2">
-              <p className="flex items-center gap-1.5 text-[15px]"><Star size={18} className="fill-gold text-gold" /><b>{ratings.average.toFixed(1)}</b><span className="text-muted">from {ratings.count} rating{ratings.count === 1 ? '' : 's'}</span></p>
-              {ratings.comments.filter((c) => c.comment).slice(0, 5).map((c, i) => <blockquote key={i} className="rounded-xl bg-mist px-3 py-2 text-[14px]">“{c.comment}” <span className="text-muted">· {c.rating}★</span></blockquote>)}
+              <p className="flex items-center gap-1.5 text-[16px]"><Star size={18} className="fill-gold text-gold" /><b>{ratings.average.toFixed(1)}</b><span className="text-muted">from {ratings.count} rating{ratings.count === 1 ? '' : 's'}</span></p>
+              {ratings.comments.filter((c) => c.comment).slice(0, 5).map((c, i) => <blockquote key={i} className="rounded-xl bg-mist px-3 py-2 text-[15px]">“{c.comment}” <span className="text-muted">· {c.rating}★</span></blockquote>)}
             </div>
-          ) : <p className="text-[14.5px] text-muted">Attendees are asked how it went after the event. Ratings show up here.</p>}
+          ) : <p className="text-[15.5px] text-muted">Attendees are asked how it went after the event. Ratings show up here.</p>}
         </Step>
       </ol>
 
@@ -618,7 +618,7 @@ function After({ ev, people, reload, reloadPeople }: { ev: Loaded; people: Atten
           <div className="grid grid-cols-3 gap-2 text-center">
             {([['Complete', complete], ['Incomplete', incomplete.length], ['No-shows', noShows]] as const).map(([k, v]) => <div key={k} className="rounded-2xl bg-mist p-3"><b className="block font-display text-[26px]">{v}</b><small className="text-muted">{k}</small></div>)}
           </div>
-          <p className="text-[14.5px]">Complete attendees get their stamp{ev.draft.certificateEnabled ? ' and become eligible for a certificate' : ''}. Incomplete and no-show records are kept but don&apos;t count. {incomplete.length ? 'Correct missing check-outs first if you know when people left.' : ''}</p>
+          <p className="text-[15.5px]">Complete attendees get their stamp{ev.draft.certificateEnabled ? ' and become eligible for a certificate' : ''}. Incomplete and no-show records are kept but don&apos;t count. {incomplete.length ? 'Correct missing check-outs first if you know when people left.' : ''}</p>
           <Btn wide size="lg" onClick={() => void doFinalize()} disabled={busy}>{busy ? 'Finalizing…' : 'Finalize attendance'}</Btn>
         </div>
       </Sheet>
@@ -636,7 +636,7 @@ function CorrectSheet({ ev, person, onClose, onDone }: { ev: Loaded; person: Att
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (person) { setAt(endLocal); setReason(''); } }, [person, endLocal]);
-  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15.5px] outline-none focus:border-green-text';
+  const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16.5px] outline-none focus:border-green-text';
   async function save() {
     if (!person) return;
     setBusy(true);
@@ -646,9 +646,9 @@ function CorrectSheet({ ev, person, onClose, onDone }: { ev: Loaded; person: Att
   return (
     <Sheet open={Boolean(person)} onClose={onClose} title="Correct check-out">
       <div className="flex flex-col gap-4 px-5 pb-6">
-        <p className="text-[15px]"><b>{person?.name}</b> checked in at {time(person?.checkInAt ?? null)}. When did they leave?</p>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Left at (Lagos time)<Req /></span><input type="datetime-local" className={field} value={at} onChange={(e) => setAt(e.target.value)} /></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Reason<Req /></span><textarea className={`${field} min-h-[90px]`} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="e.g. The scanner phone died; they left with everyone at the end." /></label>
+        <p className="text-[16px]"><b>{person?.name}</b> checked in at {time(person?.checkInAt ?? null)}. When did they leave?</p>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Left at (Lagos time)<Req /></span><input type="datetime-local" className={field} value={at} onChange={(e) => setAt(e.target.value)} /></label>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Reason<Req /></span><textarea className={`${field} min-h-[90px]`} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="e.g. The scanner phone died; they left with everyone at the end." /></label>
         <p className="text-[12.5px] text-muted">Saved with the original record, your name, the reason and the time. Leaving before the end still counts as incomplete.</p>
         <Btn wide size="lg" onClick={() => void save()} disabled={busy || reason.trim().length < 10}>{busy ? 'Saving…' : 'Save correction'}</Btn>
       </div>
@@ -676,19 +676,19 @@ function ExternalAfter({ ev, reload, reloadPeople }: { ev: Loaded; reload: () =>
   return (
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5 sm:p-6">
       <h2 className="text-[20px] font-extrabold">Attendance list</h2>
-      <p className="text-[14.5px] text-muted">Upload the attendance export from {ev.draft.partnerRegistrationLabel || 'the partner site'} (CSV with an email column). Only rows whose email matches a student&apos;s <b>verified</b> email are counted. Nobody is guessed; everything else stays unresolved.</p>
+      <p className="text-[15.5px] text-muted">Upload the attendance export from {ev.draft.partnerRegistrationLabel || 'the partner site'} (CSV with an email column). Only rows whose email matches a student&apos;s <b>verified</b> email are counted. Nobody is guessed; everything else stays unresolved.</p>
       <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border-2 border-line px-4 py-2.5 font-semibold hover:bg-mist"><FileUp size={18} className="text-green-text" />{busy ? 'Reading…' : 'Upload CSV'}<input type="file" accept=".csv,.tsv,text/csv" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} /></label>
       {report ? (
         <div className="flex flex-col gap-3">
-          <p className="text-[15px]"><b className="text-green-text">{report.matched} matched</b> · <b>{report.needsReview} unresolved</b> · {report.filename}</p>
-          <ul className="max-h-[320px] divide-y divide-line overflow-auto rounded-2xl border-2 border-line text-[14px]">
+          <p className="text-[16px]"><b className="text-green-text">{report.matched} matched</b> · <b>{report.needsReview} unresolved</b> · {report.filename}</p>
+          <ul className="max-h-[320px] divide-y divide-line overflow-auto rounded-2xl border-2 border-line text-[15px]">
             {report.rows.map((r, i) => <li key={i} className="flex items-center gap-3 px-3 py-2">{r.matched ? <Check size={16} className="text-green-text" /> : <X size={16} className="text-muted" />}<span className="min-w-0 flex-1 truncate">{r.email}</span>{r.reason ? <small className="text-muted">{r.reason}</small> : <small className="text-green-text">will be recorded</small>}</li>)}
           </ul>
-          {report.needsReview ? <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">For a student who isn&apos;t matched, ask them to register for this event on Kintriva, verify their email, or link the email they used on {ev.draft.partnerRegistrationLabel || 'the other site'} under Settings, Other emails. Then upload the list again: people already recorded stay as they are.</p> : null}
+          {report.needsReview ? <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[14.5px]">For a student who isn&apos;t matched, ask them to register for this event on Kintriva, verify their email, or link the email they used on {ev.draft.partnerRegistrationLabel || 'the other site'} under Settings, Other emails. Then upload the list again: people already recorded stay as they are.</p> : null}
           <div className="flex flex-wrap gap-2"><Btn onClick={() => void apply()} disabled={busy || !report.matched}>Apply {report.matched} match{report.matched === 1 ? '' : 'es'}</Btn><Btn kind="secondary" onClick={() => setReport(null)}>Leave it for now</Btn></div>
         </div>
       ) : null}
-      {!ev.finalizedAt ? <FinalizeExternal ev={ev} reload={reload} /> : <p className="text-[14.5px] text-muted">Attendance finalized.{ev.draft.certificateEnabled ? ' Certificates went to matched students with a verified email. A student who verifies later gets theirs then.' : ''}</p>}
+      {!ev.finalizedAt ? <FinalizeExternal ev={ev} reload={reload} /> : <p className="text-[15.5px] text-muted">Attendance finalized.{ev.draft.certificateEnabled ? ' Certificates went to matched students with a verified email. A student who verifies later gets theirs then.' : ''}</p>}
     </section>
   );
 }
@@ -706,7 +706,7 @@ function FinalizeExternal({ ev, reload }: { ev: Loaded; reload: () => Promise<un
       <Btn kind="secondary" className="self-start" onClick={() => setConfirm(true)}>Finalize attendance</Btn>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Finalize attendance">
         <div className="flex flex-col gap-4 px-5 pb-6">
-          <p className="text-[14.5px]">This locks attendance for this event. Only people matched from the reports you applied are counted, and <b>it can&apos;t be undone</b>. Apply any remaining report first.</p>
+          <p className="text-[15.5px]">This locks attendance for this event. Only people matched from the reports you applied are counted, and <b>it can&apos;t be undone</b>. Apply any remaining report first.</p>
           <Btn wide size="lg" onClick={() => void go()} disabled={busy}>{busy ? 'Finalizing…' : 'Finalize attendance'}</Btn>
           <Btn wide kind="secondary" onClick={() => setConfirm(false)} disabled={busy}>Not yet</Btn>
         </div>
@@ -754,7 +754,7 @@ function ReportsTab({ ev, reports, people, reload, reloadPeople, openPeople }: {
     <section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-[20px] font-extrabold">Reports from students</h2>
-        <p className="text-[14.5px] text-muted">Students send these from the stamp on their passport when they think their attendance is wrong. If one is right, fix the record first, then reply. They see your reply on their passport.</p>
+        <p className="text-[15.5px] text-muted">Students send these from the stamp on their passport when they think their attendance is wrong. If one is right, fix the record first, then reply. They see your reply on their passport.</p>
       </div>
       <div role="radiogroup" aria-label="Show" className="flex flex-wrap gap-2">
         {([['SENT', `New · ${open.length}`], ['REVIEWED', `Reviewed · ${reviewed}`], ['ALL', `All · ${reports.length}`]] as const).map(([v, label]) => (
@@ -765,10 +765,10 @@ function ReportsTab({ ev, reports, people, reload, reloadPeople, openPeople }: {
       {view === 'SENT' && open.length > 1 ? (
         <div className="flex flex-col gap-3 border-2 border-line bg-surface p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <b className="text-[15px]">{picked.length ? `${picked.length} selected` : 'Reply to several at once'}</b>
-            <button type="button" onClick={() => setPicked(picked.length === open.length ? [] : open.map((r) => r.id))} className="text-[14px] font-semibold underline">{picked.length === open.length ? 'Clear selection' : `Select all ${open.length}`}</button>
+            <b className="text-[16px]">{picked.length ? `${picked.length} selected` : 'Reply to several at once'}</b>
+            <button type="button" onClick={() => setPicked(picked.length === open.length ? [] : open.map((r) => r.id))} className="text-[15px] font-semibold underline">{picked.length === open.length ? 'Clear selection' : `Select all ${open.length}`}</button>
           </div>
-          <div className="flex flex-wrap gap-2">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => setBulk(q)} className="rounded-none border-2 border-line px-3 py-1.5 text-left text-[13px] font-semibold hover:bg-mist">{q}</button>)}</div>
+          <div className="flex flex-wrap gap-2">{QUICK_REPLIES.map((q) => <button key={q} type="button" onClick={() => setBulk(q)} className="rounded-none border-2 border-line px-3 py-1.5 text-left text-[14px] font-semibold hover:bg-mist">{q}</button>)}</div>
           <div className="flex flex-wrap gap-2">
             <input id="reports-bulk-reply" value={bulk} onChange={(e) => setBulk(e.target.value)} maxLength={600} placeholder="One reply for everyone selected" aria-label="Reply for the selected reports" className="min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 py-2.5 outline-none focus:border-green-text" />
             <Btn disabled={busy || !picked.length || bulk.trim().length < 5} onClick={() => void review(picked, bulk.trim())}>{busy ? 'Saving…' : `Reply to ${picked.length || 'selected'}`}</Btn>
@@ -777,23 +777,23 @@ function ReportsTab({ ev, reports, people, reload, reloadPeople, openPeople }: {
       ) : null}
 
       {!shown.length ? (
-        <p className="border-2 border-dashed border-line p-8 text-center text-[15px] text-muted">{view === 'SENT' ? 'Nothing waiting. Every report has a reply.' : 'No reports here yet.'}</p>
+        <p className="border-2 border-dashed border-line p-8 text-center text-[16px] text-muted">{view === 'SENT' ? 'Nothing waiting. Every report has a reply.' : 'No reports here yet.'}</p>
       ) : (
         <ul className="flex flex-col gap-3">{shown.map((r) => {
           const p = byReg.get(r.registrationId);
           const record = p ? `${p.checkInAt ? `Checked in ${fmtTime(p.checkInAt, tz)}` : 'No check-in scan'} · ${p.checkOutAt ? `left ${fmtTime(p.checkOutAt, tz)}` : 'no check-out scan'}` : '';
           const canFix = Boolean(p?.checkInAt && !p.checkOutAt) && ev.draft.attendanceSource !== 'EXTERNAL' && !ev.finalizedAt;
           return (
-            <li key={r.id} className="flex flex-col gap-3 border-2 border-line bg-surface p-4 text-[14.5px]">
+            <li key={r.id} className="flex flex-col gap-3 border-2 border-line bg-surface p-4 text-[15.5px]">
               <div className="flex items-start gap-3">
                 {view === 'SENT' && open.length > 1 ? <input type="checkbox" checked={picked.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.studentName}'s report`} className="mt-1 size-5 shrink-0 accent-[#7B5BD6]" /> : null}
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="flex flex-wrap items-center justify-between gap-2"><b className="text-[15.5px]">{r.studentName}</b><span className="text-[12.5px] text-muted">{fmtAgo(r.createdAt)}</span></span>
+                  <span className="flex flex-wrap items-center justify-between gap-2"><b className="text-[16.5px]">{r.studentName}</b><span className="text-[12.5px] text-muted">{fmtAgo(r.createdAt)}</span></span>
                   <span>“{r.message}”</span>
-                  {record ? <span className="text-[13.5px] text-muted">Their record: {record}{p?.certificateIssued ? ' · certificate issued' : ''}</span> : null}
+                  {record ? <span className="text-[14.5px] text-muted">Their record: {record}{p?.certificateIssued ? ' · certificate issued' : ''}</span> : null}
                 </div>
               </div>
-              {r.status === 'REVIEWED' ? <span className="bg-mist px-3 py-2 text-[14px]"><b>Your reply:</b> {r.response}</span> : (
+              {r.status === 'REVIEWED' ? <span className="bg-mist px-3 py-2 text-[15px]"><b>Your reply:</b> {r.response}</span> : (
                 <>
                   <div className="flex flex-wrap gap-2">
                     {canFix && p ? <Btn size="sm" kind="secondary" onClick={() => setFixing(p)}>Correct check-out</Btn> : <Btn size="sm" kind="secondary" onClick={openPeople}>See in Attendees</Btn>}
@@ -937,32 +937,32 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
     <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-[18px] font-extrabold">Event team</h2>
-        <span className="font-mono text-[12px] text-muted">{canMark && list.length ? `${hereCount} of ${list.length} here${days ? ` on day ${markDay}` : ''}` : `${list.length} on this event`}</span>
+        <span className="font-mono text-[13px] text-muted">{canMark && list.length ? `${hereCount} of ${list.length} here${days ? ` on day ${markDay}` : ''}` : `${list.length} on this event`}</span>
       </div>
       {days && dayOf && latestDay > 0 && list.length ? (
         <div role="radiogroup" aria-label="Which day to mark" className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-semibold">Marking for</span>
+          <span className="text-[14px] font-semibold">Marking for</span>
           {Array.from({ length: latestDay }, (_, i) => i + 1).map((n) => (
             <button key={n} type="button" role="radio" aria-checked={markDay === n} onClick={() => setMarkDay(n)}
-              className={`inline-flex h-8 items-center border-2 px-3 text-[13px] font-bold ${markDay === n ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>
+              className={`inline-flex h-8 items-center border-2 px-3 text-[14px] font-bold ${markDay === n ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>
               Day {n}{n === days.today ? ' (today)' : ''}
             </button>
           ))}
         </div>
       ) : null}
-      <p className="text-[14px] text-muted">{ended
+      <p className="text-[15px] text-muted">{ended
         ? 'The people on the team for this event. Only people marked as here count as attending and get the team stamp, so mark anyone who came and isn\u2019t marked yet.'
         : <>Your community&apos;s <b>Volunteers</b> can scan every event it hosts, and join this list the first time they scan. Add <b>event helpers</b> for anyone else. Everyone you add is registered for the event without taking an attendee&apos;s seat. Give each person a <b>duty</b>: they get an alert and an email saying what to do and when to arrive. Everyone on the team can scan if the door gets busy; nobody here can edit the event or finalize attendance.</>}</p>
 
       {canMark && list.length && !ended ? (
-        <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[13.5px]">As you hand each person their tag, tap <b>Mark here</b>. That checks them in, and they&apos;re checked out when you finalize. Anyone who scans at the door is marked by themselves. Only people marked here get the team stamp and, if the event gives one, a volunteer certificate.{days ? <> On a multi-day event, mark them on each day they come. They get the team stamp and certificate when they&apos;re marked on as many days as attendees must come. Missed someone yesterday? Pick that day above.</> : null}</p>
+        <p className="border-l-4 border-[var(--deep)] bg-mist px-3 py-2 text-[14.5px]">As you hand each person their tag, tap <b>Mark here</b>. That checks them in, and they&apos;re checked out when you finalize. Anyone who scans at the door is marked by themselves. Only people marked here get the team stamp and, if the event gives one, a volunteer certificate.{days ? <> On a multi-day event, mark them on each day they come. They get the team stamp and certificate when they&apos;re marked on as many days as attendees must come. Missed someone yesterday? Pick that day above.</> : null}</p>
       ) : null}
 
       {!ended ? (
         <div className="flex flex-wrap items-center gap-2">
           <Btn kind="secondary" size="sm" onClick={() => void addAll()} disabled={busy === 'all'}><Users size={15} />{busy === 'all' ? 'Adding…' : 'Add all Volunteers'}</Btn>
           {sources.length ? (
-            <label className="inline-flex items-center gap-2 border-2 border-line bg-surface px-3 py-1.5 text-[13.5px] font-semibold">
+            <label className="inline-flex items-center gap-2 border-2 border-line bg-surface px-3 py-1.5 text-[14.5px] font-semibold">
               <CopyPlus size={15} className="text-muted" />
               <select aria-label="Copy the team from a past event" value="" disabled={busy === 'copy'} onChange={(e) => void copy(e.target.value)} className="max-w-[240px] bg-transparent outline-none">
                 <option value="">{busy === 'copy' ? 'Copying…' : 'Copy team from…'}</option>
@@ -974,13 +974,13 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
       ) : null}
 
       {byDuty.length > 1 || (byDuty.length === 1 && byDuty[0][0] !== 'No duty yet') ? (
-        <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[12px] text-muted">{byDuty.map(([d, n]) => <span key={d}>{d} · {n}</span>)}</p>
+        <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[13px] text-muted">{byDuty.map(([d, n]) => <span key={d}>{d} · {n}</span>)}</p>
       ) : null}
 
       {list.length ? (
         <div className="flex flex-col border-2 border-line">
           {!ended ? (
-            <label className="flex items-center gap-3 border-b border-line bg-mist px-3 py-2 text-[13px] font-semibold">
+            <label className="flex items-center gap-3 border-b border-line bg-mist px-3 py-2 text-[14px] font-semibold">
               <input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? [] : list.map((h) => h.id))} className="size-4 accent-[var(--deep)]" />
               {picked.length ? `${picked.length} chosen` : 'Choose everyone'}
             </label>
@@ -990,8 +990,8 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
               {!ended ? <input type="checkbox" aria-label={`Choose ${h.name}`} checked={picked.includes(h.id)} onChange={() => toggle(h.id)} className="mt-1.5 size-4 accent-[var(--deep)]" /> : null}
               <Avatar name={h.name} size={32} ring={false} />
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-[14.5px] font-semibold">{h.name}<span className="font-mono text-[10.5px] font-bold text-muted uppercase">{h.volunteer ? 'Volunteer' : 'Helper'}</span></p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+                <p className="flex flex-wrap items-center gap-2 text-[15.5px] font-semibold">{h.name}<span className="font-mono text-[11.5px] font-bold text-muted uppercase">{h.volunteer ? 'Volunteer' : 'Helper'}</span></p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
                   {h.duty ? <span className={`px-2 py-0.5 font-bold ${h.duty === 'Door' ? 'bg-[var(--deep)] text-white' : 'bg-tint text-green-text'}`}>{h.duty}</span> : <span className="text-muted">No duty yet</span>}
                   {h.reportAt ? <span className="text-muted">Arrive {fmtTime(h.reportAt, ev.draft.timezone)}</span> : null}
                   {h.note ? <span className="min-w-0 break-words text-muted">“{h.note}”</span> : null}
@@ -1010,16 +1010,16 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
             </div>
           ))}
         </div>
-      ) : <p className="text-[14px] text-muted">{ended ? 'Nobody was on the team for this event.' : 'No one yet. Add all your Volunteers, copy a past team, or add helpers below.'}</p>}
+      ) : <p className="text-[15px] text-muted">{ended ? 'Nobody was on the team for this event.' : 'No one yet. Add all your Volunteers, copy a past team, or add helpers below.'}</p>}
 
       {list.length ? (
         <div className="flex flex-col gap-2 border-2 border-line bg-paper p-4">
-          <p className="text-[14px] font-bold">Share the team</p>
-          <p className="text-[13px] text-muted">Send everyone the list of who does what. The link shows first names and last initials, duties, notes and arrival times, and anyone can search their name or save it as a PDF.{shareToken ? ' The link is on.' : ''}</p>
+          <p className="text-[15px] font-bold">Share the team</p>
+          <p className="text-[14px] text-muted">Send everyone the list of who does what. The link shows first names and last initials, duties, notes and arrival times, and anyone can search their name or save it as a PDF.{shareToken ? ' The link is on.' : ''}</p>
           <div className="flex flex-wrap gap-2">
             <Btn size="sm" onClick={() => void shareTeamOnWhatsApp()}><Megaphone size={15} />Share on WhatsApp</Btn>
             <Btn kind="secondary" size="sm" disabled={busy === 'teamlink'} onClick={() => void copyTeamLink()}><Copy size={15} />Copy team link</Btn>
-            {shareToken ? <a href={teamUrl(shareToken)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 border-2 border-line bg-surface px-3 text-[13.5px] font-semibold hover:bg-mist"><ExternalLink size={15} />Open</a> : null}
+            {shareToken ? <a href={teamUrl(shareToken)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 border-2 border-line bg-surface px-3 text-[14.5px] font-semibold hover:bg-mist"><ExternalLink size={15} />Open</a> : null}
             {shareToken ? <Btn kind="secondary" size="sm" disabled={busy === 'teamlink'} onClick={() => void resetTeamLink()}>New link</Btn> : null}
             {shareToken ? <Btn kind="secondary" size="sm" disabled={busy === 'teamlink'} onClick={() => void offTeamLink()}>Switch off</Btn> : null}
           </div>
@@ -1028,17 +1028,17 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
 
       {!ended && picked.length ? (
         <div className="flex flex-col gap-3 border-2 border-night bg-tint p-4">
-          <p className="text-[14px] font-bold">Give {picked.length === 1 ? 'this person' : `these ${picked.length} people`} a duty</p>
+          <p className="text-[15px] font-bold">Give {picked.length === 1 ? 'this person' : `these ${picked.length} people`} a duty</p>
           <div className="flex flex-wrap gap-2">
             {TEAM_DUTIES.map((d) => <Chip key={d} on={duty === d} onClick={() => setDuty(d)}>{d}</Chip>)}
             <Chip on={duty === 'OTHER'} onClick={() => setDuty('OTHER')}>Other…</Chip>
             <Chip on={duty === ''} onClick={() => setDuty('')}>No duty</Chip>
           </div>
-          {duty === 'OTHER' ? <input value={other} onChange={(e) => setOther(e.target.value)} maxLength={40} placeholder="The duty, e.g. Refreshments" aria-label="Your own duty" className="border-2 border-line bg-surface px-3 py-2 text-[14.5px] outline-none focus:border-night" /> : null}
+          {duty === 'OTHER' ? <input value={other} onChange={(e) => setOther(e.target.value)} maxLength={40} placeholder="The duty, e.g. Refreshments" aria-label="Your own duty" className="border-2 border-line bg-surface px-3 py-2 text-[15.5px] outline-none focus:border-night" /> : null}
           {chosenDuty ? (
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_220px]">
-              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="A note for them (optional), e.g. Meet at the main gate" aria-label="A note for them" className="border-2 border-line bg-surface px-3 py-2 text-[14.5px] outline-none focus:border-night" />
-              <input type="datetime-local" value={arrive} onChange={(e) => setArrive(e.target.value)} aria-label="Arrive by (optional)" title="Arrive by (optional)" className="border-2 border-line bg-surface px-3 py-2 text-[14.5px] outline-none focus:border-night" />
+              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="A note for them (optional), e.g. Meet at the main gate" aria-label="A note for them" className="border-2 border-line bg-surface px-3 py-2 text-[15.5px] outline-none focus:border-night" />
+              <input type="datetime-local" value={arrive} onChange={(e) => setArrive(e.target.value)} aria-label="Arrive by (optional)" title="Arrive by (optional)" className="border-2 border-line bg-surface px-3 py-2 text-[15.5px] outline-none focus:border-night" />
             </div>
           ) : null}
           <div className="flex flex-wrap gap-2">
@@ -1051,16 +1051,16 @@ function Helpers({ ev, ended = false, reloadPeople }: { ev: Loaded; ended?: bool
 
       {ev.community && !ended ? (
         <div className="flex flex-col gap-2 border-t border-line pt-3">
-          <p className="text-[13.5px] font-semibold">Add an event helper</p>
+          <p className="text-[14.5px] font-semibold">Add an event helper</p>
           <label className="flex items-center gap-2 border-2 border-line bg-surface px-3 py-2 focus-within:border-night">
             <Search size={16} className="text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a member" aria-label="Find a community member to add as an event helper" className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a member" aria-label="Find a community member to add as an event helper" className="min-w-0 flex-1 bg-transparent text-[15.5px] outline-none" />
           </label>
           {free.length ? (
             <div className="flex flex-wrap items-center gap-2"><UserPlus size={16} className="text-muted" />
-              {free.map((p) => <button key={p.userId} type="button" disabled={busy === p.userId} onClick={() => void add(p)} className="rounded-none border-2 border-line px-3 py-1 text-[13.5px] font-semibold hover:bg-mist disabled:opacity-50">+ {p.name}</button>)}
+              {free.map((p) => <button key={p.userId} type="button" disabled={busy === p.userId} onClick={() => void add(p)} className="rounded-none border-2 border-line px-3 py-1 text-[14.5px] font-semibold hover:bg-mist disabled:opacity-50">+ {p.name}</button>)}
             </div>
-          ) : <p className="text-[13px] text-muted">{q ? 'No member by that name. They need to join your community first.' : 'Everyone else in your community can already scan, or is already a helper here.'}</p>}
+          ) : <p className="text-[14px] text-muted">{q ? 'No member by that name. They need to join your community first.' : 'Everyone else in your community can already scan, or is already a helper here.'}</p>}
           <p className="text-[12.5px] text-muted">Helpers start on the Door; change it above.</p>
         </div>
       ) : null}
@@ -1121,8 +1121,8 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
       </div>
       {people?.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <DeskGuestList title={ev.draft.title} startDate={ev.draft.startDate} timezone={ev.draft.timezone}
         entries={people.filter((p) => !['CANCELLED', 'REJECTED', 'WAITLISTED', 'PENDING_APPROVAL'].includes(p.status)).map((p) => ({ id: p.id, name: p.name, in: Boolean(p.checkInAt), out: Boolean(p.checkOutAt) }))} /> : null}
-      {waitlisted.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-tint p-4"><div><b>{waitlisted.length} on the waitlist</b><p className="mt-1 text-[13px] text-muted">Places go to the oldest eligible attendee when registration is open. Capacity and section limits still apply.</p></div><Btn size="sm" onClick={() => void manageQueue('next')} disabled={queueBusy || !ev.draft.waitlistEnabled || ['AFTER', 'CANCELLED'].includes(phaseOf(ev))}>{queueBusy ? 'Updating…' : !ev.draft.waitlistEnabled ? 'Waitlist paused' : ['AFTER', 'CANCELLED'].includes(phaseOf(ev)) ? 'Queue closed' : 'Confirm next eligible'}</Btn></div> : null}
-      <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm"><Search size={17} className="text-muted" /><input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search name, email or code" aria-label="Search attendees" className="w-full bg-transparent text-[15px] outline-none" /></label>
+      {waitlisted.length && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-tint p-4"><div><b>{waitlisted.length} on the waitlist</b><p className="mt-1 text-[14px] text-muted">Places go to the oldest eligible attendee when registration is open. Capacity and section limits still apply.</p></div><Btn size="sm" onClick={() => void manageQueue('next')} disabled={queueBusy || !ev.draft.waitlistEnabled || ['AFTER', 'CANCELLED'].includes(phaseOf(ev))}>{queueBusy ? 'Updating…' : !ev.draft.waitlistEnabled ? 'Waitlist paused' : ['AFTER', 'CANCELLED'].includes(phaseOf(ev)) ? 'Queue closed' : 'Confirm next eligible'}</Btn></div> : null}
+      <label className="flex h-11 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3.5 focus-within:border-green-text sm:max-w-sm"><Search size={17} className="text-muted" /><input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search name, email or code" aria-label="Search attendees" className="w-full bg-transparent text-[16px] outline-none" /></label>
       <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">{FILTERS.map((x) => <Chip key={x.v} on={f === x.v} onClick={() => { setF(x.v); setPage(0); }}>{x.label}</Chip>)}</div>
       {people === null ? <SkeletonCard /> : (
         <ul className="flex flex-col divide-y divide-line rounded-none border-2 border-line bg-surface">
@@ -1132,7 +1132,7 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
             return (
               <li key={p.id}><button type="button" onClick={() => setSelected(p)} aria-label={`View details for ${p.name}`} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-mist focus-visible:outline-green-text">
                 <Avatar name={p.name} size={38} />
-                <span className="min-w-0 flex-1"><b className="flex items-center gap-2 truncate">{p.name}{p.team ? <span className="shrink-0 bg-mist px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-muted uppercase">Team</span> : null}</b><small className="block truncate text-[12.5px] text-muted">{p.code ? <span className="font-mono">{p.code}</span> : null}{p.department ? ` · ${p.department}` : ''}{p.checkInAt ? ` · in ${time(p.checkInAt)}` : ''}{p.checkOutAt ? ` · out ${time(p.checkOutAt)}` : ''}</small>{progress.total ? <small className="mt-1 block text-[12px] text-muted">{progress.answered}/{progress.total} current questions answered{progress.earlier ? ` · ${progress.earlier} earlier answer${progress.earlier === 1 ? '' : 's'}` : ''}</small> : null}</span>
+                <span className="min-w-0 flex-1"><b className="flex items-center gap-2 truncate">{p.name}{p.team ? <span className="shrink-0 bg-mist px-1.5 py-0.5 font-mono text-[11.5px] font-bold text-muted uppercase">Team</span> : null}</b><small className="block truncate text-[12.5px] text-muted">{p.code ? <span className="font-mono">{p.code}</span> : null}{p.department ? ` · ${p.department}` : ''}{p.checkInAt ? ` · in ${time(p.checkInAt)}` : ''}{p.checkOutAt ? ` · out ${time(p.checkOutAt)}` : ''}</small>{progress.total ? <small className="mt-1 block text-[12px] text-muted">{progress.answered}/{progress.total} current questions answered{progress.earlier ? ` · ${progress.earlier} earlier answer${progress.earlier === 1 ? '' : 's'}` : ''}</small> : null}</span>
                 <m.span layout key={p.status} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.snap} className={`shrink-0 rounded-none px-2.5 py-0.5 text-[12px] font-bold ${cls}`}>{chip}</m.span>
               </button></li>
             );
@@ -1141,18 +1141,18 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
         </ul>
       )}
       {people !== null && (current.hasPrevious || current.hasNext) ? <nav aria-label="Attendee pages" className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-muted" role="status">Showing {current.start + 1}–{current.end} of {shown.length} matching attendees</p>
+        <p className="text-[14px] text-muted" role="status">Showing {current.start + 1}–{current.end} of {shown.length} matching attendees</p>
         <div className="flex gap-2">
           <Btn kind="secondary" size="sm" disabled={!current.hasPrevious} onClick={() => setPage(current.page - 1)}>Previous</Btn>
           <Btn kind="secondary" size="sm" disabled={!current.hasNext} onClick={() => setPage(current.page + 1)}>Next</Btn>
         </div>
       </nav> : null}
-      <p className="text-[13px] text-muted">Select an attendee to see their contact details, registration answers and attendance record.</p>
+      <p className="text-[14px] text-muted">Select an attendee to see their contact details, registration answers and attendance record.</p>
       <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title="Attendee details">
         {selected ? <div className="flex flex-col gap-5 px-5 pb-6">
-          <div><Avatar name={selected.name} size={48} /><h3 className="mt-3 break-words text-[22px] font-extrabold">{selected.name}</h3><p className="mt-1 text-[13px] text-muted">Information shared for this event. Only event managers can access this panel.</p></div>
-          {['WAITLISTED', 'PENDING_APPROVAL'].includes(selected.status) && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap gap-2">{selected.status === 'PENDING_APPROVAL' ? <Btn size="sm" onClick={() => void manageQueue('approve')} disabled={queueBusy}>Approve request</Btn> : <p className="text-[13px] text-muted">Use “Confirm next eligible” in the queue to fill an available place in order.</p>}<Btn kind="secondary" size="sm" onClick={() => setDeclining(true)} disabled={queueBusy}>Decline request</Btn></div> : null}
-          <dl className="flex flex-col gap-3 text-[14px]">{[
+          <div><Avatar name={selected.name} size={48} /><h3 className="mt-3 break-words text-[22px] font-extrabold">{selected.name}</h3><p className="mt-1 text-[14px] text-muted">Information shared for this event. Only event managers can access this panel.</p></div>
+          {['WAITLISTED', 'PENDING_APPROVAL'].includes(selected.status) && ev.draft.attendanceSource !== 'EXTERNAL' ? <div className="flex flex-wrap gap-2">{selected.status === 'PENDING_APPROVAL' ? <Btn size="sm" onClick={() => void manageQueue('approve')} disabled={queueBusy}>Approve request</Btn> : <p className="text-[14px] text-muted">Use “Confirm next eligible” in the queue to fill an available place in order.</p>}<Btn kind="secondary" size="sm" onClick={() => setDeclining(true)} disabled={queueBusy}>Decline request</Btn></div> : null}
+          <dl className="flex flex-col gap-3 text-[15px]">{[
             ['Email', selected.email || 'Not available'], ['School', selected.school || 'Not provided'], ['Department', selected.department || 'Not provided'], ['Faculty', selected.faculty || 'Not provided'],
             ['Status', STATUS_CHIP[selected.status]?.[0] ?? selected.status], ['Registered', selected.registeredAt ? fmtWhen(selected.registeredAt) : 'Not available'],
             ['Pass code', selected.code || 'Not issued'], ['Checked in', selected.checkInAt ? fmtWhen(selected.checkInAt) : 'Not checked in'],
@@ -1160,9 +1160,9 @@ function Attendees({ ev, people, refresh }: { ev: Loaded; people: AttendanceReco
             ['Certificate', selected.certificateIssued ? 'Issued' : selected.certificateEligible ? 'Eligible' : 'Not issued'],
           ].map(([label, value]) => <div key={label} className="border-b border-line pb-2"><dt className="text-muted">{label}</dt><dd className="mt-1 break-words font-semibold">{value}</dd></div>)}</dl>
           {selected.certificateIssued ? <FixCertificateName key={selected.userId} eventId={ev.id} userId={selected.userId} name={selected.name} /> : null}
-          <div className="rounded-xl bg-mist p-3 text-[13px]"><b>Submission summary</b><p className="mt-1">{submissionProgress(selected, ev.draft.registrationQuestions).answered} of {ev.draft.registrationQuestions.length} current questions answered · {selected.answers.filter((a) => a.value.trim()).length} total saved answers</p>{submissionProgress(selected, ev.draft.registrationQuestions).missingRequired ? <p className="mt-2 text-muted">{submissionProgress(selected, ev.draft.registrationQuestions).missingRequired} current required answer(s) not recorded. These questions may have been added after this person registered; their registration status stays the same.</p> : null}</div>
-          <div><h4 className="font-bold">Registration answers</h4>{selected.answers.length ? <dl className="mt-3 flex flex-col gap-3">{selected.answers.map((a) => <div key={a.key}><dt className="text-[14px] text-muted">{a.label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-[15px]">{a.value}</dd></div>)}</dl> : <p className="mt-2 text-[14px] text-muted">No extra answers were submitted with this registration.</p>}</div>
-          {ev.community ? <div className="flex flex-col gap-2 rounded-2xl border-2 border-line p-3"><h4 className="font-bold">Private message</h4><p className="text-[12.5px] text-muted">Starts a support conversation in the community inbox. The student can reply there.</p><textarea value={messageText} onChange={(e) => setMessageText(e.target.value)} maxLength={2000} placeholder={`Message ${selected.name}…`} aria-label={`Message ${selected.name}`} className="min-h-[90px] rounded-xl border-2 border-line bg-surface px-3 py-2 text-[14px] outline-none focus:border-green-text" /><Btn size="sm" className="self-start" onClick={() => void sendPrivateMessage()} disabled={messageBusy || messageText.trim().length < 2}>{messageBusy ? 'Sending…' : 'Send private message'}</Btn></div> : null}
+          <div className="rounded-xl bg-mist p-3 text-[14px]"><b>Submission summary</b><p className="mt-1">{submissionProgress(selected, ev.draft.registrationQuestions).answered} of {ev.draft.registrationQuestions.length} current questions answered · {selected.answers.filter((a) => a.value.trim()).length} total saved answers</p>{submissionProgress(selected, ev.draft.registrationQuestions).missingRequired ? <p className="mt-2 text-muted">{submissionProgress(selected, ev.draft.registrationQuestions).missingRequired} current required answer(s) not recorded. These questions may have been added after this person registered; their registration status stays the same.</p> : null}</div>
+          <div><h4 className="font-bold">Registration answers</h4>{selected.answers.length ? <dl className="mt-3 flex flex-col gap-3">{selected.answers.map((a) => <div key={a.key}><dt className="text-[15px] text-muted">{a.label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-[16px]">{a.value}</dd></div>)}</dl> : <p className="mt-2 text-[15px] text-muted">No extra answers were submitted with this registration.</p>}</div>
+          {ev.community ? <div className="flex flex-col gap-2 rounded-2xl border-2 border-line p-3"><h4 className="font-bold">Private message</h4><p className="text-[12.5px] text-muted">Starts a support conversation in the community inbox. The student can reply there.</p><textarea value={messageText} onChange={(e) => setMessageText(e.target.value)} maxLength={2000} placeholder={`Message ${selected.name}…`} aria-label={`Message ${selected.name}`} className="min-h-[90px] rounded-xl border-2 border-line bg-surface px-3 py-2 text-[15px] outline-none focus:border-green-text" /><Btn size="sm" className="self-start" onClick={() => void sendPrivateMessage()} disabled={messageBusy || messageText.trim().length < 2}>{messageBusy ? 'Sending…' : 'Send private message'}</Btn></div> : null}
         </div> : null}
       </Sheet>
       <ConfirmSheet open={declining} onClose={() => setDeclining(false)} title="Decline this request?" body={<>This removes <b>{selected?.name}</b> from the queue for this event. They will be notified, and cannot rejoin this registration themselves.</>} confirmLabel="Decline request" onConfirm={() => manageQueue('decline')} />

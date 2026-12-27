@@ -36,15 +36,15 @@ export function GoogleButton({ next }: { next?: string | null }) {
   return (
     <div className="flex flex-col gap-2">
       <button type="button" onClick={() => void go()} disabled={busy}
-        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-line bg-surface text-[15.5px] font-semibold shadow-card transition hover:bg-mist disabled:opacity-60">
+        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-line bg-surface text-[16.5px] font-semibold shadow-card transition hover:bg-mist disabled:opacity-60">
         <GoogleMark />{busy ? 'Opening Google…' : 'Continue with Google'}
       </button>
-      {error ? <p role="alert" className="text-center text-[13.5px] font-semibold text-coral-text">{error}</p> : null}
+      {error ? <p role="alert" className="text-center text-[14.5px] font-semibold text-coral-text">{error}</p> : null}
     </div>
   );
 }
 
 /** A line between Google and the email form. */
 export const OrDivider = () => (
-  <div className="flex items-center gap-3 text-[13px] text-muted" aria-hidden="true"><span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" /></div>
+  <div className="flex items-center gap-3 text-[14px] text-muted" aria-hidden="true"><span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" /></div>
 );

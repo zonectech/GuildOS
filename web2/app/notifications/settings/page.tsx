@@ -15,7 +15,7 @@ import { pushState, turnPushOff, turnPushOn, type PushState } from '@/lib/push';
 function Switch({ on, onChange, title, body }: { on: boolean; onChange: (v: boolean) => void; title: string; body: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-line p-4 text-left hover:bg-mist">
-      <span><b className="block text-[15px]">{title}</b><small className="text-[13px] text-muted">{body}</small></span>
+      <span><b className="block text-[16px]">{title}</b><small className="text-[14px] text-muted">{body}</small></span>
       <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-green' : 'bg-line'}`}><m.span layout transition={spring.snap} className={`absolute top-1 size-5 rounded-full bg-white shadow ${on ? 'right-1' : 'left-1'}`} /></span>
     </button>
   );
@@ -60,7 +60,7 @@ export default function NotificationSettings() {
         <h2 className="text-[18px] font-extrabold">Email</h2>
         <Switch on={email} onChange={(v) => { setEmail(v); void setEmailPrefs(v).then(() => toast('Email preference saved')).catch(() => { setEmail(!v); toast('Unable to save'); }); }} title="New events from my communities" body="An email when a community you're in publishes an event." />
         <Switch on={recommendations} onChange={(v) => { if(savingRecommendations) return; setSavingRecommendations(true); setRecommendations(v); void setRecommendationEmailPrefs(v).then(() => toast('Recommendation preference saved')).catch(() => {setRecommendations(!v);toast('Unable to save');}).finally(()=>setSavingRecommendations(false)); }} title="Events and communities you might like" body="Relevant picks based on your interests, skills and school. At most once every seven days, only when there are new events to discover." />
-        <p className="text-[13px] text-muted">Registration confirmations, reminders, venue changes and cancellations are always emailed, because you may need them at the door.</p>
+        <p className="text-[14px] text-muted">Registration confirmations, reminders, venue changes and cancellations are always emailed, because you may need them at the door.</p>
       </section>
       {memories !== null ? (
         <section className="flex flex-col gap-3">
@@ -73,7 +73,7 @@ export default function NotificationSettings() {
         {push === 'on' || push === 'off' ? (
           <Switch on={push === 'on'} onChange={togglePush} title="Notify me on this device" body="Event changes, reminders, chat replies, duties, stamps and certificates, like any other app on your phone or computer." />
         ) : (
-          <p className="rounded-2xl border-2 border-line p-4 text-[14px] text-muted">
+          <p className="rounded-2xl border-2 border-line p-4 text-[15px] text-muted">
             {push === null ? 'Checking this device…'
               : push === 'blocked' ? 'Your browser is blocking notifications from Kintriva. Allow them in the site settings (the icon left of the address), then come back.'
               : push === 'off-server' ? 'Notifications aren’t switched on for Kintriva yet.'
@@ -86,7 +86,7 @@ export default function NotificationSettings() {
         <Switch on={alerts.chats} onChange={(v) => setAlert('chats', v)} title="Chat replies" body="When a community replies and you're not already in that chat." />
         <Switch on={alerts.eventUpdates} onChange={(v) => setAlert('eventUpdates', v)} title="Event updates" body="Venue or time changes and cancellations for events you registered for." />
         <Switch on={alerts.stamps} onChange={(v) => setAlert('stamps', v)} title="Stamps and certificates" body="When a stamp lands on your passport or a certificate is ready." />
-        <p className="text-[13px] text-muted">Everything still shows in your Inbox and Notifications; these only control the pop-ups.</p>
+        <p className="text-[14px] text-muted">Everything still shows in your Inbox and Notifications; these only control the pop-ups.</p>
       </section>
     </Band>
     </>

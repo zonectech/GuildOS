@@ -40,16 +40,16 @@ export function OtherEmails() {
   return (
     <section id="other-emails" className="flex scroll-mt-28 flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
       <h2 className="text-[20px] font-extrabold">Other emails</h2>
-      <p className="text-[14px] text-muted">Events that take registrations on another site, like Luma or Eventbrite, send their attendance list matched by email. If you register there with a different email, link it here so your attendance and certificate reach you.</p>
-      {emails?.length ? <ul className="flex flex-col gap-1 text-[14.5px]">{emails.map((e) => <li key={e}><b>{e}</b> <span className="text-muted">· linked</span></li>)}</ul> : null}
+      <p className="text-[15px] text-muted">Events that take registrations on another site, like Luma or Eventbrite, send their attendance list matched by email. If you register there with a different email, link it here so your attendance and certificate reach you.</p>
+      {emails?.length ? <ul className="flex flex-col gap-1 text-[15.5px]">{emails.map((e) => <li key={e}><b>{e}</b> <span className="text-muted">· linked</span></li>)}</ul> : null}
       {sentTo ? (
         <div className="flex flex-col gap-2">
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Code sent to {sentTo}</span><input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 digits" className={inputCls} /></label>
+          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Code sent to {sentTo}</span><input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 digits" className={inputCls} /></label>
           <div className="flex flex-wrap gap-2"><Btn onClick={() => void verify()} disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Link email'}</Btn><Btn kind="secondary" onClick={() => { setSentTo(''); setCode(''); }}>Use another email</Btn></div>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <label className="flex flex-col gap-1.5"><span className="text-[14px] font-semibold">Add an email</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className={inputCls} /></label>
+          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Add an email</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className={inputCls} /></label>
           <div><Btn onClick={() => void send()} disabled={busy || !valid}>{busy ? 'Sending…' : 'Send a code'}</Btn></div>
         </div>
       )}
