@@ -259,7 +259,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         </div>
       </section>
 
-      <footer className="on-dark bg-bar text-[15px] text-[#D9CFF2]">
+      <footer className="on-dark -mb-[calc(96px+env(safe-area-inset-bottom))] bg-bar pb-[calc(96px+env(safe-area-inset-bottom))] text-[15px] text-[#D9CFF2] lg:mb-0 lg:pb-0">
         <div className="shell-w grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
             <p className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-.03em] text-cream">Kintriva<span className="text-coral">.</span></p>
