@@ -19,10 +19,12 @@ export type Width = keyof typeof WIDTH;
 export const widthCls = (w: Width) => WIDTH[w];
 
 /** The hero band at the top of a page. */
-export function PageHero({ eyebrow, title, lead, actions, aside, children, center, compact, width = 'wide', id }: {
+export function PageHero({ eyebrow, title, lead, actions, aside, asideFirst, children, center, compact, width = 'wide', id }: {
   eyebrow?: React.ReactNode; title: React.ReactNode; lead?: React.ReactNode; actions?: React.ReactNode;
   /** Right-hand column on wide screens (stats, a logo, a status). */
   aside?: React.ReactNode;
+  /** Phones: show the aside (a cover photo) above the heading, like a poster. */
+  asideFirst?: boolean;
   /** Under the heading, full width (search, filters). */
   children?: React.ReactNode;
   center?: boolean; compact?: boolean; width?: Width; id?: string;
@@ -38,7 +40,7 @@ export function PageHero({ eyebrow, title, lead, actions, aside, children, cente
             {lead ? <div className={`mt-4 max-w-[60ch] text-[1.05rem] leading-[1.55] text-[#D9CFF2] ${center ? 'mx-auto' : ''}`}>{lead}</div> : null}
             {actions ? <div className={`mt-7 flex flex-wrap gap-3.5 pr-1.5 pb-1.5 ${center ? 'justify-center' : ''}`}>{actions}</div> : null}
           </div>
-          {aside ? <div className="min-w-0">{aside}</div> : null}
+          {aside ? <div className={`min-w-0 ${asideFirst ? 'order-first lg:order-none' : ''}`}>{aside}</div> : null}
         </div>
         {children ? <div className="mt-8 w-full">{children}</div> : null}
       </div>
