@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { Check, Clock, ExternalLink, MessageCircle, Search, Settings2, Share2, Star } from 'lucide-react';
+import { Check, Clock, ExternalLink, MessageCircle, Search, Settings2, Share2, Star, X } from 'lucide-react';
 import type { Event, Stamp as StampT } from '@/lib/api/types';
 import { ACCENTS, canManage, getCommunity, join, leave, memberPreview, people, ratings, ROLE_LABEL, type CommunityPage, type Person } from '@/lib/api/communities';
 import { listEvents } from '@/lib/api/events';
@@ -59,6 +59,14 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
 
   // Signed in, the server's copy can't say whether you're a member, so the Join button waits for your own copy.
   const [viewerKnown, setViewerKnown] = useState(!initial);
+  // Tap the logo or cover to see it full-size.
+  const [preview, setPreview] = useState<null | 'logo' | 'cover'>(null);
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPreview(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [preview]);
   const load = useCallback(() => { setError(null); return getCommunity(slug).then((x) => { setCtx(x); setViewerKnown(true); }).catch(setError); }, [slug]);
   // Wait for the session, then load once. A visitor already has the server's copy; signed-in people
   // need theirs (their role, a pending request).
@@ -139,15 +147,24 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         bottom edge, then the name, where it is, and Join. */}
     <section aria-labelledby="community-h" className="on-dark border-b-2 border-night bg-deep text-cream">
       <div className="shell-w pt-5 md:pt-7">
-        <div className="border-2 border-night"><Cover c={c} /></div>
+        {c.cover
+          ? <button type="button" onClick={() => setPreview('cover')} aria-label={`View ${c.name} cover`} className="block w-full cursor-zoom-in border-2 border-night"><Cover c={c} /></button>
+          : <div className="border-2 border-night"><Cover c={c} /></div>}
       </div>
       <div className="shell-w pb-[clamp(30px,4vw,48px)]">
         <div className="flex flex-col gap-x-8 gap-y-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-start gap-4 sm:gap-5">
-            <span className="relative z-10 -mt-10 shrink-0 rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] sm:-mt-14">
-              <span className="block sm:hidden"><CommunityLogo c={c} size={76} /></span>
-              <span className="hidden sm:block"><CommunityLogo c={c} size={104} /></span>
-            </span>
+            {c.logo ? (
+              <button type="button" onClick={() => setPreview('logo')} aria-label={`View ${c.name} logo`} className="relative z-10 -mt-10 shrink-0 cursor-zoom-in rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] transition-transform hover:scale-[1.03] sm:-mt-14">
+                <span className="block sm:hidden"><CommunityLogo c={c} size={76} /></span>
+                <span className="hidden sm:block"><CommunityLogo c={c} size={104} /></span>
+              </button>
+            ) : (
+              <span className="relative z-10 -mt-10 shrink-0 rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] sm:-mt-14">
+                <span className="block sm:hidden"><CommunityLogo c={c} size={76} /></span>
+                <span className="hidden sm:block"><CommunityLogo c={c} size={104} /></span>
+              </span>
+            )}
             <div className="min-w-0 pt-4">
               <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{[c.school, c.category].filter(Boolean).join(' · ') || 'Community'}</p>
               <h1 id="community-h" className="mt-2 break-words [overflow-wrap:anywhere] text-[clamp(2rem,4.4vw,3.4rem)] leading-[.94] font-extrabold tracking-[-.04em]">
@@ -256,6 +273,17 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         body="You'll stop getting its announcements and updates. Your stamps and certificates from its events stay on your profile."
         confirmLabel="Leave community" cancelLabel="Stay" onConfirm={doLeave} />
     </m.div>
+    {preview ? (
+      <div role="dialog" aria-modal="true" aria-label={preview === 'logo' ? `${c.name} logo` : `${c.name} cover`} onClick={() => setPreview(null)}
+        className="fixed inset-0 z-[90] flex items-center justify-center bg-night/95 p-6">
+        <button type="button" onClick={() => setPreview(null)} aria-label="Close preview" className="absolute top-3 right-3 grid size-11 place-items-center border-2 border-cream/40 text-cream hover:bg-cream/10"><X size={20} /></button>
+        {/* Plain img: these URLs may not be in the image optimizer's allowed sizes at full resolution. */}
+        {/* Show the whole uploaded image — square for the logo, so nothing is cut at the corners the
+            way the round frame on the page crops it. */}
+        <img src={preview === 'logo' ? c.logo : c.cover} alt={preview === 'logo' ? `${c.name} logo` : `${c.name} cover`} onClick={(e) => e.stopPropagation()}
+          className={preview === 'logo' ? 'max-h-[80vh] max-w-[80vw] border-2 border-cream/30 bg-paper object-contain' : 'max-h-[85vh] max-w-[92vw] border-2 border-cream/30 object-contain'} />
+      </div>
+    ) : null}
     </>
   );
 }
