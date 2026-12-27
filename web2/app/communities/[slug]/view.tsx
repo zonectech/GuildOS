@@ -217,13 +217,13 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         return (
           <m.aside variants={rise} className="order-2 flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--nav-h)+24px)]">
             {isNew ? (
-              <div className="flex flex-col gap-1.5 border-2 border-dashed border-line bg-[linear-gradient(120deg,var(--tint),var(--surface))] p-5">
+              <div className="flex flex-col gap-1.5">
                 <span className="w-fit bg-green px-2.5 py-0.5 text-[12px] font-bold text-white">New community</span>
                 <b className="text-[17px]">Be one of the first members</b>
                 <span className="text-[15px] text-muted">Join now and you&apos;ll hear about its first events before anyone else.</span>
               </div>
             ) : null}
-            <dl className="box flex flex-col gap-4 p-5">
+            <dl className="flex flex-col gap-4 border-t-2 border-line pt-5">
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[30px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[14px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
                   <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="text-[14.5px] font-semibold text-green-text hover:underline">See all</button></div>
@@ -336,7 +336,7 @@ function StampsRow({ stamps, name }: { stamps: StampT[]; name: string }) {
   const n = stamps.length;
   const regular = n >= 5;
   return (
-    <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
+    <m.section variants={rise} className="flex flex-col gap-3 border-y-2 border-line py-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <b className="text-[16px]">You have {n} stamp{n === 1 ? '' : 's'} from {name}</b>
         {regular ? (
@@ -404,15 +404,15 @@ function About({ ctx }: { ctx: CommunityPage }) {
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
       <div className="prose-ev">{c.description ? renderMarkdown(c.description) : <p>{c.summary}</p>}</div>
       <aside className="flex flex-col gap-4">
-        <dl className="grid grid-cols-[90px_1fr] gap-y-2 rounded-2xl border-2 border-line bg-surface p-4 text-[15px]">
+        <dl className="grid grid-cols-[90px_1fr] gap-y-2 border-t-2 border-line pt-4 text-[15px]">
           <dt className="text-muted">School</dt><dd>{c.school || '—'}</dd>
           <dt className="text-muted">Category</dt><dd>{c.category || '—'}</dd>
           {c.createdAt ? <><dt className="text-muted">Since</dt><dd>{new Date(c.createdAt).getFullYear()}</dd></> : null}
           <dt className="text-muted">Joining</dt><dd>{c.visibility === 'PRIVATE' || !c.autoApprove ? 'By approval' : 'Open to everyone'}</dd>
         </dl>
         {leaders.length ? (
-          <div className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-surface p-4">
-            <b className="text-[16px]">Leaders</b>
+          <div className="flex flex-col gap-2 border-t-2 border-line pt-4">
+            <b className="font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Leaders</b>
             {leaders.map((p) => <span key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} src={p.avatar} size={34} /><span className="min-w-0"><b className="block truncate text-[15px]">{p.name}</b><small className="text-[12px] text-muted">{ROLE_LABEL[p.role]}</small></span></span>)}
           </div>
         ) : null}
