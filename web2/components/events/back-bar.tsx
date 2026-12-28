@@ -43,8 +43,14 @@ export function BackBar({ slug, event }: { slug: string; event?: Event }) {
   };
   const share = async () => {
     const url = eventShareUrl(slug);
-    // Apps that take text get the full caption (the link is inside it); copying gives just the link.
-    try { if (navigator.share) await navigator.share(event ? { text: caption(event, url) } : { url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ }
+    const full = caption(event, url);
+    // Pass the link as its own field so every target unfurls the preview card; drop it from the text so it isn't shown twice.
+    const text = event ? full.replace(`: ${url}`, '').replace(`\n${url}`, '').replace(url, '').trimEnd() : '';
+    try {
+      if (navigator.share) await navigator.share(event ? { title: event.title, text, url } : { url });
+      // No share sheet (desktop): copy the whole message, link included, ready to paste.
+      else { await navigator.clipboard.writeText(event ? full : url); toast(event ? 'Message copied' : 'Link copied'); }
+    } catch { /* dismissed */ }
   };
   return (
     <div className="light border-b-2 border-night bg-cream text-night"><div className="shell-w flex min-h-[52px] items-center justify-between gap-3">
