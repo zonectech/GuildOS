@@ -68,7 +68,7 @@ function Signer({ draft, set }: { draft: EventDraft; set: Set }) {
   const up = useUpload('signature', (image) => put({ image }));
   return (
     <div className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-surface p-5">
-      <div><b className="text-[16px]">Signed by</b><p className="mt-1 text-[14.5px] text-muted">One person signs every certificate for this event.</p></div>
+      <div><b className="text-[16px]">Signed by</b><p className="mt-1 text-[14px] text-muted">One person signs every certificate for this event.</p></div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Name</span><input id="cert-signer-name" className={field} value={signer.name} maxLength={80} onChange={(e) => put({ name: e.target.value })} placeholder="e.g. Amina Bello" /></label>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Title</span><input id="cert-signer-title" className={field} value={signer.title} maxLength={80} onChange={(e) => put({ title: e.target.value })} placeholder="e.g. Lead organizer" /></label>
@@ -150,7 +150,7 @@ function Artwork({ draft, set, which, required = true }: { draft: EventDraft; se
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <b className="text-[16px]">{which === 'team' ? <>Artwork for the event team {required ? null : <Opt />}</> : draft.certificateAudience === 'ALL' ? 'Artwork for attendees' : 'Your artwork'}</b>
-          <p className="mt-1 text-[14.5px] text-muted">
+          <p className="mt-1 text-[14px] text-muted">
             {which === 'team' && !required ? 'Helpers get the Kintriva design without it, since attendee artwork would say the wrong thing. ' : ''}
             {shared ? 'Name, QR code and signature go in the same spots as on the attendee artwork. ' : ''}
             Landscape A4 works best: JPG, PNG or WebP, up to 5 MB. Leave the name area blank.
@@ -173,7 +173,7 @@ function Artwork({ draft, set, which, required = true }: { draft: EventDraft; se
                 className={`inline-flex h-10 items-center gap-1.5 border-2 px-3.5 text-[15px] font-semibold disabled:opacity-45 ${target === t.v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>{t.icon}{t.label}</button>
             ))}
           </div>
-          <p className="text-[14.5px] text-muted">Tap the artwork where the {target === 'qr' ? 'QR code' : target === 'signature' ? 'signature' : 'name'} should go, or move it with the arrows.{target === 'signature' && !hasSigPicture ? ' Add a signature picture above first.' : ''}</p>
+          <p className="text-[14px] text-muted">Tap the artwork where the {target === 'qr' ? 'QR code' : target === 'signature' ? 'signature' : 'name'} should go, or move it with the arrows.{target === 'signature' && !hasSigPicture ? ' Add a signature picture above first.' : ''}</p>
 
           <button ref={frame} type="button" onClick={tap} aria-label={`Artwork preview. Tap to place the ${target === 'qr' ? 'QR code' : target}`} className="relative block w-full cursor-crosshair overflow-hidden border-2 border-[#190A38] bg-white">
             <img src={mediaUrl(art)} alt="" className="block h-auto w-full select-none" draggable={false} />

@@ -20,7 +20,7 @@ export function VenueMap({ event, compact = false }: { event: Event; compact?: b
     {directions ? <div className="flex gap-3 border-b border-line px-4 py-3">
       <Signpost size={17} className="mt-0.5 shrink-0 text-green-text" aria-hidden />
       <div className="min-w-0">
-        <p className="text-[14px] font-bold">How to find it</p>
+        <p className="text-[14px] font-semibold">How to find it</p>
         <p className="mt-0.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-muted">{directions}</p>
       </div>
     </div> : null}
@@ -36,7 +36,7 @@ export function VenueMap({ event, compact = false }: { event: Event; compact?: b
         <p className="break-words text-[12px] text-muted">
           Map search for “{location}”.{directions ? ' If the pin looks wrong, follow the organizer’s directions above.' : ' Some campus spots aren’t on the map: ask the organizer if the pin looks wrong.'}
         </p>
-        <a href={`https://www.google.com/maps/dir/?api=1&destination=${query}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1.5 text-[14px] font-bold text-green-text hover:underline"><Navigation size={14} />Get directions</a>
+        <a href={`https://www.google.com/maps/dir/?api=1&destination=${query}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-green-text hover:underline"><Navigation size={14} />Get directions</a>
       </div>
     </div> : null}
   </div>;

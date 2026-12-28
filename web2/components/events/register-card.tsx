@@ -32,10 +32,10 @@ export function Pass({ reg, title, name }: { reg: Registration; title: string; n
     <m.div key="pass" initial={{ rotateX: -92, opacity: 0, y: -8 }} animate={{ rotateX: 0, opacity: 1, y: 0, transition: { ...spring.bouncy, delay: 0.05 } }} exit={{ opacity: 0, scale: 0.96 }}
       style={{ transformOrigin: 'top center', transformPerspective: 900 }}
       className="relative overflow-hidden rounded-none border-2 border-line bg-white text-[#190A38] shadow-lift">
-      <div className="flex items-center justify-between bg-green px-4 py-2.5 text-white"><span className="flex items-center gap-2 text-[14px] font-bold"><Ticket size={15} />Your pass</span><span className="text-[12px] font-semibold opacity-85">Show at the door</span></div>
+      <div className="flex items-center justify-between bg-green px-4 py-2.5 text-white"><span className="flex items-center gap-2 text-[14px] font-semibold"><Ticket size={15} />Your pass</span><span className="text-[12px] font-semibold opacity-85">Show at the door</span></div>
       <div className="flex flex-col items-center gap-2 px-5 pt-4 pb-5">
         {qr ? <img src={qr} alt={`QR pass for ${title}`} width={200} height={200} className="size-[200px]" /> : <div className="shimmer size-[200px] rounded-xl" />}
-        {reg.passCode ? <span className="font-mono text-[17px] font-bold tracking-[.3em]">{reg.passCode}</span> : null}
+        {reg.passCode ? <span className="font-mono text-[16px] font-semibold tracking-[.3em]">{reg.passCode}</span> : null}
         <b className="text-center font-display text-[16px] leading-tight">{title}</b>
         <span className="text-[14px] text-[#5B6760]">{name}</span>
       </div>
@@ -139,9 +139,9 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
 
   let body: React.ReactNode;
   if (detail.canManage) {
-    body = <><p className="text-[15.5px] text-muted">You&apos;re running this event.</p><Btn wide href={`/events/${event.slug}/manage`}>Open event workspace</Btn></>;
+    body = <><p className="text-[15px] text-muted">You&apos;re running this event.</p><Btn wide href={`/events/${event.slug}/manage`}>Open event workspace</Btn></>;
   } else if (phase === 'CANCELLED') {
-    body = <p className="rounded-2xl bg-mist px-4 py-3 text-[15.5px] font-semibold">This event was cancelled.</p>;
+    body = <p className="rounded-2xl bg-mist px-4 py-3 text-[15px] font-semibold">This event was cancelled.</p>;
   } else if (phase === 'AFTER') {
     const held = Boolean(reg && !['CANCELLED', 'REJECTED', 'WAITLISTED', 'PENDING_APPROVAL'].includes(reg.status));
     body = state === 'ATTENDED' ? (
@@ -155,10 +155,10 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
         {!event.multiDay ? <Rate eventId={event.id} initial={detail.viewerRating?.rating ?? 0} /> : null}
       </div>
     ) : !held ? (
-      <p className="rounded-2xl bg-mist px-4 py-3 text-[15.5px]">This event has ended.</p>
+      <p className="rounded-2xl bg-mist px-4 py-3 text-[15px]">This event has ended.</p>
     ) : event.external ? (
       // An external listing: we never scanned anyone, so we never say whether it "counts" until a report is finalized.
-      <p className="rounded-2xl bg-mist px-4 py-3 text-[15.5px]">{event.finalized
+      <p className="rounded-2xl bg-mist px-4 py-3 text-[15px]">{event.finalized
         ? `Attendance for this event came from the organizer's report from ${ext?.label ?? 'the other site'}, and it didn't include you.`
         : <>Registration and attendance for this event were on {ext?.label ?? 'another site'}. Nothing is recorded here until the organizer shares their attendance list, matched by email. Used a different email there? <Link href="/me/edit#other-emails" className="font-semibold underline">Link it to your account</Link> before they do.</>}</p>
     ) : state === 'AWAITING_FINALIZE' ? (
@@ -167,29 +167,29 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
         <Stamp state="pending" label={event.title} size={120} title="Attendance not finalized yet" />
         <p className="text-[16px]"><b>{WAITING_TITLE}</b></p>
         <p className="text-[15px] text-muted">{WAITING_BODY}</p>
-        {waitingBy(event) ? <p className="text-[14.5px] font-semibold">{waitingBy(event)}</p> : null}
-        {!reg?.checkInAt ? <p className="rounded-2xl bg-mist px-4 py-3 text-left text-[14.5px]">We don&apos;t have a check-in for you yet. If you were there, tell the organizer before they finalize.</p>
-          : !reg.checkOutAt ? <p className="rounded-2xl bg-mist px-4 py-3 text-left text-[14.5px]">We have your check-in but no check-out. If you stayed to the end, tell the organizer: they can correct it before finalizing.</p>
+        {waitingBy(event) ? <p className="text-[14px] font-semibold">{waitingBy(event)}</p> : null}
+        {!reg?.checkInAt ? <p className="rounded-2xl bg-mist px-4 py-3 text-left text-[14px]">We don&apos;t have a check-in for you yet. If you were there, tell the organizer before they finalize.</p>
+          : !reg.checkOutAt ? <p className="rounded-2xl bg-mist px-4 py-3 text-left text-[14px]">We have your check-in but no check-out. If you stayed to the end, tell the organizer: they can correct it before finalizing.</p>
           : null}
       </div>
     ) : (
       // Finalized and not counted: say why, in the past tense.
-      <p className="rounded-2xl bg-mist px-4 py-3 text-[15.5px]">{reg?.checkInAt ? 'You were scanned in but not out, so this event doesn’t count on your profile.'
+      <p className="rounded-2xl bg-mist px-4 py-3 text-[15px]">{reg?.checkInAt ? 'You were scanned in but not out, so this event doesn’t count on your profile.'
         : 'You registered but weren’t scanned in, so this event doesn’t count on your profile.'}</p>
     );
   } else if (reg && reg.status === 'PENDING_APPROVAL') {
-    body = <><p className="rounded-2xl bg-tint px-4 py-3 text-[15.5px] font-semibold text-green-text">Your request was received. Your place is not confirmed yet. We’ll notify you when the organizer approves or declines.</p><Btn kind="secondary" onClick={leave} disabled={busy}>Withdraw request</Btn></>;
+    body = <><p className="rounded-2xl bg-tint px-4 py-3 text-[15px] font-semibold text-green-text">Your request was received. Your place is not confirmed yet. We’ll notify you when the organizer approves or declines.</p><Btn kind="secondary" onClick={leave} disabled={busy}>Withdraw request</Btn></>;
   } else if (reg && reg.status === 'REJECTED') {
-    body = <p className="rounded-2xl bg-mist px-4 py-3 text-[15.5px]">The organizer declined your request for this event. Contact the organizer if you need help.</p>;
+    body = <p className="rounded-2xl bg-mist px-4 py-3 text-[15px]">The organizer declined your request for this event. Contact the organizer if you need help.</p>;
   } else if (reg && reg.status === 'WAITLISTED') {
-    body = <><p className="rounded-2xl bg-mist px-4 py-3 text-[15.5px]"><b>You’re on the waitlist.</b> Your place is not confirmed, and you don’t have a pass yet. We’ll notify you here and by email if an eligible place opens.</p><Btn kind="secondary" onClick={leave} disabled={busy}>Leave waitlist</Btn></>;
+    body = <><p className="rounded-2xl bg-mist px-4 py-3 text-[15px]"><b>You’re on the waitlist.</b> Your place is not confirmed, and you don’t have a pass yet. We’ll notify you here and by email if an eligible place opens.</p><Btn kind="secondary" onClick={leave} disabled={busy}>Leave waitlist</Btn></>;
   } else if (active && ext) {
     body = (
       <>
-        <p className="rounded-2xl bg-tint px-4 py-3 text-[15.5px] font-semibold text-green-text">You&apos;re registered here. Finish registering on {ext.label} with the same email.</p>
+        <p className="rounded-2xl bg-tint px-4 py-3 text-[15px] font-semibold text-green-text">You&apos;re registered here. Finish registering on {ext.label} with the same email.</p>
         <p className="text-center text-[14px] text-muted">Your attendance comes from {ext.label}&apos;s list, matched by email. Using a different email there? <Link href="/me/edit#other-emails" className="font-semibold underline">Link it to your account</Link>.</p>
         <Btn wide href={ext.url}>Open {ext.label}<ExternalLink size={16} /></Btn>
-        <button type="button" onClick={leave} disabled={busy} className="text-[14.5px] font-semibold text-muted hover:text-ink">Cancel my place</button>
+        <button type="button" onClick={leave} disabled={busy} className="text-[14px] font-semibold text-muted hover:text-ink">Cancel my place</button>
       </>
     );
   } else {
@@ -199,14 +199,14 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
           <div key="has" className="flex flex-col gap-3">
             <RegistrationConfirmation event={event} />
             <Pass reg={reg} title={event.title} name={viewer.fullName} />
-            {!reg.checkInAt ? <button type="button" onClick={leave} disabled={busy} className="text-[14.5px] font-semibold text-muted hover:text-ink">Cancel my place</button> : null}
+            {!reg.checkInAt ? <button type="button" onClick={leave} disabled={busy} className="text-[14px] font-semibold text-muted hover:text-ink">Cancel my place</button> : null}
           </div>
         ) : (
           <m.div key="ask" exit={{ scaleY: 0.2, opacity: 0, transition: { duration: 0.18 } }} style={{ transformOrigin: 'bottom' }} className="flex flex-col gap-2">
-            {event.registrationPolicy === 'INVITE' && !inviteToken ? <p className="rounded-2xl bg-mist px-4 py-3 text-center text-[15.5px]">This event is invite-only. Open the private invitation link shared by the organizer.</p>
+            {event.registrationPolicy === 'INVITE' && !inviteToken ? <p className="rounded-2xl bg-mist px-4 py-3 text-center text-[15px]">This event is invite-only. Open the private invitation link shared by the organizer.</p>
               : !viewer ? <Btn wide size="lg" href={`/login?next=${encodeURIComponent(`/events/${event.slug}${inviteToken ? `?invite=${inviteToken}` : ''}`)}`}>Sign in to register</Btn>
               : registrationOpen(event) && (spots !== 0 || (!event.external && event.waitlistEnabled)) ? <Btn wide size="lg" data-register-start="" onClick={() => ext ? void go() : setRegistrationForm('register')} disabled={busy}>{busy ? 'Registering…' : ext ? <>Register on {ext.label}<ExternalLink size={17} /></> : event.registrationPolicy === 'APPROVAL' ? 'Request a place' : spots === 0 && event.waitlistEnabled ? 'Join waitlist' : 'Register'}</Btn>
-              : <p className="rounded-2xl bg-mist px-4 py-3 text-center text-[15.5px] font-semibold">{spots === 0 ? 'All spots are taken.' : 'Registration is not open right now.'}</p>}
+              : <p className="rounded-2xl bg-mist px-4 py-3 text-center text-[15px] font-semibold">{spots === 0 ? 'All spots are taken.' : 'Registration is not open right now.'}</p>}
           </m.div>
         )}
       </AnimatePresence>
@@ -223,8 +223,8 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
       {myDuty?.duty
         ? <p className="text-[15px] text-green-text">Your duty: <b className="text-[16px]">{myDuty.duty}</b></p>
         : <p className="text-[15px] font-semibold text-green-text">{detail.viewerIsCommunityVolunteer ? <>You&apos;re a Volunteer in {event.community.name}, so you can scan this event.</> : <>You&apos;re an event helper for this event.</>}</p>}
-      {myDuty?.reportAt ? <p className="text-[14.5px]">Arrive by <b>{fmtWhen(myDuty.reportAt, event.timezone)}</b></p> : null}
-      {myDuty?.note ? <p className="break-words text-[14.5px] text-muted">From the organizer: “{myDuty.note}”</p> : null}
+      {myDuty?.reportAt ? <p className="text-[14px]">Arrive by <b>{fmtWhen(myDuty.reportAt, event.timezone)}</b></p> : null}
+      {myDuty?.note ? <p className="break-words text-[14px] text-muted">From the organizer: “{myDuty.note}”</p> : null}
       {myDuty?.duty === 'Registration desk'
         ? <><Btn wide href={`/events/${event.slug}/manage#guests`}>Open the guest list</Btn><Link href={`/events/${event.slug}/manage`} className="text-[14px] font-semibold text-green-text underline">Door scanner, if you're needed there</Link></>
         : onDoor
@@ -238,7 +238,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
       {!compact && phase === 'BEFORE' && !active ? (
         <div className="-mx-5 -mt-5 mb-1 flex items-start justify-between gap-3 border-b border-line bg-tint px-5 py-4">
           <span><b className="block text-[16px]">Registration</b><small className="mt-0.5 block text-[12.5px] text-muted">{event.registrationDeadline ? `Closes ${fmtWhen(event.registrationDeadline, event.timezone)}` : 'Registration is open now'}</small></span>
-          {spots !== null ? <span className="rounded-none bg-surface px-2.5 py-1 text-[12.5px] font-bold">{spots ? `${spots} left` : 'Full'}</span> : <span className="rounded-none bg-surface px-2.5 py-1 text-[12.5px] font-bold">Open</span>}
+          {spots !== null ? <span className="rounded-none bg-surface px-2.5 py-1 text-[12.5px] font-semibold">{spots ? `${spots} left` : 'Full'}</span> : <span className="rounded-none bg-surface px-2.5 py-1 text-[12.5px] font-semibold">Open</span>}
         </div>
       ) : null}
       {body}
@@ -274,7 +274,7 @@ function CertificateNameLine() {
   }
   return editing ? (
     <div className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-surface p-3">
-      <label htmlFor="cert-name" className="text-[14.5px] font-semibold">Name on your certificates</label>
+      <label htmlFor="cert-name" className="text-[14px] font-semibold">Name on your certificates</label>
       <input id="cert-name" value={value} onChange={(e) => setValue(e.target.value)} maxLength={100} placeholder={names.fullName} className="h-11 rounded-2xl border-2 border-line bg-surface px-3 outline-none focus:border-green-text" />
       <p className="text-[12.5px] text-muted">Use your full name as it should appear, for example on school records. Leave it empty to use your account name.</p>
       <div className="flex gap-2"><Btn size="sm" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn><Btn size="sm" kind="secondary" onClick={() => setEditing(false)}>Cancel</Btn></div>

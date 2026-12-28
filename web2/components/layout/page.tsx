@@ -35,8 +35,8 @@ export function PageHero({ eyebrow, title, lead, actions, aside, asideFirst, chi
       <div className={`${WIDTH[width]} ${pad} ${center ? 'flex flex-col items-center text-center' : ''}`}>
         <div className={aside ? 'grid items-end gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1fr)_auto]' : ''}>
           <div className={center ? 'flex flex-col items-center' : ''}>
-            {eyebrow ? <p className="font-mono text-[.72rem] font-bold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{eyebrow}</p> : null}
-            <h1 id={id ?? 'page-h'} className={`${eyebrow ? 'mt-3.5' : ''} ${compact ? 'text-[clamp(1.8rem,3.61vw,2.87rem)]' : 'text-[clamp(2.13rem,4.59vw,3.69rem)]'} leading-[1] font-extrabold tracking-[-.03em] break-words [&_em]:not-italic`}>{title}</h1>
+            {eyebrow ? <p className="font-mono text-[.72rem] font-semibold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{eyebrow}</p> : null}
+            <h1 id={id ?? 'page-h'} className={`${eyebrow ? 'mt-3.5' : ''} ${compact ? 'text-[clamp(1.58rem,3.18vw,2.53rem)]' : 'text-[clamp(1.87rem,4.04vw,3.25rem)]'} leading-[1] font-extrabold tracking-[-.03em] break-words [&_em]:not-italic`}>{title}</h1>
             {lead ? <div className={`mt-4 max-w-[60ch] text-[1rem] leading-[1.55] text-[#D9CFF2] ${center ? 'mx-auto' : ''}`}>{lead}</div> : null}
             {actions ? <div className={`mt-7 flex flex-wrap gap-3.5 pr-1.5 pb-1.5 ${center ? 'justify-center' : ''}`}>{actions}</div> : null}
           </div>
@@ -81,7 +81,7 @@ export function BandHead({ eyebrow, title, lead, action, small }: { eyebrow?: st
     <div className="mb-8 flex flex-col items-start gap-5 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {eyebrow ? <p className="eyebrow text-red dark:text-gold">{eyebrow}</p> : null}
-        <h2 className={`${eyebrow ? 'mt-3' : ''} ${small ? 'text-[clamp(1.48rem,2.46vw,1.97rem)]' : 'text-[clamp(1.64rem,2.95vw,2.46rem)]'} leading-[1] font-extrabold tracking-[-.03em]`}>{title}</h2>
+        <h2 className={`${eyebrow ? 'mt-3' : ''} ${small ? 'text-[clamp(1.3rem,2.16vw,1.73rem)]' : 'text-[clamp(1.44rem,2.6vw,2.16rem)]'} leading-[1] font-extrabold tracking-[-.03em]`}>{title}</h2>
         {lead ? <div className="mt-3 max-w-[60ch] text-[1.02rem] leading-[1.55] text-muted">{lead}</div> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
@@ -138,9 +138,9 @@ export function Rail({ group, aside, active, width = 'wide' }: { group: Group; a
         <nav aria-label={{ explore: 'Explore', you: 'You', organize: 'Organize', inbox: 'Inbox' }[group]} className="no-bar -mb-0.5 flex min-w-0 gap-6 overflow-x-auto">
           {tabs.map((t) => (
             <Link key={t.href} href={t.href} aria-current={on === t.href ? 'page' : undefined}
-              className={`relative shrink-0 py-4 font-mono text-[12.5px] whitespace-nowrap transition-colors ${on === t.href ? 'font-bold text-night' : 'text-[#5B4F78] hover:text-night hover:underline hover:underline-offset-[6px]'}`}>
+              className={`relative shrink-0 py-4 font-mono text-[12.5px] whitespace-nowrap transition-colors ${on === t.href ? 'font-semibold text-night' : 'text-[#5B4F78] hover:text-night hover:underline hover:underline-offset-[6px]'}`}>
               {t.label}
-              {t.count ? <span aria-label={`, ${t.count} unread`} className="ml-1.5 inline-grid min-w-[18px] place-items-center bg-gold px-1 text-[11px] leading-[18px] font-bold text-night">{capCount(t.count)}</span> : null}
+              {t.count ? <span aria-label={`, ${t.count} unread`} className="ml-1.5 inline-grid min-w-[18px] place-items-center bg-gold px-1 text-[11px] leading-[18px] font-semibold text-night">{capCount(t.count)}</span> : null}
               {on === t.href ? <m.span layoutId={`rail-${group}`} className="absolute inset-x-0 bottom-0 h-[4px] bg-red" transition={spring.snap} /> : null}
             </Link>
           ))}

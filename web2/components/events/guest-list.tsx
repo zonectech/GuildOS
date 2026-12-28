@@ -60,10 +60,10 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
   return (
     <section aria-labelledby="guests-h">
       <div className="flex items-center justify-between gap-3 border-b-2 border-line pb-2">
-        <h2 id="guests-h" className="flex items-baseline gap-2 font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">
+        <h2 id="guests-h" className="flex items-baseline gap-2 font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">
           {word}<span className="text-muted">·</span><Odometer value={count} className="text-green-text" />
         </h2>
-        {!list.listVisible ? <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[11.5px] font-bold text-muted"><Info size={12} />Guest list hidden by the hosts</span> : null}
+        {!list.listVisible ? <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[11.5px] font-semibold text-muted"><Info size={12} />Guest list hidden by the hosts</span> : null}
       </div>
 
       {viewer && count && list.more === 0 ? (
@@ -87,7 +87,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
         <p className="mt-3 text-[16px] text-muted">Guests here chose not to show their names, so only the count shows.</p>
       ) : <p className="mt-3 text-[16px] text-muted">{nobody}</p>}
 
-      {waiting && count ? <p className="mt-3 flex items-start gap-2 text-[14.5px] text-muted"><Info size={14} className="mt-0.5 shrink-0" />Attendance isn&apos;t final yet. The organizer still has to confirm who attended.</p> : null}
+      {waiting && count ? <p className="mt-3 flex items-start gap-2 text-[14px] text-muted"><Info size={14} className="mt-0.5 shrink-0" />Attendance isn&apos;t final yet. The organizer still has to confirm who attended.</p> : null}
 
       {!viewer && count ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-3">
@@ -104,7 +104,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
 }
 
 const Highlight = ({ children }: { children: React.ReactNode }) => (
-  <m.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-tint px-3 py-1.5 text-[14px] font-bold text-green-text">
+  <m.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={spring.bouncy} className="inline-flex items-center gap-1.5 rounded-none bg-tint px-3 py-1.5 text-[14px] font-semibold text-green-text">
     <Users size={13} />{children}
   </m.span>
 );
@@ -114,7 +114,7 @@ function CheckedInBar({ done, total }: { done: number; total: number }) {
   const pct = total ? Math.min(100, (done / total) * 100) : 0;
   return (
     <div className="mt-4">
-      <div className="mb-1.5 flex justify-between text-[14.5px] font-semibold"><span><span className="tabular-nums">{done}</span> of <span className="tabular-nums">{total}</span> checked in</span><span className="text-muted tabular-nums">{Math.round(pct)}%</span></div>
+      <div className="mb-1.5 flex justify-between text-[14px] font-semibold"><span><span className="tabular-nums">{done}</span> of <span className="tabular-nums">{total}</span> checked in</span><span className="text-muted tabular-nums">{Math.round(pct)}%</span></div>
       <div className="h-2.5 overflow-hidden rounded-full bg-mist" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total} aria-label="Checked in">
         <m.div className="h-full origin-left rounded-full bg-green-text" initial={{ scaleX: 0 }} animate={{ scaleX: pct / 100 }} transition={spring.soft} />
       </div>
@@ -194,7 +194,7 @@ function GuestSheet({ open, onClose, phase, listName, event, loaded, viewer }: {
       <div className="flex flex-col gap-3 px-5 pb-6">
         <div role="tablist" className="flex gap-1 rounded-2xl bg-mist p-1">
           {tabs.map((t) => (
-            <button key={t.value} type="button" role="tab" aria-selected={tab === t.value} onClick={() => setTab(t.value)} className={`relative flex-1 rounded-xl py-2 text-[15px] font-bold ${tab === t.value ? 'text-ink' : 'text-muted'}`}>
+            <button key={t.value} type="button" role="tab" aria-selected={tab === t.value} onClick={() => setTab(t.value)} className={`relative flex-1 rounded-xl py-2 text-[15px] font-semibold ${tab === t.value ? 'text-ink' : 'text-muted'}`}>
               {tab === t.value ? <m.span layoutId="guest-tab" className="absolute inset-0 rounded-xl bg-surface shadow-card" transition={spring.snap} /> : null}
               <span className="relative">{t.label}</span>
             </button>
@@ -230,7 +230,7 @@ function GuestSheet({ open, onClose, phase, listName, event, loaded, viewer }: {
         {!list.length && nextOffset === null ? <p className="py-8 text-center text-[16px] text-muted">Nobody matches.</p> : null}
         {loaded.more > 0 && loaded.nextOffset === null ? <p className="py-3 text-center text-[14px] text-muted">This guest list is incomplete. More guests are not available from this server yet.</p> : null}
         {loadingMore ? <p className="py-3 text-center text-[14px] text-muted" role="status">Loading more guests…</p> : null}
-        {loadError ? <button type="button" onClick={() => void loadMore()} className="py-3 text-center text-[14px] font-bold text-green-text">Couldn’t load more guests. Try again</button> : null}
+        {loadError ? <button type="button" onClick={() => void loadMore()} className="py-3 text-center text-[14px] font-semibold text-green-text">Couldn’t load more guests. Try again</button> : null}
         <div ref={end} />
       </div>
     </Sheet>
@@ -241,7 +241,7 @@ function GuestRow({ guest: g, phase }: { guest: GuestListEntry; phase: EventPhas
   return <>
     <Avatar name={shownName(g)} src={g.avatar} size={44} checked={phase === 'LIVE' && g.checkedIn} stamped={g.attended} />
     <span className="min-w-0 flex-1">
-      <b className="flex items-center gap-1.5 text-[16px]"><span className="truncate">{g.name}</span>{g.visibility === 'HIDDEN' ? <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[11px] font-bold text-muted">Hidden from other students</span> : null}</b>
+      <b className="flex items-center gap-1.5 text-[16px]"><span className="truncate">{g.name}</span>{g.visibility === 'HIDDEN' ? <span className="shrink-0 rounded-none bg-mist px-2 py-0.5 text-[11px] font-semibold text-muted">Hidden from other students</span> : null}</b>
       <small className="block truncate text-[14px] text-muted">{guestDetails(g)}</small>
     </span>
   </>;

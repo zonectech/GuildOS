@@ -12,7 +12,7 @@ import { BRAND, NOINDEX } from '@/lib/brand';
 import { themeScript } from '@/lib/theme';
 
 // The type of hacktoberfest.com: condensed display, Inter for reading, Martian Mono for labels.
-const display = Archivo({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-archivo', display: 'swap' });
+const display = Archivo({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-archivo', display: 'swap' });
 // The narrow face of the small verified-community note (its look before the purple palette).
 const note = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['600'], variable: '--font-barlow', display: 'swap', preload: false });
 const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script id="theme-init" strategy="afterInteractive">{themeScript}</Script>
       </head>
       <body className="min-h-dvh">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:border-2 focus:border-night focus:bg-coral focus:px-4 focus:py-2.5 focus:font-mono focus:text-[14px] focus:font-bold focus:text-night">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:border-2 focus:border-night focus:bg-coral focus:px-4 focus:py-2.5 focus:font-mono focus:text-[14px] focus:font-semibold focus:text-night">Skip to content</a>
         <PreconnectApi />
         <ErrorAlerts />
         <Providers>

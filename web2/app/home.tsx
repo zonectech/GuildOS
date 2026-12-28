@@ -20,7 +20,7 @@ import { BUILDING_NAMES, BUILDINGS, iconFor, iconFromText } from '@/components/h
 const cleanTitle = (t: string) => t.replace(/^\[(DEMO|TEST)\]\s*/i, '');
 
 /** A row button: the same pressed-in box as the rest of the site, sized for lists. */
-const rowBtn = (tone: 'coral' | 'gold' | 'cream') => `press inline-flex h-11 min-w-[128px] items-center justify-center border-2 border-night px-4 font-mono text-[13.5px] font-[650] text-night shadow-[4px_4px_0_#190A38] hover:shadow-[2px_2px_0_#190A38] ${tone === 'coral' ? 'bg-coral' : tone === 'gold' ? 'bg-gold' : 'bg-cream'}`;
+const rowBtn = (tone: 'coral' | 'gold' | 'cream') => `press inline-flex h-11 min-w-[128px] items-center justify-center border-2 border-night px-4 font-mono text-[13.5px] font-semibold text-night shadow-[4px_4px_0_#190A38] hover:shadow-[2px_2px_0_#190A38] ${tone === 'coral' ? 'bg-coral' : tone === 'gold' ? 'bg-gold' : 'bg-cream'}`;
 
 /**
  * The home page: a campus skyline you can play with, then upcoming events, communities, your stamp book
@@ -83,15 +83,15 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         <Skyline spots={spots}
           title={<>Collect a stamp from <em className="not-italic">every campus event.</em></>}
           lead="Find campus events and register free. Get scanned in at the door, and the event's stamp goes on your profile for good."
-          actions={<Link href="/events" className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[14px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">See events</Link>} />
+          actions={<Link href="/events" className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[14px] font-semibold text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">See events</Link>} />
       </section>
 
       {/* The rail. */}
       <div className="border-b-2 border-night bg-cream text-night">
         <div className="shell-w flex flex-col items-center gap-3 py-4 text-center lg:flex-row lg:justify-center lg:gap-7">
-          <p className="font-display text-[clamp(1.07rem,1.97vw,1.33rem)] leading-[1.05] font-extrabold tracking-[-.02em]">Every event you attend, <em className="whitespace-nowrap not-italic">stamped on your profile.</em></p>
+          <p className="font-display text-[clamp(0.94rem,1.73vw,1.17rem)] leading-[1.05] font-extrabold tracking-[-.02em]">Every event you attend, <em className="whitespace-nowrap not-italic">stamped on your profile.</em></p>
           <span aria-hidden="true" className="hidden h-7 w-[2px] bg-sand lg:block" />
-          <p className="font-mono text-[12px] font-bold tracking-[.08em] text-[#5B4F78] uppercase">Free to join · Certificates when organizers offer them</p>
+          <p className="font-mono text-[12px] font-semibold tracking-[.08em] text-[#5B4F78] uppercase">Free to join · Certificates when organizers offer them</p>
         </div>
       </div>
 
@@ -105,9 +105,9 @@ export function Home({ events, communities }: { events: Event[] | null; communit
             {AREAS.map((a) => (
               <li key={a.title} className="pop flex flex-col border-2 border-night bg-surface">
                 <Link href={user || !a.signedIn ? a.href : `/login?next=${encodeURIComponent(a.href)}`} className="group flex flex-col gap-2 border-b-2 border-night p-5 hover:bg-mist">
-                  <span className="font-mono text-[12px] font-bold tracking-[.08em] text-muted uppercase">{a.kicker}</span>
+                  <span className="font-mono text-[12px] font-semibold tracking-[.08em] text-muted uppercase">{a.kicker}</span>
                   <span className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-.03em] group-hover:underline">{a.title}</span>
-                  <span className="text-[15.5px] text-muted">{a.body}</span>
+                  <span className="text-[15px] text-muted">{a.body}</span>
                 </Link>
                 <ul className="flex flex-col p-2 text-[15px] font-medium">
                   {a.links.map(([href, label]) => <li key={href}><Link href={user || !a.signedIn ? href : `/login?next=${encodeURIComponent(href)}`} className="flex items-center justify-between px-3 py-2 hover:bg-mist hover:underline">{label}<span aria-hidden>→</span></Link></li>)}
@@ -137,9 +137,9 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                     {/* A cream tile, so the icon reads on paper and on the dark theme alike. */}
                     <span className="block border-2 border-night bg-cream p-1.5 shadow-[3px_3px_0_#190A38]"><PixelIcon name={iconFor(e.type)} /></span>
                     <div className="min-w-0">
-                      <h3 className="font-display text-[clamp(1.15rem,1.8vw,1.43rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
+                      <h3 className="font-display text-[clamp(1.01rem,1.58vw,1.26rem)] leading-[1.05] font-extrabold tracking-[-.02em]">
                         <Link href={`/events/${e.slug}`} className="underline-offset-4 hover:underline">{cleanTitle(e.title)}</Link>
-                        {live ? <span className="ml-2 inline-flex translate-y-[-3px] items-center gap-1.5 border-2 border-night bg-night px-1.5 py-0.5 align-middle font-mono text-[10px] font-bold tracking-[.08em] text-cream uppercase"><span className="size-1.5 rounded-full bg-red" />Live</span> : null}
+                        {live ? <span className="ml-2 inline-flex translate-y-[-3px] items-center gap-1.5 border-2 border-night bg-night px-1.5 py-0.5 align-middle font-mono text-[10px] font-semibold tracking-[.08em] text-cream uppercase"><span className="size-1.5 rounded-full bg-red" />Live</span> : null}
                       </h3>
                       <p className="mt-1 truncate font-mono text-[13px] text-muted">{shortWhen(e)} · {placeLabel(e)} · {e.community.name}</p>
                     </div>
@@ -173,7 +173,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                     <CommunityLogo c={c} size={48} />
                     <div className="min-w-0">
                       <h3 className="truncate font-display text-[1.45rem] leading-[1.05] font-extrabold tracking-[-.02em]"><Link href={`/communities/${c.slug}`} className="underline-offset-4 hover:underline">{c.name}</Link></h3>
-                      <p className="truncate text-[15.5px] text-muted">{c.summary || c.school || 'Community'}</p>
+                      <p className="truncate text-[15px] text-muted">{c.summary || c.school || 'Community'}</p>
                       <p className="font-mono text-[12px] text-muted">{c.memberCount.toLocaleString()} member{c.memberCount === 1 ? '' : 's'} · {c.eventCount} event{c.eventCount === 1 ? '' : 's'}</p>
                     </div>
                     <Link href={`/communities/${c.slug}`} className={`col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end ${rowBtn(isIn ? 'gold' : 'coral')}`}>{isIn ? 'Joined ✓' : 'Join'}</Link>
@@ -237,7 +237,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
               );
             })}
           </ul>
-          {user && attended.length > 6 ? <Link href="/me" className="mt-7 inline-block font-mono text-[14px] font-bold underline underline-offset-4 hover:decoration-2">See all {attended.length} on your profile →</Link> : null}
+          {user && attended.length > 6 ? <Link href="/me" className="mt-7 inline-block font-mono text-[14px] font-semibold underline underline-offset-4 hover:decoration-2">See all {attended.length} on your profile →</Link> : null}
         </div>
       </section>
 
@@ -267,7 +267,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
           </div>
           {[...AREAS.slice(0, 3).map((a) => [a.title, a.links] as const), ['Help', [['/support', 'Support'], ['/feedback', 'Send feedback'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/rules', 'Community rules']]] as const].map(([t, links]) => (
             <nav key={t} aria-label={t}>
-              <p className="font-mono text-[12px] font-bold tracking-[.08em] text-cream uppercase">{t}</p>
+              <p className="font-mono text-[12px] font-semibold tracking-[.08em] text-cream uppercase">{t}</p>
               <ul className="mt-3 flex flex-col gap-2.5 text-[15px]">{links.map(([href, label]) => <li key={href}><Link href={href} className="hover:text-cream hover:underline">{label}</Link></li>)}</ul>
             </nav>
           ))}

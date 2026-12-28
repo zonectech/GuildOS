@@ -59,7 +59,7 @@ export function EventCover({ src, title, type, sizes, priority, caption, classNa
       {/* Bottom-right so the title clears a Live/Past badge (top-left). */}
       {caption ? (
         <span className="absolute inset-0 flex items-end justify-end p-[7%]">
-          <span className="line-clamp-2 max-w-[85%] text-right font-display text-[clamp(18px,3.44vw,38px)] leading-[1.04] font-extrabold tracking-[-.03em]" style={{ color: st.fg }}>{shortTitle(caption)}</span>
+          <span className="line-clamp-2 max-w-[85%] text-right font-display text-[clamp(16px,3.03vw,33px)] leading-[1.04] font-extrabold tracking-[-.03em]" style={{ color: st.fg }}>{shortTitle(caption)}</span>
         </span>
       ) : null}
     </span>

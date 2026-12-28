@@ -32,7 +32,7 @@ export function PixelLoader({ label = 'Loading' }: { label?: string }) {
           )))}
         </div>
         <span aria-hidden="true" style={{ display: 'block', height: 4, width: 130, background: '#A58BE0' }} />
-        <p className="font-mono text-[14px] font-bold tracking-[.18em] uppercase">
+        <p className="font-mono text-[14px] font-semibold tracking-[.18em] uppercase">
           {label}<span className="pixel-cursor" aria-hidden="true">_</span>
         </p>
       </div>

@@ -136,7 +136,7 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         {onBack ? <button type="button" onClick={onBack} aria-label="Back to conversations" className="grid size-9 place-items-center rounded-full hover:bg-mist lg:hidden"><ArrowLeft size={18} /></button> : null}
         {team ? <Avatar name={chat.student?.name ?? 'Student'} src={chat.student?.avatar} size={38} ring={false} /> : chat.community ? <CommunityLogo c={chat.community} size={38} /> : null}
-        <span className="min-w-0 flex-1">{!team && chat.community ? <Link href={`/communities/${chat.community.slug}`} className="block truncate font-bold hover:underline">{chat.community.name}</Link> : <b className="block truncate">{team ? chat.student?.name : chat.community?.name}</b>}<small className="block truncate text-[12.5px] text-muted">{team ? 'Student' : 'Answered by its leaders'}</small></span>
+        <span className="min-w-0 flex-1">{!team && chat.community ? <Link href={`/communities/${chat.community.slug}`} className="block truncate font-semibold hover:underline">{chat.community.name}</Link> : <b className="block truncate">{team ? chat.student?.name : chat.community?.name}</b>}<small className="block truncate text-[12.5px] text-muted">{team ? 'Student' : 'Answered by its leaders'}</small></span>
         {team ? <Btn size="sm" kind="secondary" onClick={() => void toggleResolved()}>{chat.status === 'OPEN' ? <><CheckCheck size={15} />Mark resolved</> : <><RotateCcw size={15} />Reopen</>}</Btn>
           : chat.community ? <Link href={`/communities/${chat.community.slug}`} className="hidden shrink-0 text-[14px] font-semibold text-green-text hover:underline sm:inline">Community</Link> : null}
       </header>
@@ -196,7 +196,7 @@ export function ChatPane({ chatId, onBack, onChanged }: { chatId: string; onBack
           const row = 'flex min-h-[52px] w-full items-center gap-3 border-b-2 border-mist px-4 text-left text-[16px] font-semibold last:border-b-0 hover:bg-mist';
           return (
             <div className="space-y-4 px-5 pb-6">
-              <p className="line-clamp-2 text-[14.5px] text-muted"><b className="text-ink">{own ? 'You' : target.senderName || 'Them'}:</b> {target.content}</p>
+              <p className="line-clamp-2 text-[14px] text-muted"><b className="text-ink">{own ? 'You' : target.senderName || 'Them'}:</b> {target.content}</p>
               <div className="border-2 border-night bg-surface">
                 <button type="button" className={row} onClick={() => { close(); void copyText(target.content); }}><Copy size={17} />Copy text</button>
                 {canEdit(target) ? <button type="button" className={row} onClick={() => { close(); setEditing(target); setEditText(target.content); }}><Pencil size={17} />Edit message</button> : null}

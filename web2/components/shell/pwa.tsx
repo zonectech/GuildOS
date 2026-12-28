@@ -89,9 +89,9 @@ export function Pwa() {
   if (waiting) {
     return (
       <div role="status" className={`${place} flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-paper shadow-lift`}>
-        <span className="flex items-center gap-2 text-[15.5px] font-semibold"><RefreshCw size={16} />New version available</span>
+        <span className="flex items-center gap-2 text-[15px] font-semibold"><RefreshCw size={16} />New version available</span>
         <span className="flex items-center gap-1">
-          <button type="button" onClick={refresh} className="bg-paper px-3.5 py-1.5 text-[15px] font-bold text-ink">Refresh</button>
+          <button type="button" onClick={refresh} className="bg-paper px-3.5 py-1.5 text-[15px] font-semibold text-ink">Refresh</button>
           <button type="button" onClick={() => setWaiting(null)} aria-label="Later" className="grid size-8 place-items-center hover:bg-white/10"><X size={16} /></button>
         </span>
       </div>

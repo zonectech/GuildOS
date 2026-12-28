@@ -35,7 +35,7 @@ export function ViewSwitch({ value, onChange }: { value: EventView; onChange: (v
     <div role="radiogroup" aria-label="View" className="flex border-2 border-night bg-surface p-1 shadow-card">
       {VIEWS.map(({ value: v, label, icon: Icon }) => (
         <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} title={label}
-          className={`relative flex h-9 items-center gap-1.5 px-3 font-mono text-[11.5px] font-bold transition-colors ${value === v ? 'bg-night text-[#F8F7F0]' : 'text-muted hover:text-ink'}`}>
+          className={`relative flex h-9 items-center gap-1.5 px-3 font-mono text-[11.5px] font-semibold transition-colors ${value === v ? 'bg-night text-[#F8F7F0]' : 'text-muted hover:text-ink'}`}>
           {/* The chosen option paints its own dark fill: a sliding layer left it blank once picked. */}
           <Icon size={16} className="relative" /><span className="relative max-sm:sr-only">{label}</span>
         </button>
@@ -65,7 +65,7 @@ function HostMark({ event }: { event: Event }) {
 }
 
 const CertChip = ({ event }: { event: Event }) => (event.certificate !== 'NONE' && !event.external && phaseOf(event) !== 'CANCELLED'
-  ? <span className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[10px] font-bold text-night uppercase"><Award size={11} />Cert</span> : null);
+  ? <span className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[10px] font-semibold text-night uppercase"><Award size={11} />Cert</span> : null);
 
 /**
  * Tickets: a horizontal ticket stub. Date on the stub (and LIVE under it), a perforated tear line,
@@ -82,7 +82,7 @@ export function EventTicket({ event, attended, href, actionLabel }: { event: Eve
         {/* Stub: tilts a touch on hover. */}
         <span className="relative flex w-[86px] shrink-0 flex-col items-center justify-center gap-1.5 border-r-0 bg-gold transition-transform duration-300 group-hover:-rotate-2">
           <DateTile value={event.startDate} tz={event.timezone} size="sm" />
-          {live ? <LiveBadge className="scale-90" /> : phase === 'CANCELLED' ? <span className="font-mono text-[10px] font-bold tracking-[.06em] text-night uppercase">Cancelled</span> : phase === 'AFTER' ? <span className="font-mono text-[10px] font-bold tracking-[.06em] text-night uppercase">Past</span> : null}
+          {live ? <LiveBadge className="scale-90" /> : phase === 'CANCELLED' ? <span className="font-mono text-[10px] font-semibold tracking-[.06em] text-night uppercase">Cancelled</span> : phase === 'AFTER' ? <span className="font-mono text-[10px] font-semibold tracking-[.06em] text-night uppercase">Past</span> : null}
           {attended ? (
             <span className="absolute -right-3 -bottom-2 z-10" title="You attended">
               <Stamp label={cleanTitle(event.title)} date={dateTile(event.startDate, event.timezone)} size={46} tilt={-14} title={`You attended ${event.title}`} />
@@ -95,7 +95,7 @@ export function EventTicket({ event, attended, href, actionLabel }: { event: Eve
           <span className="absolute -bottom-2 -left-[9px] size-4 rounded-full border-2 border-line bg-paper" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-4 py-2.5">
-          <b className="line-clamp-2 font-display text-[17px] leading-[1.02] font-extrabold tracking-[-.02em] sm:truncate sm:text-[20px] sm:leading-none">{event.title}</b>
+          <b className="line-clamp-2 font-display text-[16px] leading-[1.02] font-extrabold tracking-[-.02em] sm:truncate sm:text-[18px] sm:leading-none">{event.title}</b>
           <span className="truncate font-mono text-[12.5px] text-muted">{shortWhen(event)} · {placeLabel(event)}</span>
           <span className="flex min-w-0 items-center gap-3">
             <HostMark event={event} />
@@ -120,9 +120,9 @@ export function EventAgendaRow({ event, attended }: { event: Event; attended?: b
     <m.div whileTap={{ scale: 0.98 }} transition={spring.snap} className="relative pl-7">
       <span aria-hidden="true" className={`absolute top-1/2 left-[5px] size-3 -translate-y-1/2 rounded-full border-2 border-paper ${live ? 'live-ring bg-red' : phase === 'AFTER' || phase === 'CANCELLED' ? 'bg-line' : 'bg-green-text'}`} />
       <Link href={`/events/${event.slug}`} onClick={rememberList} className="flex h-[72px] items-center gap-3 border-2 border-transparent px-3 hover:border-night hover:bg-surface">
-        <span className="w-[62px] shrink-0 font-mono text-[13px] font-bold tabular-nums">{time}{live ? <span className="block text-[12px] font-extrabold font-mono text-red dark:text-coral uppercase">Live</span> : null}</span>
+        <span className="w-[62px] shrink-0 font-mono text-[13px] font-semibold tabular-nums">{time}{live ? <span className="block text-[12px] font-extrabold font-mono text-red dark:text-coral uppercase">Live</span> : null}</span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <b className="truncate text-[16px]">{event.title}{attended ? <span className="ml-1.5 align-middle text-[11px] font-bold text-green-text">· Attended</span> : null}</b>
+          <b className="truncate text-[16px]">{event.title}{attended ? <span className="ml-1.5 align-middle text-[11px] font-semibold text-green-text">· Attended</span> : null}</b>
           <span className="flex min-w-0 items-center gap-1 truncate text-[14px] text-muted"><MapPin size={12} className="shrink-0" />{placeLabel(event)}</span>
         </span>
         <span className="hidden sm:block"><GoingLine event={event} phase={phase} /></span>
@@ -145,12 +145,12 @@ export function EventCompactCard({ event, attended }: { event: Event; attended?:
           <span className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105"><EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1024px) 30vw, 92vw" className={past ? 'saturate-[.55]' : ''} /></span>
           <span className="absolute inset-x-0 top-0 flex items-start justify-between p-2.5">
             <DateTile value={event.startDate} tz={event.timezone} size="sm" />
-            {live ? <LiveBadge /> : <span className="border-2 border-night bg-cream px-2 py-[3px] font-mono text-[11.5px] font-bold tracking-[.06em] text-night uppercase">{phase === 'CANCELLED' ? 'Cancelled' : phase === 'AFTER' ? 'Past event' : typeStyle(event.type).label}</span>}
+            {live ? <LiveBadge /> : <span className="border-2 border-night bg-cream px-2 py-[3px] font-mono text-[11.5px] font-semibold tracking-[.06em] text-night uppercase">{phase === 'CANCELLED' ? 'Cancelled' : phase === 'AFTER' ? 'Past event' : typeStyle(event.type).label}</span>}
           </span>
           {attended ? <span className="absolute right-2 bottom-2" title="You attended"><Stamp label={cleanTitle(event.title)} date={dateTile(event.startDate, event.timezone)} size={52} tilt={-12} title={`You attended ${event.title}`} /></span> : null}
         </span>
         <span className="flex flex-col gap-1.5 p-3.5">
-          <b className="line-clamp-2 font-display text-[20px] leading-[1.02] font-extrabold tracking-[-.02em]">{event.title}</b>
+          <b className="line-clamp-2 font-display text-[18px] leading-[1.02] font-extrabold tracking-[-.02em]">{event.title}</b>
           <span className="truncate font-mono text-[12.5px] text-muted">{shortWhen(event)} · {placeLabel(event)}</span>
           <span className="mt-0.5 flex min-w-0 items-center justify-between gap-2">
             <HostMark event={event} />

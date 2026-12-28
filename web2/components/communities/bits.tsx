@@ -92,9 +92,9 @@ export function CommunityCard({ c, next, live }: { c: Community; next?: Event | 
         </span>
         <span className="relative z-10 -mt-8 flex items-end gap-2 px-4"><span className="rounded-full bg-surface p-1 shadow-card"><CommunityLogo c={c} size={56} /></span></span>
         <span className="flex flex-1 flex-col gap-1.5 px-4 pt-2 pb-4">
-          <b className="flex items-center gap-1.5 font-display text-[17px] leading-tight tracking-tight"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick /> : null}</b>
+          <b className="flex items-center gap-1.5 font-display text-[16px] leading-tight tracking-tight"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick /> : null}</b>
           <span className="truncate text-[14px] text-muted">{c.school}</span>
-          {c.category ? <span className="w-fit rounded-none bg-mist px-2.5 py-0.5 text-[11.5px] font-bold text-muted">{categoryLabel(c.category)}</span> : null}
+          {c.category ? <span className="w-fit rounded-none bg-mist px-2.5 py-0.5 text-[11.5px] font-semibold text-muted">{categoryLabel(c.category)}</span> : null}
           <span className="mt-auto flex items-center justify-between gap-2 pt-2 text-[14px]">
             <span className="flex items-center gap-2 font-semibold text-muted">
               {user && faces.length ? <AvatarStack people={faces.slice(0, 4)} total={0} max={4} size={24} cascade={false} label={`${c.memberCount} members`} /> : <Users size={14} />}
@@ -128,7 +128,7 @@ export function Leaderboard({ rows }: { rows: { c: Community; checkIns: number }
             </span>
             <CommunityLogo c={c} size={36} />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5"><b className="truncate text-[15.5px]">{c.name}</b>{c.verified ? <VerifiedTick size={15} /> : null}</span>
+              <span className="flex items-center gap-1.5"><b className="truncate text-[15px]">{c.name}</b>{c.verified ? <VerifiedTick size={15} /> : null}</span>
               <span className="mt-1 block h-2 overflow-hidden rounded-full bg-mist">
                 <m.span className={`block h-full origin-left rounded-full ${i === 0 ? 'bg-gold' : 'bg-green-text'}`} initial={{ scaleX: 0 }} whileInView={{ scaleX: Math.max(0.04, checkIns / max) }} viewport={{ once: true }} transition={{ ...spring.soft, delay: 0.15 + i * 0.08 }} />
               </span>

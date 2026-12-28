@@ -91,17 +91,17 @@ export function MySkyline({ record, name, signedIn }: { record: SkylineRecord; n
         <p className="mt-4 mb-6 max-w-[52ch] text-[1.08rem] leading-[1.6]">It starts as empty plots and grows only from what you do. The more you take part, the more it looks like your own story.</p>
         <dl className="mb-7 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
           {[['Attend an event', 'a floor goes up'], ['Join a community', 'a tree grows'], ['Earn a certificate', 'a star appears']].map(([a, b]) => (
-            <div key={a} className="contents"><dt className="font-mono text-[13.5px] font-bold">{a}</dt><dd className="m-0">{b}</dd></div>
+            <div key={a} className="contents"><dt className="font-mono text-[13.5px] font-semibold">{a}</dt><dd className="m-0">{b}</dd></div>
           ))}
         </dl>
         <div role="group" aria-label="Skyline to show" className="mb-6 flex flex-wrap">
           {([['mine', signedIn ? 'Mine now' : 'Yours (empty)'], ['example', 'Final-year example']] as const).map(([v, l], n) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
-              className={`h-11 border-2 border-night px-4 font-mono text-[12px] font-bold transition-colors ${n ? '-ml-0.5' : ''} ${view === v ? 'bg-night text-cream' : 'bg-transparent text-night hover:bg-[rgb(16_32_29/.08)]'}`}>{l}</button>
+              className={`h-11 border-2 border-night px-4 font-mono text-[12px] font-semibold transition-colors ${n ? '-ml-0.5' : ''} ${view === v ? 'bg-night text-cream' : 'bg-transparent text-night hover:bg-[rgb(16_32_29/.08)]'}`}>{l}</button>
           ))}
         </div>
         {signedIn ? (
-          <button type="button" onClick={save} className="press inline-flex h-11 items-center gap-2 border-2 border-night bg-cream px-5 font-mono text-[14px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
+          <button type="button" onClick={save} className="press inline-flex h-11 items-center gap-2 border-2 border-night bg-cream px-5 font-mono text-[14px] font-semibold text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
             <Download size={16} />Save as image
           </button>
         ) : null}
