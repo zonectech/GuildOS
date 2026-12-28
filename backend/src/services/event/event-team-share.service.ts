@@ -65,11 +65,15 @@ export async function eventCaptions(eventId: string, actorId: string, origin: st
   const date = when(event.startDate, tz);
   const host = community?.name ?? '';
   const about = String(event.description ?? '').replace(/\s+/g, ' ').trim().slice(0, 600);
-  const cert = Boolean(event.certificateEnabled);
+  const external = event.attendanceSource === 'EXTERNAL';
+  const cert = Boolean(event.certificateEnabled) && !external;
+  // Outside listings register on another site, so captions never promise free registration on Kintriva.
+  const cta = external ? 'Details and registration' : 'Register free';
+  const igEnd = external ? 'Details and registration: link in bio.' : 'Register free on Kintriva, link in bio.';
   const template: EventCaptions = {
-    whatsapp: [`*${event.title}*`, [date, where].filter(Boolean).join(' · '), about ? about.slice(0, 180) : '', cert ? 'Certificate for attendees who check in and out.' : '', `Register free: ${link}`].filter(Boolean).join('\n'),
-    x: `${event.title}${date ? `, ${date}` : ''}${where ? ` at ${where}` : ''}. ${host ? `Hosted by ${host}. ` : ''}Register free: ${link}`.slice(0, 280),
-    instagram: [`${event.title}`, [date, where].filter(Boolean).join(' · '), about ? about.slice(0, 300) : '', host ? `Hosted by ${host}.` : '', 'Register free on Kintriva, link in bio.'].filter(Boolean).join('\n\n'),
+    whatsapp: [`*${event.title}*`, [date, where].filter(Boolean).join(' · '), about ? about.slice(0, 180) : '', cert ? 'Certificate for attendees who check in and out.' : '', `${cta}: ${link}`].filter(Boolean).join('\n'),
+    x: `${event.title}${date ? `, ${date}` : ''}${where ? ` at ${where}` : ''}. ${host ? `Hosted by ${host}. ` : ''}${cta}: ${link}`.slice(0, 280),
+    instagram: [`${event.title}`, [date, where].filter(Boolean).join(' · '), about ? about.slice(0, 300) : '', host ? `Hosted by ${host}.` : '', igEnd].filter(Boolean).join('\n\n'),
     source: 'template',
   };
   if (!isAiConfigured()) return template;
@@ -83,10 +87,11 @@ export async function eventCaptions(eventId: string, actorId: string, origin: st
           content:
             'You write short, friendly posts that invite university students in Nigeria to a campus event. ' +
             'Respond ONLY with a JSON object: { "whatsapp": string, "x": string, "instagram": string }. ' +
-            'Use only the facts given: never invent prizes, speakers, food or numbers. Plain English, warm, no hashtags spam (at most 2 on Instagram), at most 2 emoji per post. ' +
+            'Use only the facts given: never invent prizes, speakers, food, numbers, topics, activities or benefits that the About text does not state; if About is short, keep the post short. Plain English, warm, no hashtags spam (at most 2 on Instagram), at most 2 emoji per post. ' +
             '"whatsapp": 3 to 6 short lines, the title in *asterisks*, date and place on one line, end with the exact link. ' +
             '"x": one post under 260 characters including the exact link. ' +
-            '"instagram": 2 short paragraphs and end with "Register free on Kintriva, link in bio." (no link).',
+            `"instagram": 2 short paragraphs and end with "${igEnd}" (no link).` +
+            (external ? ' Registration happens on another site, so never say registration is free or on Kintriva.' : ''),
         },
         {
           role: 'user',
