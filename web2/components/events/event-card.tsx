@@ -19,7 +19,7 @@ import { EventCover } from './cover';
 /** The LIVE tag, the same on every card and page: ink, with a pulsing red dot. */
 export function LiveBadge({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 border-2 border-night bg-night px-2 py-[3px] font-mono text-[10.5px] font-bold tracking-[.08em] text-cream uppercase ${className}`}>
+    <span className={`inline-flex items-center gap-2 border-2 border-night bg-night px-2 py-[3px] font-mono text-[10.5px] font-semibold tracking-[.08em] text-cream uppercase ${className}`}>
       <span className="live-ring size-2 rounded-full bg-red shadow-[0_0_0_3px_rgb(229_57_39/.3)]" />Live
     </span>
   );
@@ -94,19 +94,19 @@ export function EventCard({ event, priority, attended }: { event: Event; priorit
           <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
             <DateTile value={event.startDate} tz={event.timezone} size="sm" />
             {live ? <LiveBadge />
-              : phase === 'CANCELLED' ? <span className="border-2 border-night bg-night px-2 py-[3px] font-mono text-[11.5px] font-bold tracking-[.08em] text-cream uppercase">Cancelled</span>
-              : phase === 'AFTER' ? <span className="border-2 border-night bg-cream px-2 py-[3px] font-mono text-[11.5px] font-bold tracking-[.08em] text-night uppercase">Past event</span> : null}
+              : phase === 'CANCELLED' ? <span className="border-2 border-night bg-night px-2 py-[3px] font-mono text-[11.5px] font-semibold tracking-[.08em] text-cream uppercase">Cancelled</span>
+              : phase === 'AFTER' ? <span className="border-2 border-night bg-cream px-2 py-[3px] font-mono text-[11.5px] font-semibold tracking-[.08em] text-night uppercase">Past event</span> : null}
           </div>
           {attended ? <AttendedSeal event={event} /> : null}
         </div>
         <div className="flex flex-1 flex-col gap-2.5 p-5">
-          <span className="font-mono text-[12px] font-bold tracking-[.08em] text-red uppercase dark:text-gold">{st.label}</span>
-          <h3 className="line-clamp-2 text-[22px] leading-[1.02] font-extrabold tracking-[-.02em]">{event.title}</h3>
+          <span className="font-mono text-[12px] font-semibold tracking-[.08em] text-red uppercase dark:text-gold">{st.label}</span>
+          <h3 className="line-clamp-2 text-[20px] leading-[1.02] font-extrabold tracking-[-.02em]">{event.title}</h3>
           <p className="font-mono text-[13px] font-semibold text-ink">{shortWhen(event)}</p>
-          <p className="flex items-center gap-1.5 truncate text-[15.5px] text-muted"><MapPin size={14} className="shrink-0" />{placeLabel(event)}</p>
+          <p className="flex items-center gap-1.5 truncate text-[15px] text-muted"><MapPin size={14} className="shrink-0" />{placeLabel(event)}</p>
           <div className="mt-auto flex items-center justify-between gap-2 border-t-2 border-dashed border-[color-mix(in_srgb,var(--ink)_22%,transparent)] pt-3">
             <GoingLine event={event} phase={phase} />
-            {event.certificate !== 'NONE' && phase !== 'CANCELLED' && !event.external ? <span title="Certificate for attendees, issued after the organizer finalizes attendance" className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[11.5px] font-bold text-night uppercase"><Award size={12} />Cert</span> : null}
+            {event.certificate !== 'NONE' && phase !== 'CANCELLED' && !event.external ? <span title="Certificate for attendees, issued after the organizer finalizes attendance" className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[11.5px] font-semibold text-night uppercase"><Award size={12} />Cert</span> : null}
           </div>
           <span className="truncate text-[14px] text-muted">by <b className="font-semibold text-ink">{event.community.name}</b></span>
         </div>

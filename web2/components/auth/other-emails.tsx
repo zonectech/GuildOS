@@ -39,9 +39,9 @@ export function OtherEmails() {
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email.trim());
   return (
     <section id="other-emails" className="flex scroll-mt-28 flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <h2 className="text-[18px] font-extrabold">Other emails</h2>
+      <h2 className="text-[17px] font-extrabold">Other emails</h2>
       <p className="text-[15px] text-muted">Events that take registrations on another site, like Luma or Eventbrite, send their attendance list matched by email. If you register there with a different email, link it here so your attendance and certificate reach you.</p>
-      {emails?.length ? <ul className="flex flex-col gap-1 text-[15.5px]">{emails.map((e) => <li key={e}><b>{e}</b> <span className="text-muted">· linked</span></li>)}</ul> : null}
+      {emails?.length ? <ul className="flex flex-col gap-1 text-[15px]">{emails.map((e) => <li key={e}><b>{e}</b> <span className="text-muted">· linked</span></li>)}</ul> : null}
       {sentTo ? (
         <div className="flex flex-col gap-2">
           <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Code sent to {sentTo}</span><input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 digits" className={inputCls} /></label>

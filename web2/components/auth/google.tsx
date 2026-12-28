@@ -39,7 +39,7 @@ export function GoogleButton({ next }: { next?: string | null }) {
         className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-line bg-surface text-[16px] font-semibold shadow-card transition hover:bg-mist disabled:opacity-60">
         <GoogleMark />{busy ? 'Opening Google…' : 'Continue with Google'}
       </button>
-      {error ? <p role="alert" className="text-center text-[14.5px] font-semibold text-coral-text">{error}</p> : null}
+      {error ? <p role="alert" className="text-center text-[14px] font-semibold text-coral-text">{error}</p> : null}
     </div>
   );
 }

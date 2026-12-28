@@ -85,7 +85,7 @@ export function Sheet({ open, onClose, title, children, side = 'right', width = 
 function Head({ title, onClose }: { title: string; onClose: () => void }) {
   return (
     <div className="flex items-center justify-between gap-3 px-5 pt-3 pb-3">
-      <h2 className="text-[20px] font-extrabold">{title}</h2>
+      <h2 className="text-[18px] font-extrabold">{title}</h2>
       <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-full bg-mist text-muted transition-colors hover:text-ink"><X size={18} /></button>
     </div>
   );

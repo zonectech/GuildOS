@@ -112,7 +112,7 @@ export default function NotificationsPage() {
       {failed && raw === null ? <ErrorState compact error={failed} onRetry={() => void load()} title="Notifications didn’t load." /> : raw === null ? <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <div key={i} className="shimmer h-[76px] rounded-2xl" />)}</div>
         : items.length ? groups.map(([g, list]) => (
           <section key={g} className="flex flex-col gap-2" aria-label={g}>
-            <h2 className="text-[14px] font-bold tracking-[.08em] text-muted font-mono uppercase">{g}</h2>
+            <h2 className="text-[14px] font-semibold tracking-[.08em] text-muted font-mono uppercase">{g}</h2>
             <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-none border-2 border-line bg-surface">
               <AnimatePresence initial={false}>{list.map((it, i) => (
                 <m.li key={it.key} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.soft, delay: Math.min(i, 8) * 0.03 }}
@@ -135,7 +135,7 @@ export default function NotificationsPage() {
         )) : (
           <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center">
             <m.span animate={{ rotate: [-6, 4, -6], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>
-            <b className="text-[17px]">You&apos;re all caught up.</b>
+            <b className="text-[16px]">You&apos;re all caught up.</b>
             <p className="max-w-sm text-muted">Reminders, stamps, certificates and community news show up here. Chats and announcements are in your Inbox.</p>
           </div>
         )}

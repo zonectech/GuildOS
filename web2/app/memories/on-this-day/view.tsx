@@ -58,15 +58,15 @@ export function OnThisDayView() {
         ) : !ordered.length ? (
           <div className="flex flex-col items-start gap-3 border-2 border-line bg-surface p-5">
             <b className="text-[16px]">Nothing from this date yet.</b>
-            <p className="text-[15.5px] text-muted">When an event you attended has its anniversary, it shows here, with your photos and stamp.</p>
+            <p className="text-[15px] text-muted">When an event you attended has its anniversary, it shows here, with your photos and stamp.</p>
             <Btn kind="secondary" href="/me">See your passport</Btn>
           </div>
         ) : ordered.map((it) => (
           <article key={it.eventId} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <span className="self-start border-2 border-line bg-gold px-2 py-1 font-mono text-[12px] font-bold uppercase tracking-[.06em] text-night">{agoLabel(it.yearsAgo)}</span>
-              <h2 className="text-[24px] font-extrabold leading-none sm:text-[28px]">You were at {it.title}</h2>
-              <p className="text-[15.5px] text-muted">{[it.communityName, fmtDate(it.startDate, null, { year: true })].filter(Boolean).join(' · ')}</p>
+              <span className="self-start border-2 border-line bg-gold px-2 py-1 font-mono text-[12px] font-semibold uppercase tracking-[.06em] text-night">{agoLabel(it.yearsAgo)}</span>
+              <h2 className="text-[21px] font-extrabold leading-none sm:text-[24px]">You were at {it.title}</h2>
+              <p className="text-[15px] text-muted">{[it.communityName, fmtDate(it.startDate, null, { year: true })].filter(Boolean).join(' · ')}</p>
             </div>
 
             <div className="border-2 border-line bg-deep text-cream shadow-[6px_6px_0_#190A38]">
@@ -81,7 +81,7 @@ export function OnThisDayView() {
                 <Stamp label={it.communityName || it.title} date={dateTile(it.startDate)} ink="gold" size={64} tilt={-8} />
                 <span className="min-w-0">
                   <b className="block text-[16px] leading-tight">On your passport</b>
-                  <span className="block text-[14.5px] text-sand">
+                  <span className="block text-[14px] text-sand">
                     {[it.certificate ? 'Certificate earned' : '', it.myPhotoCount ? `${it.myPhotoCount} photo${it.myPhotoCount === 1 ? '' : 's'} by you` : ''].filter(Boolean).join(' · ') || 'You were there'}
                   </span>
                 </span>
@@ -92,7 +92,7 @@ export function OnThisDayView() {
               </div>
             </div>
 
-            <p className="text-[14.5px] text-muted">
+            <p className="text-[14px] text-muted">
               {it.photosAreMine ? 'This card shows your photos and stamp. Nobody else’s photos or names are on it.' : 'You added no photos to this event, so the card shows the event’s own picture.'}
             </p>
 
@@ -106,8 +106,8 @@ export function OnThisDayView() {
         {user && items !== null ? (
           <div className="flex flex-wrap items-center gap-3 border-t-2 border-line pt-4">
             <Btn kind="secondary" href="/events">What’s on this week</Btn>
-            {enabled ? <button type="button" onClick={() => void stop()} className="h-11 px-2 text-[14.5px] font-semibold text-muted underline underline-offset-4 hover:text-ink">Stop these reminders</button>
-              : <span className="text-[14.5px] text-muted">On this day alerts are off. You can turn them on in Alert settings.</span>}
+            {enabled ? <button type="button" onClick={() => void stop()} className="h-11 px-2 text-[14px] font-semibold text-muted underline underline-offset-4 hover:text-ink">Stop these reminders</button>
+              : <span className="text-[14px] text-muted">On this day alerts are off. You can turn them on in Alert settings.</span>}
           </div>
         ) : null}
       </Band>

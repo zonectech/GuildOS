@@ -43,7 +43,7 @@ export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?
       {counts ? (
         <div className="grid grid-cols-3 gap-2 text-center">
           {([['Registered', counts.total], ['Checked in', counts.inside], ['Checked out', counts.out]] as const).map(([k, v]) => (
-            <div key={k} className="rounded-none bg-mist p-3"><b className="block font-display text-[21px] tabular-nums">{v}</b><small className="text-muted">{k}</small></div>
+            <div key={k} className="rounded-none bg-mist p-3"><b className="block font-display text-[19px] tabular-nums">{v}</b><small className="text-muted">{k}</small></div>
           ))}
         </div>
       ) : null}
@@ -51,11 +51,11 @@ export function DoorWorkspace({ ev, offline = false }: { ev: DoorEvent; offline?
       {counts && !counts.finalized ? <DeskGuestList key={deskFirst ? 'desk' : 'door'} title={ev.draft.title} startDate={ev.draft.startDate} timezone={ev.draft.timezone} entries={guests} startOpen={deskFirst} /> : null}
 
       {counts?.finalized ? (
-        <p className="rounded-none bg-mist px-4 py-3 text-[15.5px]">Attendance for this event is finalized. The door is closed.</p>
+        <p className="rounded-none bg-mist px-4 py-3 text-[15px]">Attendance for this event is finalized. The door is closed.</p>
       ) : !open ? (
         <div className="flex flex-col gap-3 rounded-none border-2 border-line p-4">
-          <p className="flex items-start gap-2 text-[15.5px]"><DoorOpen size={18} className="mt-0.5 shrink-0 text-muted" />Check-in isn&apos;t open yet. It opens by itself 30 minutes before the start, or sooner if an organizer opens it.</p>
-          <p className="text-[14.5px] text-muted">{counts ? `The attendee list is saved on this device (${counts.total} ${counts.total === 1 ? 'person' : 'people'}), so the door works even if the connection drops.` : 'Open this page once before the event while you have a connection, so the attendee list is saved on this device.'}</p>
+          <p className="flex items-start gap-2 text-[15px]"><DoorOpen size={18} className="mt-0.5 shrink-0 text-muted" />Check-in isn&apos;t open yet. It opens by itself 30 minutes before the start, or sooner if an organizer opens it.</p>
+          <p className="text-[14px] text-muted">{counts ? `The attendee list is saved on this device (${counts.total} ${counts.total === 1 ? 'person' : 'people'}), so the door works even if the connection drops.` : 'Open this page once before the event while you have a connection, so the attendee list is saved on this device.'}</p>
           <Btn kind="secondary" className="self-start" onClick={() => void refreshRoster(ev.id).then(read)}>Check again</Btn>
         </div>
       ) : (

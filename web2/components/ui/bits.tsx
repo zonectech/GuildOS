@@ -10,10 +10,10 @@ import { dateTile } from '@/lib/events';
 export function DateTile({ value, tz, size = 'md', className = '' }: { value: string | null; tz?: string; size?: 'sm' | 'md' | 'lg'; className?: string }) {
   const d = dateTile(value, tz);
   if (!d) return null;
-  const s = { sm: ['w-10', 'text-[9px]', 'text-[16px]'], md: ['w-12', 'text-[10px]', 'text-[19px]'], lg: ['w-14', 'text-[11px]', 'text-[22px]'] }[size];
+  const s = { sm: ['w-10', 'text-[9px]', 'text-[16px]'], md: ['w-12', 'text-[10px]', 'text-[17px]'], lg: ['w-14', 'text-[11px]', 'text-[20px]'] }[size];
   return (
     <span aria-label={`${d.day} ${d.month}`} className={`inline-flex ${s[0]} shrink-0 flex-col overflow-hidden border-2 border-night bg-cream text-center text-night shadow-[3px_3px_0_#190A38] ${className}`}>
-      <i className={`border-b-2 border-night bg-night py-[3px] font-mono font-bold not-italic uppercase tracking-[.08em] text-gold ${s[1]}`}>{d.month}</i>
+      <i className={`border-b-2 border-night bg-night py-[3px] font-mono font-semibold not-italic uppercase tracking-[.08em] text-gold ${s[1]}`}>{d.month}</i>
       <b className={`font-display font-extrabold leading-[1.15] tracking-tight tabular-nums ${s[2]} py-0.5`}>{d.day}</b>
     </span>
   );
@@ -73,7 +73,7 @@ const KIND: Record<BtnKind, string> = {
   ghost: 'text-ink underline-offset-4 hover:bg-mist hover:underline',
   gold: 'press border-2 border-night bg-gold text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]',
 };
-const base = 'inline-flex select-none items-center justify-center gap-2 font-mono font-[650] tracking-[.01em] whitespace-nowrap transition-[transform,box-shadow,background-color] disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none';
+const base = 'inline-flex select-none items-center justify-center gap-2 font-mono font-semibold tracking-[.01em] whitespace-nowrap transition-[transform,box-shadow,background-color] disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none';
 const SIZE = { sm: 'h-9 px-3.5 text-[13px]', md: 'h-11 px-5 text-[14px]', lg: 'h-14 px-6 text-[15px]' };
 
 /** Buttons squish on press (scale .96). */
@@ -105,7 +105,7 @@ export function SkeletonCard() {
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <m.button type="button" aria-pressed={on} onClick={onClick} whileTap={{ scale: 0.92 }} animate={{ scale: on ? [1, 1.08, 1] : 1 }} transition={{ duration: 0.28, ease: "easeOut" }}
-      className={`h-9 shrink-0 border-2 border-night px-3.5 font-mono text-[11.5px] font-bold transition-colors ${on ? 'bg-night text-cream shadow-[3px_3px_0_var(--maroon)]' : 'bg-surface text-ink hover:bg-mist'}`}>
+      className={`h-9 shrink-0 border-2 border-night px-3.5 font-mono text-[11.5px] font-semibold transition-colors ${on ? 'bg-night text-cream shadow-[3px_3px_0_var(--maroon)]' : 'bg-surface text-ink hover:bg-mist'}`}>
       {children}
     </m.button>
   );

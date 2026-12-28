@@ -18,7 +18,7 @@ export function ResendVerification({ email, className = '' }: { email: string; c
     catch (e) { toast(friendlyError(e)); setState('idle'); }
   }
   return (
-    <button type="button" onClick={() => void send()} disabled={state !== 'idle'} className={`font-bold underline underline-offset-2 disabled:no-underline disabled:opacity-70 ${className}`}>
+    <button type="button" onClick={() => void send()} disabled={state !== 'idle'} className={`font-semibold underline underline-offset-2 disabled:no-underline disabled:opacity-70 ${className}`}>
       {state === 'sending' ? 'Sending…' : state === 'sent' ? 'Link sent' : 'Resend link'}
     </button>
   );
@@ -36,8 +36,8 @@ export function VerifyEmailBanner({ onDismiss }: { onDismiss?: () => void }) {
       <MailWarning size={16} className="shrink-0" />
       <span>Verify your email to get certificates and start a community. We sent a link to <b>{user.email}</b>.</span>
       <ResendVerification email={user.email} />
-      <Link href="/me/edit#email" className="font-bold underline underline-offset-2">Wrong email?</Link>
-      {onDismiss ? <button type="button" onClick={onDismiss} className="font-bold text-muted underline underline-offset-2">Not now</button> : null}
+      <Link href="/me/edit#email" className="font-semibold underline underline-offset-2">Wrong email?</Link>
+      {onDismiss ? <button type="button" onClick={onDismiss} className="font-semibold text-muted underline underline-offset-2">Not now</button> : null}
     </div>
   );
 }
@@ -69,7 +69,7 @@ export function ChangeEmail() {
   }
   return (
     <section id="email" className="flex scroll-mt-28 flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-      <h2 className="text-[18px] font-extrabold">Email</h2>
+      <h2 className="text-[17px] font-extrabold">Email</h2>
       <p className="text-[16px]"><b>{user.email}</b> <span className="text-muted">· {user.emailVerified === false ? 'not verified yet' : 'verified'}</span></p>
       {user.emailVerified === false ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">

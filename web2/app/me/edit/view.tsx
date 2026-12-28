@@ -41,7 +41,7 @@ function Tags({ value, onChange, placeholder, label }: { value: string[]; onChan
   const add = () => { const t = draft.trim().replace(/,$/, ''); if (t && !value.includes(t) && value.length < 15) onChange([...value, t.slice(0, 40)]); setDraft(''); };
   return (
     <div className={`${field} flex flex-wrap items-center gap-1.5 py-2`}>
-      {value.map((t) => <span key={t} className="inline-flex items-center gap-1 rounded-full bg-tint py-1 pr-1.5 pl-3 text-[14.5px] font-semibold text-green-text">{t}<button type="button" aria-label={`Remove ${t}`} onClick={() => onChange(value.filter((x) => x !== t))} className="grid size-5 place-items-center rounded-full hover:bg-surface"><X size={12} /></button></span>)}
+      {value.map((t) => <span key={t} className="inline-flex items-center gap-1 rounded-full bg-tint py-1 pr-1.5 pl-3 text-[14px] font-semibold text-green-text">{t}<button type="button" aria-label={`Remove ${t}`} onClick={() => onChange(value.filter((x) => x !== t))} className="grid size-5 place-items-center rounded-full hover:bg-surface"><X size={12} /></button></span>)}
       <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } }} onBlur={add} placeholder={value.length ? '' : placeholder} aria-label={label} className="min-w-[120px] flex-1 bg-transparent py-1 outline-none" />
     </div>
   );
@@ -123,7 +123,7 @@ export function EditProfile() {
   ] as const;
   const label = 'text-[15px] font-semibold';
   const card = 'box flex scroll-mt-28 flex-col gap-5 p-5 sm:p-6';
-  const head = (title: string, body: string) => <div className="flex flex-col gap-1 border-b-2 border-mist pb-4"><h2 className="text-[20px] font-extrabold">{title}</h2><p className="text-[15px] text-muted">{body}</p></div>;
+  const head = (title: string, body: string) => <div className="flex flex-col gap-1 border-b-2 border-mist pb-4"><h2 className="text-[18px] font-extrabold">{title}</h2><p className="text-[15px] text-muted">{body}</p></div>;
   const canSave = !busy && p.fullName.trim().length >= 2 && !(p.username.length < 3 && (p.username.length > 0 || Boolean(savedUsername)));
 
   return (
@@ -134,7 +134,7 @@ export function EditProfile() {
       {/* Section links: a sticky list on wide screens, a row of chips on phones. */}
       <nav aria-label="Settings sections" className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 lg:sticky lg:top-[calc(var(--nav-h)+24px)] lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
         {sections.map(({ id, label: l, icon: Icon }) => (
-          <a key={id} href={`#${id}`} className="inline-flex h-10 shrink-0 items-center gap-2 border-2 border-night bg-surface px-3 font-mono text-[12.5px] font-bold text-ink hover:bg-tint lg:h-11 lg:w-full lg:text-[13px]"><Icon size={16} />{l}</a>
+          <a key={id} href={`#${id}`} className="inline-flex h-10 shrink-0 items-center gap-2 border-2 border-night bg-surface px-3 font-mono text-[12.5px] font-semibold text-ink hover:bg-tint lg:h-11 lg:w-full lg:text-[13px]"><Icon size={16} />{l}</a>
         ))}
       </nav>
 
@@ -157,7 +157,7 @@ export function EditProfile() {
                 <span className="sr-only">Change photo</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void photo(e.target.files?.[0] ?? null); e.target.value = ''; }} />
               </label>
-              <div className="min-w-0 pb-1"><b className="block truncate text-[17px]">{p.fullName || 'Your name'}{pronouns ? <span className="ml-1.5 text-[14px] font-normal text-muted">({pronouns})</span> : null}</b><span className="block truncate text-[14.5px] text-muted">{p.username ? `@${p.username}` : 'Pick a username'}</span></div>
+              <div className="min-w-0 pb-1"><b className="block truncate text-[16px]">{p.fullName || 'Your name'}{pronouns ? <span className="ml-1.5 text-[14px] font-normal text-muted">({pronouns})</span> : null}</b><span className="block truncate text-[14px] text-muted">{p.username ? `@${p.username}` : 'Pick a username'}</span></div>
             </div>
           </div>
           <div className="flex flex-col gap-2"><span className={label}>Cover pattern</span>
@@ -198,7 +198,7 @@ export function EditProfile() {
         </section>
 
         <section id="account" className="flex scroll-mt-28 flex-col gap-4">
-          <div className="flex flex-col gap-1"><h2 className="text-[20px] font-extrabold">Email and password</h2><p className="text-[15px] text-muted">These save on their own, separately from the rest of this page.</p></div>
+          <div className="flex flex-col gap-1"><h2 className="text-[18px] font-extrabold">Email and password</h2><p className="text-[15px] text-muted">These save on their own, separately from the rest of this page.</p></div>
           <ChangeEmail />
           <OtherEmails />
           <PasswordSettings />
@@ -209,7 +209,7 @@ export function EditProfile() {
           <div className="flex flex-col gap-2"><span className={label}>On event guest lists</span>
             {guests === null ? <div className="shimmer h-[74px]" /> : <div role="radiogroup" aria-label="On event guest lists" className="grid gap-2 sm:grid-cols-3">
               {([['VISIBLE', 'Show me', 'Name and photo, for everyone signed in'], ['DEPARTMENT_ONLY', 'Department only', 'Only students in my department see me'], ['HIDDEN', 'Hide me', 'Counted, never named']] as const).map(([v, t, s]) => (
-                <button key={v} type="button" role="radio" aria-checked={guests === v} onClick={() => { setTouched(true); setGuests(v); }} className={`flex flex-col items-start gap-1 border-2 p-3 text-left ${guests === v ? 'border-night bg-tint' : 'border-line hover:bg-mist'}`}><b className="text-[15.5px]">{t}</b><small className="text-[12.5px] text-muted">{s}</small></button>
+                <button key={v} type="button" role="radio" aria-checked={guests === v} onClick={() => { setTouched(true); setGuests(v); }} className={`flex flex-col items-start gap-1 border-2 p-3 text-left ${guests === v ? 'border-night bg-tint' : 'border-line hover:bg-mist'}`}><b className="text-[15px]">{t}</b><small className="text-[12.5px] text-muted">{s}</small></button>
               ))}
             </div>}
           </div>

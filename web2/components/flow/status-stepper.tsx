@@ -41,7 +41,7 @@ export function StatusStepper({ stages }: { stages: Stage[] }) {
               </m.span>
             </span>
             <span className="flex flex-col pt-1 sm:pt-0">
-              <b className="text-[15.5px]">{s.label}</b>
+              <b className="text-[15px]">{s.label}</b>
               {s.sub ? <small className="text-[12.5px] text-muted">{s.sub}</small> : null}
             </span>
           </li>

@@ -37,7 +37,7 @@ export default function AdminPage() {
       <div className="light sticky top-[var(--nav-h)] z-20 border-b-2 border-night bg-sand text-night">
         <nav aria-label="Admin" className="mx-auto flex w-[min(calc(100%-30px),1040px)] gap-6 overflow-x-auto md:w-[min(calc(100%-40px),1040px)]">
           {TABS.map((t) => (
-            <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative shrink-0 py-3.5 font-mono text-[12.5px] whitespace-nowrap ${tab === t.value ? 'font-bold text-night' : 'text-[#5B4F78] hover:text-night'}`}>
+            <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative shrink-0 py-3.5 font-mono text-[12.5px] whitespace-nowrap ${tab === t.value ? 'font-semibold text-night' : 'text-[#5B4F78] hover:text-night'}`}>
               {t.label}{tab === t.value ? <m.span layoutId="admin-tab" className="absolute inset-x-0 bottom-0 h-[3px] bg-night" transition={spring.snap} /> : null}
             </button>
           ))}
@@ -67,7 +67,7 @@ function Overview() {
   return (
     <>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map(([k, v, sub]) => <div key={k} className={`${box} min-w-0 p-4`}><b className="block font-display text-[26px] leading-none tabular-nums"><CountUp to={v} /></b><span className="mt-1.5 block text-[15px] font-semibold">{k}</span><small className="block text-[12.5px] text-muted">{sub}</small></div>)}
+        {tiles.map(([k, v, sub]) => <div key={k} className={`${box} min-w-0 p-4`}><b className="block font-display text-[22px] leading-none tabular-nums"><CountUp to={v} /></b><span className="mt-1.5 block text-[15px] font-semibold">{k}</span><small className="block text-[12.5px] text-muted">{sub}</small></div>)}
       </section>
       <section className="grid gap-4 sm:grid-cols-2">
         {charts.map(([title, values, color]) => {
@@ -119,7 +119,7 @@ function Communities() {
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="relative flex-1"><Search size={18} className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" /><input className={field} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, school or founder" aria-label="Search communities" /></label>
         <div role="radiogroup" aria-label="Show" className="flex gap-2">
-          {(['all', 'suspended'] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={show === v} onClick={() => setShow(v)} className={`h-12 border-2 px-4 font-mono text-[12.5px] font-bold ${show === v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>{v === 'all' ? `All ${list?.length ?? ''}` : `Suspended ${list?.filter((c) => c.suspended).length ?? ''}`}</button>)}
+          {(['all', 'suspended'] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={show === v} onClick={() => setShow(v)} className={`h-12 border-2 px-4 font-mono text-[12.5px] font-semibold ${show === v ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>{v === 'all' ? `All ${list?.length ?? ''}` : `Suspended ${list?.filter((c) => c.suspended).length ?? ''}`}</button>)}
         </div>
       </div>
       {list === null ? <div className="shimmer h-40" /> : shown.length === 0 ? <p className="py-12 text-center text-muted">No communities match.</p> : (
@@ -127,7 +127,7 @@ function Communities() {
           {shown.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
               <span className="min-w-0 flex-1">
-                <Link href={`/communities/${c.slug}`} className="block truncate text-[16px] font-bold hover:underline">{c.name}</Link>
+                <Link href={`/communities/${c.slug}`} className="block truncate text-[16px] font-semibold hover:underline">{c.name}</Link>
                 <small className="block truncate text-[14px] text-muted">{c.university || 'No school'} · {c.memberCount} members · {c.eventCount} events{c.founderName ? ` · founded by ${c.founderName}` : ''}</small>
                 {c.suspended ? <small className="mt-1 block text-[12.5px] font-semibold text-[var(--danger)]">Suspended{c.archiveReason ? `: ${c.archiveReason}` : ''}</small> : null}
               </span>
@@ -174,7 +174,7 @@ function Accounts({ selfId }: { selfId: string }) {
       <label className="relative"><Search size={18} className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" /><input className={field} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email or username" aria-label="Search accounts" /></label>
       {error ? <ErrorState compact error={error} onRetry={() => load(q)} /> : data === null ? <div className="shimmer h-40" /> : (
         <>
-          <p className="flex items-center gap-2 text-[14.5px] text-muted"><Users size={15} />{q.trim().length >= 2 ? `${data.total} match${data.total === 1 ? '' : 'es'}` : `${data.total} accounts · newest first`}</p>
+          <p className="flex items-center gap-2 text-[14px] text-muted"><Users size={15} />{q.trim().length >= 2 ? `${data.total} match${data.total === 1 ? '' : 'es'}` : `${data.total} accounts · newest first`}</p>
           <ul className={`${box} divide-y-2 divide-line`}>
             {data.users.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-3 p-4">
@@ -182,9 +182,9 @@ function Accounts({ selfId }: { selfId: string }) {
                   <b className="block truncate text-[16px]">{u.fullName}{u.username ? <span className="ml-1.5 font-normal text-muted">@{u.username}</span> : null}</b>
                   <small className="block truncate text-[14px] text-muted">{u.email} · joined {fmtDate(u.createdAt, null, { year: true })}{u.emailVerified ? '' : ' · email not verified'}</small>
                   <span className="mt-1.5 flex flex-wrap gap-1.5">
-                    <span className="bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">{u.role.replace('_', ' ').toLowerCase()}</span>
-                    {u.blocked ? <span className="bg-[color-mix(in_srgb,var(--danger)_20%,var(--surface))] px-2 py-0.5 text-[11.5px] font-bold">Blocked{u.blockReason ? `: ${u.blockReason}` : ''}</span> : null}
-                    {u.deleted ? <span className="bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">Deleted</span> : null}
+                    <span className="bg-mist px-2 py-0.5 text-[11.5px] font-semibold text-muted">{u.role.replace('_', ' ').toLowerCase()}</span>
+                    {u.blocked ? <span className="bg-[color-mix(in_srgb,var(--danger)_20%,var(--surface))] px-2 py-0.5 text-[11.5px] font-semibold">Blocked{u.blockReason ? `: ${u.blockReason}` : ''}</span> : null}
+                    {u.deleted ? <span className="bg-mist px-2 py-0.5 text-[11.5px] font-semibold text-muted">Deleted</span> : null}
                   </span>
                 </span>
                 {u.id !== selfId && !u.deleted ? <Btn size="sm" kind="secondary" onClick={() => { setTarget(u); setReason(''); }}>{u.blocked ? <><RotateCcw size={15} />Unblock</> : <><Ban size={15} />Block</>}</Btn> : null}
@@ -223,7 +223,7 @@ function Log() {
   if (!data.entries.length) return <p className="py-12 text-center text-muted">No admin actions recorded yet.</p>;
   return (
     <>
-      <p className="flex items-center gap-2 text-[14.5px] text-muted"><ClipboardList size={15} />{data.total} actions, newest first</p>
+      <p className="flex items-center gap-2 text-[14px] text-muted"><ClipboardList size={15} />{data.total} actions, newest first</p>
       <ol className={`${box} divide-y-2 divide-line`}>
         {data.entries.map((e) => (
           <li key={e.id} className="flex flex-col gap-0.5 p-4">

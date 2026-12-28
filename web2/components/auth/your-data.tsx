@@ -69,14 +69,14 @@ export function YourData() {
 
   return (
     <section id="data" className="flex scroll-mt-28 flex-col gap-4">
-      <div className="flex flex-col gap-1"><h2 className="text-[20px] font-extrabold">Your data</h2><p className="text-[15px] text-muted">A copy of what Kintriva keeps about you, or your account gone for good.</p></div>
+      <div className="flex flex-col gap-1"><h2 className="text-[18px] font-extrabold">Your data</h2><p className="text-[15px] text-muted">A copy of what Kintriva keeps about you, or your account gone for good.</p></div>
       <div className="flex flex-col gap-3 border-2 border-line bg-surface p-5">
-        <h3 className="text-[17px] font-extrabold">Download my data</h3>
+        <h3 className="text-[16px] font-extrabold">Download my data</h3>
         <p className="text-[15px] text-muted">One file with your profile, events, certificates, communities, album photos and posts. You can download it up to three times an hour.</p>
         <div><Btn kind="secondary" onClick={() => void download()} disabled={downloading}><Download size={16} aria-hidden="true" />{downloading ? 'Preparing…' : 'Download my data'}</Btn></div>
       </div>
       <div className="flex flex-col gap-3 border-2 border-line bg-surface p-5">
-        <h3 className="text-[17px] font-extrabold">Delete my account</h3>
+        <h3 className="text-[16px] font-extrabold">Delete my account</h3>
         <p className="text-[15px] text-muted">Your profile, posts, photos and settings are removed and you’re signed out. Certificates already issued stay checkable by their ID. This can’t be undone.</p>
         <div><Btn kind="secondary" onClick={() => setOpen(true)}><Trash2 size={16} aria-hidden="true" />Delete my account</Btn></div>
       </div>

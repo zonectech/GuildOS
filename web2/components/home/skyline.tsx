@@ -247,25 +247,25 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       <div ref={copy} className="relative shrink-0 px-[max(5vw,16px)] pt-[clamp(24px,4vw,52px)] pb-2">
         <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
           <div>
-            <h1 className="max-w-[13em] text-[clamp(2.13rem,4.43vw,3.69rem)] leading-[1] font-extrabold tracking-[-.03em]">
+            <h1 className="max-w-[13em] text-[clamp(1.87rem,3.9vw,3.25rem)] leading-[1] font-extrabold tracking-[-.03em]">
               {result ? (result.best ? <>New best: <em className="not-italic">{tickets(result.n)}</em></> : <>Campus run: <em className="not-italic">{tickets(result.n)}</em></>) : title}
             </h1>
             <p className="mt-4 max-w-[46ch] text-[1.08rem] leading-[1.55] text-[#D9CFF2]">
               {result ? 'Nice run! Game tickets are just for fun. Attend real events to earn verified stamps on your profile.' : lead}
             </p>
-            {result && spots[0] ? <p className="mt-2 max-w-[46ch] text-[14px] text-[#D9CFF2]">Up next: <Link href={`/events/${encodeURIComponent(spots[0].slug)}`} className="font-bold text-cream underline underline-offset-4">{spots[0].title}</Link> · {spots[0].when}</p> : null}
+            {result && spots[0] ? <p className="mt-2 max-w-[46ch] text-[14px] text-[#D9CFF2]">Up next: <Link href={`/events/${encodeURIComponent(spots[0].slug)}`} className="font-semibold text-cream underline underline-offset-4">{spots[0].title}</Link> · {spots[0].when}</p> : null}
           </div>
           <div className="flex flex-wrap gap-3.5 pr-1.5 pb-1.5">
             {/* The way to real events comes first; the game is the extra. */}
             {actions}
             <button ref={startBtn} type="button" onClick={(e) => { e.stopPropagation(); e.currentTarget.blur(); control.current?.start(); }}
-              className="press inline-flex h-12 items-center border-2 border-night bg-cream px-5 font-mono text-[14px] font-[650] text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
+              className="press inline-flex h-12 items-center border-2 border-night bg-cream px-5 font-mono text-[14px] font-semibold text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
               {result ? 'Play again' : 'Play campus run'}
             </button>
           </div>
         </div>
         {/* The game's score line, shown only while playing. */}
-        {playing ? <div className="absolute inset-x-[max(5vw,16px)] top-[clamp(24px,4vw,52px)] mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 font-display text-[clamp(15px,2.46vw,23px)] leading-none font-extrabold">
+        {playing ? <div className="absolute inset-x-[max(5vw,16px)] top-[clamp(24px,4vw,52px)] mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 font-display text-[clamp(13px,2.16vw,20px)] leading-none font-extrabold">
           <span>Tickets {score}</span><span>Level {level} / 8 {levelUp ? <span className="text-gold">· Level up!</span> : null}</span><span>Best this visit {best}</span>
           <div className="flex basis-full flex-wrap items-center justify-between gap-3 font-mono text-[13px] font-semibold">
             <span>{tip ? 'Tap the scene or press space to jump' : 'Collect tickets · dodge book stacks'}</span>
@@ -276,7 +276,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       <div className="relative shrink-0">
         <canvas ref={canvas} className="block w-full" role="img"
           aria-label={playing ? 'Campus run: a visual timing game. Jump over book stacks and collect game tickets. The run gets faster with each level.' : `A campus skyline drawn in even squares. Each building stands for an upcoming event: ${spots.map((s) => s.title).join(', ') || 'none yet'}. Buildings light up for events you're going to.`} />
-        <div ref={chipRef} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 max-w-[min(320px,80vw)] truncate border-2 border-night bg-cream px-2.5 py-1.5 font-mono text-[11.5px] leading-tight font-bold whitespace-nowrap text-night shadow-[3px_3px_0_#190A38] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.8,.2,1)] [&>span]:text-red ${playing ? 'opacity-0' : ''}`} />
+        <div ref={chipRef} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 max-w-[min(320px,80vw)] truncate border-2 border-night bg-cream px-2.5 py-1.5 font-mono text-[11.5px] leading-tight font-semibold whitespace-nowrap text-night shadow-[3px_3px_0_#190A38] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.8,.2,1)] [&>span]:text-red ${playing ? 'opacity-0' : ''}`} />
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ export function CertificateGallery() {
         ) : list.length === 0 ? (
           <div className="flex flex-col items-center gap-3 border-2 border-dashed border-line px-6 py-14 text-center">
             <Stamp state="empty" size={110} tilt={-6} />
-            <b className="text-[17px]">No certificates yet</b>
+            <b className="text-[16px]">No certificates yet</b>
             <p className="max-w-sm text-muted">Events marked with a certificate give you one after you&apos;re scanned in and out and the organizer confirms who attended.</p>
             <Btn href="/events">Find events with certificates</Btn>
           </div>
@@ -53,7 +53,7 @@ export function CertificateGallery() {
               <div role="radiogroup" aria-label="Year" className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4">
                 {(['all', ...years] as const).map((y) => (
                   <button key={y} type="button" role="radio" aria-checked={year === y} onClick={() => setYear(y)}
-                    className={`h-9 shrink-0 border-2 px-3.5 font-mono text-[12px] font-bold ${year === y ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>{y === 'all' ? 'All' : y}</button>
+                    className={`h-9 shrink-0 border-2 px-3.5 font-mono text-[12px] font-semibold ${year === y ? 'border-night bg-night text-[#F8F7F0]' : 'border-line bg-surface hover:bg-mist'}`}>{y === 'all' ? 'All' : y}</button>
                 ))}
               </div>
             ) : null}
@@ -83,8 +83,8 @@ function CertificateCard({ c }: { c: MyCertificate }) {
   return (
     <article className="flex h-full flex-col border-2 border-night bg-[#F8F7F0] text-[#190A38] shadow-[6px_6px_0_var(--maroon)]">
       <Link href={`/certificates/${c.serial}`} className="relative flex flex-1 flex-col gap-2 overflow-hidden p-5 pr-28 hover:bg-[#F1EEE2]">
-        <span className="flex items-center gap-1.5 font-mono text-[12px] font-bold tracking-[.08em] uppercase text-[#5A4A7A]"><Award size={14} className="text-[#C4682C]" />{c.type === 'VOLUNTEER' ? 'Certificate of volunteering' : c.type === 'COMPLETION' ? 'Certificate of completion' : 'Certificate of participation'}</span>
-        <b className="font-display text-[19px] leading-tight font-extrabold">{c.eventTitle}</b>
+        <span className="flex items-center gap-1.5 font-mono text-[12px] font-semibold tracking-[.08em] uppercase text-[#5A4A7A]"><Award size={14} className="text-[#C4682C]" />{c.type === 'VOLUNTEER' ? 'Certificate of volunteering' : c.type === 'COMPLETION' ? 'Certificate of completion' : 'Certificate of participation'}</span>
+        <b className="font-display text-[17px] leading-tight font-extrabold">{c.eventTitle}</b>
         <span className="text-[15px] text-[#4A3D66]">Issued by {c.communityName}</span>
         <span className="mt-auto pt-3 font-mono text-[13px] text-[#5A4A7A]">{fmtDate(c.eventDate ?? c.issuedAt, null, { year: true })} · {c.serial}</span>
         <span className="absolute top-4 right-3" aria-hidden="true">
@@ -92,9 +92,9 @@ function CertificateCard({ c }: { c: MyCertificate }) {
         </span>
       </Link>
       <div className="flex items-center justify-between gap-2 border-t-2 border-night px-3 py-2">
-        <span className={`inline-flex items-center gap-1 px-1.5 text-[12px] font-bold ${ok ? 'text-[#2E7D4F]' : 'text-[#8A3B2B]'}`}>{ok ? <><BadgeCheck size={14} />Verified</> : <>Not valid: {c.status.toLowerCase()}</>}</span>
+        <span className={`inline-flex items-center gap-1 px-1.5 text-[12px] font-semibold ${ok ? 'text-[#2E7D4F]' : 'text-[#8A3B2B]'}`}>{ok ? <><BadgeCheck size={14} />Verified</> : <>Not valid: {c.status.toLowerCase()}</>}</span>
         <span className="flex items-center gap-1">
-          {ok ? <a href={linkedIn} target="_blank" rel="noopener noreferrer" aria-label={`Add ${c.eventTitle} certificate to LinkedIn`} className="inline-flex h-9 items-center gap-1.5 px-2 text-[12.5px] font-bold text-[#0A66C2] hover:bg-[#E9E4F2]"><Briefcase size={15} />LinkedIn</a> : null}
+          {ok ? <a href={linkedIn} target="_blank" rel="noopener noreferrer" aria-label={`Add ${c.eventTitle} certificate to LinkedIn`} className="inline-flex h-9 items-center gap-1.5 px-2 text-[12.5px] font-semibold text-[#0A66C2] hover:bg-[#E9E4F2]"><Briefcase size={15} />LinkedIn</a> : null}
           <button type="button" onClick={() => void share()} aria-label={`Share ${c.eventTitle} certificate`} className="grid size-9 place-items-center hover:bg-[#E9E4F2]"><Share2 size={16} /></button>
           <a href={`${API_BASE_URL}/api/certificates/${enc(c.serial)}/pdf`} aria-label={`Download ${c.eventTitle} certificate`} className="grid size-9 place-items-center hover:bg-[#E9E4F2]"><Download size={16} /></a>
         </span>

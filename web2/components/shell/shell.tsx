@@ -56,7 +56,7 @@ const Pop = ({ children, className = '' }: { children: React.ReactNode; classNam
   <m.div role="menu" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1, transition: spring.snap }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
     className={`absolute z-50 border-2 border-night bg-raised p-1.5 text-ink shadow-lift ${className}`}>{children}</m.div>
 );
-const itemCls = 'flex w-full items-center gap-3 px-3 py-2.5 text-left text-[15.5px] font-semibold text-ink transition-colors hover:bg-mist focus-visible:bg-mist';
+const itemCls = 'flex w-full items-center gap-3 px-3 py-2.5 text-left text-[15px] font-semibold text-ink transition-colors hover:bg-mist focus-visible:bg-mist';
 
 function CreateMenu({ className = '' }: { className?: string }) {
   const { open, setOpen, box } = useMenu();
@@ -159,13 +159,13 @@ function RecordChip() {
         <span aria-hidden="true" className="hex absolute inset-[2px] bg-gold" />
         <span className="relative font-display text-[16px] leading-none font-extrabold text-night"><Odometer value={count} /></span>
       </span>
-      <span className="font-mono text-[12px] font-bold tracking-[.06em] text-cream uppercase group-hover:underline group-hover:underline-offset-4">Stamps</span>
+      <span className="font-mono text-[12px] font-semibold tracking-[.06em] text-cream uppercase group-hover:underline group-hover:underline-offset-4">Stamps</span>
     </Link>
   );
 }
 
 /** The pink call to action of the top bar, with its hard maroon shadow. */
-const ctaCls = 'press inline-flex items-center gap-1.5 whitespace-nowrap border-2 border-night bg-coral px-[11px] py-2 font-mono text-[11px] font-[650] text-night shadow-[4px_4px_0_var(--maroon)] hover:shadow-[2px_2px_0_var(--maroon)] md:px-[17px] md:py-2.5 md:text-[12.5px]';
+const ctaCls = 'press inline-flex items-center gap-1.5 whitespace-nowrap border-2 border-night bg-coral px-[11px] py-2 font-mono text-[11px] font-semibold text-night shadow-[4px_4px_0_var(--maroon)] hover:shadow-[2px_2px_0_var(--maroon)] md:px-[17px] md:py-2.5 md:text-[12.5px]';
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -239,7 +239,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {verifyBanner ? <VerifyEmailBanner onDismiss={dismissVerify} /> : null}
         {!verifyBanner && user && user.onboarded === false && !/^\/(onboarding|login|signup)/.test(path) ? (
           <Link href="/onboarding" className="flex items-center justify-center gap-3 border-b-2 border-night bg-night px-4 py-2.5 text-[15px] text-cream">
-            <span className="font-mono text-[12px] font-bold tracking-[.06em] text-gold uppercase">Next step</span>
+            <span className="font-mono text-[12px] font-semibold tracking-[.06em] text-gold uppercase">Next step</span>
             <span className="underline-offset-4 hover:underline">Finish setting up your profile so we can suggest the right events →</span>
           </Link>
         ) : null}
@@ -278,7 +278,7 @@ function TabLink({ href, label, aria, on, children }: { href: string; label: str
       className={`relative flex min-w-[60px] flex-col items-center justify-center gap-1 pt-2.5 pb-2 ${on ? 'text-ink' : 'text-muted'}`}>
       {on ? <m.span layoutId="tab-bar-on" className="absolute inset-x-2 top-0 h-[4px] bg-red" transition={spring.snap} /> : null}
       {children}
-      <span className={`font-mono text-[9.5px] tracking-[.04em] uppercase ${on ? 'font-bold' : ''}`}>{label}</span>
+      <span className={`font-mono text-[9.5px] tracking-[.04em] uppercase ${on ? 'font-semibold' : ''}`}>{label}</span>
     </Link>
   );
 }

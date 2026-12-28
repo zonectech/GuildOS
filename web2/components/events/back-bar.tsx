@@ -28,7 +28,7 @@ export function BackBar({ slug }: { slug: string }) {
   };
   return (
     <div className="light border-b-2 border-night bg-cream text-night"><div className="shell-w flex min-h-[52px] items-center justify-between gap-3">
-      <button type="button" onClick={back} className="-ml-2 inline-flex h-10 items-center gap-1.5 px-2 font-mono text-[13.5px] font-bold hover:underline hover:underline-offset-[6px]">
+      <button type="button" onClick={back} className="-ml-2 inline-flex h-10 items-center gap-1.5 px-2 font-mono text-[13.5px] font-semibold hover:underline hover:underline-offset-[6px]">
         <ArrowLeft size={16} />All events
       </button>
       <div className="flex gap-1">

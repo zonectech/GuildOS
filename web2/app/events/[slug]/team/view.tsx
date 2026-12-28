@@ -36,8 +36,8 @@ export function TeamListView({ slug }: { slug: string }) {
       <style>{'@media print { body * { visibility: hidden !important; } #team-print, #team-print * { visibility: visible !important; } #team-print { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 24px; } .no-print { display: none !important; } }'}</style>
       <div id="team-print" className="flex flex-col gap-5">
         <header className="flex flex-col gap-1 border-b-2 border-night pb-4">
-          <p className="font-mono text-[13px] font-bold tracking-[.08em] text-muted uppercase">Event team{data.event.communityName ? ` · ${data.event.communityName}` : ''}</p>
-          <h1 className="font-display text-[clamp(1.31rem,3.28vw,1.8rem)] leading-tight font-extrabold">{data.event.title}</h1>
+          <p className="font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">Event team{data.event.communityName ? ` · ${data.event.communityName}` : ''}</p>
+          <h1 className="font-display text-[clamp(1.15rem,2.89vw,1.58rem)] leading-tight font-extrabold">{data.event.title}</h1>
           <p className="text-[16px] text-muted">{[fmtWhen(data.event.startDate, tz), data.event.venue].filter(Boolean).join(' · ')}</p>
         </header>
 
@@ -51,8 +51,8 @@ export function TeamListView({ slug }: { slug: string }) {
 
         {groups.length ? groups.map(([duty, rows]) => (
           <section key={duty} className="break-inside-avoid">
-            <h2 className="mb-2 flex items-baseline justify-between gap-3 text-[16px] font-extrabold">{duty}<span className="font-mono text-[13px] font-bold text-muted">{rows.length}</span></h2>
-            <table className="w-full border-2 border-night text-left text-[15.5px]">
+            <h2 className="mb-2 flex items-baseline justify-between gap-3 text-[16px] font-extrabold">{duty}<span className="font-mono text-[13px] font-semibold text-muted">{rows.length}</span></h2>
+            <table className="w-full border-2 border-night text-left text-[15px]">
               <thead className="bg-mist text-[12.5px] uppercase tracking-[.04em] text-muted">
                 <tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Arrive by</th><th className="px-3 py-2">Note from the organizer</th></tr>
               </thead>

@@ -27,7 +27,7 @@ import { PageHero, Rail } from '@/components/layout/page';
 type Tab = 'chats' | 'groups' | 'announcements' | 'updates';
 const ago = (iso: string) => fmtAgo(iso);
 const Empty = ({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) => (
-  <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center"><Stamp state="empty" size={100} tilt={-6} /><b className="text-[17px]">{title}</b><p className="max-w-sm text-muted">{body}</p>{action}</div>
+  <div className="flex flex-col items-center gap-3 rounded-none border-2 border-dashed border-line px-6 py-14 text-center"><Stamp state="empty" size={100} tilt={-6} /><b className="text-[16px]">{title}</b><p className="max-w-sm text-muted">{body}</p>{action}</div>
 );
 
 /** The student inbox: chats with communities, announcements, and updates about events you registered for. */
@@ -73,7 +73,7 @@ function Inbox() {
   const go = (t: Tab) => { setTab(t); router.replace(`/inbox?tab=${t}`, { scroll: false }); };
   const openChat = (id: string) => { setChatId(id); router.replace(`/inbox?chat=${id}`, { scroll: false }); };
   if (!user) return gate;
-  const badge = (n?: number) => (n ? <m.span key={n} initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={spring.bouncy} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-none bg-coral px-1.5 text-[11.5px] font-bold text-[#190A38] tabular-nums">{n > 99 ? '99+' : n}</m.span> : null);
+  const badge = (n?: number) => (n ? <m.span key={n} initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={spring.bouncy} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-none bg-coral px-1.5 text-[11.5px] font-semibold text-[#190A38] tabular-nums">{n > 99 ? '99+' : n}</m.span> : null);
   const tabs: [Tab, string, number | undefined][] = [['chats', 'Chats', live.chats], ['groups', 'Group chats', undefined], ['announcements', 'Announcements', live.announcements], ['updates', 'Event updates', undefined]];
 
   return (
@@ -99,7 +99,7 @@ function Inbox() {
                   <button type="button" onClick={() => openChat(c.id)} className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-mist ${chatId === c.id ? 'bg-mist' : ''}`}>
                     {c.community ? <CommunityLogo c={c.community} size={44} /> : null}
                     <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className={`truncate text-[16px] ${c.unread ? 'font-extrabold' : ''}`}>{c.community?.name}</b><small className="shrink-0 text-[12px] text-muted">{ago(c.lastMessageAt)}</small></span>
-                      <span className="flex items-center gap-2"><span className={`truncate text-[14.5px] ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{c.lastFromTeam ? '' : 'You: '}{c.lastMessage}</span>{c.unread ? <span className="ml-auto size-2.5 shrink-0 rounded-full bg-coral" /> : null}</span></span>
+                      <span className="flex items-center gap-2"><span className={`truncate text-[14px] ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{c.lastFromTeam ? '' : 'You: '}{c.lastMessage}</span>{c.unread ? <span className="ml-auto size-2.5 shrink-0 rounded-full bg-coral" /> : null}</span></span>
                   </button>
                 </li>
               )) : <li className="p-6"><Empty title="No chats yet" body="Use “Contact the host” on any event or community page to ask a question." action={<Btn href="/events">Find an event</Btn>} /></li>}

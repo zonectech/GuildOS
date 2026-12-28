@@ -106,13 +106,13 @@ function Onboarding() {
                 const on = interests.includes(t);
                 return (
                   <m.button key={t} type="button" aria-pressed={on} onClick={() => setInterests((x) => (on ? x.filter((y) => y !== t) : [...x, t]))} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} whileTap={{ scale: 0.92 }} transition={{ ...spring.snap, delay: i * 0.02 }}
-                    className={`inline-flex h-10 items-center gap-1.5 rounded-none border-2 px-4 text-[15.5px] font-semibold ${on ? 'border-green-text bg-green text-white' : 'border-line bg-surface'}`}>
+                    className={`inline-flex h-10 items-center gap-1.5 rounded-none border-2 px-4 text-[15px] font-semibold ${on ? 'border-green-text bg-green text-white' : 'border-line bg-surface'}`}>
                     {on ? <Check size={15} strokeWidth={3} /> : null}{t}
                   </m.button>
                 );
               })}
                 {interests.filter((t) => !INTERESTS.includes(t)).map((t) => (
-                  <button key={t} type="button" aria-pressed onClick={() => setInterests((x) => x.filter((y) => y !== t))} className="inline-flex h-10 items-center gap-1.5 rounded-none border-2 border-green-text bg-green px-4 text-[15.5px] font-semibold text-white"><Check size={15} strokeWidth={3} />{t}</button>
+                  <button key={t} type="button" aria-pressed onClick={() => setInterests((x) => x.filter((y) => y !== t))} className="inline-flex h-10 items-center gap-1.5 rounded-none border-2 border-green-text bg-green px-4 text-[15px] font-semibold text-white"><Check size={15} strokeWidth={3} />{t}</button>
                 ))}
               </div>
               <form onSubmit={(e) => { e.preventDefault(); const t = customInterest.trim(); if (t && !interests.includes(t)) setInterests((x) => [...x, t.slice(0, 40)]); setCustomInterest(''); }} className="flex gap-2">
@@ -134,7 +134,7 @@ function Onboarding() {
                     </li>
                   );
                 })}</ul>
-              ) : <p className="rounded-2xl bg-mist p-4 text-[15.5px] text-muted">No suggestions yet. Browse all communities after this.</p>}
+              ) : <p className="rounded-2xl bg-mist p-4 text-[15px] text-muted">No suggestions yet. Browse all communities after this.</p>}
             </div>
           )}
         </StepFlow>

@@ -188,14 +188,14 @@ export function RequestFlow() {
                   <span className="-mt-9 shrink-0 rounded-full bg-surface p-1">
                     {logoUrl ? <img src={logoUrl} alt="" className="size-16 rounded-full border-2 border-line object-cover" /> : <span className="block size-16"><Crest name={d.name || 'Community'} size={64} tilt={0} /></span>}
                   </span>
-                  <span className="min-w-0 pb-1"><b className="block truncate text-[17px]">{d.name || 'Community name'}</b><small className="block truncate text-[14px] text-muted">{d.school || 'Your school'}</small></span>
+                  <span className="min-w-0 pb-1"><b className="block truncate text-[16px]">{d.name || 'Community name'}</b><small className="block truncate text-[14px] text-muted">{d.school || 'Your school'}</small></span>
                 </div>
               </div>
             </div>
           </section>
         ) : step === 1 ? (
           <section className="flex flex-col gap-5">
-            <p className="flex items-start gap-3 rounded-2xl border-2 border-line bg-surface p-4 text-[15.5px]">
+            <p className="flex items-start gap-3 rounded-2xl border-2 border-line bg-surface p-4 text-[15px]">
               <Info size={18} className="mt-0.5 shrink-0 text-green-text" />
               <span>A school email shows you&apos;re a student there. It doesn&apos;t prove you lead this community, so reviewers check both <b>who you are</b> and <b>that you&apos;re allowed to run it</b>. Choose the evidence you have.</span>
             </p>
@@ -225,7 +225,7 @@ export function RequestFlow() {
                             <Btn onClick={() => void confirmCode()} disabled={busy || code.length !== 6}>Confirm</Btn></span>
                         </label>
                       ) : null}
-                      {proof && proof.verified && !proof.selectedMatches ? <p className="text-[14.5px] text-coral-text">Your verified school email is for {proof.matchedSchool}, not {d.school}. Use an address from {d.school}, or upload a letter.</p> : null}
+                      {proof && proof.verified && !proof.selectedMatches ? <p className="text-[14px] text-coral-text">Your verified school email is for {proof.matchedSchool}, not {d.school}. Use an address from {d.school}, or upload a letter.</p> : null}
                     </>
                   )}
                   <label className="flex flex-col gap-1.5"><Label hint="Anything that helps the reviewer.">Note to the reviewer <span className="font-normal text-muted">(optional)</span></Label>
@@ -257,17 +257,17 @@ export function RequestFlow() {
                 <div className="relative z-10 -mt-12 shrink-0 rounded-full bg-surface p-1 shadow-card">
                   {logoUrl ? <img src={logoUrl} alt="" className="size-24 rounded-full object-cover" /> : <Crest name={d.name || 'Community'} size={96} tilt={0} />}
                 </div>
-                <div className="min-w-0 pb-1"><b className="block truncate font-display text-[20px]">{d.name}</b><small className="text-[14.5px] text-muted">{d.school} · {categoryOf(d)}</small></div>
+                <div className="min-w-0 pb-1"><b className="block truncate font-display text-[18px]">{d.name}</b><small className="text-[14px] text-muted">{d.school} · {categoryOf(d)}</small></div>
               </div>
               <p className="border-t border-line px-5 py-4 text-[16px]">{d.summary}</p>
             </div>
-            <dl className="grid gap-2 rounded-2xl border-2 border-line bg-surface p-4 text-[15.5px] sm:grid-cols-[150px_1fr]">
+            <dl className="grid gap-2 rounded-2xl border-2 border-line bg-surface p-4 text-[15px] sm:grid-cols-[150px_1fr]">
               <dt className="text-muted">Your role</dt><dd className="font-semibold">{roleOf(d)}</dd>
               <dt className="text-muted">Evidence</dt><dd className="font-semibold">{d.method === 'SCHOOL_EMAIL' ? `School email: ${proof?.email}` : `Letter: ${letter?.file.name}`}</dd>
               <dt className="text-muted">Group chat</dt><dd className="truncate font-semibold">{d.chatLink}</dd>
               {d.note ? <><dt className="text-muted">Note</dt><dd>{d.note}</dd></> : null}
             </dl>
-            <p className="flex items-start gap-2.5 text-[14.5px] text-muted"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-green-text" />A reviewer looks at every request. You&apos;ll get a notification when there&apos;s a decision or a question; you can also check your requests any time.</p>
+            <p className="flex items-start gap-2.5 text-[14px] text-muted"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-green-text" />A reviewer looks at every request. You&apos;ll get a notification when there&apos;s a decision or a question; you can also check your requests any time.</p>
           </section>
         )}
       </StepFlow>
@@ -299,7 +299,7 @@ function ImagePick({ label, hint, url, onPick, round, required, optional }: { la
   return (
     <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3 hover:bg-mist">
       <span className={`grid size-14 shrink-0 place-items-center overflow-hidden bg-mist text-muted ${round ? 'rounded-full' : 'rounded-xl'}`}>{url ? <img src={url} alt="" className="size-full object-cover" /> : <ImagePlus size={20} />}</span>
-      <span className="min-w-0"><b className="block text-[15.5px]">{label}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}{optional ? <span className="ml-1 font-normal text-muted">(optional)</span> : null}</b><small className="text-[12.5px] text-muted">{hint}</small></span>
+      <span className="min-w-0"><b className="block text-[15px]">{label}{required ? <><span aria-hidden className="ml-0.5 text-coral-text">*</span><span className="sr-only"> (required)</span></> : null}{optional ? <span className="ml-1 font-normal text-muted">(optional)</span> : null}</b><small className="text-[12.5px] text-muted">{hint}</small></span>
       {/* Reset the value so picking the same file again still fires onChange (re-crop / re-preview). */}
       <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { onPick(e.target.files?.[0] ?? null); e.target.value = ''; }} />
     </label>

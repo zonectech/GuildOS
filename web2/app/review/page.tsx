@@ -69,8 +69,8 @@ export default function ReviewQueuePage() {
                       <b className="block truncate text-[16px]">{r.name}</b>
                       <small className="block truncate text-[14px] text-muted">{r.school} · {r.applicant?.fullName ?? 'Applicant'} · {ago(r.submittedAt)}</small>
                       <span className="mt-1.5 flex flex-wrap gap-1.5">
-                        <span className={`rounded-none px-2 py-0.5 text-[11.5px] font-bold ${CHIP[r.status][1]}`}>{CHIP[r.status][0]}</span>
-                        <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-bold text-muted">
+                        <span className={`rounded-none px-2 py-0.5 text-[11.5px] font-semibold ${CHIP[r.status][1]}`}>{CHIP[r.status][0]}</span>
+                        <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2 py-0.5 text-[11.5px] font-semibold text-muted">
                           {r.method === 'SCHOOL_EMAIL' ? <><Mail size={11} />School email</> : <><FileText size={11} />Letter</>}
                           {r.applicant?.schoolEmailVerified ? <BadgeCheck size={12} className="text-green-text" /> : null}
                         </span>

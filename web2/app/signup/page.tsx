@@ -69,7 +69,7 @@ function SignupForm() {
       <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">School<Opt /></span><input autoComplete="organization" value={f.university} onChange={(e) => set('university', e.target.value)} placeholder="e.g. FUT Minna" className={inputCls} /></label>
       <ErrorNote text={error} />
       <Btn size="lg" wide type="submit" disabled={busy || missing.length > 0}>{busy ? 'Creating your account…' : 'Create account'}</Btn>
-      {missing.length > 0 && Boolean(f.fullName || f.email || f.password) ? <p aria-live="polite" className="-mt-2 text-center text-[14.5px] text-muted">To continue, add {missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]}.</p> : null}
+      {missing.length > 0 && Boolean(f.fullName || f.email || f.password) ? <p aria-live="polite" className="-mt-2 text-center text-[14px] text-muted">To continue, add {missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]}.</p> : null}
       <p className="text-center text-[15px] text-muted">Already have an account? <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-green-text hover:underline">Sign in</Link></p>
       <p className="text-center text-[12.5px] text-muted">By creating an account you confirm you’re 16 or older and agree to the <Link href="/terms" className="font-semibold text-green-text hover:underline">terms</Link>, <Link href="/rules" className="font-semibold text-green-text hover:underline">community rules</Link> and <Link href="/privacy" className="font-semibold text-green-text hover:underline">privacy policy</Link>.</p>
     </AuthCard>

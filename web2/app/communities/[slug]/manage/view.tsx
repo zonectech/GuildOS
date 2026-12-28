@@ -84,7 +84,7 @@ export function ManageView({ slug }: { slug: string }) {
     {c.review === 'pending' || c.review === 'declined' ? (
       <div role="status" className="shell-w pt-6">
         <div className="border-2 border-night bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))] p-4 text-ink">
-          <p className="font-bold">{c.review === 'pending' ? 'Waiting for review' : 'Not approved'}</p>
+          <p className="font-semibold">{c.review === 'pending' ? 'Waiting for review' : 'Not approved'}</p>
           <p className="mt-1 text-[16px] leading-[1.55]">{c.review === 'pending'
             ? 'A reviewer checks every new community once. You can set up your page now, and create events as soon as it’s approved.'
             : 'This community wasn’t approved, so it can’t host events.'}{' '}
@@ -95,7 +95,7 @@ export function ManageView({ slug }: { slug: string }) {
     <div className="light border-b-2 border-night bg-sand text-night">
       <nav aria-label="Manage" className="shell-w no-bar flex gap-6 overflow-x-auto">
         {tabs.map((t) => (
-          <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative shrink-0 py-3.5 font-mono text-[12.5px] whitespace-nowrap ${tab === t.value ? 'font-bold text-night' : 'text-[#5B4F78] hover:text-night'}`}>
+          <button key={t.value} type="button" onClick={() => setTab(t.value)} aria-pressed={tab === t.value} className={`relative shrink-0 py-3.5 font-mono text-[12.5px] whitespace-nowrap ${tab === t.value ? 'font-semibold text-night' : 'text-[#5B4F78] hover:text-night'}`}>
             {t.label}{t.count ? <m.span key={t.count} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring.bouncy} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-none bg-coral px-1.5 text-[11.5px] text-[#190A38]">{t.count}</m.span> : null}
             {tab === t.value ? <m.span layoutId="manage-tab" className="absolute inset-x-0 bottom-0 h-[3px] bg-night" transition={spring.snap} /> : null}
           </button>
@@ -153,28 +153,28 @@ function Overview({ ctx, events, pending, go }: { ctx: CommunityPage; events: Ev
             ['Engaged · 60 days', a?.engagedLast60Days ?? 0],
             ['Followers', a?.followerCount ?? 0],
           ].map(([k, v]) => (
-            <div key={k as string} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[24px]"><CountUp to={v as number} /></b><span className="block text-[14px] text-muted">{k}</span></div>
+            <div key={k as string} className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[21px]"><CountUp to={v as number} /></b><span className="block text-[14px] text-muted">{k}</span></div>
           ))}
-          <div className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[24px]">{events === null ? '—' : <CountUp to={events.filter(isCommunityEventCounted).length} />}</b><span className="block text-[14px] text-muted">Events hosted</span></div>
+          <div className="rounded-2xl border-2 border-line bg-surface p-4"><b className="font-display text-[21px]">{events === null ? '—' : <CountUp to={events.filter(isCommunityEventCounted).length} />}</b><span className="block text-[14px] text-muted">Events hosted</span></div>
         </m.section>
         {a ? (
           <m.section variants={rise} className="grid gap-4 rounded-none border-2 border-line bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-            <div><h2 className="mb-1 text-[17px] font-extrabold">Member health</h2><p className="text-[14.5px] text-muted">{a.totalMembers ? Math.round((a.engagedLast60Days / a.totalMembers) * 100) : 0}% engaged recently · {a.newLast30Days} new members · {a.dormantMembers} dormant</p><div className="mt-3 h-3 max-w-xl overflow-hidden rounded-full bg-mist"><m.span initial={{ width: 0 }} animate={{ width: `${a.totalMembers ? Math.round((a.engagedLast60Days / a.totalMembers) * 100) : 0}%` }} transition={spring.soft} className="block h-full rounded-full bg-green-text" /></div></div>
-            <div className="flex items-center gap-2 rounded-2xl bg-mist px-4 py-3"><Star size={20} className="fill-gold text-gold" /><span><b className="block font-display text-[21px] leading-none">{r?.totalRatings ? r.averageRating.toFixed(1) : '—'}</b><small className="text-[12px] text-muted">{r?.totalRatings ? `${r.totalRatings} event ratings` : 'No event ratings'}</small></span></div>
+            <div><h2 className="mb-1 text-[16px] font-extrabold">Member health</h2><p className="text-[14px] text-muted">{a.totalMembers ? Math.round((a.engagedLast60Days / a.totalMembers) * 100) : 0}% engaged recently · {a.newLast30Days} new members · {a.dormantMembers} dormant</p><div className="mt-3 h-3 max-w-xl overflow-hidden rounded-full bg-mist"><m.span initial={{ width: 0 }} animate={{ width: `${a.totalMembers ? Math.round((a.engagedLast60Days / a.totalMembers) * 100) : 0}%` }} transition={spring.soft} className="block h-full rounded-full bg-green-text" /></div></div>
+            <div className="flex items-center gap-2 rounded-2xl bg-mist px-4 py-3"><Star size={20} className="fill-gold text-gold" /><span><b className="block font-display text-[19px] leading-none">{r?.totalRatings ? r.averageRating.toFixed(1) : '—'}</b><small className="text-[12px] text-muted">{r?.totalRatings ? `${r.totalRatings} event ratings` : 'No event ratings'}</small></span></div>
           </m.section>
         ) : null}
         {a && a.totalMembers < 5 ? null : <m.section variants={rise} className="rounded-none border-2 border-line bg-surface p-5">
-          <h2 className="mb-3 text-[17px] font-extrabold">New members by month</h2>
+          <h2 className="mb-3 text-[16px] font-extrabold">New members by month</h2>
           {a ? <Bars data={a.joinsByMonth.map((j) => ({ label: new Date(`${j.month}-01T00:00`).toLocaleDateString('en-GB', { month: 'short' }), value: j.count }))} /> : <div className="shimmer h-36 rounded-xl" />}
         </m.section>}
         {past.length ? <m.section variants={rise} className="rounded-none border-2 border-line bg-surface p-5">
-          <h2 className="mb-3 text-[17px] font-extrabold">Check-ins per event</h2>
+          <h2 className="mb-3 text-[16px] font-extrabold">Check-ins per event</h2>
           <Bars data={past.map((e) => ({ label: e.title.replace(/^\[(DEMO|TEST)\]\s*/i, '').slice(0, 14), value: Math.max(e.attendedCount, e.checkedInCount) }))} color="bg-gold" />
         </m.section> : null}
       </div>
       <div className="flex min-w-0 flex-col gap-5">
         <m.section variants={rise} className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-          <h2 className="flex items-center gap-2 text-[17px] font-extrabold"><ListTodo size={18} />To do</h2>
+          <h2 className="flex items-center gap-2 text-[16px] font-extrabold"><ListTodo size={18} />To do</h2>
           {setupDone < setup.length ? (
             <div className="flex flex-col gap-1.5">
               <span className="text-[14px] text-muted">Page setup · {setupDone} of {setup.length} done</span>
@@ -185,16 +185,16 @@ function Overview({ ctx, events, pending, go }: { ctx: CommunityPage; events: Ev
             <ul className="flex flex-col gap-1">
               {todo.map((t) => (
                 <li key={t.text}>
-                  {'href' in t && t.href ? <a href={t.href} className="flex items-center gap-2.5 rounded-xl px-2 py-2 text-[15.5px] font-semibold hover:bg-mist"><span className="size-2 shrink-0 rounded-full bg-coral" />{t.text}</a>
-                    : <button type="button" onClick={'act' in t ? t.act : undefined} className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left text-[15.5px] font-semibold hover:bg-mist"><span className="size-2 shrink-0 rounded-full bg-coral" />{t.text}</button>}
+                  {'href' in t && t.href ? <a href={t.href} className="flex items-center gap-2.5 rounded-xl px-2 py-2 text-[15px] font-semibold hover:bg-mist"><span className="size-2 shrink-0 rounded-full bg-coral" />{t.text}</a>
+                    : <button type="button" onClick={'act' in t ? t.act : undefined} className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left text-[15px] font-semibold hover:bg-mist"><span className="size-2 shrink-0 rounded-full bg-coral" />{t.text}</button>}
                 </li>
               ))}
             </ul>
-          ) : <p className="flex items-center gap-2 text-[15.5px] text-muted"><CircleCheck size={18} className="text-green-text" />All caught up.</p>}
+          ) : <p className="flex items-center gap-2 text-[15px] text-muted"><CircleCheck size={18} className="text-green-text" />All caught up.</p>}
         </m.section>
         <m.section variants={rise} className="flex flex-col gap-3">
-          <h2 className="text-[17px] font-extrabold">Next event</h2>
-          {events === null ? <div className="shimmer h-28 rounded-2xl" /> : next ? <EventTicket event={next} /> : <div className="rounded-2xl border-2 border-dashed border-line p-5 text-center text-[15.5px] text-muted">Nothing scheduled. <Link href={`/events/new?community=${c.slug}`} className="font-semibold text-green-text hover:underline">Create an event</Link></div>}
+          <h2 className="text-[16px] font-extrabold">Next event</h2>
+          {events === null ? <div className="shimmer h-28 rounded-2xl" /> : next ? <EventTicket event={next} /> : <div className="rounded-2xl border-2 border-dashed border-line p-5 text-center text-[15px] text-muted">Nothing scheduled. <Link href={`/events/new?community=${c.slug}`} className="font-semibold text-green-text hover:underline">Create an event</Link></div>}
         </m.section>
       </div>
     </m.div>
@@ -208,7 +208,7 @@ function Bars({ data, color = 'bg-green-text' }: { data: { label: string; value:
     <div className="flex h-44 min-w-0 items-end gap-1 sm:gap-2" role="img" aria-label={data.map((d) => `${d.label}: ${d.value}`).join(', ')}>
       {data.map((d, i) => (
         <div key={`${d.label}-${i}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-          <span className="text-[11.5px] font-bold text-muted tabular-nums">{d.value || ''}</span>
+          <span className="text-[11.5px] font-semibold text-muted tabular-nums">{d.value || ''}</span>
           <div className="flex min-h-0 w-full flex-1 items-end justify-center"><m.span className={`w-full max-w-10 origin-bottom rounded-t-lg ${color}`} style={{ height: `${Math.max(3, (d.value / max) * 100)}%` }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...spring.soft, delay: i * 0.04 }} /></div>
           <span className="w-full truncate text-center text-[11px] text-muted">{d.label}</span>
         </div>
@@ -280,7 +280,7 @@ function MembersTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promise
     <div className="flex flex-col gap-6">
       {pending.length ? (
         <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5" aria-labelledby="req-h">
-          <h2 id="req-h" className="text-[17px] font-extrabold">Join requests <span className="text-muted tabular-nums">{pending.length}</span></h2>
+          <h2 id="req-h" className="text-[16px] font-extrabold">Join requests <span className="text-muted tabular-nums">{pending.length}</span></h2>
           <p className="text-[12.5px] text-muted sm:hidden">Swipe right to approve, left to decline.</p>
           <ul className="flex flex-col gap-2">
             <AnimatePresence initial={false}>
@@ -323,17 +323,17 @@ function MembersTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promise
                       {p.title && !TEAM_TITLES.includes(p.title) ? <option value="__current">{p.title}</option> : null}
                       <option value="__custom">Custom…</option>
                     </select>
-                  ) : p.title ? <span className="mt-1 inline-block rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-bold text-green-text">{p.title}</span> : null) : null}
+                  ) : p.title ? <span className="mt-1 inline-block rounded-none bg-tint px-2 py-0.5 text-[11.5px] font-semibold text-green-text">{p.title}</span> : null) : null}
                 </span>
                 {mayEdit && p.role !== 'OWNER' ? (
                   <span className="flex items-center gap-1.5">
                     <select aria-label={`Role for ${p.name}`} value={p.role} disabled={busy === p.membershipId} onChange={(e) => void changeRole(p, e.target.value as Exclude<CommunityRole, 'OWNER'>)}
-                      className="h-9 rounded-xl border-2 border-line bg-surface px-2.5 text-[14.5px] font-semibold outline-none focus:border-green-text">
+                      className="h-9 rounded-xl border-2 border-line bg-surface px-2.5 text-[14px] font-semibold outline-none focus:border-green-text">
                       <option value="ADMIN">Admin</option><option value="HELPER">Volunteer</option><option value="MEMBER">Member</option>
                     </select>
                     <button type="button" onClick={() => setRemoving(p)} aria-label={`Remove ${p.name}`} className="grid size-9 place-items-center rounded-xl text-muted hover:bg-mist hover:text-coral-text"><UserMinus size={17} /></button>
                   </span>
-                ) : <span className={`rounded-none px-2.5 py-0.5 text-[12px] font-bold ${p.role === 'MEMBER' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}>{ROLE_LABEL[p.role]}</span>}
+                ) : <span className={`rounded-none px-2.5 py-0.5 text-[12px] font-semibold ${p.role === 'MEMBER' ? 'bg-mist text-muted' : 'bg-tint text-green-text'}`}>{ROLE_LABEL[p.role]}</span>}
               </m.li>
             ))}
             {!list.length ? <li className="px-4 py-8 text-center text-muted">Nobody matches.</li> : null}
@@ -386,11 +386,11 @@ function InviteMembersSheet({ open, onClose, communityId, canCreateLink }: { ope
   return (
     <Sheet open={open} onClose={onClose} title="Invite members" width={480}>
       <div className="flex flex-col gap-4 px-5 pb-6">
-        <p className="text-[15.5px] text-muted">Paste up to 50 email addresses. Existing members are skipped, and every invitation uses the community&apos;s branded join flow.</p>
+        <p className="text-[15px] text-muted">Paste up to 50 email addresses. Existing members are skipped, and every invitation uses the community&apos;s branded join flow.</p>
         <textarea value={emails} onChange={(e) => setEmails(e.target.value)} maxLength={6000} placeholder={'student1@example.com\nstudent2@example.com'} aria-label="Email addresses" className="min-h-[150px] w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none focus:border-green-text" />
         <p className="text-[12.5px] text-muted">{parsed.length}/50 unique addresses</p>
         <Btn wide size="lg" onClick={() => void send()} disabled={busy || !parsed.length || parsed.length > 50}>{busy ? 'Working…' : `Send ${parsed.length || ''} invitation${parsed.length === 1 ? '' : 's'}`}</Btn>
-        {canCreateLink ? <><div className="flex items-center gap-3 text-[12px] font-bold text-muted"><span className="h-px flex-1 bg-line" />OR<span className="h-px flex-1 bg-line" /></div><Btn wide kind="secondary" onClick={() => void copyLink()} disabled={busy}>Copy shareable join link</Btn></> : null}
+        {canCreateLink ? <><div className="flex items-center gap-3 text-[12px] font-semibold text-muted"><span className="h-px flex-1 bg-line" />OR<span className="h-px flex-1 bg-line" /></div><Btn wide kind="secondary" onClick={() => void copyLink()} disabled={busy}>Copy shareable join link</Btn></> : null}
       </div>
     </Sheet>
   );
@@ -422,7 +422,7 @@ function EventsTab({ events, slug }: { events: Event[] | null; slug: string }) {
         <div key={e.id} className="flex flex-col gap-1.5">
           <EventTicket event={e} />
           <div className="flex flex-wrap gap-2 pl-1 text-[14px]">
-            <span className={`rounded-none px-2 py-0.5 font-bold ${e.status === 'DRAFT' ? 'bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))]' : phaseOf(e) === 'AFTER' && e.status !== 'COMPLETED' ? 'bg-[color-mix(in_srgb,var(--coral)_22%,var(--surface))]' : 'bg-mist text-muted'}`}>
+            <span className={`rounded-none px-2 py-0.5 font-semibold ${e.status === 'DRAFT' ? 'bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))]' : phaseOf(e) === 'AFTER' && e.status !== 'COMPLETED' ? 'bg-[color-mix(in_srgb,var(--coral)_22%,var(--surface))]' : 'bg-mist text-muted'}`}>
               {e.status === 'DRAFT' ? 'Draft' : phaseOf(e) === 'LIVE' ? 'Live' : phaseOf(e) === 'CANCELLED' ? 'Cancelled' : phaseOf(e) === 'AFTER' ? (e.status === 'COMPLETED' ? 'Attendance finalized' : 'Attendance to finalize') : 'Published'}
             </span>
             <Link href={`/events/${e.slug}/edit`} className="font-semibold text-green-text hover:underline">Edit</Link>
@@ -500,7 +500,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
     <div className="flex min-w-0 max-w-2xl flex-col gap-6">
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
-        <h2 className="text-[17px] font-extrabold">Profile</h2>
+        <h2 className="text-[16px] font-extrabold">Profile</h2>
         {/* A live look at your community header, with the logo and cover you pick. */}
         <div className="overflow-hidden rounded-2xl border-2 border-line">
           {coverUrl ? <img src={coverUrl} alt="" className="h-24 w-full object-cover" /> : <div className="h-24 bg-mist" />}
@@ -510,7 +510,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
                 ? <img src={logoUrl} alt="" className="size-16 rounded-full border-2 border-line object-cover" />
                 : <span className="grid size-16 place-items-center rounded-full border-2 border-line bg-mist text-green-text"><ImagePlus size={22} /></span>}
             </span>
-            <span className="flex min-w-0 items-center gap-1.5 pb-1"><b className="block truncate text-[17px]">{name || 'Community name'}</b>{c.verified ? <VerifiedTick size={18} /> : null}</span>
+            <span className="flex min-w-0 items-center gap-1.5 pb-1"><b className="block truncate text-[16px]">{name || 'Community name'}</b>{c.verified ? <VerifiedTick size={18} /> : null}</span>
           </div>
         </div>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Name<Req /></span><input className={field} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
@@ -523,7 +523,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
           {([['Logo', setLogo, logo, logoUrl], ['Cover', setCover, cover, coverUrl]] as const).map(([label, set, f, url]) => (
             <label key={label} className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line p-3 hover:bg-mist">
               {url ? <img src={url} alt="" className={`shrink-0 border-2 border-line object-cover ${label === 'Logo' ? 'size-11 rounded-full' : 'h-11 w-16'}`} /> : <ImagePlus size={20} className="text-green-text" />}
-              <span className="min-w-0"><b className="block text-[15.5px]">{label}</b><small className="block truncate text-[12.5px] text-muted">{f ? f.name : url ? 'Tap to change' : 'Upload one'}</small></span>
+              <span className="min-w-0"><b className="block text-[15px]">{label}</b><small className="block truncate text-[12.5px] text-muted">{f ? f.name : url ? 'Tap to change' : 'Upload one'}</small></span>
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { (label === 'Logo' ? setRawLogo : set)(e.target.files?.[0] ?? null); e.target.value = ''; }} />
             </label>
           ))}
@@ -544,7 +544,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
       </section>
 
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
-        <h2 className="text-[17px] font-extrabold">Links</h2>
+        <h2 className="text-[16px] font-extrabold">Links</h2>
         <label className="flex flex-col gap-1.5"><span className="flex items-center gap-1.5 text-[15px] font-semibold">Group chat link{chat ? <ChatIcon url={chat} size={16} /> : null}</span><input className={field} inputMode="url" value={chat} onChange={(e) => setChat(e.target.value)} placeholder="https://chat.whatsapp.com/…" /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           {SOCIAL_SITES.map(({ site, label, hint }) => (
@@ -554,7 +554,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
       </section>
 
       <section className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
-        <h2 className="text-[17px] font-extrabold">Joining and rules</h2>
+        <h2 className="text-[16px] font-extrabold">Joining and rules</h2>
         <div className="flex flex-col gap-2"><span className="text-[15px] font-semibold">How replies appear</span>
           <div role="radiogroup" aria-label="How replies appear" className="grid gap-2 sm:grid-cols-2">
             {([['NAME_AND_TITLE', 'Name and title', 'e.g. Amina Yusuf · Publicity Secretary'], ['TITLE_ONLY', 'Title only', 'e.g. Publicity Secretary']] as const).map(([v, t, s]) => (
@@ -573,8 +573,8 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
       <Btn size="lg" onClick={() => void save()} disabled={busy} className="self-start">{busy ? 'Saving…' : 'Save changes'}</Btn>
 
       <section className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
-        <h2 className="flex items-center gap-2 text-[17px] font-extrabold"><Crown size={18} className="text-[var(--stamp-gold)]" />Hand over leadership</h2>
-        <p className="text-[15.5px] text-muted">At the end of your term, make another Admin the Owner. Members, events, history and everyone&apos;s stamps stay as they are; you stay on as an Admin.</p>
+        <h2 className="flex items-center gap-2 text-[16px] font-extrabold"><Crown size={18} className="text-[var(--stamp-gold)]" />Hand over leadership</h2>
+        <p className="text-[15px] text-muted">At the end of your term, make another Admin the Owner. Members, events, history and everyone&apos;s stamps stay as they are; you stay on as an Admin.</p>
         {admins.length ? (
           <div className="flex flex-wrap gap-2">{admins.map((p) => <Btn key={p.membershipId} kind="secondary" size="sm" onClick={() => { setHandTo(p); setConfirmName(''); }}><Avatar name={p.name} src={p.avatar} size={22} ring={false} />{p.name}</Btn>)}</div>
         ) : <p className="text-[15px]">Make someone an Admin first (Members tab), then hand over to them.</p>}
@@ -587,9 +587,9 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
         <div className="overflow-hidden border-2 border-night bg-surface shadow-[6px_6px_0_var(--maroon)]">
           <div className="relative aspect-[8/3] overflow-hidden" style={coverUrl ? undefined : { background: ACCENTS[accent] }}>{coverUrl ? <CoverArt src={coverUrl} local /> : null}</div>
           <div className="flex flex-col gap-1.5 px-4 pb-4">
-            <span className="relative z-10 -mt-8 block size-16 overflow-hidden rounded-full border-4 bg-surface" style={{ borderColor: ACCENTS[accent] }}>{logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center font-display text-[17px] font-extrabold">{name.trim().slice(0, 2).toUpperCase() || '?'}</span>}</span>
-            <b className="font-display text-[17px] leading-tight font-extrabold break-words">{name.trim() || 'Community name'}</b>
-            <span className="text-[14.5px] text-muted">{summary.trim() || 'Your short bio shows here.'}</span>
+            <span className="relative z-10 -mt-8 block size-16 overflow-hidden rounded-full border-4 bg-surface" style={{ borderColor: ACCENTS[accent] }}>{logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center font-display text-[16px] font-extrabold">{name.trim().slice(0, 2).toUpperCase() || '?'}</span>}</span>
+            <b className="font-display text-[16px] leading-tight font-extrabold break-words">{name.trim() || 'Community name'}</b>
+            <span className="text-[14px] text-muted">{summary.trim() || 'Your short bio shows here.'}</span>
           </div>
         </div>
       </aside>

@@ -60,7 +60,7 @@ function Grid({ list, label, attended, view, action, appear, moving }: { list: E
       <div className="flex flex-col">
         {days.map(({ day, events }) => (
           <div key={day} className="flex flex-col">
-            <h3 className="sticky top-[var(--nav-h)] z-10 -mx-1 border-b-2 border-night bg-paper px-1 py-2.5 font-mono text-[13px] font-bold tracking-[.08em] text-ink uppercase">{day}</h3>
+            <h3 className="sticky top-[var(--nav-h)] z-10 -mx-1 border-b-2 border-night bg-paper px-1 py-2.5 font-mono text-[13px] font-semibold tracking-[.08em] text-ink uppercase">{day}</h3>
             <div className="relative flex flex-col">
               <span aria-hidden="true" className="absolute top-0 bottom-0 left-[10px] w-[2px] bg-night" />
               {events.map((e) => item(e, n++, <EventAgendaRow event={e} attended={attended.has(e.id)} />))}
@@ -72,7 +72,7 @@ function Grid({ list, label, attended, view, action, appear, moving }: { list: E
   }
   return (
     <section className="flex flex-col gap-5">
-      {label || action ? <div className="flex flex-wrap items-center justify-between gap-3">{label ? <h2 className="text-[clamp(1.64rem,2.79vw,2.25rem)] leading-[1] font-extrabold tracking-[-.03em]">{label}</h2> : <span />}{action}</div> : null}
+      {label || action ? <div className="flex flex-wrap items-center justify-between gap-3">{label ? <h2 className="text-[clamp(1.44rem,2.46vw,1.98rem)] leading-[1] font-extrabold tracking-[-.03em]">{label}</h2> : <span />}{action}</div> : null}
       {body}
     </section>
   );
@@ -188,19 +188,19 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
     <div className="flex flex-col gap-4">
       <MiniCalendar value={day} onChange={(value) => { setCollection('all'); setDay(value); }} marked={marked} />
       {!day ? <RadioGroup title="When" name="when" options={WHEN} value={when} onChange={(value) => { setWhen(value); if (value !== 'NOW') setCollection('all'); }} /> : null}
-      <label className="flex flex-col gap-2"><span className="font-display text-[16px] font-bold">School</span>
-        <select aria-label="School" value={schoolPick} onChange={(e) => setSchoolPick(e.target.value)} className="h-10 w-full min-w-0 border-2 border-line bg-surface pr-8 pl-3.5 text-[14.5px] font-semibold text-ink outline-none focus:border-green-text">
+      <label className="flex flex-col gap-2"><span className="font-display text-[16px] font-semibold">School</span>
+        <select aria-label="School" value={schoolPick} onChange={(e) => setSchoolPick(e.target.value)} className="h-10 w-full min-w-0 border-2 border-line bg-surface pr-8 pl-3.5 text-[14px] font-semibold text-ink outline-none focus:border-green-text">
           <option value="">All schools</option>{school ? <option value={MY_SCHOOL}>My school ({school})</option> : null}
           {schools.filter((v) => norm(v) !== norm(school)).map((v) => <option key={v} value={v}>{v}</option>)}
         </select>
       </label>
       <RadioGroup title="Location" name="place" options={placeOptions} value={place} onChange={setPlace} />
       <CheckGroup title="Type" all="All types" options={typeList.map((t) => ({ value: t, label: typeStyle(t).label }))} value={types} onChange={setTypes} />
-      <fieldset className="flex flex-col gap-0.5 border-t border-line pt-4"><legend className="float-left mb-2 w-full font-display text-[16px] font-bold">Certificate</legend>
+      <fieldset className="flex flex-col gap-0.5 border-t border-line pt-4"><legend className="float-left mb-2 w-full font-display text-[16px] font-semibold">Certificate</legend>
         <CheckRow on={certOnly} onClick={() => setCertOnly(!certOnly)}>Only events with a certificate</CheckRow>
       </fieldset>
       {collections.beginners.length || collection === 'beginners' ? (
-        <fieldset className="flex flex-col gap-0.5 border-t border-line pt-4"><legend className="float-left mb-2 w-full font-display text-[16px] font-bold">Level</legend>
+        <fieldset className="flex flex-col gap-0.5 border-t border-line pt-4"><legend className="float-left mb-2 w-full font-display text-[16px] font-semibold">Level</legend>
           <CheckRow on={collection === 'beginners'} onClick={() => { setCollection(collection === 'beginners' ? 'all' : 'beginners'); setWhen('NOW'); setDay(''); }}>Good for beginners</CheckRow>
         </fieldset>
       ) : null}
@@ -208,7 +208,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   );
   const filterButton = (
     <button type="button" onClick={() => (wide ? setPanel(!panel) : setSheet(true))} aria-expanded={wide ? panel : sheet}
-      className="press relative hidden h-14 shrink-0 items-center gap-2 border-2 border-night bg-coral px-5 font-mono text-[14px] font-[650] text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] lg:inline-flex">
+      className="press relative hidden h-14 shrink-0 items-center gap-2 border-2 border-night bg-coral px-5 font-mono text-[14px] font-semibold text-night shadow-[5px_5px_0_var(--maroon)] hover:shadow-[3px_3px_0_var(--maroon)] lg:inline-flex">
       {showPanel ? <PanelRightClose size={17} /> : <SlidersHorizontal size={17} />}{showPanel ? 'Hide filters' : 'Filters'}
       {filtering && !showPanel ? <span className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}
     </button>
@@ -258,7 +258,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
         <div className="mesh flex min-w-0 flex-col gap-9">
           {/* Phones: quick chips and the Filters button. */}
           <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
-            <button type="button" onClick={() => setSheet(true)} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[12.5px] font-bold text-night">
+            <button type="button" onClick={() => setSheet(true)} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[12.5px] font-semibold text-night">
               <SlidersHorizontal size={15} />Filters{filtering ? <span className="absolute -top-1.5 -right-1.5 size-3 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}
             </button>
             {school ? <Chip on={schoolPick === MY_SCHOOL} onClick={() => setSchoolPick(schoolPick === MY_SCHOOL ? '' : MY_SCHOOL)}>My school</Chip> : null}
@@ -307,7 +307,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
           <m.aside initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={spring.soft}>
             <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3">
               <div className="box p-5"><p className="eyebrow mb-4">Filter events</p>{filters}</div>
-              {filtering ? <button type="button" onClick={reset} className="self-start font-mono text-[13px] font-bold underline underline-offset-4 hover:decoration-2">Clear all filters</button> : null}
+              {filtering ? <button type="button" onClick={reset} className="self-start font-mono text-[13px] font-semibold underline underline-offset-4 hover:decoration-2">Clear all filters</button> : null}
             </div>
           </m.aside>
         ) : null}

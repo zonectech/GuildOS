@@ -55,9 +55,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <>
                   {t.icon ? <span className="shrink-0">{t.icon}</span> : null}
                   <span className="min-w-0 flex-1 text-left">
-                    {t.title ? <b className="block truncate text-[14.5px]">{t.title}</b> : null}
+                    {t.title ? <b className="block truncate text-[14px]">{t.title}</b> : null}
                     {t.subtitle ? <span className="block truncate text-[12px] font-semibold text-muted">{t.subtitle}</span> : null}
-                    <span className={rich ? 'mt-0.5 line-clamp-2 text-[14.5px] font-medium' : ''}>{t.text}</span>
+                    <span className={rich ? 'mt-0.5 line-clamp-2 text-[14px] font-medium' : ''}>{t.text}</span>
                   </span>
                 </>
               );

@@ -23,7 +23,7 @@ function Swatches() {
       {COLORS.map(([token, use]) => (
         <div key={token} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface p-2.5">
           <span className="size-11 shrink-0 rounded-xl border-2 border-line" style={{ background: `var(--${token})` }} />
-          <span className="min-w-0"><b className="block text-[14.5px] text-ink">--{token}</b><small className="block truncate text-[12px] text-muted">{use}</small></span>
+          <span className="min-w-0"><b className="block text-[14px] text-ink">--{token}</b><small className="block truncate text-[12px] text-muted">{use}</small></span>
         </div>
       ))}
     </div>
@@ -32,7 +32,7 @@ function Swatches() {
 
 const Section = ({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-4 border-t border-line pt-8">
-    <div><h2 className="text-[24px] font-extrabold">{title}</h2>{note ? <p className="mt-1 max-w-2xl text-[16px] text-muted">{note}</p> : null}</div>
+    <div><h2 className="text-[21px] font-extrabold">{title}</h2>{note ? <p className="mt-1 max-w-2xl text-[16px] text-muted">{note}</p> : null}</div>
     {children}
   </section>
 );
@@ -50,8 +50,8 @@ export function DesignSystem() {
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-10 px-4 pt-8 pb-16 sm:px-8 lg:pt-12">
       <header className="mesh">
-        <span className="text-[14px] font-bold font-mono uppercase tracking-[.14em] text-green-text">Kintriva</span>
-        <h1 className="mt-2 text-[40px] font-extrabold sm:text-[52px]">Design system</h1>
+        <span className="text-[14px] font-semibold font-mono uppercase tracking-[.14em] text-green-text">Kintriva</span>
+        <h1 className="mt-2 text-[34px] font-extrabold sm:text-[44px]">Design system</h1>
         <p className="mt-2 max-w-xl text-[16px] text-muted">The stamp is the signature. Everything else is warm paper, confident type and green ink, with motion that feels physical.</p>
       </header>
 
@@ -65,13 +65,13 @@ export function DesignSystem() {
 
       <Section title="Type" note="Archivo 900 for headings, Inter for body text, Martian Mono for labels and buttons.">
         <div className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-6">
-          <span className="font-display text-[52px] font-extrabold leading-none tracking-[-.03em]">Every event counts</span>
-          <span className="font-display text-[32px] font-extrabold leading-none tracking-[-.03em]">Happening now</span>
-          <span className="font-display text-[21px] font-extrabold tracking-[-.02em]">Guest list</span>
+          <span className="font-display text-[44px] font-extrabold leading-none tracking-[-.03em]">Every event counts</span>
+          <span className="font-display text-[28px] font-extrabold leading-none tracking-[-.03em]">Happening now</span>
+          <span className="font-display text-[19px] font-extrabold tracking-[-.02em]">Guest list</span>
           <span className="text-[16px]">Body large: register and get your QR pass.</span>
           <span className="text-[16px]">Body: Thursday 14 November, 2:00 pm – 5:00 pm.</span>
           <span className="text-[14px] text-muted">Small: 86 of 128 checked in.</span>
-          <span className="text-[13px] font-bold font-mono uppercase tracking-[.12em] text-green-text">Label: Workshop</span>
+          <span className="text-[13px] font-semibold font-mono uppercase tracking-[.12em] text-green-text">Label: Workshop</span>
         </div>
         <p className="text-[15px] text-muted">Spacing runs on a 4px grid (4, 8, 12, 16, 20, 24, 32, 40, 56). Cards round to 22px, sheets to 28px, chips and pills fully.</p>
       </Section>
@@ -90,7 +90,7 @@ export function DesignSystem() {
             </button>
           ))}
         </div>
-        <p className="text-[14.5px] text-muted">Tap a tile to replay. Pages: content rises 12px and children stagger 50ms apart; avatars cascade 40ms apart; buttons squish to 0.96 on press.</p>
+        <p className="text-[14px] text-muted">Tap a tile to replay. Pages: content rises 12px and children stagger 50ms apart; avatars cascade 40ms apart; buttons squish to 0.96 on press.</p>
       </Section>
 
       <Section title="The stamp" note="A crisp SVG seal with an event label and state-specific status. Small sizes use a simplified badge. Four states, four inks.">
@@ -127,12 +127,12 @@ export function DesignSystem() {
           {['Ada', 'Tobi B', 'Kemi O', 'Musa', 'Zainab I', 'Chidi'].map((n) => <Avatar key={n} name={n} size={52} />)}
           <Avatar name="Checked in" size={52} checked />
           <Avatar name="Attended" size={52} stamped />
-          <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[14px] font-bold"><MiniStamp size={15} />14 stamps</span>
+          <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[14px] font-semibold"><MiniStamp size={15} />14 stamps</span>
         </div>
         <div className="flex flex-col gap-4 rounded-none border-2 border-line bg-surface p-5">
           <div className="flex flex-wrap items-center gap-4">
             <AvatarStack people={stack} total={count} max={6} size={44} label={`${count} going`} />
-            <span className="flex items-baseline gap-2 font-display text-[21px] font-extrabold">Going · <Odometer value={count} className="text-green-text" /></span>
+            <span className="flex items-baseline gap-2 font-display text-[19px] font-extrabold">Going · <Odometer value={count} className="text-green-text" /></span>
           </div>
           <div className="flex flex-wrap gap-2">
             <Btn size="sm" onClick={() => { setStack((s) => [{ id: `n${Date.now()}`, name: `Guest ${s.length + 1}` }, ...s]); setCount((c) => c + 1); toast('Guest just joined', <Sparkles size={16} className="text-green-text" />); }}>Someone joins</Btn>

@@ -15,7 +15,7 @@ export function StepFlow({ steps, current, direction, children }: { steps: strin
       <div className="flex flex-col gap-3">
         <ol className="flex items-center justify-between gap-2" aria-label="Steps">
           {steps.map((s, i) => (
-            <li key={s} aria-current={i === current ? 'step' : undefined} className={`flex min-w-0 items-center gap-2 text-[14.5px] font-semibold ${i <= current ? 'text-ink' : 'text-muted'}`}>
+            <li key={s} aria-current={i === current ? 'step' : undefined} className={`flex min-w-0 items-center gap-2 text-[14px] font-semibold ${i <= current ? 'text-ink' : 'text-muted'}`}>
               <m.span animate={{ scale: i === current ? 1.08 : 1 }} transition={spring.snap}
                 className={`grid size-7 shrink-0 place-items-center rounded-full text-[12.5px] font-extrabold ${i < current ? 'bg-green text-white' : i === current ? 'bg-ink text-paper' : 'bg-mist text-muted'}`}>
                 {i < current ? <Check size={14} strokeWidth={3} /> : i + 1}
