@@ -28,6 +28,7 @@ import { attendeePage } from '@/lib/attendee-pagination';
 import { RegistrationSettings } from '@/components/host/registration-settings';
 import { DoorWorkspace } from '@/components/host/door-workspace';
 import { DeskGuestList } from '@/components/host/desk-guest-list';
+import { EventSpeakers } from '@/components/host/event-speakers';
 import { EventTeamTools } from '@/components/host/event-team-tools';
 import { doorBySlug } from '@/lib/door';
 import { isOffline } from '@/lib/offline';
@@ -159,6 +160,7 @@ export function Workspace({ slug }: { slug: string }) {
       {tab === 'team' ? <>
       {(phase === 'BEFORE' || phase === 'LIVE' || phase === 'AFTER') && !external ? <Helpers ev={ev} ended={phase === 'AFTER'} reloadPeople={loadPeople} /> : null}
       {phase !== 'CANCELLED' ? <EventTeamTools eventId={ev.id} /> : null}
+      {phase !== 'CANCELLED' && !external ? <EventSpeakers eventId={ev.id} slug={ev.slug} /> : null}
       </> : null}
       {tab === 'people' ? <>
       {phase !== 'DRAFT' ? <RegistrationManager ev={ev} people={people} phase={phase} reload={load} /> : null}
