@@ -227,6 +227,13 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             </m.section>
           ) : null}
 
+          {event.whatToBring ? (
+            <m.section variants={rise} aria-labelledby="bring-h">
+              <h2 id="bring-h" className="mb-3 border-b-2 border-line pb-2 font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">What to bring</h2>
+              <p className="whitespace-pre-wrap break-words text-[15px]">{event.whatToBring}</p>
+            </m.section>
+          ) : null}
+
           {/* Phones: the register card follows the About; desktops have it on the right. */}
           <div id="register" className="scroll-mt-24 lg:hidden">{viewerReady ? <RegisterCard detail={detail} viewer={user} onChange={merge} onRegistered={() => setMe(true)} /> : <div className="shimmer h-[230px]" />}</div>
 
