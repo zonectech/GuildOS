@@ -67,9 +67,9 @@ export async function eventCaptions(eventId: string, actorId: string, origin: st
   const about = String(event.description ?? '').replace(/\s+/g, ' ').trim().slice(0, 600);
   const external = event.attendanceSource === 'EXTERNAL';
   const cert = Boolean(event.certificateEnabled) && !external;
-  // Outside listings register on another site, so captions never promise free registration on Kintriva.
-  const cta = external ? 'Details and registration' : 'Register free';
-  const igEnd = external ? 'Details and registration: link in bio.' : 'Register free on Kintriva, link in bio.';
+  // Outside listings register on another site. Captions never promise free registration, since ticketing may come.
+  const cta = external ? 'Details and registration' : 'Register on Kintriva';
+  const igEnd = external ? 'Details and registration: link in bio.' : 'Register on Kintriva, link in bio.';
   const template: EventCaptions = {
     whatsapp: [`*${event.title}*`, [date, where].filter(Boolean).join(' · '), about ? about.slice(0, 180) : '', cert ? 'Certificate for attendees who check in and out.' : '', `${cta}: ${link}`].filter(Boolean).join('\n'),
     x: `${event.title}${date ? `, ${date}` : ''}${where ? ` at ${where}` : ''}. ${host ? `Hosted by ${host}. ` : ''}${cta}: ${link}`.slice(0, 280),
@@ -91,7 +91,8 @@ export async function eventCaptions(eventId: string, actorId: string, origin: st
             '"whatsapp": 3 to 6 short lines, the title in *asterisks*, date and place on one line, end with the exact link. ' +
             '"x": one post under 260 characters including the exact link. ' +
             `"instagram": 2 short paragraphs and end with "${igEnd}" (no link).` +
-            (external ? ' Registration happens on another site, so never say registration is free or on Kintriva.' : ''),
+            ' Never say the event or registration is free.' +
+            (external ? ' Registration happens on another site, so never say registration is on Kintriva.' : ''),
         },
         {
           role: 'user',

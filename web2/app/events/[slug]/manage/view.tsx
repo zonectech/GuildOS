@@ -229,7 +229,7 @@ function Captions({ ev }: { ev: Loaded }) {
 function WhatsAppShare({ ev }: { ev: Loaded }) {
   const href = () => {
     const where = ev.draft.mode === 'VIRTUAL' ? 'Online' : ev.draft.venue;
-    const text = [`*${ev.draft.title}*`, [fmtWhen(ev.draft.startDate, ev.draft.timezone), where].filter(Boolean).join(' · '), `Register free on Kintriva: ${eventShareUrl(ev.slug)}`].join('\n');
+    const text = [`*${ev.draft.title}*`, [fmtWhen(ev.draft.startDate, ev.draft.timezone), where].filter(Boolean).join(' · '), `Register on Kintriva: ${eventShareUrl(ev.slug)}`].join('\n');
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   };
   return <Btn kind="secondary" size="sm" onClick={() => window.open(href(), '_blank', 'noopener,noreferrer')}><Megaphone size={15} />Share on WhatsApp</Btn>;

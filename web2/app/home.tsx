@@ -29,7 +29,7 @@ const rowBtn = (tone: 'coral' | 'gold' | 'cream') => `press inline-flex h-11 min
 /** What a club leader gets, in their words: each line is something the site really does. */
 const ORGANIZER_PERKS: [string, string][] = [
   ['An event page in minutes', 'Date, venue, directions and a WhatsApp share button, on one link.'],
-  ['Registration with a cap', 'Students sign up free and you see who is coming before the day.'],
+  ['Registration with a cap', 'Students register in a tap and you see who is coming before the day.'],
   ['QR check-in at the door', 'Scan passes on your phone, even when the network is weak.'],
   ['Certificates and stamps', 'Finalize attendance and every attendee gets proof they were there.'],
 ];
@@ -82,7 +82,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       <section aria-label="Kintriva" className="on-dark border-b-2 border-night bg-deep">
         <Skyline spots={spots}
           title={<>Collect a stamp from <em className="not-italic">every campus event.</em></>}
-          lead="Find campus events and register free. Get scanned in at the door, and the event's stamp goes on your profile for good."
+          lead="Find campus events and register in a tap. Get scanned in at the door, and the event's stamp goes on your profile for good."
           actions={<Link href="/events" className="press inline-flex h-12 items-center border-2 border-night bg-gold px-5 font-mono text-[14px] font-semibold text-night shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">See events</Link>} />
       </section>
 
@@ -91,7 +91,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         <div className="shell-w flex flex-col items-center gap-3 py-4 text-center lg:flex-row lg:justify-center lg:gap-7">
           <p className="font-display text-[clamp(0.94rem,1.73vw,1.17rem)] leading-[1.05] font-extrabold tracking-[-.02em]">Every event you attend, <em className="whitespace-nowrap not-italic">stamped on your profile.</em></p>
           <span aria-hidden="true" className="hidden h-7 w-[2px] bg-sand lg:block" />
-          <p className="font-mono text-[12px] font-semibold tracking-[.08em] text-[#5B4F78] uppercase">Free to join · Certificates when organizers offer them</p>
+          <p className="font-mono text-[12px] font-semibold tracking-[.08em] text-[#5B4F78] uppercase">Register in a tap · Certificates when organizers offer them</p>
         </div>
       </div>
 
@@ -126,7 +126,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
               <p className="eyebrow text-red dark:text-gold">{upcoming.length ? 'Explore events' : list.length ? 'Recently' : 'Events'}</p>
               <h2 className="band-heading mt-3">{upcoming.length ? <>Coming up <em>next.</em></> : list.length ? <>What just <em>happened.</em></> : <>First events, <em>coming soon.</em></>}</h2>
             </div>
-            <p className="max-w-[48ch] text-[1rem] leading-[1.55] text-muted">Register for free. Get scanned in at the door, and once the organizer finalizes attendance the stamp is yours.</p>
+            <p className="max-w-[48ch] text-[1rem] leading-[1.55] text-muted">Register in a tap. Get scanned in at the door, and once the organizer finalizes attendance the stamp is yours.</p>
           </div>
           {list.length ? (
             <ul className="border-b-2 border-night">
@@ -190,7 +190,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         <div className="shell-w grid gap-x-16 gap-y-10 min-[900px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
           <div>
             <p className="eyebrow text-red dark:text-gold">For club leaders</p>
-            <h2 id="organizers-h" className="band-heading mt-3">Run your events <em>here, free.</em></h2>
+            <h2 id="organizers-h" className="band-heading mt-3">Run your events <em>here.</em></h2>
             <p className="mt-5 max-w-[46ch] text-[1.08rem] leading-[1.6] text-muted">Stop chasing names on paper lists and WhatsApp polls. Post the event once and Kintriva handles the rest.</p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Btn kind="gold" href="/communities/request">Start a community</Btn>
@@ -251,10 +251,10 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         <div className="shell-w flex flex-wrap items-center justify-between gap-7">
           <div>
             <h2 className="band-heading">{user ? <>Find your <em className="underline decoration-[6px] underline-offset-[10px]">next stamp.</em></> : <>Your stamp book <em className="underline decoration-[6px] underline-offset-[10px]">is waiting.</em></>}</h2>
-            <p className="mt-4 max-w-[52ch] text-[1.08rem] leading-[1.6]">{user ? 'There is always something on. Pick an event, register, and show up.' : 'Sign up free, register for an event, and get scanned in at the door. That is all it takes.'}</p>
+            <p className="mt-4 max-w-[52ch] text-[1.08rem] leading-[1.6]">{user ? 'There is always something on. Pick an event, register, and show up.' : 'Sign up, register for an event, and get scanned in at the door. That is all it takes.'}</p>
           </div>
           <div className="flex flex-wrap gap-4">
-            {user ? <Btn kind="secondary" size="lg" href="/events">Browse events</Btn> : <><Btn kind="secondary" size="lg" href="/signup">Sign up free</Btn><Btn kind="gold" size="lg" href="/events">See events</Btn></>}
+            {user ? <Btn kind="secondary" size="lg" href="/events">Browse events</Btn> : <><Btn kind="secondary" size="lg" href="/signup">Sign up</Btn><Btn kind="gold" size="lg" href="/events">See events</Btn></>}
           </div>
         </div>
       </section>

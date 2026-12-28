@@ -311,13 +311,13 @@ export function welcomeEmailTemplate(name: string, opts: { viaGoogle?: boolean }
   const googleNote = opts.viaGoogle ? 'You signed up with Google. To also sign in with a password, set one in Settings.' : '';
   const site = config.frontendUrl.replace(/\/+$/, '');
   const subject = `Welcome to ${config.brandName}`;
-  const text = `Hi ${firstName(name)},\n\nWelcome to ${config.brandName}. Find campus events, register free, get scanned in at the door, and collect a stamp on your profile for every event you attend. When an organizer offers a certificate, it shows on your profile once it's issued.\n\nFind your first event: ${site}/events\nJoin your clubs: ${site}/communities\n\n${googleNote ? googleNote + '\n\n' : ''}${textFooter()}`;
+  const text = `Hi ${firstName(name)},\n\nWelcome to ${config.brandName}. Find campus events, register in a tap, get scanned in at the door, and collect a stamp on your profile for every event you attend. When an organizer offers a certificate, it shows on your profile once it's issued.\n\nFind your first event: ${site}/events\nJoin your clubs: ${site}/communities\n\n${googleNote ? googleNote + '\n\n' : ''}${textFooter()}`;
   const html = shell({
     chip: { label: 'Welcome', bg: BRAND.lime },
     preheader: 'Here’s where to start',
     heading: `Welcome to ${BRAND.name}`,
     bodyHtml: `<p style="margin:0 0 14px;">Hi ${esc(firstName(name))},</p>
-      <p style="margin:0 0 14px;">Find campus events, register free, get scanned in at the door, and collect a stamp on your profile for every event you attend.</p>
+      <p style="margin:0 0 14px;">Find campus events, register in a tap, get scanned in at the door, and collect a stamp on your profile for every event you attend.</p>
       <p style="margin:0 0 14px;">When an organizer offers a certificate, it shows on your profile once it’s issued. Join your clubs to hear about their events first: <a href="${esc(site + '/communities')}" style="color:${BRAND.purple};font-weight:600;">browse communities</a>.</p>`,
     ctaLabel: 'Find your first event',
     ctaUrl: `${site}/events`,

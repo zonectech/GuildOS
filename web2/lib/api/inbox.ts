@@ -94,7 +94,7 @@ export async function eventUpdates(): Promise<Notice[]> {
 }
 
 /** Quick replies for the team inbox. */
-export const QUICK_REPLIES = ['Yes, bring your laptop.', 'Registration is free; just tap Register on the event page.', 'Your certificate comes after we finalize attendance.', 'Thanks! We’ve fixed it.', 'See you there!'];
+export const QUICK_REPLIES = ['Yes, bring your laptop.', 'Just tap Register on the event page.', 'Your certificate comes after we finalize attendance.', 'Thanks! We’ve fixed it.', 'See you there!'];
 
 export interface GroupRoom {
   _id: string;
