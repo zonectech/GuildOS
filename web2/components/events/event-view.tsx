@@ -222,14 +222,14 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           {/* What the event is, before asking anyone to register. */}
           {event.description || event.summary ? (
             <m.section variants={rise} aria-labelledby="about-h">
-              <h2 id="about-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">About</h2>
+              <h2 id="about-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 text-[15.5px] font-semibold text-muted">About</h2>
               <div className="prose-ev">{event.description ? renderMarkdown(event.description) : <p>{event.summary}</p>}</div>
             </m.section>
           ) : null}
 
           {event.whatToBring ? (
             <m.section variants={rise} aria-labelledby="bring-h">
-              <h2 id="bring-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">What to bring</h2>
+              <h2 id="bring-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 text-[15.5px] font-semibold text-muted">What to bring</h2>
               <p className="whitespace-pre-wrap break-words text-[15px]">{event.whatToBring}</p>
             </m.section>
           ) : null}
@@ -244,7 +244,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
           {detail.speakers.length ? (
             <m.section variants={rise} aria-labelledby="speakers-h">
-              <h2 id="speakers-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">Speakers</h2>
+              <h2 id="speakers-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 text-[15.5px] font-semibold text-muted">Speakers</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {detail.speakers.map((s) => (
                   <div key={s.id} className="flex items-center gap-3">
@@ -259,7 +259,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
           {phase === 'LIVE' || phase === 'AFTER' ? <MemoriesSection eventId={event.id} eventTitle={event.title} signedIn={Boolean(user)} /> : null}
 
           <m.section variants={rise} aria-labelledby="hosts-h">
-            <h2 id="hosts-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">Hosted by</h2>
+            <h2 id="hosts-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 text-[15.5px] font-semibold text-muted">Hosted by</h2>
             <div className="flex flex-col gap-1">
               {[event.community, ...detail.coHosts].map((c) => (
                 <a key={c.id} href={c.slug ? `/communities/${c.slug}` : undefined} className="group -mx-2 flex min-w-0 items-center gap-3 px-2 py-2 transition-colors hover:bg-mist sm:gap-4">

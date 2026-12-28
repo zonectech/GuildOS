@@ -60,7 +60,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
   return (
     <section aria-labelledby="guests-h">
       <div className="flex items-center justify-between gap-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2">
-        <h2 id="guests-h" className="flex items-baseline gap-2 font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">
+        <h2 id="guests-h" className="flex items-baseline gap-2 text-[15.5px] font-semibold text-muted">
           {word}<span className="text-muted">·</span><Odometer value={count} className="text-green-text" />
         </h2>
         {!list.listVisible ? <span className="inline-flex items-center gap-1 rounded-none bg-mist px-2.5 py-1 text-[11.5px] font-semibold text-muted"><Info size={12} />Guest list hidden by the hosts</span> : null}
