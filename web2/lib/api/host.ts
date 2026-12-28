@@ -86,9 +86,9 @@ export const emptyDraft = (): EventDraft => {
 type RawHostEvent = Partial<EventDraft> & {
   certificateContent?: { signatories?: { name?: string; title?: string; image?: string }[] };
   _id: string; slug: string; status: string; communityId: string; title: string; startDate: string | null; endDate: string | null;
-  registrationCount?: number; checkedInCount?: number; completedCount?: number; attendanceFinalizedAt?: string | null; cancellationReason?: string;
+  registrationCount?: number; checkedInCount?: number; completedCount?: number; attendanceFinalizedAt?: string | null; cancellationReason?: string; shareCaption?: string;
 };
-export interface HostEvent { id: string; slug: string; status: string; communityId: string; draft: EventDraft; registrationCount: number; checkedInCount: number; completedCount: number; finalizedAt: string | null; finalizesAt: string | null; cancellationReason: string }
+export interface HostEvent { id: string; slug: string; status: string; communityId: string; draft: EventDraft; registrationCount: number; checkedInCount: number; completedCount: number; finalizedAt: string | null; finalizesAt: string | null; cancellationReason: string; shareCaption: string }
 const toHostEvent = (e: RawHostEvent): HostEvent => {
   const d = emptyDraft();
   const pick = <K extends keyof EventDraft>(k: K) => (e[k] ?? d[k]) as EventDraft[K];
@@ -105,7 +105,7 @@ const toHostEvent = (e: RawHostEvent): HostEvent => {
       certificateNamePlacement: { ...defaultNamePlacement(), ...(e.certificateNamePlacement ?? {}) }, certificateQrBox: e.certificateQrBox ?? null, certificateSignatureBox: e.certificateSignatureBox ?? null,
       certificateSigner: (() => { const s = e.certificateContent?.signatories?.[0]; return { name: s?.name ?? '', title: s?.title ?? '', image: s?.image ?? '' }; })(),
     },
-    registrationCount: e.registrationCount ?? 0, checkedInCount: e.checkedInCount ?? 0, completedCount: e.completedCount ?? 0, finalizedAt: e.attendanceFinalizedAt ?? null, finalizesAt: null, cancellationReason: e.cancellationReason ?? '',
+    registrationCount: e.registrationCount ?? 0, checkedInCount: e.checkedInCount ?? 0, completedCount: e.completedCount ?? 0, finalizedAt: e.attendanceFinalizedAt ?? null, finalizesAt: null, cancellationReason: e.cancellationReason ?? '', shareCaption: e.shareCaption ?? '',
   };
 };
 /** What the API is sent: the form, with the one signer as the certificate's signatory. */
@@ -282,6 +282,10 @@ export interface TeamList { event: { title: string; startDate: string | null; en
 /** The team list behind a secret link (no sign-in needed). */
 export const publicTeamList = (slug: string, key: string) => api<TeamList>(`/api/events/team-list/${enc(slug)}?k=${encodeURIComponent(key)}`);
 export interface EventCaptions { whatsapp: string; x: string; instagram: string; source: 'ai' | 'template' }
+/** Saves the organizer's share message ('' goes back to the default). */
+export const saveShareCaption = (id: string, caption: string) =>
+  api<{ shareCaption: string }>(`/api/events/${enc(id)}/share-caption`, { method: 'PUT', body: JSON.stringify({ caption }) }).then((r) => r.shareCaption);
+
 /** Three ready-to-post captions, written from the event's own details. */
 export const eventCaptions = (id: string) =>
   api<{ captions: EventCaptions }>(`/api/events/${enc(id)}/captions`, { method: 'POST', body: JSON.stringify({ origin: typeof window !== 'undefined' ? window.location.origin : '' }) }).then((r) => r.captions);

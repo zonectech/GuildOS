@@ -23,7 +23,7 @@ import { requireAuth, optionalAuth, type AuthenticatedRequest } from '../middlew
 import { aiLimiter, uploadLimiter, viewPingLimiter, communityEmailSenderLimiter, communityEmailVerifyLimiter } from '../middleware/rate-limit';
 import { upload, persistUploads } from '../middleware/upload';
 import { generateEventDraft, generateCertificateWording, parseDocumentForEvent, isAllowedDocMime } from '../services/event-ai.service';
-import { eventCaptions, manageTeamShareLink, publicTeamList } from '../services/event/event-team-share.service';
+import { eventCaptions, manageTeamShareLink, publicTeamList, setShareCaption } from '../services/event/event-team-share.service';
 import { addEventMemories, deleteEventMemory, listEventMemories, reportEventMemory, setEventMemoryHidden, albumWindow, registrationShowsAttendance, MEMORY_LIMIT_PER_PERSON } from '../services/event/event-memory.service';
 import { EventMemoryModel } from '../models/event-memory.model';
 import multer from 'multer';
@@ -1665,6 +1665,15 @@ eventsRouter.post('/:id/team-link', requireCommunityAuth, async (req: Authentica
   try { return res.json(await manageTeamShareLink(req.params.id, req.userId as string, (req.body as { action?: unknown })?.action)); }
   catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to change the team link';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+// The organizer's share message, used when anyone shares the event from its page.
+eventsRouter.put('/:id/share-caption', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json(await setShareCaption(req.params.id, req.userId as string, req.body?.caption)); }
+  catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to save the share message';
     return res.status(statusFor(message)).json({ error: message });
   }
 });

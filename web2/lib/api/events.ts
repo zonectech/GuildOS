@@ -11,6 +11,7 @@ type RawEvent = {
   venue?: string; address?: string; state?: string; communityId: string; communityName?: string; communitySlug?: string; communityUniversity?: string; communityLogo?: string;
   registrationCount?: number; checkedInCount?: number; completedCount?: number; capacity?: number; certificateOffer?: Event['certificate'];
   cancellationReason?: string; registrationPolicy?: Event['registrationPolicy']; registrationClosed?: boolean; registrationDeadline?: string | null;
+  shareCaption?: string;
   attendanceSource?: 'GUILDOS' | 'EXTERNAL'; attendanceFinalizedAt?: string | null; finalizesAt?: string | null; partnerRegistrationUrl?: string; partnerRegistrationLabel?: string; days?: unknown[];
 };
 type RawRegistration = { _id: string; status: Registration['status']; qrToken: string; passCode?: string; checkInAt: string | null; checkOutAt: string | null; answers?: Registration['answers'] };
@@ -63,6 +64,7 @@ function toEvent(e: RawEvent, community?: RawDetail['community']): Event {
     externalRegistration: external ? { url: e.partnerRegistrationUrl as string, label: e.partnerRegistrationLabel || 'the partner site' } : null,
     external: e.attendanceSource === 'EXTERNAL', finalized: Boolean(e.attendanceFinalizedAt), finalizesAt: e.finalizesAt ?? null,
     multiDay: (e.days ?? []).length > 1,
+    shareCaption: e.shareCaption ?? '',
   };
 }
 

@@ -106,3 +106,16 @@ export async function eventCaptions(eventId: string, actorId: string, origin: st
     return template;
   }
 }
+
+/**
+ * The organizer's share message: what people send when they share the event from its page. Plain text,
+ * up to 1,200 characters, with control characters removed; '' goes back to the default message.
+ */
+export async function setShareCaption(eventId: string, actorId: string, caption: unknown) {
+  const event = await requireEditableEvent(eventId, actorId) as any;
+  const text = String(caption ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').trim();
+  if (text.length > 1200) throw new Error('Keep the share message under 1,200 characters.');
+  event.shareCaption = text;
+  await event.save();
+  return { shareCaption: text };
+}

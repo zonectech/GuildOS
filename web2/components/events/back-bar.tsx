@@ -20,6 +20,9 @@ const useOrigin = () => useSyncExternalStore(noSubscribe, () => window.location.
 /** A ready-to-send message: the title in bold, when and where, a line about it, then the link. */
 function caption(e: Event | undefined, url: string) {
   if (!e) return url;
+  // The organizer's own message when they've saved one, with the link added if it isn't already in it.
+  const own = (e.shareCaption ?? '').trim();
+  if (own) return own.includes(url) || own.includes(`/events/${e.slug}`) || own.includes(url.replace(/^https?:\/\/[^/]+/, '')) ? own : `${own}\n${url}`;
   const where = e.mode === 'VIRTUAL' ? 'Online' : e.venue;
   const about = (e.summary ?? '').replace(/\s+/g, ' ').trim();
   return [
