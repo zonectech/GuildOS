@@ -29,7 +29,7 @@ function caption(e: Event | undefined, url: string) {
     `*${e.title}*`,
     [fmtWhen(e.startDate, e.timezone), where].filter(Boolean).join(' · '),
     about ? (about.length > 160 ? `${about.slice(0, 157).trimEnd()}…` : about) : '',
-    `${e.external ? 'Details and registration' : 'Register free on Kintriva'}: ${url}`,
+    `${e.external ? 'Details and registration' : 'Register on Kintriva'}: ${url}`,
   ].filter(Boolean).join('\n');
 }
 

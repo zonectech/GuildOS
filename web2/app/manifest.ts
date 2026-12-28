@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: BRAND,
     short_name: BRAND,
-    description: 'Find campus events, register free, get scanned in, and collect a stamp for every event you attend.',
+    description: 'Find campus events, register in a tap, get scanned in, and collect a stamp for every event you attend.',
     start_url: '/events',
     scope: '/',
     display: 'standalone',
