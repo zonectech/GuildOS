@@ -1,7 +1,10 @@
 'use client';
 import { useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, MessageCircle, Share2 } from 'lucide-react';
+import { ArrowLeft, Share2 } from 'lucide-react';
+import { ChatIcon } from '@/components/brand/chat-icon';
+import type { Event } from '@/lib/api/types';
+import { fmtWhen } from '@/lib/format';
 import { cameFromList, returnToList } from '@/lib/back';
 import { useToast } from '@/components/ui/toast';
 import { eventShareUrl } from '@/lib/share-link';
@@ -14,7 +17,20 @@ import { eventShareUrl } from '@/lib/share-link';
 const noSubscribe = () => () => undefined;
 const useOrigin = () => useSyncExternalStore(noSubscribe, () => window.location.origin, () => '');
 
-export function BackBar({ slug }: { slug: string }) {
+/** A ready-to-send message: the title in bold, when and where, a line about it, then the link. */
+function caption(e: Event | undefined, url: string) {
+  if (!e) return url;
+  const where = e.mode === 'VIRTUAL' ? 'Online' : e.venue;
+  const about = (e.summary ?? '').replace(/\s+/g, ' ').trim();
+  return [
+    `*${e.title}*`,
+    [fmtWhen(e.startDate, e.timezone), where].filter(Boolean).join(' · '),
+    about ? (about.length > 160 ? `${about.slice(0, 157).trimEnd()}…` : about) : '',
+    `${e.external ? 'Details and registration' : 'Register free on Kintriva'}: ${url}`,
+  ].filter(Boolean).join('\n');
+}
+
+export function BackBar({ slug, event }: { slug: string; event?: Event }) {
   const router = useRouter();
   const toast = useToast();
   const origin = useOrigin();
@@ -24,7 +40,8 @@ export function BackBar({ slug }: { slug: string }) {
   };
   const share = async () => {
     const url = eventShareUrl(slug);
-    try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ }
+    // Apps that take text get the full caption (the link is inside it); copying gives just the link.
+    try { if (navigator.share) await navigator.share(event ? { text: caption(event, url) } : { url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* dismissed */ }
   };
   return (
     <div className="light border-b-2 border-night bg-cream text-night"><div className="shell-w flex min-h-[52px] items-center justify-between gap-3">
@@ -32,7 +49,7 @@ export function BackBar({ slug }: { slug: string }) {
         <ArrowLeft size={16} />All events
       </button>
       <div className="flex gap-1">
-        <a href={`https://wa.me/?text=${encodeURIComponent(eventShareUrl(slug, origin))}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" className="grid size-10 place-items-center border-2 border-transparent hover:border-night"><MessageCircle size={18} /></a>
+        <a href={`https://wa.me/?text=${encodeURIComponent(caption(event, eventShareUrl(slug, origin)))}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" className="grid size-10 place-items-center border-2 border-transparent hover:border-night"><ChatIcon platform="WHATSAPP" size={20} /></a>
         <button type="button" onClick={() => void share()} aria-label="Share" className="grid size-10 place-items-center border-2 border-transparent hover:border-night"><Share2 size={18} /></button>
       </div>
     </div></div>
