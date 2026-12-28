@@ -200,7 +200,7 @@ export interface EventDetail {
   viewerPersonHostInvite: { id: string } | null;
   viewerPartnershipInvite: { partnershipId: string; communityName: string } | null;
   saved: boolean;
-  speakers: { id: string; name: string; title: string; organization: string; photo: string }[];
+  speakers: { id: string; name: string; title: string; organization: string; photo: string; role: string }[];
   coHosts: Community[];
   contacts: { name: string; phone: string; email: string }[];
 }

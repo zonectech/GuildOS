@@ -33,7 +33,7 @@ type RawDetail = {
   viewerPartnershipInvite?: { partnershipId: string; communityName: string } | null;
   certificateOffer: Event['certificate'];
   viewerBookmarked?: boolean;
-  speakers?: { _id: string; fullName: string; title: string; organization: string; photo: string }[];
+  speakers?: { _id: string; fullName: string; title: string; organization: string; photo: string; speakerType?: string }[];
   coHosts?: { partnershipId: string; name: string; slug: string; logo: string }[];
 };
 
@@ -78,6 +78,9 @@ export async function listEvents(communityId?: string): Promise<Event[]> {
   return r.events.map((e) => toEvent(e));
 }
 
+/** How each speaker type reads on the event page. */
+const SPEAKER_ROLES: Record<string, string> = { GUEST: 'Guest speaker', WORKSHOP: 'Workshop lead', PANEL: 'Panelist', TRAINER: 'Trainer' };
+
 export async function getEvent(slug: string): Promise<EventDetail> {
   const r = await api<RawDetail>(`/api/events/${enc(slug)}`);
   return {
@@ -97,7 +100,7 @@ export async function getEvent(slug: string): Promise<EventDetail> {
     viewerPersonHostInvite: r.viewerPersonHostInvite ?? null,
     viewerPartnershipInvite: r.viewerPartnershipInvite ?? null,
     saved: Boolean(r.viewerBookmarked),
-    speakers: (r.speakers ?? []).map((s) => ({ id: s._id, name: s.fullName, title: s.title, organization: s.organization, photo: mediaUrl(s.photo) })),
+    speakers: (r.speakers ?? []).map((s) => ({ id: s._id, name: s.fullName, title: s.title, organization: s.organization, photo: mediaUrl(s.photo), role: SPEAKER_ROLES[s.speakerType ?? ''] ?? '' })),
     coHosts: (r.coHosts ?? []).map((c) => ({ id: c.partnershipId, name: c.name, slug: c.slug, logo: mediaUrl(c.logo), verified: true })),
     contacts: ((r.event as RawEvent & { contacts?: EventDetail['contacts'] }).contacts ?? []),
   };

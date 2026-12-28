@@ -249,7 +249,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
                 {detail.speakers.map((s) => (
                   <div key={s.id} className="flex items-center gap-3">
                     <Avatar name={s.name} src={s.photo} size={48} />
-                    <span className="min-w-0"><b className="block truncate">{s.name}</b><small className="block truncate text-[14px] text-muted">{[s.title, s.organization].filter(Boolean).join(', ')}</small></span>
+                    <span className="min-w-0"><b className="block truncate">{s.name}</b>{s.role ? <small className="block truncate font-mono text-[12px] font-semibold tracking-[.06em] text-green-text uppercase">{s.role}</small> : null}<small className="block truncate text-[14px] text-muted">{[s.title, s.organization].filter(Boolean).join(', ')}</small></span>
                   </div>
                 ))}
               </div>
