@@ -175,3 +175,39 @@ export function buildCertificatePdf(input: {
   push(`trailer\n<< /Size ${count} /Root 1 0 R${info ? ' /Info 9 0 R' : ''} >>\nstartxref\n${xref}\n%%EOF\n`);
   return Buffer.concat(parts);
 }
+
+/** One A4 page showing a picture, such as a drawn report, with optional document properties. */
+export function buildImagePdf(input: { jpeg: Buffer; width: number; height: number; info?: PdfInfo }) {
+  const landscape = input.width > input.height;
+  const [pw, ph] = landscape ? [842, 595] : [595, 842];
+  const scale = Math.min(pw / input.width, ph / input.height);
+  const iw = +(input.width * scale).toFixed(2);
+  const ih = +(input.height * scale).toFixed(2);
+  const ix = +((pw - iw) / 2).toFixed(2);
+  const iy = +((ph - ih) / 2).toFixed(2);
+  const body = `q ${iw} 0 0 ${ih} ${ix} ${iy} cm /Im1 Do Q\n`;
+  const parts: Buffer[] = [];
+  const offsets: number[] = [0];
+  let position = 0;
+  const push = (chunk: Buffer | string) => { const b = typeof chunk === 'string' ? Buffer.from(chunk, 'binary') : chunk; parts.push(b); position += b.length; };
+  const object = (id: number, content: Buffer | string) => { offsets[id] = position; push(`${id} 0 obj\n`); push(content); push('\nendobj\n'); };
+  push('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  object(2, '<< /Type /Pages /Kids [5 0 R] /Count 1 >>');
+  object(3, Buffer.concat([
+    Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${input.width} /Height ${input.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${input.jpeg.length} >>\nstream\n`, 'binary'),
+    input.jpeg,
+    Buffer.from('\nendstream', 'binary'),
+  ]));
+  object(4, `<< /Length ${body.length} >>\nstream\n${body}endstream`);
+  object(5, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im1 3 0 R >> >> /Contents 4 0 R >>`);
+  const info = input.info;
+  if (info) {
+    object(6, `<< /Title ${pdfUnicode(info.title)} /Author ${pdfUnicode(info.author)} /Subject ${pdfUnicode(info.subject)} /Keywords ${pdfUnicode(info.keywords)} /Creator ${pdfUnicode(info.creator)} /Producer ${pdfUnicode(info.creator)} >>`);
+  }
+  const count = info ? 7 : 6;
+  const xref = position;
+  push(`xref\n0 ${count}\n0000000000 65535 f \n${offsets.slice(1).map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`);
+  push(`trailer\n<< /Size ${count} /Root 1 0 R${info ? ' /Info 6 0 R' : ''} >>\nstartxref\n${xref}\n%%EOF\n`);
+  return Buffer.concat(parts);
+}
