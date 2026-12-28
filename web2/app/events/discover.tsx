@@ -21,11 +21,12 @@ import { Sheet, useIsDesktop } from '@/components/ui/sheet';
 import { Stamp } from '@/components/brand/stamp';
 import { jumpTo, takeRestore } from '@/lib/back';
 import { fmtDate } from '@/lib/format';
+import { CategoryTiles, PopularTags, categoryCounts, categoryLabel, categoryOf, tagCounts } from '@/components/events/browse-sections';
 
 // Kept between visits, so coming back from an event shows the list at once, at the same spot.
 let cached: Event[] | null = null;
 // The filters too, so the list comes back exactly as it was left.
-const kept = { collection: 'all' as DiscoveryCollection, search: '', day: '', when: 'NOW', place: '', schoolPick: '', types: [] as string[], certOnly: false, panel: true };
+const kept = { collection: 'all' as DiscoveryCollection, search: '', day: '', when: 'NOW', place: '', schoolPick: '', types: [] as string[], certOnly: false, panel: true, category: '', tag: '' };
 /** The School filter value for "the signed-in person's own school". */
 const MY_SCHOOL = '__mine__';
 const norm = (v?: string | null) => (v ?? '').trim().toLowerCase();
@@ -115,6 +116,8 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const [schoolPick, setSchoolPick] = useState(kept.schoolPick);
   const [types, setTypes] = useState<string[]>(kept.types);
   const [certOnly, setCertOnly] = useState(kept.certOnly);
+  const [category, setCategory] = useState(kept.category);
+  const [tag, setTag] = useState(kept.tag);
   const [panel, setPanel] = useState(kept.panel);
   const [sheet, setSheet] = useState(false);
   const [view, setView] = useEventView();
@@ -122,10 +125,10 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   // Turns on the cards' layout animation the first time the view or a filter changes.
   const [moving, setMoving] = useState(false);
   const firstFilters = useRef(true);
-  useEffect(() => { if (firstFilters.current) { firstFilters.current = false; return; } setMoving(true); }, [view, search, day, when, place, schoolPick, types, certOnly, collection]);
+  useEffect(() => { if (firstFilters.current) { firstFilters.current = false; return; } setMoving(true); }, [view, search, day, when, place, schoolPick, types, certOnly, collection, category, tag]);
   // At 1440px and wider the filters can sit on the right; narrower, they open as a drawer.
   const wide = useIsDesktop('(min-width: 1440px)');
-  useEffect(() => { Object.assign(kept, { search, day, when, place, schoolPick, types, certOnly, panel, collection }); }, [search, day, when, place, schoolPick, types, certOnly, panel, collection]);
+  useEffect(() => { Object.assign(kept, { search, day, when, place, schoolPick, types, certOnly, panel, collection, category, tag }); }, [search, day, when, place, schoolPick, types, certOnly, panel, collection, category, tag]);
 
   const load = useCallback(() => { setError(null); listEvents().then((list) => { cached = list; setEvents(list); }).catch(setError); }, []);
   // The list came with the page: nothing to fetch. Otherwise load it (and refresh a list kept from before).
@@ -163,14 +166,16 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
     if (withWhen && when !== 'ALL' && !(when === 'NOW' ? ph === 'LIVE' || ph === 'BEFORE' : when === 'ENDED' ? ph === 'AFTER' : ph === 'CANCELLED')) return false;
     if (types.length && !types.includes(e.type)) return false;
     if (certOnly && e.certificate === 'NONE') return false;
+    if (category && categoryOf(e) !== category) return false;
+    if (tag && !(e.tags ?? []).some((t) => t.trim().toLowerCase() === tag.toLowerCase())) return false;
     if (pickedSchool && norm(e.community.school) !== norm(pickedSchool)) return false;
     if (place && !(place === 'ONLINE' ? e.mode !== 'PHYSICAL' : e.state.trim() === place)) return false;
     const q = search.trim().toLowerCase();
     return !q || [e.title, e.summary, e.venue, e.type, e.community.name, e.community.school, e.state].some((v) => (v ?? '').toLowerCase().includes(q));
   };
-  const marked = useMemo(() => new Set(all.filter((e) => matches(e, false)).flatMap(daysOf)), [all, types, certOnly, place, pickedSchool, search]); // eslint-disable-line react-hooks/exhaustive-deps
+  const marked = useMemo(() => new Set(all.filter((e) => matches(e, false)).flatMap(daysOf)), [all, types, certOnly, place, pickedSchool, search, category, tag]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownAll = sortEvents(all, school).filter((e) => (activeCollection === 'all' || collectionIds.has(e.id)) && (day ? matches(e, false) && daysOf(e).includes(day) : matches(e, true)));
-  const filtering = Boolean(search.trim() || day || types.length || place || pickedSchool || certOnly) || when !== 'NOW' || activeCollection !== 'all';
+  const filtering = Boolean(search.trim() || day || types.length || place || pickedSchool || certOnly || category || tag) || when !== 'NOW' || activeCollection !== 'all';
 
   // Only events that are live right now; with none live, the next 3 coming up.
   const liveNow = sortEvents(all.filter((e) => phaseOf(e) === 'LIVE'), school).slice(0, 8);
@@ -179,15 +184,23 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   // repeat the whole list. When shown, drop those from the list so no event appears twice.
   const spotlightShown = !filtering && now.length > 0 && shownAll.length > now.length;
   const spotlighted = spotlightShown ? new Set(now.map((e) => e.id)) : new Set<string>();
-  const shown = shownAll.filter((e) => !spotlighted.has(e.id));
+  // The most-registered upcoming events, when people have started registering.
+  const popular = !filtering ? sortEvents(shownAll.filter((e) => !spotlighted.has(e.id) && e.goingCount > 0), school).sort((a, b) => b.goingCount - a.goingCount).slice(0, 3) : [];
+  const popularShown = popular.length > 0 && shownAll.length - spotlighted.size > popular.length;
+  const popularIds = new Set(popularShown ? popular.map((e) => e.id) : []);
+  const shown = shownAll.filter((e) => !spotlighted.has(e.id) && !popularIds.has(e.id));
   const atSchool = !filtering && school ? shown.filter((e) => (e.community.school ?? '').trim().toLowerCase() === school.trim().toLowerCase()) : [];
   const rest = shown.filter((e) => !atSchool.includes(e));
   // When nothing is coming up, show what just happened instead of an empty page.
   const recent = !filtering && !shown.length ? sortEvents(all.filter((e) => phaseOf(e) === 'AFTER'), school).slice(0, 6) : [];
-  const reset = () => { setCollection('all'); setSearch(''); setDay(''); setWhen('NOW'); setPlace(''); setSchoolPick(''); setTypes([]); setCertOnly(false); };
+  const reset = () => { setCollection('all'); setSearch(''); setDay(''); setWhen('NOW'); setPlace(''); setSchoolPick(''); setTypes([]); setCertOnly(false); setCategory(''); setTag(''); };
   const pickedDay = day ? fmtDate(`${day}T12:00:00`) : '';
   const showPanel = wide && panel;
   const demo = all.some((e) => e.slug.startsWith('demo-'));
+  const upcomingAll = all.filter((e) => { const ph = phaseOf(e); return ph === 'LIVE' || ph === 'BEFORE'; });
+  const categories = categoryCounts(upcomingAll);
+  const tagList = tagCounts(upcomingAll);
+  const pick = (setter: (v: string) => void, v: string) => { setter(v); setWhen('NOW'); setDay(''); setCollection('all'); };
 
   const filters = (
     <div className="flex flex-col gap-4">
@@ -200,6 +213,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
         </select>
       </label>
       <RadioGroup title="Location" name="place" options={placeOptions} value={place} onChange={setPlace} />
+      {categories.length > 1 || category ? <RadioGroup title="Category" name="category" options={[{ value: '', label: 'All categories' }, ...categories.map(([k]) => ({ value: k, label: categoryLabel(k) }))]} value={category} onChange={setCategory} /> : null}
       <CheckGroup title="Type" all="All types" options={typeList.map((t) => ({ value: t, label: typeStyle(t).label }))} value={types} onChange={setTypes} />
       <fieldset className="flex flex-col gap-0.5 border-t border-line pt-4"><legend className="float-left mb-2 w-full font-display text-[16px] font-semibold">Certificate</legend>
         <CheckRow on={certOnly} onClick={() => setCertOnly(!certOnly)}>Only events with a certificate</CheckRow>
@@ -253,6 +267,12 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
       </PageHero>
       <Rail group="explore" aside={events ? <ViewSwitch value={view} onChange={setView} /> : null} />
 
+      {events && !filtering && categories.length ? (
+        <section className="border-b-2 border-night py-[clamp(24px,3.5vw,44px)]">
+          <div className="shell-w"><CategoryTiles counts={categories} onPick={(k) => pick(setCategory, k)} /></div>
+        </section>
+      ) : null}
+
       {events && spotlightShown ? (
         <section className="border-b-2 border-night bg-mist py-[clamp(28px,4vw,56px)]">
           <div className="shell-w"><HappeningNow events={now} attended={attended} live={liveNow.length > 0} /></div>
@@ -287,8 +307,16 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
             <>
               <LayoutGroup>
               {day ? <h2 className="band-heading">On <em>{pickedDay}</em></h2> : null}
-              {atSchool.length ? <Grid list={atSchool} label="At your school" attended={attended} view={view} appear={appear} moving={moving} action={phoneSwitch} /> : null}
-              {rest.length ? <Grid list={rest} label={activeCollection !== 'all' ? COLLECTION_LABELS[activeCollection] : atSchool.length ? 'Everywhere else' : filtering ? 'Results' : spotlightShown ? 'More events' : 'Coming up'} attended={attended} view={view} appear={appear} moving={moving} action={atSchool.length ? undefined : phoneSwitch} /> : null}
+              {category || tag ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {category ? <button type="button" onClick={() => setCategory('')} className="inline-flex items-center gap-1.5 border-2 border-night bg-gold px-3 py-1.5 text-[14px] font-semibold">{categoryLabel(category)}<X size={14} aria-label="Remove category" /></button> : null}
+                  {tag ? <button type="button" onClick={() => setTag('')} className="inline-flex items-center gap-1.5 border-2 border-night bg-gold px-3 py-1.5 text-[14px] font-semibold">#{tag}<X size={14} aria-label="Remove tag" /></button> : null}
+                </div>
+              ) : null}
+              {popularShown ? <Grid list={popular} label="Popular" attended={attended} view={view} appear={appear} moving={moving} action={phoneSwitch} /> : null}
+              {!filtering && tagList.length ? <PopularTags tags={tagList} onPick={(t) => pick(setTag, t)} /> : null}
+              {atSchool.length ? <Grid list={atSchool} label="At your school" attended={attended} view={view} appear={appear} moving={moving} action={popularShown ? undefined : phoneSwitch} /> : null}
+              {rest.length ? <Grid list={rest} label={activeCollection !== 'all' ? COLLECTION_LABELS[activeCollection] : atSchool.length ? 'Everywhere else' : filtering ? 'Results' : spotlightShown ? 'More events' : 'Coming up'} attended={attended} view={view} appear={appear} moving={moving} action={atSchool.length || popularShown ? undefined : phoneSwitch} /> : null}
               {recent.length ? (
                 <>
                   <p className="border-2 border-dashed border-night px-4 py-3 text-[16px] text-muted">Nothing is coming up right now. Here&apos;s what happened recently.</p>

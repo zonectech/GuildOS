@@ -33,6 +33,8 @@ export interface EventDraft {
   partnerRegistrationLabel: string;
   waitlistEnabled: boolean;
   whatToBring: string;
+  /** Up to 5 short topics, shown as popular tags on the Events page. */
+  tags: string[];
   capacity: number;
   registrationDeadline: string | null;
   registrationClosed: boolean;
@@ -74,7 +76,7 @@ export const emptyDraft = (): EventDraft => {
   const start = new Date(); start.setDate(start.getDate() + 7); start.setHours(16, 0, 0, 0);
   const end = new Date(start); end.setHours(18, 0, 0, 0);
   return {
-    registrationQuestions: [], waitlistEnabled: false, whatToBring: '',
+    registrationQuestions: [], waitlistEnabled: false, whatToBring: '', tags: [],
     title: '', type: 'WORKSHOP', typeLabel: '', shortDescription: '', description: '', bannerImage: '', startDate: start.toISOString(), endDate: end.toISOString(), timezone: 'Africa/Lagos',
     mode: 'PHYSICAL', venue: '', address: '', meetingLink: '', attendanceSource: 'GUILDOS', partnerRegistrationUrl: '', partnerRegistrationLabel: '', capacity: 0, registrationDeadline: null,
     audience: 'EVERYONE', registrationPolicy: 'OPEN', registrationClosed: false, guestListVisible: true, qrEnabled: true, checkOutRequired: true, certificateEnabled: false,
@@ -95,7 +97,7 @@ const toHostEvent = (e: RawHostEvent): HostEvent => {
   return {
     id: e._id, slug: e.slug, status: e.status, communityId: String(e.communityId),
     draft: {
-      registrationQuestions: pick('registrationQuestions'), waitlistEnabled: pick('waitlistEnabled'), whatToBring: pick('whatToBring'),
+      registrationQuestions: pick('registrationQuestions'), waitlistEnabled: pick('waitlistEnabled'), whatToBring: pick('whatToBring'), tags: Array.isArray(e.tags) ? e.tags : [],
       title: e.title ?? '', type: (EVENT_TYPES as readonly string[]).includes(String(e.type)) ? (e.type as HostEventType) : 'OTHER', typeLabel: e.typeLabel ?? '', shortDescription: pick('shortDescription'), description: pick('description'),
       bannerImage: e.bannerImage ?? '', startDate: e.startDate ?? d.startDate, endDate: e.endDate ?? d.endDate, timezone: pick('timezone'), mode: pick('mode'), venue: pick('venue'), address: pick('address'), meetingLink: pick('meetingLink'),
       attendanceSource: pick('attendanceSource'), partnerRegistrationUrl: pick('partnerRegistrationUrl'), partnerRegistrationLabel: pick('partnerRegistrationLabel'), capacity: pick('capacity'),
