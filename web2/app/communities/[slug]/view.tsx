@@ -156,12 +156,12 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
       <div className="shell-w pb-[clamp(24px,3.4vw,40px)]">
         <div className="flex items-start justify-between gap-3">
           {c.logo ? (
-            <button type="button" onClick={() => setPreview('logo')} aria-label={`View ${c.name} logo`} className="relative z-10 -mt-10 shrink-0 cursor-zoom-in rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] transition-transform hover:scale-[1.03] sm:-mt-16">
+            <button type="button" onClick={() => setPreview('logo')} aria-label={`View ${c.name} logo`} className="relative z-10 ml-2 -mt-8 shrink-0 cursor-zoom-in rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] transition-transform hover:scale-[1.03] sm:ml-4 sm:-mt-14">
               <span className="block sm:hidden"><CommunityLogo c={c} size={80} /></span>
               <span className="hidden sm:block"><CommunityLogo c={c} size={120} /></span>
             </button>
           ) : (
-            <span className="relative z-10 -mt-10 shrink-0 rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] sm:-mt-16">
+            <span className="relative z-10 ml-2 -mt-8 shrink-0 rounded-full border-2 border-night bg-paper p-1 shadow-[4px_4px_0_#190A38] sm:ml-4 sm:-mt-14">
               <span className="block sm:hidden"><CommunityLogo c={c} size={80} /></span>
               <span className="hidden sm:block"><CommunityLogo c={c} size={120} /></span>
             </span>
