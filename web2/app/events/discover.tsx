@@ -169,12 +169,17 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
     return !q || [e.title, e.summary, e.venue, e.type, e.community.name, e.community.school, e.state].some((v) => (v ?? '').toLowerCase().includes(q));
   };
   const marked = useMemo(() => new Set(all.filter((e) => matches(e, false)).flatMap(daysOf)), [all, types, certOnly, place, pickedSchool, search]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shown = sortEvents(all, school).filter((e) => (activeCollection === 'all' || collectionIds.has(e.id)) && (day ? matches(e, false) && daysOf(e).includes(day) : matches(e, true)));
+  const shownAll = sortEvents(all, school).filter((e) => (activeCollection === 'all' || collectionIds.has(e.id)) && (day ? matches(e, false) && daysOf(e).includes(day) : matches(e, true)));
   const filtering = Boolean(search.trim() || day || types.length || place || pickedSchool || certOnly) || when !== 'NOW' || activeCollection !== 'all';
 
   // Only events that are live right now; with none live, the next 3 coming up.
   const liveNow = sortEvents(all.filter((e) => phaseOf(e) === 'LIVE'), school).slice(0, 8);
   const now = liveNow.length ? liveNow : sortEvents(all.filter((e) => phaseOf(e) === 'BEFORE'), school).slice(0, 3);
+  // Only spotlight the top few when there are more events to list below; otherwise it would just
+  // repeat the whole list. When shown, drop those from the list so no event appears twice.
+  const spotlightShown = !filtering && now.length > 0 && shownAll.length > now.length;
+  const spotlighted = spotlightShown ? new Set(now.map((e) => e.id)) : new Set<string>();
+  const shown = shownAll.filter((e) => !spotlighted.has(e.id));
   const atSchool = !filtering && school ? shown.filter((e) => (e.community.school ?? '').trim().toLowerCase() === school.trim().toLowerCase()) : [];
   const rest = shown.filter((e) => !atSchool.includes(e));
   // When nothing is coming up, show what just happened instead of an empty page.
@@ -248,13 +253,13 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
       </PageHero>
       <Rail group="explore" aside={events ? <ViewSwitch value={view} onChange={setView} /> : null} />
 
-      {events && !filtering && now.length ? (
-        <section className="border-b-2 border-night bg-mist py-[clamp(56px,7vw,96px)]">
+      {events && spotlightShown ? (
+        <section className="border-b-2 border-night bg-mist py-[clamp(28px,4vw,56px)]">
           <div className="shell-w"><HappeningNow events={now} attended={attended} live={liveNow.length > 0} /></div>
         </section>
       ) : null}
 
-      <div className={`shell-w grid gap-8 pt-[clamp(48px,6vw,80px)] pb-16 lg:gap-10 ${showPanel ? 'grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
+      <div className={`shell-w grid gap-8 pt-[clamp(28px,3.5vw,48px)] pb-16 lg:gap-10 ${showPanel ? 'grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
         <div className="mesh flex min-w-0 flex-col gap-9">
           {/* Phones: quick chips and the Filters button. */}
           <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
@@ -283,7 +288,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
               <LayoutGroup>
               {day ? <h2 className="band-heading">On <em>{pickedDay}</em></h2> : null}
               {atSchool.length ? <Grid list={atSchool} label="At your school" attended={attended} view={view} appear={appear} moving={moving} action={phoneSwitch} /> : null}
-              {rest.length ? <Grid list={rest} label={activeCollection !== 'all' ? COLLECTION_LABELS[activeCollection] : atSchool.length ? 'Everywhere else' : filtering ? 'Results' : 'Coming up'} attended={attended} view={view} appear={appear} moving={moving} action={atSchool.length ? undefined : phoneSwitch} /> : null}
+              {rest.length ? <Grid list={rest} label={activeCollection !== 'all' ? COLLECTION_LABELS[activeCollection] : atSchool.length ? 'Everywhere else' : filtering ? 'Results' : spotlightShown ? 'More events' : 'Coming up'} attended={attended} view={view} appear={appear} moving={moving} action={atSchool.length ? undefined : phoneSwitch} /> : null}
               {recent.length ? (
                 <>
                   <p className="border-2 border-dashed border-night px-4 py-3 text-[16px] text-muted">Nothing is coming up right now. Here&apos;s what happened recently.</p>
