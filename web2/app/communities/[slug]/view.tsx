@@ -304,13 +304,13 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
 /**
  * The cover box takes the picture's own shape (kept between 2:1 and 4:1), so a normal banner such as
  * 1600 × 600 shows whole, edge to edge, with nothing blurred beside it. Wide screens stop growing at
- * 300px tall, trimming a little from the top and bottom there, so the banner stays calm beside the content.
+ * 220px tall, trimming a little from the top and bottom there, so the banner stays short beside the content.
  */
 function Cover({ c }: { c: CommunityPage['community'] }) {
   const [ratio, setRatio] = useState(8 / 3);
   const shape = c.cover ? Math.min(4, Math.max(2, ratio)) : 3;
   return (
-    <div className="relative max-h-[300px] w-full overflow-hidden rounded-none" style={{ aspectRatio: shape, background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
+    <div className="relative max-h-[220px] w-full overflow-hidden rounded-none" style={{ aspectRatio: shape, background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
       {c.cover ? <CoverArt src={c.cover} sizes="(min-width: 1100px) 1060px, 100vw" priority onRatio={setRatio} /> : (
         <>
           <span className="absolute -right-5 -bottom-7 opacity-25 sm:hidden"><Crest name={c.name} size={120} tilt={-12} /></span>
