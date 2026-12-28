@@ -11,7 +11,7 @@ import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, Ban, BellRing, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
   approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
-  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, markPresent, correctCertificateName, type TeamDays, eventCaptions, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
+  previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, markPresent, correctCertificateName, type TeamDays, eventCaptions, saveShareCaption, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
 import { members } from '@/lib/api/communities';
@@ -178,6 +178,15 @@ function Captions({ ev }: { ev: Loaded }) {
   const [busy, setBusy] = useState(false);
   const [caps, setCaps] = useState<EventCaptions | null>(null);
   const [edit, setEdit] = useState<Record<'whatsapp' | 'x' | 'instagram', string>>({ whatsapp: '', x: '', instagram: '' });
+  // The message people send when they share the event from its page; '' means the default one.
+  const [shared, setShared] = useState(ev.shareCaption);
+  const [saving, setSaving] = useState(false);
+  async function saveForSharing(text: string) {
+    setSaving(true);
+    try { setShared(await saveShareCaption(ev.id, text)); toast(text ? 'People who share your event will now send this message' : 'Sharing is back to the default message'); }
+    catch (e) { toast(e instanceof Error ? e.message : 'The message couldn\u2019t be saved'); }
+    finally { setSaving(false); }
+  }
   async function write() {
     setBusy(true);
     try { const c = await eventCaptions(ev.id); setCaps(c); setEdit({ whatsapp: c.whatsapp, x: c.x, instagram: c.instagram }); }
@@ -191,6 +200,10 @@ function Captions({ ev }: { ev: Loaded }) {
       <Btn kind="secondary" size="sm" onClick={() => { setOpen(true); if (!caps && !busy) void write(); }}><Sparkles size={15} />Write a caption</Btn>
       <Sheet open={open} onClose={() => setOpen(false)} title="Captions for your event" width={560}>
         <div className="flex flex-col gap-4 px-5 pb-6">
+          <div className="flex flex-col gap-2 border-b-2 border-line pb-4">
+            <p className="text-[14px] text-muted">{shared ? 'When people share your event from its page, they send your saved WhatsApp message below.' : 'When people share your event from its page, they send a standard message: the title, date, place and link. Pick “Use when people share” on the WhatsApp caption to use yours instead.'}</p>
+            {shared ? <Btn kind="secondary" size="sm" onClick={() => void saveForSharing('')} disabled={saving}>Use the standard message</Btn> : null}
+          </div>
           <p className="text-[14px] text-muted">Written from your event&apos;s title, time, place and description. Check them and change anything before you post.{caps?.source === 'template' ? ' The AI writer isn\u2019t available right now, so these are simple ready-made versions.' : ''}</p>
           {busy && !caps ? [0, 1, 2].map((i) => <div key={i} className="shimmer h-28 rounded-none" />) : caps ? rows.map(([k, label, lines]) => (
             <div key={k} className="flex flex-col gap-2 border-2 border-line bg-surface p-3">
@@ -199,6 +212,7 @@ function Captions({ ev }: { ev: Loaded }) {
               <div className="flex flex-wrap gap-2">
                 <Btn kind="secondary" size="sm" onClick={() => copy(edit[k])}><Copy size={14} />Copy</Btn>
                 {k === 'whatsapp' ? <Btn size="sm" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(edit.whatsapp)}`, '_blank', 'noopener,noreferrer')}><Megaphone size={14} />Post on WhatsApp</Btn> : null}
+                {k === 'whatsapp' ? <Btn kind="secondary" size="sm" disabled={saving || !edit.whatsapp.trim() || edit.whatsapp.trim() === shared} onClick={() => void saveForSharing(edit.whatsapp)}>{edit.whatsapp.trim() === shared ? 'Used when people share' : 'Use when people share'}</Btn> : null}
               </div>
             </div>
           )) : null}

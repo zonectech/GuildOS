@@ -291,6 +291,8 @@ export type EventDocument = {
   meetingLink: string;
   /** Attendee group chat (WhatsApp/Telegram…) — revealed only to registered attendees, never public. */
   attendeeChatLink: string;
+  /** The organizer's own message for people sharing the event (WhatsApp and the share menu). '' uses the default. */
+  shareCaption: string;
   startDate: Date | null;
   endDate: Date | null;
   timezone: string;
@@ -511,6 +513,7 @@ const eventSchema = new Schema<EventDocument>(
     meetingLink: { type: String, default: '', trim: true },
     // Attendee group chat (WhatsApp/Telegram…) — revealed only to registered attendees, never public.
     attendeeChatLink: { type: String, default: '', trim: true },
+    shareCaption: { type: String, default: '', trim: true, maxlength: 1200 },
     startDate: { type: Date, default: null },
     endDate: { type: Date, default: null },
     timezone: { type: String, default: '' },

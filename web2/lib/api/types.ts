@@ -101,6 +101,8 @@ export interface Event {
   /** When attendance will be finalized automatically if the organizer does nothing (null if it won't be). */
   finalizesAt: string | null;
   multiDay: boolean;
+  /** The organizer's own message for people sharing the event; '' means the default message. */
+  shareCaption: string;
 }
 
 export type RegistrationStatus = 'PENDING_APPROVAL' | 'CONFIRMED' | 'WAITLISTED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'COMPLETED' | 'PARTIAL_ATTENDANCE' | 'CANCELLED' | 'REJECTED' | 'NO_SHOW';
