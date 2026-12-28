@@ -302,13 +302,16 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
 }
 
 /**
- * The cover keeps the 8:3 shape that uploads are asked for (1600 × 600), so nothing in the picture is
- * cut off at the sides on a phone. Very wide screens stop growing at 320px tall.
+ * The cover box takes the picture's own shape (kept between 2:1 and 4:1), so a normal banner such as
+ * 1600 × 600 shows whole, edge to edge, with nothing blurred beside it. Wide screens stop growing at
+ * 340px tall, trimming a little from the top and bottom there.
  */
 function Cover({ c }: { c: CommunityPage['community'] }) {
+  const [ratio, setRatio] = useState(8 / 3);
+  const shape = c.cover ? Math.min(4, Math.max(2, ratio)) : 3;
   return (
-    <div className="relative aspect-[3/1] max-h-[220px] w-full overflow-hidden rounded-none sm:aspect-[7/2]" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
-      {c.cover ? <CoverArt src={c.cover} sizes="(min-width: 1100px) 1060px, 100vw" priority /> : (
+    <div className="relative max-h-[340px] w-full overflow-hidden rounded-none" style={{ aspectRatio: shape, background: `linear-gradient(135deg, color-mix(in srgb, ${ACCENTS[c.accent]} 30%, var(--surface)), var(--mist))` }}>
+      {c.cover ? <CoverArt src={c.cover} sizes="(min-width: 1100px) 1060px, 100vw" priority onRatio={setRatio} /> : (
         <>
           <span className="absolute -right-5 -bottom-7 opacity-25 sm:hidden"><Crest name={c.name} size={120} tilt={-12} /></span>
           <span className="absolute -right-6 -bottom-10 hidden opacity-40 sm:block"><Crest name={c.name} size={220} tilt={-12} /></span>
