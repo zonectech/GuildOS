@@ -1,5 +1,5 @@
 'use client';
-import { isNotFound } from '@/lib/api/client';
+import { API_BASE_URL, isNotFound } from '@/lib/api/client';
 import { NotFoundPanel } from '@/components/ui/not-found-panel';
 import { ErrorState } from '@/components/ui/error-state';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { AnimatePresence } from 'motion/react';
-import { ArrowLeft, Ban, BellRing, Trash2, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, Ban, BellRing, Trash2, Check, ClipboardCheck, Clock3, Copy, CopyPlus, Download, ExternalLink, FileCheck2, FileSpreadsheet, FileText, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
   approveAttendee, declineAttendee, deleteDraft, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
   previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, markPresent, correctCertificateName, type TeamDays, eventCaptions, saveShareCaption, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
@@ -126,6 +126,7 @@ export function Workspace({ slug }: { slug: string }) {
           {/* Promotion only makes sense while people can still come. */}
           {ev.status !== 'DRAFT' && phase !== 'AFTER' && phase !== 'CANCELLED' ? <WhatsAppShare ev={ev} /> : null}
           {ev.status !== 'DRAFT' && phase !== 'AFTER' && phase !== 'CANCELLED' ? <Captions ev={ev} /> : null}
+          {ev.status !== 'DRAFT' ? <ReportDownloads ev={ev} /> : null}
       </>} />
     <Rail group="organize" active="/events/hosting" />
     {/* Tabs, like the community workspace: each part of running an event has its own page. */}
@@ -169,6 +170,29 @@ export function Workspace({ slug }: { slug: string }) {
       {tab === 'reports' ? <ReportsTab ev={ev} reports={reports ?? []} people={people} reload={loadReports} reloadPeople={loadPeople} openPeople={() => setTab('people')} /> : null}
       {tab === 'form' ? <RegistrationSettings key={ev.id} eventId={ev.id} initial={ev.draft.registrationQuestions} external={external} locked={phase === 'AFTER' || phase === 'CANCELLED'} onSaved={(questions) => setEv((current) => current ? { ...current, draft: { ...current.draft, registrationQuestions: questions } } : current)} /> : null}
     </div>
+    </>
+  );
+}
+
+/** The event's report: everyone as a spreadsheet, or a one-page summary to send a sponsor or faculty. */
+function ReportDownloads({ ev }: { ev: Loaded }) {
+  const [open, setOpen] = useState(false);
+  const base = `${API_BASE_URL}/api/events/${encodeURIComponent(ev.id)}`;
+  return (
+    <>
+      <Btn kind="secondary" size="sm" onClick={() => setOpen(true)}><Download size={15} />Download report</Btn>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Download the event report" width={480}>
+        <div className="flex flex-col gap-3 px-5 pb-6">
+          <a href={`${base}/report.csv`} download className="flex items-start gap-3 border-2 border-line bg-surface p-4 hover:bg-mist">
+            <FileSpreadsheet size={22} className="mt-0.5 shrink-0" />
+            <span><b className="block text-[16px]">Everyone, as a spreadsheet (CSV)</b><span className="text-[14px] text-muted">Name, email, school, department, answers to your questions, check-in and check-out times, and certificate IDs. Opens in Excel or Google Sheets. It holds personal details, so share it only with your team.</span></span>
+          </a>
+          <a href={`${base}/report.pdf`} download className="flex items-start gap-3 border-2 border-line bg-surface p-4 hover:bg-mist">
+            <FileText size={22} className="mt-0.5 shrink-0" />
+            <span><b className="block text-[16px]">One-page summary (PDF)</b><span className="text-[14px] text-muted">Registered, came, stayed to the end, certificates and the average rating, with the top schools and departments. No names, so it&apos;s fine to send a sponsor or your faculty.</span></span>
+          </a>
+        </div>
+      </Sheet>
     </>
   );
 }

@@ -51,7 +51,7 @@ const GREEN = '#2E7D4F';
 // The site's own fonts ship with the backend (assets/fonts), so the certificate looks the same on any server.
 const FONT_DIR = path.join(__dirname, '../../assets/fonts');
 let fontsReady = false;
-function registerFonts() {
+export function registerFonts() {
   if (fontsReady) return;
   fontsReady = true;
   const files: [string, string][] = [

@@ -11,6 +11,7 @@ import { EventFeedbackModel } from '../models/event-feedback.model';
 import { ReputationActivityModel } from '../models/reputation-activity.model';
 import { EventPartnershipModel } from '../models/event-partnership.model';
 import { Router } from 'express';
+import { eventReportCsv, eventReportPdf } from '../services/event/event-report.service';
 import { SHORT_CODE } from '../utils/event-short-link';
 import { importEventLink } from '../services/event/external-event-link';
 import { correctMissingCheckOut, listAttendanceCorrections } from '../services/event/event-attendance.service';
@@ -1306,6 +1307,33 @@ eventsRouter.get('/:id/attendance-report', requireCommunityAuth, async (req: Aut
     return res.json({ report });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to fetch report';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+// Downloads for organizers: every person as a spreadsheet, or a one-page summary with totals only.
+eventsRouter.get('/:id/report.csv', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const { filename, csv } = await eventReportCsv(req.params.id, req.userId as string);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.send(csv);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to build the report';
+    return res.status(statusFor(message)).json({ error: message });
+  }
+});
+
+eventsRouter.get('/:id/report.pdf', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const { filename, pdf } = await eventReportPdf(req.params.id, req.userId as string);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.send(pdf);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to build the report';
     return res.status(statusFor(message)).json({ error: message });
   }
 });
