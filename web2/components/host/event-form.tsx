@@ -26,6 +26,7 @@ import { CertificateDesigner } from '@/components/host/certificate-designer';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { eventShareUrl } from '@/lib/share-link';
+import { TagsField } from '@/components/host/tags-field';
 
 const STEPS = ['Basics', 'How students join', 'Certificate', 'Preview'];
 const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none transition-colors focus:border-green-text';
@@ -236,6 +237,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
                 {draft.type === 'OTHER' ? <input autoFocus={pickedOtherType.current} className={field} value={draft.typeLabel} maxLength={40} onChange={(e) => set('typeLabel', e.target.value)} placeholder="What kind of event is it? e.g. Career fair" aria-label="Event type" /> : null}
                 <label className="flex flex-col gap-1.5"><span className={label}>Description<Req /></span><textarea className={`${field} min-h-[150px]`} value={draft.description} maxLength={8000} onChange={(e) => set('description', e.target.value)} placeholder="What will students do and learn? Who is it for? What should they bring?" /></label>
                 <label className="flex flex-col gap-1.5"><span className={label}>What to bring<Opt /></span><textarea className={field} rows={2} value={draft.whatToBring} maxLength={1000} onChange={(e) => set('whatToBring', e.target.value)} placeholder="e.g. A charged laptop, your student ID and a notebook" /></label>
+                <div className="flex flex-col gap-1.5"><span className={label}>Tags<Opt /></span><span className="text-[14px] text-muted">Up to 5 topics, so students who browse by topic can find your event.</span><TagsField value={draft.tags} onChange={(v) => set('tags', v)} className={field} /></div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="flex flex-col gap-1.5"><span className={label}>Starts<Req /></span><input type="datetime-local" className={field} value={toLagosInput(draft.startDate)} onChange={(e) => { const s = fromLagosInput(e.target.value); if (!s) return; const len = new Date(draft.endDate).getTime() - new Date(draft.startDate).getTime(); dirty.current = true; setDraft((d) => ({ ...d, startDate: s, endDate: new Date(new Date(s).getTime() + Math.max(len, 3600_000)).toISOString() })); }} /></label>
                   <label className="flex flex-col gap-1.5"><span className={label}>Ends<Req /></span><input type="datetime-local" className={field} value={toLagosInput(draft.endDate)} onChange={(e) => { const s = fromLagosInput(e.target.value); if (s) set('endDate', s); }} /></label>

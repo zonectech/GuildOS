@@ -8,7 +8,7 @@ type RawEvent = {
   registrationQuestions?: EventDetail['registrationQuestions'];
   _id: string; slug: string; title: string; type: string; typeLabel?: string; status: Event['status']; mode: Event['mode'];
   shortDescription?: string; description?: string; bannerImage?: string; startDate: string | null; endDate: string | null; timezone?: string;
-  venue?: string; address?: string; state?: string; communityId: string; communityName?: string; communitySlug?: string; communityUniversity?: string; communityLogo?: string;
+  venue?: string; address?: string; state?: string; communityId: string; communityName?: string; communitySlug?: string; communityUniversity?: string; communityCategory?: string; communityLogo?: string;
   registrationCount?: number; checkedInCount?: number; completedCount?: number; capacity?: number; certificateOffer?: Event['certificate'];
   cancellationReason?: string; registrationPolicy?: Event['registrationPolicy']; registrationClosed?: boolean; registrationDeadline?: string | null;
   shareCaption?: string;
@@ -46,7 +46,7 @@ function toEvent(e: RawEvent, community?: RawDetail['community']): Event {
     school: community?.university ?? e.communityUniversity,
     verified: (community?.verificationStatus ?? 'VERIFIED') === 'VERIFIED',
     bio: community?.shortDescription,
-    category: community?.category,
+    category: community?.category ?? e.communityCategory,
     memberCount: community?.memberCount,
     eventCount: community?.eventCount,
   };
