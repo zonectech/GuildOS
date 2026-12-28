@@ -59,7 +59,7 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
   if (phase === 'CANCELLED' || event.external) return null;
   return (
     <section aria-labelledby="guests-h">
-      <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
+      <div className="flex items-center justify-between gap-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2">
         <h2 id="guests-h" className="flex items-baseline gap-2 font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">
           {word}<span className="text-muted">·</span><Odometer value={count} className="text-green-text" />
         </h2>
