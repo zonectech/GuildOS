@@ -60,7 +60,7 @@ function Grid({ list, label, attended, view, action, appear, moving }: { list: E
       <div className="flex flex-col">
         {days.map(({ day, events }) => (
           <div key={day} className="flex flex-col">
-            <h3 className="sticky top-[var(--nav-h)] z-10 -mx-1 border-b-2 border-night bg-paper px-1 py-2.5 font-mono text-[13px] font-semibold tracking-[.08em] text-ink uppercase">{day}</h3>
+            <h3 className="sticky top-[var(--nav-h)] z-10 -mx-1 border-b-2 border-night bg-paper px-1 py-2.5 text-[15.5px] font-semibold text-ink">{day}</h3>
             <div className="relative flex flex-col">
               <span aria-hidden="true" className="absolute top-0 bottom-0 left-[10px] w-[2px] bg-night" />
               {events.map((e) => item(e, n++, <EventAgendaRow event={e} attended={attended.has(e.id)} />))}

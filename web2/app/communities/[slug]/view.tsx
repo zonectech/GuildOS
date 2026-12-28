@@ -246,7 +246,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
             </dl>
             {links.length ? (
               <div className="box flex flex-col p-2">
-                <p className="px-3 pt-2 pb-1 font-mono text-[12px] font-semibold tracking-[.08em] text-muted uppercase">Find them on</p>
+                <p className="px-3 pt-2 pb-1 text-[13px] font-semibold text-muted">Find them on</p>
                 {links.map((l) => (
                   <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 py-2.5 text-[15px] font-semibold hover:bg-mist">
                     {l.icon}<span className="min-w-0 flex-1 truncate">{l.label}</span><ExternalLink size={14} className="text-muted" />
@@ -416,7 +416,7 @@ function About({ ctx }: { ctx: CommunityPage }) {
         </dl>
         {leaders.length ? (
           <div className="flex flex-col gap-2 border-t-2 border-line pt-4">
-            <b className="font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">Leaders</b>
+            <b className="text-[15.5px] font-semibold text-muted">Leaders</b>
             {leaders.map((p) => <span key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} src={p.avatar} size={34} /><span className="min-w-0"><b className="block truncate text-[15px]">{p.name}</b><small className="text-[12px] text-muted">{ROLE_LABEL[p.role]}</small></span></span>)}
           </div>
         ) : null}

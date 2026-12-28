@@ -36,7 +36,7 @@ export function TeamListView({ slug }: { slug: string }) {
       <style>{'@media print { body * { visibility: hidden !important; } #team-print, #team-print * { visibility: visible !important; } #team-print { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 24px; } .no-print { display: none !important; } }'}</style>
       <div id="team-print" className="flex flex-col gap-5">
         <header className="flex flex-col gap-1 border-b-2 border-night pb-4">
-          <p className="font-mono text-[13px] font-semibold tracking-[.08em] text-muted uppercase">Event team{data.event.communityName ? ` · ${data.event.communityName}` : ''}</p>
+          <p className="text-[15.5px] font-semibold text-muted">Event team{data.event.communityName ? ` · ${data.event.communityName}` : ''}</p>
           <h1 className="font-display text-[clamp(1.15rem,2.89vw,1.58rem)] leading-tight font-extrabold">{data.event.title}</h1>
           <p className="text-[16px] text-muted">{[fmtWhen(data.event.startDate, tz), data.event.venue].filter(Boolean).join(' · ')}</p>
         </header>

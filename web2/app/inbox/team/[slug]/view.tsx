@@ -218,7 +218,7 @@ function Announcements({ ctx }: { ctx: CommunityPage }) {
         <p className="text-[12.5px] text-muted">Limit: one announcement every 10 minutes, 10 a day.</p>
       </section>
       <aside className="flex flex-col gap-4">
-        <p className="text-[14px] font-semibold tracking-[.08em] text-muted font-mono uppercase">Preview</p>
+        <p className="text-[13px] font-semibold text-muted">Preview</p>
         <AnnouncementCard a={preview} preview />
         <h2 className="mt-2 text-[16px] font-extrabold">Sent</h2>
         {sent === null ? <div className="shimmer h-28 rounded-2xl" /> : sent.length ? sent.slice(0, 10).map((a) => (

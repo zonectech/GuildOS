@@ -112,7 +112,7 @@ export default function NotificationsPage() {
       {failed && raw === null ? <ErrorState compact error={failed} onRetry={() => void load()} title="Notifications didn’t load." /> : raw === null ? <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <div key={i} className="shimmer h-[76px] rounded-2xl" />)}</div>
         : items.length ? groups.map(([g, list]) => (
           <section key={g} className="flex flex-col gap-2" aria-label={g}>
-            <h2 className="text-[14px] font-semibold tracking-[.08em] text-muted font-mono uppercase">{g}</h2>
+            <h2 className="text-[15.5px] font-semibold text-muted">{g}</h2>
             <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-none border-2 border-line bg-surface">
               <AnimatePresence initial={false}>{list.map((it, i) => (
                 <m.li key={it.key} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.soft, delay: Math.min(i, 8) * 0.03 }}

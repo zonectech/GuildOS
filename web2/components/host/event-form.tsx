@@ -317,7 +317,7 @@ function PublishedBody({ event, community, preview, unlisted }: { event: HostEve
       <span>{unlisted ? <>It&apos;s live but not listed: only people with the link can find it, and nobody was told. Share the link below with the people you want there.</> : <>It&apos;s now on Events and in {community?.name ?? 'your community'}&apos;s Upcoming list. Members who follow you get a notification.</>}</span>
       {unlisted ? null : (
       <m.div initial={{ y: -90, scale: 0.85, rotate: -4, opacity: 0 }} animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.5 }} className="pointer-events-none">
-          <div className="rounded-2xl border-2 border-line bg-surface p-2 text-ink"><p className="px-2 pb-1 text-[12px] font-semibold tracking-[.08em] text-muted font-mono uppercase">Upcoming · {community?.name}</p><div className="max-h-[150px] overflow-hidden rounded-xl"><EventCard event={{ ...preview, id: event.id, slug: event.slug }} /></div></div>
+          <div className="rounded-2xl border-2 border-line bg-surface p-2 text-ink"><p className="px-2 pb-1 text-[13px] font-semibold text-muted">Upcoming · {community?.name}</p><div className="max-h-[150px] overflow-hidden rounded-xl"><EventCard event={{ ...preview, id: event.id, slug: event.slug }} /></div></div>
         </m.div>
       )}
       <div className="flex flex-wrap gap-2">
