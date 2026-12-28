@@ -8,9 +8,9 @@ import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { AnimatePresence } from 'motion/react';
-import { ArrowLeft, Ban, BellRing, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, Ban, BellRing, Trash2, Check, ClipboardCheck, Clock3, Copy, CopyPlus, ExternalLink, FileCheck2, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
-  approveAttendee, declineAttendee, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
+  approveAttendee, declineAttendee, deleteDraft, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
   previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, markPresent, correctCertificateName, type TeamDays, eventCaptions, saveShareCaption, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
@@ -141,7 +141,7 @@ export function Workspace({ slug }: { slug: string }) {
     </div>
     <div className="shell-w flex flex-col gap-6 pt-8 pb-20">
       {tab === 'overview' ? <>
-      {phase === 'DRAFT' ? <div className="rounded-none border-2 border-dashed border-line p-8 text-center"><p className="text-[16px]">This is a draft. Only your team can see it.</p><Btn className="mt-4" href={`/events/${ev.slug}/edit`}>Finish and publish</Btn></div> : null}
+      {phase === 'DRAFT' ? <div className="rounded-none border-2 border-dashed border-line p-8 text-center"><p className="text-[16px]">This is a draft. Only your team can see it.</p><div className="mt-4 flex flex-wrap justify-center gap-2"><Btn href={`/events/${ev.slug}/edit`}>Finish and publish</Btn><DeleteEvent ev={ev} draft /></div></div> : null}
       {phase === 'CANCELLED' ? <div className="rounded-none bg-mist p-6"><b>Cancelled.</b> Students see: “{ev.cancellationReason}”</div> : null}
       {phase !== 'DRAFT' ? <EventInsights ev={ev} /> : null}
       {phase === 'BEFORE' && ev.draft.registrationPolicy === 'INVITE' ? <EventInvite ev={ev} /> : null}
@@ -400,6 +400,24 @@ function Ring({ value, max, label }: { value: number; max: number; label: string
   );
 }
 
+/**
+ * Delete a draft, or a published event nobody has registered for yet. Once someone has registered,
+ * organizers cancel instead, so those students are told why.
+ */
+function DeleteEvent({ ev, draft }: { ev: Loaded; draft?: boolean }) {
+  const toast = useToast();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Btn kind="ghost" onClick={() => setOpen(true)}><Trash2 size={16} />{draft ? 'Delete draft' : 'Delete event'}</Btn>
+      <ConfirmSheet open={open} onClose={() => setOpen(false)} title={draft ? 'Delete this draft?' : 'Delete this event?'} confirmLabel={draft ? 'Delete draft' : 'Delete event'}
+        body={draft ? <>This removes <b>{ev.draft.title}</b> for good.</> : <>Nobody has registered yet, so nobody is told. <b>{ev.draft.title}</b> leaves the events list and your community page for good.</>}
+        onConfirm={async () => { await deleteDraft(ev.id); toast(draft ? 'Draft deleted' : 'Event deleted'); router.push('/events/hosting'); }} />
+    </>
+  );
+}
+
 /* ── Before ──────────────────────────────────────────────────────── */
 function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[] | null; reload: () => Promise<unknown> }) {
   const toast = useToast();
@@ -434,6 +452,7 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
         <div className="flex flex-wrap gap-2">
           {ev.draft.attendanceSource === 'GUILDOS' ? <Btn onClick={() => setSheet('update')}><Megaphone size={16} />Send update to registered students</Btn> : null}
           <Btn kind="secondary" onClick={() => setSheet('cancel')}><Ban size={16} />Cancel event</Btn>
+          {ev.registrationCount === 0 ? <DeleteEvent ev={ev} /> : null}
         </div>
       </div>
       <Sheet open={sheet === 'update'} onClose={() => setSheet(null)} title="Send an update">
