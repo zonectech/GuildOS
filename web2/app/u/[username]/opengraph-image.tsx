@@ -32,7 +32,8 @@ export default async function Image({ params }: { params: Promise<{ username: st
       logo: photo,
       round: true,
       school: p.showSchool ? p.school : '',
-      tags: [attended !== null ? plural(attended, 'stamp') : '', certs ? plural(certs.length, 'certificate') : '', p.showSchool && p.level ? `${p.level} level` : ''],
+      // Counts show only once there is something to count; a 0 reads as a blank record.
+      tags: [attended ? plural(attended, 'stamp') : '', certs?.length ? plural(certs.length, 'certificate') : '', p.showSchool && p.level ? `${p.level} level` : ''],
     });
   } catch { return brandCard(); }
 }
