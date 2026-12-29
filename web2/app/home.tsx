@@ -169,7 +169,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       </section>
 
       {/* For club leaders. */}
-      <section aria-labelledby="organizers-h" className="light border-b-2 border-night bg-coral text-night">
+      <section aria-labelledby="organizers-h" className="light border-b-2 border-night bg-gold text-night">
         <div className="shell-w py-[clamp(32px,5vw,56px)]">
           <h2 id="organizers-h" className={h2}>Run your club&apos;s events here.</h2>
           <p className="mt-3 max-w-[52ch] text-[16px]">Event page, registration, QR check-in and certificates in one place.</p>
