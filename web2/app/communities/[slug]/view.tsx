@@ -1,6 +1,5 @@
 'use client';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
-import { Rail } from '@/components/layout/page';
 import { isNotFound } from '@/lib/api/client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -71,9 +70,13 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
   const load = useCallback(() => { setError(null); return getCommunity(slug).then((x) => { setCtx(x); setViewerKnown(true); }).catch(setError); }, [slug]);
   // Wait for the session, then load once. A visitor already has the server's copy; signed-in people
   // need theirs (their role, a pending request).
+  // Someone signed in on this device is known before the server confirms it, so their copy starts loading at once.
+  const fetched = useRef<string | null>(null);
   useEffect(() => {
-    if (loading) return;
+    if (loading && !user) return;
     if (!user && initial) return;
+    if (fetched.current === (user?.id ?? '')) return;
+    fetched.current = user?.id ?? '';
     void load();
   }, [load, user?.id, loading]); // eslint-disable-line react-hooks/exhaustive-deps -- `initial` only matters on the first load
   const cid = ctx?.community.id;
@@ -186,7 +189,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
                       <span className="hidden sm:inline">{chatLabel(c.chatLinks[0].platform, c.chatLinks[0].url)}</span>
                     </Btn>
                   ) : null}
-                  <JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} compact={Boolean(c.chatLinks[0])} />
+                  <JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} compact={Boolean(c.chatLinks[0])} chatHref={`/inbox?tab=groups&community=${c.id}&communitySlug=${slug}`} />
                 </>
               )
               : ctx.viewerRequest === 'PENDING' ? <Btn kind="secondary" disabled><Clock size={17} />Requested</Btn>
@@ -211,12 +214,10 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         {canManage(ctx.viewerRole) || (user && member) ? (
           <div className="mt-4 flex flex-wrap gap-2.5">
             {canManage(ctx.viewerRole) ? <Btn kind="secondary" href={`/communities/${slug}/manage`}><Settings2 size={17} />Manage</Btn> : null}
-            {user && member ? <Btn kind="secondary" href={`/inbox?tab=groups&community=${c.id}&communitySlug=${slug}`}><MessageCircle size={17} />Group chat</Btn> : null}
           </div>
         ) : null}
       </div>
     </section>
-    <Rail group="explore" active="/communities" />
     <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="shell-w grid items-start gap-x-10 gap-y-6 pt-8 pb-16 lg:grid-cols-[minmax(0,1fr)_340px]">
 
       {/* Wide screens: the facts sit in a sticky column on the right; phones get them first. */}
@@ -334,7 +335,7 @@ function Cover({ c }: { c: CommunityPage['community'] }) {
 }
 
 /** Joined, morphing in from the Join button; tap it for a small menu with Leave community. */
-function JoinedButton({ onLeave, busy, owner, compact }: { onLeave: () => void; busy: boolean; owner: boolean; compact: boolean }) {
+function JoinedButton({ onLeave, busy, owner, compact, chatHref }: { onLeave: () => void; busy: boolean; owner: boolean; compact: boolean; chatHref: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -348,19 +349,24 @@ function JoinedButton({ onLeave, busy, owner, compact }: { onLeave: () => void; 
   return (
     <span ref={box} className="relative">
       <m.button type="button" layout initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy}
-        onClick={() => !owner && setOpen(!open)} aria-haspopup={owner ? undefined : 'menu'} aria-expanded={owner ? undefined : open}
-        aria-label={owner ? 'Joined, you lead this community' : 'Joined. Open options'}
+        onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}
+        aria-label={owner ? 'Joined, you lead this community. Open options' : 'Joined. Open options'}
         className={`inline-flex h-11 items-center gap-1.5 rounded-2xl bg-tint font-semibold text-green-text ${compact ? 'px-3.5 text-[15px]' : 'px-5 text-[16px]'}`}>
         Joined
-        {owner ? null : <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />}
+        <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </m.button>
       {open ? (
         <span role="menu" className="absolute top-[calc(100%+6px)] right-0 z-30 flex min-w-[190px] flex-col border-2 border-night bg-surface p-1 text-ink shadow-[5px_5px_0_#190A38]">
-          {compact ? <span className="px-3 pt-1.5 pb-1 text-[13px] text-muted">You&apos;re a member</span> : null}
-          <button type="button" role="menuitem" disabled={busy} onClick={() => { setOpen(false); onLeave(); }}
-            className="flex items-center gap-2 px-3 py-2.5 text-left text-[15px] font-semibold text-[var(--danger)] hover:bg-mist">
-            <LogOut size={16} aria-hidden="true" />Leave community
-          </button>
+          <span className="px-3 pt-1.5 pb-1 text-[13px] text-muted">{owner ? 'You lead this community' : 'You\u2019re a member'}</span>
+          <Link href={chatHref} role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2 px-3 py-2.5 text-[15px] font-semibold hover:bg-mist">
+            <MessageCircle size={16} aria-hidden="true" />Members&apos; chat on Kintriva
+          </Link>
+          {owner ? null : (
+            <button type="button" role="menuitem" disabled={busy} onClick={() => { setOpen(false); onLeave(); }}
+              className="flex items-center gap-2 px-3 py-2.5 text-left text-[15px] font-semibold text-[var(--danger)] hover:bg-mist">
+              <LogOut size={16} aria-hidden="true" />Leave community
+            </button>
+          )}
         </span>
       ) : null}
     </span>

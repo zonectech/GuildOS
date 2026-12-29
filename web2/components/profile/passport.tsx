@@ -54,6 +54,8 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
   const st = streak(stamps ?? []);
   const regular = regulars(stamps ?? []);
   const [open, setOpen] = useState<StampT | null>(null);
+  // Nothing earned yet: one welcome block stands in for the counters, locked badges and empty boxes.
+  const fresh = stamps !== null && attended.length === 0 && !(certificates?.length);
   const details = [p.department, p.level ? levelLabel(p.level) : '', owner || p.showSchool ? p.school : ''].filter(Boolean).join(' · ');
 
   return (
@@ -69,7 +71,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
               <p className="text-[14px] text-muted">{[p.username ? `@${p.username}` : '', genderLabel(p.gender)].filter(Boolean).join(' · ')}</p>
             </div>
           </div>
-          {showHistory ? (
+          {showHistory && !fresh ? (
             <div className="flex flex-col items-start gap-2 pt-3 sm:items-end">
               <div className="flex items-center gap-3 rounded-2xl bg-tint px-4 py-2.5">
                 <span className="grid size-12 -rotate-12 place-items-center rounded-full border-2 border-green-text font-display text-[17px] font-extrabold text-green-text"><Odometer value={attended.length} /></span>
@@ -84,16 +86,16 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
         {p.interests.length || p.skills.length ? <div className="flex flex-wrap gap-1.5 px-5 pb-5 sm:px-7">{[...new Set([...p.interests, ...p.skills])].map((i) => <span key={i} className="rounded-none bg-mist px-3 py-1 text-[14px] font-semibold">{i}</span>)}</div> : null}
       </header>
 
-      <section aria-label="Profile at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {fresh ? null : <section aria-label="Profile at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <ProfileFact icon={<BadgeCheck size={17} />} label="Attendance" value={showHistory ? `${attended.length} verified event${attended.length === 1 ? '' : 's'}` : 'Private'} />
         <ProfileFact icon={<Award size={17} />} label="Credentials" value={showCerts ? `${certificates?.length ?? 0} certificate${certificates?.length === 1 ? '' : 's'}` : 'Private'} />
         <ProfileFact icon={<Users size={17} />} label="Community" value={owner && communities ? `${communities.length} joined` : 'Private'} />
         <ProfileFact icon={<BriefcaseBusiness size={17} />} label="Focus" value={p.skills[0] || p.interests[0] || p.department || 'Student member'} />
-      </section>
+      </section>}
 
       {showHistory ? (
         <>
-          <Badges count={attended.length} regular={regular} monthsInARow={st.monthsInARow} />
+          {fresh ? null : <Badges count={attended.length} regular={regular} monthsInARow={st.monthsInARow} />}
           <section aria-labelledby="passport-h" className="flex flex-col gap-3">
             <h2 id="passport-h" className="text-[18px] font-extrabold">Passport</h2>
             {stamps === null ? <div className="shimmer h-[360px] rounded-none" /> : stamps.length ? <Book stamps={stamps} onOpen={setOpen} /> : <Sleepy owner={owner} />}
@@ -102,7 +104,7 @@ export function Passport({ data, mode, onIssueSent }: { data: PassportData; mode
       ) : <p className="flex items-center gap-2 rounded-2xl bg-mist p-4 text-[15px]"><Lock size={16} />{p.fullName.split(' ')[0]} keeps their event history private.</p>}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {showCerts ? <Certificates list={certificates} owner={owner} /> : null}
+        {showCerts && !fresh ? <Certificates list={certificates} owner={owner} /> : null}
         {owner || communities !== null ? (
           <section aria-labelledby="com-h" className="flex flex-col gap-3 rounded-none border-2 border-line bg-surface p-5">
             <h2 id="com-h" className="text-[17px] font-extrabold">Communities</h2>
@@ -268,7 +270,8 @@ function Sleepy({ owner }: { owner: boolean }) {
         <Stamp state="empty" size={120} tilt={0} center={<SealText>{"– –"}</SealText>} />
         <span aria-hidden className="absolute -top-2 -right-3 font-display text-[18px] font-extrabold text-muted">z<span className="text-[16px]">z</span></span>
       </m.span>
-      <b className="text-[16px]">{owner ? 'No stamps yet, go collect one!' : 'No stamps yet.'}</b>
+      <b className="text-[16px]">{owner ? 'Your first stamp is one event away' : 'No stamps yet.'}</b>
+      {owner ? <p className="max-w-[40ch] text-[15px] text-muted">Register for an event and get scanned in at the door. The stamp lands here, with badges and certificates as you go.</p> : null}
       {owner ? <Btn href="/events">Find an event</Btn> : null}
     </div>
   );
