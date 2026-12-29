@@ -118,6 +118,13 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const [certOnly, setCertOnly] = useState(kept.certOnly);
   const [category, setCategory] = useState(kept.category);
   const [tag, setTag] = useState(kept.tag);
+  // A link like /events?category=tech (from the home page tiles) opens the list already filtered.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const c = (q.get('category') ?? '').trim().toLowerCase(), t = (q.get('tag') ?? '').trim();
+    if (c) setCategory(c);
+    if (t) setTag(t);
+  }, []);
   const [panel, setPanel] = useState(kept.panel);
   const [sheet, setSheet] = useState(false);
   const [view, setView] = useEventView();
