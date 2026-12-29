@@ -1,18 +1,18 @@
 'use client';
 import { friendlyError } from '@/lib/api/client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import { FlaskConical, PanelRightClose, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
 import { COLLECTION_LABELS, discoveryCollections, type DiscoveryCollection } from '@/lib/discovery-collections';
-import { listEvents } from '@/lib/api/events';
+import { listEvents, savedEvents, toggleSaved } from '@/lib/api/events';
 import { myStamps } from '@/lib/api/session';
 import { daysOf, phaseOf, sortEvents, typeStyle } from '@/lib/events';
 import { spring } from '@/lib/motion';
 import { useSession } from '@/lib/session';
 import { recall } from '@/lib/remember';
-import { EventAgendaRow, EventCompactCard, EventTicket, ViewSkeleton, ViewSwitch, dayHeading, useEventView, type EventView } from '@/components/events/views';
+import { EventAgendaRow, EventGigCard, EventTicket, ViewSkeleton, ViewSwitch, dayHeading, useEventView, type EventView } from '@/components/events/views';
 import { LayoutGroup } from 'motion/react';
 import { CheckGroup, CheckRow, HappeningNow, MiniCalendar, RadioGroup, Ticker } from '@/components/events/discover-bits';
 import { Btn, Chip } from '@/components/ui/bits';
@@ -26,7 +26,10 @@ import { CategoryTiles, PopularTags, categoryCounts, categoryLabel, categoryOf, 
 // Kept between visits, so coming back from an event shows the list at once, at the same spot.
 let cached: Event[] | null = null;
 // The filters too, so the list comes back exactly as it was left.
-const kept = { collection: 'all' as DiscoveryCollection, search: '', day: '', when: 'NOW', place: '', schoolPick: '', types: [] as string[], certOnly: false, panel: true, category: '', tag: '' };
+const kept = { collection: 'all' as DiscoveryCollection, search: '', day: '', when: 'NOW', place: '', schoolPick: '', types: [] as string[], certOnly: false, panel: true, category: '', tag: '', week: false, sortBy: 'soon' as 'soon' | 'going' };
+
+/** Saved events and the heart on each card. */
+const SaveCtx = createContext<{ saved: Set<string>; toggle: (e: Event) => void } | null>(null);
 /** The School filter value for "the signed-in person's own school". */
 const MY_SCHOOL = '__mine__';
 const norm = (v?: string | null) => (v ?? '').trim().toLowerCase();
@@ -40,6 +43,7 @@ const DEMO_OFF = 'otr-demo-banner-off';
  * smoothly to its new place and shape, 30ms after the one before it (instant with reduced motion).
  */
 function Grid({ list, label, attended, view, action, appear, moving }: { list: Event[]; label?: string; attended: Set<string>; view: EventView; action?: React.ReactNode; appear: boolean; moving: boolean }) {
+  const save = useContext(SaveCtx);
   // Cards that arrived with the page are shown as they are; only cards loaded later fade in.
   const item = (e: Event, i: number, child: React.ReactNode) => (
     // Layout animation (cards gliding to their new place) only once the view or filters change: on the
@@ -51,7 +55,7 @@ function Grid({ list, label, attended, view, action, appear, moving }: { list: E
   if (view === 'tickets') {
     body = <div className="flex flex-col gap-3">{list.map((e, i) => item(e, i, <EventTicket event={e} attended={attended.has(e.id)} />))}</div>;
   } else if (view === 'cards') {
-    body = <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-4">{list.map((e, i) => item(e, i, <EventCompactCard event={e} attended={attended.has(e.id)} />))}</div>;
+    body = <div className="grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{list.map((e, i) => item(e, i, <EventGigCard event={e} attended={attended.has(e.id)} saved={save?.saved.has(e.id)} onSave={save?.toggle} />))}</div>;
   } else {
     // List: grouped by day under sticky headers, on a thin timeline.
     const days: { day: string; events: Event[] }[] = [];
@@ -118,6 +122,18 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const [certOnly, setCertOnly] = useState(kept.certOnly);
   const [category, setCategory] = useState(kept.category);
   const [tag, setTag] = useState(kept.tag);
+  const [week, setWeek] = useState(kept.week);
+  const [sortBy, setSortBy] = useState(kept.sortBy);
+  // Hearts on the cards: the events you saved, kept in step with the server.
+  const [saved, setSaved] = useState<Set<string>>(new Set());
+  useEffect(() => { if (!user) { setSaved(new Set()); return; } savedEvents().then((l) => setSaved(new Set(l.map((e) => e.id)))).catch(() => undefined); }, [user]);
+  const toggleSave = useCallback((e: Event) => {
+    if (!user) { window.location.href = `/login?next=${encodeURIComponent('/events')}`; return; }
+    const was = saved.has(e.id);
+    setSaved((cur) => { const n = new Set(cur); if (was) n.delete(e.id); else n.add(e.id); return n; });
+    toggleSaved(e.id).then((r) => setSaved((cur) => { const n = new Set(cur); if (r.bookmarked) n.add(e.id); else n.delete(e.id); return n; }))
+      .catch(() => setSaved((cur) => { const n = new Set(cur); if (was) n.add(e.id); else n.delete(e.id); return n; }));
+  }, [user, saved]);
   // A link like /events?category=tech (from the home page tiles) opens the list already filtered.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -132,10 +148,10 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   // Turns on the cards' layout animation the first time the view or a filter changes.
   const [moving, setMoving] = useState(false);
   const firstFilters = useRef(true);
-  useEffect(() => { if (firstFilters.current) { firstFilters.current = false; return; } setMoving(true); }, [view, search, day, when, place, schoolPick, types, certOnly, collection, category, tag]);
+  useEffect(() => { if (firstFilters.current) { firstFilters.current = false; return; } setMoving(true); }, [view, search, day, when, place, schoolPick, types, certOnly, collection, category, tag, week, sortBy]);
   // At 1440px and wider the filters can sit on the right; narrower, they open as a drawer.
   const wide = useIsDesktop('(min-width: 1440px)');
-  useEffect(() => { Object.assign(kept, { search, day, when, place, schoolPick, types, certOnly, panel, collection, category, tag }); }, [search, day, when, place, schoolPick, types, certOnly, panel, collection, category, tag]);
+  useEffect(() => { Object.assign(kept, { search, day, when, place, schoolPick, types, certOnly, panel, collection, category, tag, week, sortBy }); }, [search, day, when, place, schoolPick, types, certOnly, panel, collection, category, tag, week, sortBy]);
 
   const load = useCallback(() => { setError(null); listEvents().then((list) => { cached = list; setEvents(list); }).catch(setError); }, []);
   // The list came with the page: nothing to fetch. Otherwise load it (and refresh a list kept from before).
@@ -173,6 +189,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
     if (withWhen && when !== 'ALL' && !(when === 'NOW' ? ph === 'LIVE' || ph === 'BEFORE' : when === 'ENDED' ? ph === 'AFTER' : ph === 'CANCELLED')) return false;
     if (types.length && !types.includes(e.type)) return false;
     if (certOnly && e.certificate === 'NONE') return false;
+    if (week) { const t = e.startDate ? new Date(e.startDate).getTime() - Date.now() : Infinity; if (!(ph === 'LIVE' || (t >= 0 && t <= 7 * 864e5))) return false; }
     if (category && categoryOf(e) !== category) return false;
     if (tag && !(e.tags ?? []).some((t) => t.trim().toLowerCase() === tag.toLowerCase())) return false;
     if (pickedSchool && norm(e.community.school) !== norm(pickedSchool)) return false;
@@ -181,8 +198,10 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
     return !q || [e.title, e.summary, e.venue, e.type, e.community.name, e.community.school, e.state].some((v) => (v ?? '').toLowerCase().includes(q));
   };
   const marked = useMemo(() => new Set(all.filter((e) => matches(e, false)).flatMap(daysOf)), [all, types, certOnly, place, pickedSchool, search, category, tag]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shownAll = sortEvents(all, school).filter((e) => (activeCollection === 'all' || collectionIds.has(e.id)) && (day ? matches(e, false) && daysOf(e).includes(day) : matches(e, true)));
-  const filtering = Boolean(search.trim() || day || types.length || place || pickedSchool || certOnly || category || tag) || when !== 'NOW' || activeCollection !== 'all';
+  const sorted = sortEvents(all, school);
+  const shownAllRaw = sorted.filter((e) => (activeCollection === 'all' || collectionIds.has(e.id)) && (day ? matches(e, false) && daysOf(e).includes(day) : matches(e, true)));
+  const shownAll = sortBy === 'going' ? [...shownAllRaw].sort((a, b) => b.goingCount - a.goingCount) : shownAllRaw;
+  const filtering = Boolean(search.trim() || day || types.length || place || pickedSchool || certOnly || category || tag || week) || when !== 'NOW' || activeCollection !== 'all';
 
   // Only events that are live right now; with none live, the next 3 coming up.
   const liveNow = sortEvents(all.filter((e) => phaseOf(e) === 'LIVE'), school).slice(0, 8);
@@ -200,7 +219,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const rest = shown.filter((e) => !atSchool.includes(e));
   // When nothing is coming up, show what just happened instead of an empty page.
   const recent = !filtering && !shown.length ? sortEvents(all.filter((e) => phaseOf(e) === 'AFTER'), school).slice(0, 6) : [];
-  const reset = () => { setCollection('all'); setSearch(''); setDay(''); setWhen('NOW'); setPlace(''); setSchoolPick(''); setTypes([]); setCertOnly(false); setCategory(''); setTag(''); };
+  const reset = () => { setCollection('all'); setSearch(''); setDay(''); setWhen('NOW'); setPlace(''); setSchoolPick(''); setTypes([]); setCertOnly(false); setCategory(''); setTag(''); setWeek(false); };
   const pickedDay = day ? fmtDate(`${day}T12:00:00`) : '';
   const showPanel = wide && panel;
   const demo = all.some((e) => e.slug.startsWith('demo-'));
@@ -290,16 +309,29 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
 
       <div className={`shell-w grid gap-8 pt-[clamp(28px,3.5vw,48px)] pb-16 lg:gap-10 ${showPanel ? 'grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
         <div className="mesh flex min-w-0 flex-col gap-9">
-          {/* Phones: quick chips and the Filters button. */}
-          <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
-            <button type="button" onClick={() => setSheet(true)} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[12.5px] font-semibold text-night">
+          {/* Quick chips (one tap each), the Filters button on phones, then the count and the sort. */}
+          <div className="flex flex-col gap-3">
+          <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+            <button type="button" onClick={() => setSheet(true)} className="relative inline-flex h-9 shrink-0 items-center gap-2 border-2 border-night bg-coral px-3.5 font-mono text-[12.5px] font-semibold text-night lg:hidden">
               <SlidersHorizontal size={15} />Filters{filtering ? <span className="absolute -top-1.5 -right-1.5 size-3 rounded-full border-2 border-night bg-red" aria-label="Filters on" /> : null}
             </button>
-            {school ? <Chip on={schoolPick === MY_SCHOOL} onClick={() => setSchoolPick(schoolPick === MY_SCHOOL ? '' : MY_SCHOOL)}>My school</Chip> : null}
+            <Chip on={week} onClick={() => { setWeek(!week); setWhen('NOW'); setDay(''); }}>This week</Chip>
+            <Chip on={certOnly} onClick={() => setCertOnly(!certOnly)}>Has certificate</Chip>
             {placeOptions.some((p) => p.value === 'ONLINE') ? <Chip on={place === 'ONLINE'} onClick={() => setPlace(place === 'ONLINE' ? '' : 'ONLINE')}>Online</Chip> : null}
-            <Chip on={certOnly} onClick={() => setCertOnly(!certOnly)}>With certificate</Chip>
+            {school ? <Chip on={schoolPick === MY_SCHOOL} onClick={() => setSchoolPick(schoolPick === MY_SCHOOL ? '' : MY_SCHOOL)}>My school</Chip> : null}
             {collections.beginners.length ? <Chip on={collection === 'beginners'} onClick={() => { setCollection(collection === 'beginners' ? 'all' : 'beginners'); setWhen('NOW'); setDay(''); }}>For beginners</Chip> : null}
             {typeList.slice(0, 4).map((t) => <Chip key={t} on={types.includes(t)} onClick={() => setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t])}>{typeStyle(t).label}</Chip>)}
+          </div>
+          {events ? (
+            <div className="flex items-center justify-between gap-3 border-b-2 border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-3 text-[14px] text-muted">
+              <span aria-live="polite"><b className="text-ink">{shownAll.length}</b> event{shownAll.length === 1 ? '' : 's'}</span>
+              <label className="flex items-center gap-1.5">Sort
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value as 'soon' | 'going')} aria-label="Sort events" className="border-2 border-line bg-surface px-2 py-1 font-semibold text-ink">
+                  <option value="soon">Soonest</option><option value="going">Most going</option>
+                </select>
+              </label>
+            </div>
+          ) : null}
           </div>
 
           {error ? (
@@ -314,6 +346,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
             error ? null : <div aria-busy="true" aria-label="Loading events" className="flex flex-col gap-7"><ViewSkeleton view={view} /></div>
           ) : (
             <>
+              <SaveCtx.Provider value={{ saved, toggle: toggleSave }}>
               <LayoutGroup>
               {day ? <h2 className="band-heading">On <em>{pickedDay}</em></h2> : null}
               {category || tag ? (
@@ -333,6 +366,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
                 </>
               ) : null}
               </LayoutGroup>
+              </SaveCtx.Provider>
               {!shown.length && !recent.length ? (
                 <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 border-2 border-night bg-surface px-6 py-16 text-center shadow-lift">
                   <m.span animate={{ rotate: [-10, -4, -10], y: [0, -4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}><Stamp state="empty" size={110} tilt={0} /></m.span>

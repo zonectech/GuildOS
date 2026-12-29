@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
-import { Award, LayoutGrid, List, MapPin, Ticket } from 'lucide-react';
+import { Award, Heart, LayoutGrid, List, MapPin, Ticket } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
 import { dateTile, phaseOf, placeLabel, shortWhen, typeStyle } from '@/lib/events';
 import { spring } from '@/lib/motion';
@@ -14,16 +14,17 @@ import { Stamp } from '@/components/brand/stamp';
 import { EventCover } from './cover';
 import { GoingLine, LiveBadge } from './event-card';
 import { fmtDate, fmtTime } from '@/lib/format';
+import { VerifiedTick } from '@/components/communities/bits';
 
 export type EventView = 'tickets' | 'list' | 'cards';
 const KEY = 'otr-events-view';
 const VIEWS: { value: EventView; label: string; icon: typeof Ticket }[] = [
-  { value: 'tickets', label: 'Tickets', icon: Ticket }, { value: 'list', label: 'List', icon: List }, { value: 'cards', label: 'Cards', icon: LayoutGrid },
+  { value: 'cards', label: 'Cards', icon: LayoutGrid }, { value: 'tickets', label: 'Tickets', icon: Ticket }, { value: 'list', label: 'List', icon: List },
 ];
 
-/** The chosen view, remembered on this device. Tickets until someone picks another. */
+/** The chosen view, remembered on this device. Cards until someone picks another. */
 export function useEventView() {
-  const [view, setView] = useState<EventView>('tickets');
+  const [view, setView] = useState<EventView>('cards');
   useEffect(() => { try { const v = localStorage.getItem(KEY); if (v === 'tickets' || v === 'list' || v === 'cards') setView(v); } catch { /* storage blocked */ } }, []);
   const choose = (v: EventView) => { setView(v); try { localStorage.setItem(KEY, v); } catch { /* storage blocked */ } };
   return [view, choose] as const;
@@ -159,6 +160,63 @@ export function EventCompactCard({ event, attended }: { event: Event; attended?:
         </span>
       </Link>
     </m.div>
+  );
+}
+
+/**
+ * Cards: one event, laid out the same way every time so a long list is quick to scan. The flyer with its
+ * date and a heart to save it; who hosts it; the title; how many are going; then the date and the place,
+ * each on its own line so neither is cut short.
+ */
+export function EventGigCard({ event, attended, saved, onSave }: { event: Event; attended?: boolean; saved?: boolean; onSave?: (e: Event) => void }) {
+  const phase = phaseOf(event);
+  const live = phase === 'LIVE';
+  const past = phase === 'AFTER' || phase === 'CANCELLED';
+  const hideHost = useContext(HideHost);
+  const [broken, setBroken] = useState(false);
+  const cert = event.certificate !== 'NONE' && !event.external && phase !== 'CANCELLED';
+  return (
+    <div className={`group relative flex h-full flex-col gap-2.5 ${live ? 'live-card' : ''}`}>
+      <Link href={`/events/${event.slug}`} onClick={rememberList} className="absolute inset-0 z-[1]" aria-label={`${cleanTitle(event.title)}, ${shortWhen(event)}`} />
+      <span className="relative block aspect-[16/10] overflow-hidden border-2 border-night bg-night">
+        <span className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105">
+          <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1280px) 24vw, (min-width: 640px) 46vw, 92vw" className={past ? 'saturate-[.55]' : ''} />
+        </span>
+        <span className="absolute top-2.5 left-2.5"><DateTile value={event.startDate} tz={event.timezone} size="sm" /></span>
+        {onSave ? (
+          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onSave(event); }} aria-pressed={Boolean(saved)} aria-label={saved ? `Remove ${cleanTitle(event.title)} from saved` : `Save ${cleanTitle(event.title)}`}
+            className="absolute top-2 right-2 z-[2] grid size-9 place-items-center rounded-full bg-[rgb(25_10_56/.6)] text-cream backdrop-blur-sm hover:bg-[rgb(25_10_56/.8)]">
+            <Heart size={17} className={saved ? 'fill-coral text-coral' : ''} />
+          </button>
+        ) : null}
+        {live ? <span className="absolute bottom-2.5 left-2.5"><LiveBadge /></span> : phase === 'CANCELLED' ? <span className="absolute bottom-2.5 left-2.5 border-2 border-night bg-cream px-2 py-[3px] font-mono text-[11px] font-semibold text-night uppercase">Cancelled</span> : null}
+        {attended ? <span className="absolute right-2 bottom-2" title="You attended"><Stamp label={cleanTitle(event.title)} date={dateTile(event.startDate, event.timezone)} size={48} tilt={-12} title={`You attended ${event.title}`} /></span> : null}
+      </span>
+      {hideHost ? null : (
+        <span className="flex min-w-0 items-center justify-between gap-2 text-[13.5px]">
+          <span className="flex min-w-0 items-center gap-2 font-semibold">
+            {event.community.logo && !broken
+              ? <Image src={event.community.logo} alt="" width={24} height={24} onError={() => setBroken(true)} className="size-6 shrink-0 rounded-full border-2 border-night object-cover" />
+              : <Avatar name={event.community.name} size={24} ring={false} />}
+            <span className="truncate">{event.community.name}</span>
+            {event.community.verified ? <VerifiedTick size={15} /> : null}
+          </span>
+          <span className="shrink-0 font-mono text-[11px] font-semibold tracking-[.04em] text-muted uppercase">{typeStyle(event.type).label}</span>
+        </span>
+      )}
+      <b className="line-clamp-2 text-[16px] leading-snug font-semibold">{cleanTitle(event.title)}</b>
+      <span className="relative z-[2] w-fit text-[13.5px] text-muted"><GoingLine event={event} phase={phase} /></span>
+      <span className="flex flex-col">
+        <span className="text-[14.5px] font-bold">{shortWhen(event)}</span>
+        <span className="flex items-start gap-1 text-[13.5px] text-muted"><MapPin size={13} className="mt-[3px] shrink-0" /><span className="line-clamp-2">{placeLabel(event)}</span></span>
+      </span>
+      {cert || event.mode !== 'PHYSICAL' ? (
+        <span className="mt-auto flex flex-wrap gap-1.5 pt-0.5">
+          {cert ? <span className="inline-flex items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-night uppercase"><Award size={11} />Certificate</span> : null}
+          {event.mode !== 'PHYSICAL' ? <span className="border-2 border-night bg-[#D9CFF2] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-night uppercase">{event.mode === 'VIRTUAL' ? 'Online' : 'Online too'}</span> : null}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
