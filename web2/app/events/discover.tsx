@@ -261,8 +261,10 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
 
       <PageHero center eyebrow={<><span className="block md:inline">{school.trim() || 'All campuses'}</span><span className="block md:inline md:before:content-['_·_']">In person and online</span></>}
         title={<>Find your people. <em className="block sm:inline">Every event counts.</em></>} id="discover-h">
-        <div className="flex flex-col items-center gap-9">
-          {stats.length ? <HeroStats items={stats.map((s) => ({ value: s.value.toLocaleString(), label: s.label }))} /> : null}
+        <div className="flex flex-col items-center gap-6 sm:gap-9">
+          {/* The counts only show once they're worth reading (ten or more events coming up), and never on
+              phones, where they pushed the first event below the screen. */}
+          {stats.length && upcoming.length >= 10 ? <div className="hidden w-full justify-center sm:flex"><HeroStats items={stats.map((s) => ({ value: s.value.toLocaleString(), label: s.label }))} /></div> : null}
           <div className="flex w-full max-w-[640px] gap-3">
             <label className="flex h-14 w-full items-center gap-3 border-2 border-night bg-cream px-4 text-night shadow-[5px_5px_0_#190A38] focus-within:shadow-[5px_5px_0_var(--coral)]">
               <Search size={19} />

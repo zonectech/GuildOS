@@ -72,9 +72,15 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
   // Wait for the session (the answer depends on who asks), then load once. A visitor already has the
   // server's copy, so only signed-in people (their pass, saved state) and a page with no copy fetch.
+  // Someone signed in on this device is known before the server confirms it, so their copy starts
+  // loading at once instead of after that check (one round trip less before the register card shows).
+  const fetched = useRef('');
   useEffect(() => {
-    if (loading) return;
+    if (loading && !user) return;
     if (!user && initial && attempt === 0) return;
+    const key = `${user?.id ?? ''}:${attempt}`;
+    if (fetched.current === key) return;
+    fetched.current = key;
     setError(null);
     getEvent(slug).then((d) => { setLoadedFor(user?.id ?? null); setOffline(false); setDetail(d); setMe(Boolean(d.viewerRegistration && ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'].includes(d.viewerRegistration.status))); }).catch((e) => {
       // Offline: your saved pass for this event, if you hold a place (saved from your Going list).
@@ -140,7 +146,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
   const past = ended || cancelled;
   // The one source for anything about attendance on this page.
   const state = attendanceState(event, detail.viewerAttended);
-  const viewerReady = !loading && (!user || loadedFor === user.id);
+  const viewerReady = user ? loadedFor === user.id : !loading;
   const ext = event.external ? (event.externalRegistration?.label ?? 'another site') : '';
   const when = whenLabel(event, past);
   const st = typeStyle(event.type);

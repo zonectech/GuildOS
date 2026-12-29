@@ -89,7 +89,9 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       dpr = Math.min(devicePixelRatio || 1, 3);
       const byWidth = w < 560 ? Math.max(4, w / 78) : w < 1000 ? w / 104 : Math.min(w / 128, 13);
       // The whole hero (text and game) fits one screen: tiles shrink to the height left under the text.
-      const room = st.clientHeight - (txt?.offsetHeight ?? 0);
+      // Playing: the game fills the stage. Otherwise the hero is as tall as its text and skyline, with the
+      // skyline sized by width but never taller than the screen has room for (no empty band above it).
+      const room = (mode === 'play' ? st.clientHeight : innerHeight - 64) - (txt?.offsetHeight ?? 0);
       const css = room > 0 ? Math.max(3, Math.min(byWidth, room / V)) : byWidth;
       const nk = Math.max(3, Math.round(css * dpr)), nw = Math.round(w * dpr);
       // Same tile size and width: keep the drawings we have, just put the label back in place.
@@ -254,7 +256,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
   // Phones: until the game starts, the hero is only as tall as its text and skyline, so no empty band sits
   // between the buttons and the buildings. Starting the game gives it the full screen.
   return (
-    <div ref={stage} className={`relative flex h-[calc(100svh-var(--nav-h)-74px-env(safe-area-inset-bottom))] min-h-[460px] touch-manipulation flex-col justify-between overflow-hidden text-cream select-none lg:h-[calc(100svh-var(--nav-h)-4px)] lg:min-h-[560px] ${playing ? '' : 'max-lg:h-auto max-lg:min-h-0 max-lg:gap-10'}`}>
+    <div ref={stage} className={`relative flex touch-manipulation flex-col justify-between overflow-hidden text-cream select-none ${playing ? 'h-[calc(100svh-var(--nav-h)-74px-env(safe-area-inset-bottom))] min-h-[460px] lg:h-[calc(100svh-var(--nav-h)-4px)] lg:min-h-[560px]' : 'gap-10 lg:gap-12'}`}>
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
       <div ref={copy} className="relative shrink-0 px-[max(5vw,16px)] pt-[clamp(24px,4vw,52px)] pb-2">
         <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
