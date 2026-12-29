@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { CalendarDays, Check, Clock, ExternalLink, MapPin, MessageCircle, Search, Settings2, Share2, Star, Tag, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, Clock, ExternalLink, LogOut, MapPin, MessageCircle, Search, Settings2, Share2, Star, Tag, X } from 'lucide-react';
 import type { Event, Stamp as StampT } from '@/lib/api/types';
 import { ACCENTS, canManage, getCommunity, join, leave, memberPreview, people, ratings, ROLE_LABEL, type CommunityPage, type Person } from '@/lib/api/communities';
 import { listEvents } from '@/lib/api/events';
@@ -176,7 +176,19 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
                   {[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-pulse rounded-full bg-current opacity-60" style={{ animationDelay: `${i * 150}ms` }} />)}
                 </span>
               )
-              : member ? <JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} />
+              : member ? (
+                <>
+                  {/* For members the club's own chat is the main next step; leaving moves into the Joined menu. */}
+                  {c.chatLinks[0] ? (
+                    <Btn href={c.chatLinks[0].url}>
+                      <ChatIcon platform={c.chatLinks[0].platform} url={c.chatLinks[0].url} size={18} />
+                      <span className="sm:hidden">{chatLabel(c.chatLinks[0].platform, c.chatLinks[0].url).replace(/ (group|server)$/, '')}</span>
+                      <span className="hidden sm:inline">{chatLabel(c.chatLinks[0].platform, c.chatLinks[0].url)}</span>
+                    </Btn>
+                  ) : null}
+                  <JoinedButton onLeave={onLeave} busy={busy} owner={ctx.viewerRole === 'FOUNDER'} compact={Boolean(c.chatLinks[0])} />
+                </>
+              )
               : ctx.viewerRequest === 'PENDING' ? <Btn kind="secondary" disabled><Clock size={17} />Requested</Btn>
               : <Btn onClick={() => void onJoin()} disabled={busy}>{busy ? 'Joining…' : approval ? 'Request to join' : 'Join'}</Btn>}
           </div>
@@ -321,16 +333,37 @@ function Cover({ c }: { c: CommunityPage['community'] }) {
   );
 }
 
-/** Joined ✓, morphing in from the Join button; tap for the option to leave. */
-function JoinedButton({ onLeave, busy, owner }: { onLeave: () => void; busy: boolean; owner: boolean }) {
+/** Joined ✓, morphing in from the Join button; tap it for a small menu with Leave community. */
+function JoinedButton({ onLeave, busy, owner, compact }: { onLeave: () => void; busy: boolean; owner: boolean; compact: boolean }) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
   return (
-    <span className="relative">
-      <m.button type="button" layout initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy} onClick={() => !owner && setOpen(!open)}
-        className="inline-flex h-11 items-center gap-2 rounded-2xl bg-tint px-5 text-[16px] font-semibold text-green-text">
-        <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring.bouncy, delay: 0.15 }}><Check size={18} strokeWidth={3} /></m.span>Joined
+    <span ref={box} className="relative">
+      <m.button type="button" layout initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy}
+        onClick={() => !owner && setOpen(!open)} aria-haspopup={owner ? undefined : 'menu'} aria-expanded={owner ? undefined : open}
+        aria-label={compact ? (owner ? 'Joined, you lead this community' : 'Joined. Open options') : undefined}
+        className={`inline-flex h-11 items-center gap-1.5 rounded-2xl bg-tint text-[16px] font-semibold text-green-text ${compact ? 'px-3.5' : 'px-5'}`}>
+        <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring.bouncy, delay: 0.15 }}><Check size={18} strokeWidth={3} /></m.span>
+        {compact ? null : 'Joined'}
+        {owner ? null : <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />}
       </m.button>
-      {open ? <button type="button" disabled={busy} onClick={() => { setOpen(false); onLeave(); }} className="absolute top-[calc(100%+6px)] right-0 z-20 rounded-xl border-2 border-line bg-raised px-4 py-2 text-[15px] font-semibold whitespace-nowrap shadow-lift hover:bg-mist">Leave community</button> : null}
+      {open ? (
+        <span role="menu" className="absolute top-[calc(100%+6px)] right-0 z-30 flex min-w-[190px] flex-col border-2 border-night bg-surface p-1 text-ink shadow-[5px_5px_0_#190A38]">
+          {compact ? <span className="px-3 pt-1.5 pb-1 text-[13px] text-muted">You&apos;re a member</span> : null}
+          <button type="button" role="menuitem" disabled={busy} onClick={() => { setOpen(false); onLeave(); }}
+            className="flex items-center gap-2 px-3 py-2.5 text-left text-[15px] font-semibold text-[var(--danger)] hover:bg-mist">
+            <LogOut size={16} aria-hidden="true" />Leave community
+          </button>
+        </span>
+      ) : null}
     </span>
   );
 }
