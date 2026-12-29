@@ -85,16 +85,16 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         {cats.length ? (
           <section aria-labelledby="cats-h" className="shell-w pt-[clamp(32px,5vw,56px)]">
             <h2 id="cats-h" className={h2}>Browse by category</h2>
-            <ul className="mt-4 flex snap-x gap-3 overflow-x-auto pr-1 pb-2 [scrollbar-width:none]">
+            <ul className="mt-4 flex snap-x gap-2.5 overflow-x-auto pr-1 pb-2 [scrollbar-width:none]">
               {cats.map(([key, n], i) => {
                 const Icon = categoryIcon(key);
                 return (
                 <li key={key} className="snap-start">
-                  <Link href={`/events?category=${encodeURIComponent(key)}`} className="flex h-full w-[160px] flex-col gap-3 border-2 border-night bg-white/[.07] p-4 hover:bg-white/[.13]">
-                    <span aria-hidden="true" className={`grid size-10 place-items-center border-2 border-night text-night ${TILE_COLOURS[i % TILE_COLOURS.length]}`}><Icon size={20} strokeWidth={2.25} /></span>
-                    <span className="mt-auto">
-                      <b className="block text-[16.5px] font-semibold">{categoryLabel(key)}</b>
-                      <small className="text-[13.5px] text-[#D9CFF2]">{n} event{n === 1 ? '' : 's'}</small>
+                  <Link href={`/events?category=${encodeURIComponent(key)}`} className="flex items-center gap-2.5 border-2 border-night bg-white/[.07] py-2 pr-4 pl-2 whitespace-nowrap hover:bg-white/[.13]">
+                    <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center border-2 border-night text-night ${TILE_COLOURS[i % TILE_COLOURS.length]}`}><Icon size={16} strokeWidth={2.25} /></span>
+                    <span className="leading-tight">
+                      <b className="block text-[15px] font-semibold">{categoryLabel(key)}</b>
+                      <small className="text-[12.5px] text-[#D9CFF2]">{n} event{n === 1 ? '' : 's'}</small>
                     </span>
                   </Link>
                 </li>
