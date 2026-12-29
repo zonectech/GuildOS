@@ -1,9 +1,9 @@
 'use client';
-import { Briefcase, Church, Cpu, GraduationCap, HeartPulse, Palette, Rocket, Sparkles, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { Briefcase, Cpu, GraduationCap, HandHeart, HeartPulse, Palette, Rocket, Sparkles, Trophy, Users, type LucideIcon } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
 
 const ICONS: Record<string, LucideIcon> = {
-  tech: Cpu, faith: Church, career: Briefcase, arts: Palette, sports: Trophy, departmental: GraduationCap,
+  tech: Cpu, faith: HandHeart, career: Briefcase, arts: Palette, sports: Trophy, departmental: GraduationCap,
   social: Users, health: HeartPulse, entrepreneurship: Rocket,
 };
 /** The icon for a category; anything unlisted gets a sparkle. */
