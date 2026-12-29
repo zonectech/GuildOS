@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { Event, Stamp } from '@/lib/api/types';
 import type { CommunityCard } from '@/lib/api/communities';
 import { myMemberships } from '@/lib/api/communities';
@@ -11,6 +12,7 @@ import { fmtDate } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { recall } from '@/lib/remember';
 import { Btn } from '@/components/ui/bits';
+import { CategoryTiles, categoryCounts } from '@/components/events/browse-sections';
 import { CommunityLogo } from '@/components/communities/bits';
 import { Skyline, type Spot } from '@/components/home/skyline';
 import { MySkyline, EMPTY_RECORD, type SkylineRecord } from '@/components/home/my-skyline';
@@ -34,7 +36,14 @@ const ORGANIZER_PERKS: [string, string][] = [
   ['Certificates and stamps', 'Finalize attendance and every attendee gets proof they were there.'],
 ];
 
-/** The four areas of the site, in the same order as the top bar. */
+/** For visitors: what it takes to earn a stamp. */
+const STAMP_STEPS: [string, string][] = [
+  ['Register', 'Pick an event and register in a tap. Your pass is on your phone.'],
+  ['Get scanned in', 'Show your pass at the door. Some events scan you out at the end too.'],
+  ['Collect the stamp', 'Once the organizer finalizes attendance, the stamp goes on your profile.'],
+];
+
+/** The site's areas, in the same order as the top bar; the footer lists them. */
 const AREAS: { kicker: string; title: string; body: string; href: string; signedIn?: boolean; links: [string, string][] }[] = [
   { kicker: '01 · Explore', title: 'Explore', body: 'Every campus event and the communities behind them.', href: '/events', links: [['/events', 'Events'], ['/communities', 'Communities']] },
   { kicker: '02 · You', title: 'My events', body: 'What you’re going to, what you saved, your stamps and certificates.', href: '/events/going', signedIn: true, links: [['/events/going', 'Going'], ['/events/saved', 'Saved'], ['/me', 'Profile & stamps'], ['/me/certificates', 'Certificates']] },
@@ -44,6 +53,7 @@ const AREAS: { kicker: string; title: string; body: string; href: string; signed
 
 export function Home({ events, communities }: { events: Event[] | null; communities: CommunityCard[] | null }) {
   const { user, loading } = useSession();
+  const router = useRouter();
   const [going, setGoing] = useState<Set<string>>(new Set());
   const [joined, setJoined] = useState<Set<string>>(new Set());
   const [stamps, setStamps] = useState<Stamp[] | null>(null);
@@ -96,30 +106,15 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       </div>
 
 
-      {/* The map of the site: the same four areas as the top bar. */}
-      <section aria-labelledby="areas-h" className="border-b-2 border-night bg-paper py-[clamp(48px,6vw,80px)]">
-        <div className="shell-w">
-          <p className="eyebrow">Find your way</p>
-          <h2 id="areas-h" className="band-heading mt-3">Four places, <em className="not-italic">everything in them.</em></h2>
-          <ul className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {AREAS.map((a) => (
-              <li key={a.title} className="pop flex flex-col border-2 border-night bg-surface">
-                <Link href={user || !a.signedIn ? a.href : `/login?next=${encodeURIComponent(a.href)}`} className="group flex flex-col gap-2 border-b-2 border-night p-5 hover:bg-mist">
-                  <span className="font-mono text-[12px] font-semibold tracking-[.08em] text-muted uppercase">{a.kicker}</span>
-                  <span className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-.03em] group-hover:underline">{a.title}</span>
-                  <span className="text-[15px] text-muted">{a.body}</span>
-                </Link>
-                <ul className="flex flex-col p-2 text-[15px] font-medium">
-                  {a.links.map(([href, label]) => <li key={href}><Link href={user || !a.signedIn ? href : `/login?next=${encodeURIComponent(href)}`} className="flex items-center justify-between px-3 py-2 hover:bg-mist hover:underline">{label}<span aria-hidden>→</span></Link></li>)}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* Browse by category: each tile opens the events page filtered to it. */}
+      {upcoming.length ? (
+        <section className="border-b-2 border-night bg-paper pt-[clamp(40px,5vw,64px)]">
+          <div className="shell-w"><CategoryTiles counts={categoryCounts(upcoming)} onPick={(k) => router.push(`/events?category=${encodeURIComponent(k)}`)} /></div>
+        </section>
+      ) : null}
 
       {/* Upcoming events. */}
-      <section id="events" className="border-b-2 border-night bg-paper py-[clamp(56px,7vw,96px)]">
+      <section id="events" className={`border-b-2 border-night bg-paper ${upcoming.length ? 'pt-[clamp(40px,5vw,64px)]' : 'pt-[clamp(56px,7vw,96px)]'} pb-[clamp(56px,7vw,96px)]`}>
         <div className="shell-w">
           <div className="mb-10 flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
             <div>
@@ -185,37 +180,25 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         </div>
       </section>
 
-      {/* For club leaders: what running events on Kintriva gives them. */}
-      <section aria-labelledby="organizers-h" className="border-b-2 border-night bg-paper py-[clamp(56px,7vw,96px)]">
-        <div className="shell-w grid gap-x-16 gap-y-10 min-[900px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-          <div>
-            <p className="eyebrow text-red dark:text-gold">For club leaders</p>
-            <h2 id="organizers-h" className="band-heading mt-3">Run your events <em>here.</em></h2>
-            <p className="mt-5 max-w-[46ch] text-[1.08rem] leading-[1.6] text-muted">Stop chasing names on paper lists and WhatsApp polls. Post the event once and Kintriva handles the rest.</p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Btn kind="gold" href="/communities/request">Start a community</Btn>
-              {user ? <Btn kind="secondary" href="/events/new">New event</Btn> : null}
-            </div>
-          </div>
-          <ul className="self-start border-b-2 border-night">
-            {ORGANIZER_PERKS.map(([title, body]) => (
-              <li key={title} className="border-t-2 border-night py-[18px]">
-                <h3 className="font-display text-[1.3rem] leading-[1.1] font-extrabold tracking-[-.02em]">{title}</h3>
-                <p className="mt-1 text-[16px] text-muted">{body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* Stamp book. */}
       <section id="stamps" className="light border-b-2 border-night bg-gold py-[clamp(56px,7vw,96px)] text-night">
         <div className="shell-w">
-          <p className="eyebrow">Stamp book</p>
-          <h2 className="band-heading mt-3">{user ? <>Your stamp <em className="underline decoration-[6px] underline-offset-[10px]">book.</em></> : <>A stamp for <em className="underline decoration-[6px] underline-offset-[10px]">every event.</em></>}</h2>
+          <p className="eyebrow">{user ? 'Stamp book' : 'Stamps'}</p>
+          <h2 className="band-heading mt-3">{user ? <>Your stamp <em className="underline decoration-[6px] underline-offset-[10px]">book.</em></> : <>How a stamp <em className="underline decoration-[6px] underline-offset-[10px]">works.</em></>}</h2>
           <p className="mt-4 mb-9 max-w-[56ch] text-[1.08rem] leading-[1.6]">
-            {user ? (stamps === null ? 'Opening your stamp book…' : attended.length ? `${attended.length} collected so far. Each one is an event you were scanned in and out of.` : 'Empty for now. Attend your first event and its stamp lands here.') : 'Every event you attend is stamped on your profile: proof you were there, that anyone can check.'}
+            {user ? (stamps === null ? 'Opening your stamp book…' : attended.length ? `${attended.length} collected so far. Each one is an event you were scanned in and out of.` : 'Empty for now. Attend your first event and its stamp lands here.') : 'Three steps, and the event is on your profile for good: proof you were there, that anyone can check.'}
           </p>
+          {!user ? (
+            <ol className="grid gap-4 sm:grid-cols-3 sm:gap-5">
+              {STAMP_STEPS.map(([title, body], n) => (
+                <li key={title} className="flex flex-col gap-2 border-2 border-night bg-cream p-5 shadow-[5px_5px_0_#190A38]">
+                  <span className="font-mono text-[12px] font-semibold tracking-[.08em] text-[#5B4F78] uppercase">Step {n + 1}</span>
+                  <h3 className="font-display text-[1.2rem] leading-[1.1] font-extrabold">{title}</h3>
+                  <p className="text-[15px] leading-[1.5]">{body}</p>
+                </li>
+              ))}
+            </ol>
+          ) : (
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
             {Array.from({ length: 6 }, (_, n) => {
               const s = book[n];
@@ -237,7 +220,31 @@ export function Home({ events, communities }: { events: Event[] | null; communit
               );
             })}
           </ul>
+          )}
           {user && attended.length > 6 ? <Link href="/me" className="mt-7 inline-block font-mono text-[14px] font-semibold underline underline-offset-4 hover:decoration-2">See all {attended.length} on your profile →</Link> : null}
+        </div>
+      </section>
+
+      {/* For club leaders: what running events on Kintriva gives them. */}
+      <section aria-labelledby="organizers-h" className="border-b-2 border-night bg-paper py-[clamp(56px,7vw,96px)]">
+        <div className="shell-w grid gap-x-16 gap-y-10 min-[900px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+          <div>
+            <p className="eyebrow text-red dark:text-gold">For club leaders</p>
+            <h2 id="organizers-h" className="band-heading mt-3">Run your events <em>here.</em></h2>
+            <p className="mt-5 max-w-[46ch] text-[1.08rem] leading-[1.6] text-muted">Stop chasing names on paper lists and WhatsApp polls. Post the event once and Kintriva handles the rest.</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Btn kind="gold" href="/communities/request">Start a community</Btn>
+              {user ? <Btn kind="secondary" href="/events/new">New event</Btn> : null}
+            </div>
+          </div>
+          <ul className="self-start border-b-2 border-night">
+            {ORGANIZER_PERKS.map(([title, body]) => (
+              <li key={title} className="border-t-2 border-night py-[18px]">
+                <h3 className="font-display text-[1.3rem] leading-[1.1] font-extrabold tracking-[-.02em]">{title}</h3>
+                <p className="mt-1 text-[16px] text-muted">{body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
