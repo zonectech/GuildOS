@@ -1,4 +1,6 @@
 import type { NextConfig } from 'next';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 // web2 is its own app (Next 16, React 19), separate from the current site's packages.
 const dev = process.env.NODE_ENV !== 'production';
@@ -53,11 +55,22 @@ const securityHeaders = [
   ...(dev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=15552000; includeSubDomains' }]),
 ];
 
+/**
+ * Every top-level page name (events, login, me…), read from the app folder at build time. The proxy uses
+ * it so a short profile link like /ada_o can never shadow a real page. Route groups like (x) are opened.
+ */
+function topLevelRoutes(dir = join(process.cwd(), 'app')): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    if (!d.isDirectory() || d.name.startsWith('[') || d.name.startsWith('_')) return [];
+    return d.name.startsWith('(') ? topLevelRoutes(join(dir, d.name)) : [d.name.toLowerCase()];
+  });
+}
+
 // One ID per build: the service worker carries it, so open tabs learn when a new version is deployed.
 const buildId = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || new Date().toISOString();
 
 const config: NextConfig = {
-  env: { NEXT_PUBLIC_BUILD_ID: buildId },
+  env: { NEXT_PUBLIC_BUILD_ID: buildId, KINTRIVA_TOP_LEVEL_ROUTES: topLevelRoutes().join(',') },
   // The stylesheet comes inside the HTML (about 15 KB compressed), so the first paint doesn't wait for a
   // second request: on a slow phone connection that was about a second. Experimental in Next 16.
   experimental: { inlineCss: true },

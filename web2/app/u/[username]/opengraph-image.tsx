@@ -1,27 +1,38 @@
-import { publicProfile } from '@/lib/api/profile';
-import { Badge, brandCard, C, initials, OG_SIZE, OG_TYPE, picture, shareCard } from '@/lib/og';
+import { certificatesOf, publicProfile, stampsOf } from '@/lib/api/profile';
+import { brandCard, communityCard, OG_SIZE, OG_TYPE, picture } from '@/lib/og';
 
 export const alt = 'Profile on Kintriva';
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
 /**
- * A profile's link preview. Only what the public profile shows: the photo, the name, and the school if
- * they share it. A private profile gets the plain brand card (no name, no photo).
+ * A profile's link preview, laid out like the profile page: cover, round photo, name, @handle, school,
+ * and how many stamps and certificates they have. Only what the public profile shows: the school only if
+ * they share it, counts only for the parts they made public. A private profile gets the plain brand card.
  */
 export default async function Image({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
   try {
     const p = await publicProfile(username);
     if (p.visibility === 'PRIVATE') return brandCard();
-    const photo = await picture(p.avatar);
-    return shareCard({
+    const [photo, cover, stamps, certs] = await Promise.all([
+      picture(p.avatar),
+      p.cover && !p.cover.startsWith('pattern:') ? picture(p.cover) : Promise.resolve(''),
+      p.showHistory ? stampsOf(p.username).catch(() => null) : Promise.resolve(null),
+      p.showCertificates ? certificatesOf(p.username).catch(() => null) : Promise.resolve(null),
+    ]);
+    const attended = stamps ? stamps.filter((s) => s.role === 'ATTENDED').length : null;
+    return communityCard({
       kicker: 'Event passport',
-      title: p.fullName,
-      lines: [`@${p.username}`, p.showSchool && p.school ? p.school : ''],
-      tags: [p.showSchool && p.level ? `${p.level} level` : '', p.showSchool && p.department ? p.department : ''],
-      badge: <Badge src={photo} text={initials(p.fullName)} bg={C.lime} fg={C.night} round />,
-      stamp: 'PASSPORT',
+      name: p.fullName,
+      handle: `@${p.username}`,
+      cover,
+      logo: photo,
+      round: true,
+      school: p.showSchool ? p.school : '',
+      tags: [attended !== null ? plural(attended, 'stamp') : '', certs ? plural(certs.length, 'certificate') : '', p.showSchool && p.level ? `${p.level} level` : ''],
     });
   } catch { return brandCard(); }
 }

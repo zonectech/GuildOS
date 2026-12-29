@@ -254,13 +254,16 @@ type CommunityCard = {
   summary?: string;
   school?: string;
   tags?: string[];
+  /** A person's profile: a round photo, and their @handle under the name. */
+  round?: boolean;
+  handle?: string;
 };
 
 /**
  * A community's link preview, laid out like its page: the cover as a banner across the top, the logo
  * over its lower edge, then the name, purpose, school and counts.
  */
-export async function communityCard({ kicker, name, cover = '', logo = '', summary = '', school = '', tags = [] }: CommunityCard) {
+export async function communityCard({ kicker, name, cover = '', logo = '', summary = '', school = '', tags = [], round = false, handle = '' }: CommunityCard) {
   const { fonts, mark } = await loadAssets();
   const t = cut(name, 48);
   const size = t.length > 30 ? 46 : t.length > 18 ? 56 : 66;
@@ -273,14 +276,15 @@ export async function communityCard({ kicker, name, cover = '', logo = '', summa
             ? <img src={cover} width={1200} height={250} style={{ objectFit: 'cover' }} />
             : <div style={{ display: 'flex', width: '100%', height: '100%', backgroundImage: 'linear-gradient(rgba(248,247,240,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(248,247,240,0.08) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />}
         </div>
-        <div style={{ position: 'absolute', left: 56, top: 150, display: 'flex', width: 200, height: 200, background: C.cream, border: `6px solid ${C.night}`, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', left: 56, top: 150, display: 'flex', width: 200, height: 200, background: round ? C.lime : C.cream, border: `6px solid ${C.night}`, borderRadius: round ? 100 : 0, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {logo
-            ? <img src={logo} width={176} height={176} style={{ objectFit: 'contain' }} />
+            ? <img src={logo} width={round ? 188 : 176} height={round ? 188 : 176} style={{ objectFit: round ? 'cover' : 'contain', borderRadius: round ? 94 : 0 }} />
             : <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: 72, color: C.night, letterSpacing: -2 }}>{initials(name)}</div>}
         </div>
         <div style={{ position: 'absolute', right: 56, top: 274, display: 'flex', background: C.lime, color: C.night, fontWeight: 600, fontSize: 21, letterSpacing: 3, padding: '8px 16px' }}>{cut(kicker, 26).toUpperCase()}</div>
         <div style={{ display: 'flex', flexDirection: 'column', padding: '120px 56px 0' }}>
           <div style={{ display: 'flex', fontFamily: 'Archivo', fontWeight: 900, fontSize: size, lineHeight: 1.04, letterSpacing: -2, color: C.cream }}>{t}</div>
+          {handle ? <div style={{ display: 'flex', fontSize: 27, color: C.lavender, marginTop: 8 }}>{cut(handle, 40)}</div> : null}
           {summary ? <div style={{ display: 'flex', fontSize: 27, color: C.lavender, marginTop: 10 }}>{cut(summary, 70)}</div> : null}
           {school ? <div style={{ display: 'flex', fontSize: 24, color: C.lime, marginTop: 8, fontWeight: 600 }}>{cut(school, 70)}</div> : null}
         </div>
