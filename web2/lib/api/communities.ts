@@ -145,3 +145,12 @@ export const checkHandle = (h: string, except?: string) =>
   api<{ handle: string; ok: boolean; reason?: string; suggestion?: string }>(`/api/communities/handle-check?h=${enc(h)}${except ? `&except=${enc(except)}` : ''}`);
 export interface CommunityPatch { handle?: string; replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY'; name?: string; shortDescription?: string; description?: string; logo?: string; coverImage?: string; autoApprove?: boolean; visibility?: 'PUBLIC' | 'PRIVATE'; chatLinks?: { platform: string; url: string }[]; rules?: string[]; accentColor?: Accent; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>> }
 export const updateCommunity = (id: string, patch: CommunityPatch) => api<{ community: RawCommunity }>(`/api/communities/${enc(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }).then((r) => toCommunity(r.community));
+
+export type CommunityReviews = {
+  average: number;
+  count: number;
+  breakdown: Record<'5' | '4' | '3' | '2' | '1', number>;
+  reviews: { rating: number; comment: string; createdAt: string; event: { title: string; slug: string }; author: { name: string; avatar: string } }[];
+};
+/** A community's public rating and latest written reviews (from checked-in attendees). */
+export const communityReviews = (id: string, limit = 10) => api<CommunityReviews>(`/api/communities/${enc(id)}/reviews?limit=${limit}`);

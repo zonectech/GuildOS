@@ -3,6 +3,8 @@ import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { isNotFound } from '@/lib/api/client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { SHOW_COMMUNITY_RATINGS } from '@/lib/flags';
+import { CommunityReviewsSection } from '@/components/communities/reviews';
 import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useScroll, useTransform } from 'motion/react';
@@ -444,7 +446,11 @@ function About({ ctx }: { ctx: CommunityPage }) {
   useEffect(() => { people(c.id).then((r) => setLeaders(r.people.filter((p) => p.role === 'OWNER' || p.role === 'ADMIN').slice(0, 8))).catch(() => undefined); }, [c.id]);
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="prose-ev">{c.description ? renderMarkdown(c.description) : <p>{c.summary}</p>}</div>
+      <div className="flex min-w-0 flex-col gap-8">
+        <div className="prose-ev">{c.description ? renderMarkdown(c.description) : <p>{c.summary}</p>}</div>
+        {/* Built and ready, kept hidden until NEXT_PUBLIC_SHOW_COMMUNITY_RATINGS is set to 1. */}
+        {SHOW_COMMUNITY_RATINGS ? <CommunityReviewsSection communityId={c.id} name={c.name} /> : null}
+      </div>
       <aside className="flex flex-col gap-4">
         <dl className="grid grid-cols-[90px_1fr] gap-y-2 border-t-2 border-line pt-4 text-[15px]">
           <dt className="text-muted">School</dt><dd>{c.school || '—'}</dd>
