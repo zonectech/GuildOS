@@ -6,6 +6,7 @@ import { startPremiumCheckout, verifyPremiumPayment, listPremiumPayments, getPre
 import { listCommunityReports, moderateCommunityComment, moderateCommunityPost } from '../services/community-moderation.service';
 import { sendCommunityAnnouncement } from '../services/community-announcement.service';
 import { getCommunityFeedbackInsights } from '../services/event/event-analytics.service';
+import { getCommunityReviews } from '../services/community/community-reviews.service';
 import { getCommunitySponsors } from '../services/sponsorship.service';
 import { normalizeHandle, handleProblem, handleTaken, suggestHandle } from '../services/community/community-shared';
 import { createCommunity, respondToReview,
@@ -452,6 +453,16 @@ communitiesRouter.get('/:slug', optionalAuth, async (req: AuthenticatedRequest, 
     });
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to fetch community' });
+  }
+});
+
+// Public rating and latest written reviews (from checked-in attendees). The website keeps this hidden for now.
+communitiesRouter.get('/:id/reviews', async (req, res) => {
+  try {
+    const limit = Number(req.query.limit) || 10;
+    return res.json(await getCommunityReviews(req.params.id, limit));
+  } catch (error) {
+    return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to load reviews' });
   }
 });
 
