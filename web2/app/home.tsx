@@ -86,15 +86,15 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         {cats.length ? (
           <section aria-labelledby="cats-h" className="shell-w pt-[clamp(32px,5vw,56px)]">
             <h2 id="cats-h" className={h2}>Browse by category</h2>
-            <ul className="mt-4 flex snap-x gap-2.5 overflow-x-auto pr-1 pb-2 [scrollbar-width:none]">
+            <ul className="mt-4 flex snap-x gap-2.5 overflow-x-auto pr-1 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] lg:gap-4 lg:overflow-visible lg:pb-0">
               {cats.map(([key, n], i) => {
                 const Icon = categoryIcon(key);
                 return (
                 <li key={key} className="snap-start">
-                  <Link href={`/events?category=${encodeURIComponent(key)}`} className="flex items-center gap-2.5 border-2 border-night bg-white/[.07] py-2 pr-4 pl-2 whitespace-nowrap hover:bg-white/[.13]">
-                    <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center border-2 border-night text-night ${TILE_COLOURS[i % TILE_COLOURS.length]}`}><Icon size={16} strokeWidth={2.25} /></span>
+                  <Link href={`/events?category=${encodeURIComponent(key)}`} className="flex items-center gap-2.5 border-2 border-night bg-white/[.07] py-2 pr-4 pl-2 whitespace-nowrap hover:bg-white/[.13] lg:flex-col lg:items-start lg:gap-4 lg:p-4 lg:shadow-[5px_5px_0_#190A38] lg:hover:shadow-[3px_3px_0_#190A38]">
+                    <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center border-2 border-night text-night lg:size-11 ${TILE_COLOURS[i % TILE_COLOURS.length]}`}><Icon size={16} strokeWidth={2.25} className="lg:size-5" /></span>
                     <span className="leading-tight">
-                      <b className="block text-[15px] font-semibold">{categoryLabel(key)}</b>
+                      <b className="block text-[15px] font-semibold lg:text-[17px]">{categoryLabel(key)}</b>
                       <small className="text-[12.5px] text-[#D9CFF2]">{n} event{n === 1 ? '' : 's'}</small>
                     </span>
                   </Link>
@@ -176,8 +176,8 @@ export function Home({ events, communities }: { events: Event[] | null; communit
           ) : (
             <>
               <h2 id="stamp-h" className={h2}>How a stamp works</h2>
-              <ol className="mt-4 flex max-w-[640px] flex-col gap-2.5 text-[16px]">
-                {STAMP_STEPS.map(([lead, rest], n) => <li key={lead}><b>{n + 1}. {lead}</b> {rest}</li>)}
+              <ol className="mt-4 flex max-w-[640px] flex-col gap-2.5 text-[16px] lg:mt-6 lg:grid lg:max-w-none lg:grid-cols-3 lg:gap-6">
+                {STAMP_STEPS.map(([lead, rest], n) => <li key={lead} className="lg:border-2 lg:border-night lg:bg-surface lg:p-5 lg:shadow-[5px_5px_0_#190A38]"><span aria-hidden="true" className="hidden font-display text-[2.5rem] leading-none font-extrabold lg:block">{n + 1}</span><b className="lg:mt-3 lg:block lg:text-[17px]"><span className="lg:hidden">{n + 1}. </span>{lead}</b> {rest}</li>)}
               </ol>
             </>
           )}
@@ -186,10 +186,12 @@ export function Home({ events, communities }: { events: Event[] | null; communit
 
       {/* For club leaders. */}
       <section aria-labelledby="organizers-h" className="light border-b-2 border-night bg-gold text-night">
-        <div className="shell-w py-[clamp(32px,5vw,56px)]">
-          <h2 id="organizers-h" className={h2}>Run your club&apos;s events here.</h2>
-          <p className="mt-3 max-w-[52ch] text-[16px]">Event page, registration, QR check-in and certificates in one place.</p>
-          <div className="mt-5 flex flex-wrap gap-3">
+        <div className="shell-w py-[clamp(32px,5vw,56px)] lg:flex lg:items-center lg:justify-between lg:gap-10">
+          <div>
+            <h2 id="organizers-h" className={h2}>Run your club&apos;s events here.</h2>
+            <p className="mt-3 max-w-[52ch] text-[16px]">Event page, registration, QR check-in and certificates in one place.</p>
+          </div>
+          <div className="mt-5 flex shrink-0 flex-wrap gap-3 lg:mt-0">
             <Btn kind="secondary" href="/communities/request">Start a community</Btn>
             {user ? <Btn kind="secondary" href="/events/new">New event</Btn> : null}
           </div>
@@ -197,10 +199,12 @@ export function Home({ events, communities }: { events: Event[] | null; communit
       </section>
 
       <footer className="on-dark -mb-[calc(96px+env(safe-area-inset-bottom))] bg-bar pb-[calc(96px+env(safe-area-inset-bottom))] text-[#D9CFF2] lg:mb-0 lg:pb-0">
-        <div className="shell-w py-10">
+        <div className="shell-w py-10 lg:flex lg:items-end lg:justify-between lg:gap-10">
+          <div>
           <p className="font-display text-[1.5rem] leading-none font-extrabold tracking-[-.03em] text-cream">Kintriva</p>
           <p className="mt-2 max-w-[44ch] text-[15px]">Campus events, communities and a record of what you attended.</p>
-          <nav aria-label="Help and policies" className="mt-4">
+          </div>
+          <nav aria-label="Help and policies" className="mt-4 lg:mt-0">
             <ul className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13.5px] font-semibold text-cream">
               {[['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/rules', 'Community rules'], ['/support', 'Help'], ['/feedback', 'Feedback']].map(([href, label], i) => (
                 <li key={href} className="flex items-center gap-2">{i ? <span aria-hidden="true">·</span> : null}<Link href={href} className="hover:underline">{label}</Link></li>
