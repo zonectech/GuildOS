@@ -224,7 +224,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         const isNew = events !== null && c.memberCount < 10 && eventCount < 3 && !member && !canManage(ctx.viewerRole);
         const showRating = Boolean(rating?.totalRatings) || canManage(ctx.viewerRole);
         const links = [
-          ...c.chatLinks.map((l) => ({ key: l.url, href: l.url, icon: <ChatIcon platform={l.platform} url={l.url} size={18} />, label: l.label || chatLabel(l.platform, l.url) })),
+          // The chat group sits at the top for members and in About, so this list holds the social pages only.
           ...SOCIAL_SITES.flatMap(({ site, label }) => c.socials[site] ? [{ key: site, href: socialUrl(site, c.socials[site]), icon: <SocialIcon site={site} size={18} />, label }] : []),
         ];
         return (
@@ -333,7 +333,7 @@ function Cover({ c }: { c: CommunityPage['community'] }) {
   );
 }
 
-/** Joined ✓, morphing in from the Join button; tap it for a small menu with Leave community. */
+/** Joined, morphing in from the Join button; tap it for a small menu with Leave community. */
 function JoinedButton({ onLeave, busy, owner, compact }: { onLeave: () => void; busy: boolean; owner: boolean; compact: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
@@ -349,10 +349,9 @@ function JoinedButton({ onLeave, busy, owner, compact }: { onLeave: () => void; 
     <span ref={box} className="relative">
       <m.button type="button" layout initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy}
         onClick={() => !owner && setOpen(!open)} aria-haspopup={owner ? undefined : 'menu'} aria-expanded={owner ? undefined : open}
-        aria-label={compact ? (owner ? 'Joined, you lead this community' : 'Joined. Open options') : undefined}
-        className={`inline-flex h-11 items-center gap-1.5 rounded-2xl bg-tint text-[16px] font-semibold text-green-text ${compact ? 'px-3.5' : 'px-5'}`}>
-        <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring.bouncy, delay: 0.15 }}><Check size={18} strokeWidth={3} /></m.span>
-        {compact ? null : 'Joined'}
+        aria-label={owner ? 'Joined, you lead this community' : 'Joined. Open options'}
+        className={`inline-flex h-11 items-center gap-1.5 rounded-2xl bg-tint font-semibold text-green-text ${compact ? 'px-3.5 text-[15px]' : 'px-5 text-[16px]'}`}>
+        Joined
         {owner ? null : <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />}
       </m.button>
       {open ? (
