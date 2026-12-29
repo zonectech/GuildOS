@@ -10,7 +10,7 @@ import { useSession } from '@/lib/session';
 import { recall } from '@/lib/remember';
 import { Btn } from '@/components/ui/bits';
 import { CommunityCard, CommunityLogo } from '@/components/communities/bits';
-import { EventCompactCard } from '@/components/events/views';
+import { EventGigCard } from '@/components/events/views';
 import { Skyline, type Spot } from '@/components/home/skyline';
 import { categoryCounts, categoryIcon, categoryLabel } from '@/components/events/browse-sections';
 
@@ -127,7 +127,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
             </ul>
             {/* Computers: the same events as cards with their flyers. */}
             <ul className="mt-5 hidden gap-6 lg:grid lg:grid-cols-3">
-              {week.map((e) => <li key={e.id} className="text-ink"><EventCompactCard event={e} /></li>)}
+              {week.map((e) => <li key={e.id}><EventGigCard event={e} /></li>)}
             </ul>
             </>
           ) : <p className="mt-4 max-w-[560px] border-2 border-dashed border-[#D9CFF2] px-5 py-5 text-[#D9CFF2]">{events ? <>No events coming up yet. Run a club? <Link href="/communities/request" className="font-semibold text-[#D6EC6E] underline">Post the first one</Link>.</> : 'We couldn’t load events just now.'}</p>}
