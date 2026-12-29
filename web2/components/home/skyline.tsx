@@ -51,8 +51,12 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
     let next = 0, lt = 0, seen = true, isPaused = false, raf = 0, shownLevel = 1, levelTimer = 0, focusTimer = 0, men: HTMLCanvasElement[] = [], bk: HTMLCanvasElement[] = [], coin: HTMLCanvasElement | null = null;
     const isLit = (n: number) => Boolean(spotsRef.current[n]?.lit);
 
+    // Every drawing canvas made for the current size. Phones cap canvas memory, and canvases left for the
+    // garbage collector after each resize used to pile up until new ones came out blank (the skyline faded away).
+    let made: HTMLCanvasElement[] = [];
+    const release = () => { made.forEach((c) => { c.width = 0; c.height = 0; }); made = []; };
     const sheet = (w: number, h: number, f: (p: (col: string, x: number, y: number) => void, q: CanvasRenderingContext2D) => void) => {
-      const c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
+      const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; made.push(c);
       const q = c.getContext('2d') as CanvasRenderingContext2D;
       f((col, x, yy) => { q.fillStyle = col; q.fillRect(x * k, yy * k, k - gap, k - gap); }, q);
       return c;
@@ -79,7 +83,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       if (now) { void chip.offsetWidth; chip.style.transition = ''; }
     }
 
-    function size() {
+    function size(force?: boolean) {
       if (!st || !cv) return;
       const w = st.clientWidth;
       dpr = Math.min(devicePixelRatio || 1, 3);
@@ -87,8 +91,12 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       // The whole hero (text and game) fits one screen: tiles shrink to the height left under the text.
       const room = st.clientHeight - (txt?.offsetHeight ?? 0);
       const css = room > 0 ? Math.max(3, Math.min(byWidth, room / V)) : byWidth;
-      k = Math.max(3, Math.round(css * dpr)); gap = Math.max(1, Math.round(k * 0.14));
-      cv.width = Math.round(w * dpr); cv.height = V * k; cv.style.height = `${(V * k) / dpr}px`; W = Math.ceil(cv.width / k);
+      const nk = Math.max(3, Math.round(css * dpr)), nw = Math.round(w * dpr);
+      // Same tile size and width: keep the drawings we have, just put the label back in place.
+      if (!force && base && nk === k && nw === cv.width) { point(spot, true); draw(); return; }
+      release();
+      k = nk; gap = Math.max(1, Math.round(k * 0.14));
+      cv.width = nw; cv.height = V * k; cv.style.height = `${(V * k) / dpr}px`; W = Math.ceil(cv.width / k);
       const tot = BUILDINGS.reduce((a, i) => a + PLANS[i][0].length, 0), sp = (W - tot) / 5;
       blds = []; let x = sp / 2;
       BUILDINGS.forEach((i, n) => {
@@ -227,15 +235,19 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
     addEventListener('keydown', onKey);
     const io = new IntersectionObserver((a) => { seen = a[a.length - 1].isIntersecting; if (!seen) pause(); else { lt = performance.now(); run(); } });
     io.observe(st);
-    const visibility = () => { if (document.hidden) pause(); else { lt = performance.now(); run(); } };
+    // Back from another app or tab: redraw from fresh canvases, since a phone may have cleared the old ones.
+    const visibility = () => { if (document.hidden) pause(); else { size(true); lt = performance.now(); run(); } };
     document.addEventListener('visibilitychange', visibility);
     let lw = 0, lh = 0;
     const ro = new ResizeObserver(() => { if (st.clientWidth !== lw || st.clientHeight !== lh) { lw = st.clientWidth; lh = st.clientHeight; size(); } });
+    // A phone can drop the page's drawings while it's in the background: draw them again when it gives them back.
+    const restored = () => size(true);
+    cv.addEventListener('contextrestored', restored);
     lw = st.clientWidth; lh = st.clientHeight; size(); x0 = Math.round(W * 0.2);
     if (!motion) { x0 = px(); draw(); }
     ro.observe(st);
     lt = performance.now(); run();
-    return () => { cancelAnimationFrame(raf); clearTimeout(levelTimer); clearTimeout(focusTimer); io.disconnect(); ro.disconnect(); st.removeEventListener('pointerdown', onPointer); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', visibility); control.current = null; };
+    return () => { cv.removeEventListener('contextrestored', restored); release(); cancelAnimationFrame(raf); clearTimeout(levelTimer); clearTimeout(focusTimer); io.disconnect(); ro.disconnect(); st.removeEventListener('pointerdown', onPointer); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', visibility); control.current = null; };
   }, []);
 
   const tickets = (n: number) => `${n} ${n === 1 ? 'ticket' : 'tickets'}`;
