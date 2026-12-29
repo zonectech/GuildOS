@@ -2,14 +2,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Event } from '@/lib/api/types';
-import type { CommunityCard } from '@/lib/api/communities';
+import type { CommunityCard as CommunityRow } from '@/lib/api/communities';
 import { goingEvents } from '@/lib/api/events';
 import { myStamps } from '@/lib/api/session';
 import { phaseOf, shortWhen, sortEvents } from '@/lib/events';
 import { useSession } from '@/lib/session';
 import { recall } from '@/lib/remember';
 import { Btn } from '@/components/ui/bits';
-import { CommunityLogo } from '@/components/communities/bits';
+import { CommunityCard, CommunityLogo } from '@/components/communities/bits';
+import { EventCompactCard } from '@/components/events/views';
 import { Skyline, type Spot } from '@/components/home/skyline';
 import { categoryCounts, categoryIcon, categoryLabel } from '@/components/events/browse-sections';
 
@@ -42,7 +43,7 @@ function DayTile({ iso }: { iso: string }) {
  * The home page, laid out like the Discover first prototype: the hero, then categories, this week's
  * events, communities to join, how a stamp works and the club leader band. Everything shown is real.
  */
-export function Home({ events, communities }: { events: Event[] | null; communities: CommunityCard[] | null }) {
+export function Home({ events, communities }: { events: Event[] | null; communities: CommunityRow[] | null }) {
   const { user } = useSession();
   const [going, setGoing] = useState<Set<string>>(new Set());
   const [stampCount, setStampCount] = useState<number | null>(null);
@@ -108,7 +109,8 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         <section id="events" aria-labelledby="week-h" className="shell-w pt-[clamp(28px,4vw,44px)] pb-[clamp(36px,5vw,60px)]">
           <h2 id="week-h" className={h2}>{weekIsWeek ? 'This week on campus' : week.length ? 'Coming up on campus' : 'Events'}</h2>
           {week.length ? (
-            <ul className="mt-4 flex max-w-[720px] flex-col gap-3">
+            <>
+            <ul className="mt-4 flex max-w-[720px] flex-col gap-3 lg:hidden">
               {week.map((e) => (
                 <li key={e.id}>
                   <Link href={`/events/${e.slug}`} className="flex items-center gap-4 border-2 border-night bg-white/[.07] p-3 pr-4 shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
@@ -123,6 +125,11 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                 </li>
               ))}
             </ul>
+            {/* Computers: the same events as cards with their flyers. */}
+            <ul className="mt-5 hidden gap-6 lg:grid lg:grid-cols-3">
+              {week.map((e) => <li key={e.id} className="text-ink"><EventCompactCard event={e} /></li>)}
+            </ul>
+            </>
           ) : <p className="mt-4 max-w-[560px] border-2 border-dashed border-[#D9CFF2] px-5 py-5 text-[#D9CFF2]">{events ? <>No events coming up yet. Run a club? <Link href="/communities/request" className="font-semibold text-[#D6EC6E] underline">Post the first one</Link>.</> : 'We couldn’t load events just now.'}</p>}
           <Link href="/events" className="mt-5 inline-block font-mono text-[14px] font-semibold text-[#D6EC6E] underline underline-offset-4">See all events →</Link>
         </section>
@@ -132,7 +139,8 @@ export function Home({ events, communities }: { events: Event[] | null; communit
           <div className="shell-w py-[clamp(32px,5vw,56px)]">
             <h2 id="clubs-h" className={h2}>Communities to join</h2>
             {clubs.length ? (
-              <ul className="mt-4 flex max-w-[720px] flex-col gap-4">
+              <>
+              <ul className="mt-4 flex max-w-[720px] flex-col gap-4 lg:hidden">
                 {clubs.map((c) => (
                   <li key={c.id}>
                     <Link href={`/communities/${c.slug}`} className="group flex items-center gap-4">
@@ -145,6 +153,11 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                   </li>
                 ))}
               </ul>
+              {/* Computers: cards with cover, logo, school and size. */}
+              <ul className="mt-5 hidden gap-6 lg:grid lg:grid-cols-3">
+                {clubs.map((c) => <li key={c.id} className="text-ink"><CommunityCard c={c} next={upcoming.find((e) => e.community.slug === c.slug) ?? null} /></li>)}
+              </ul>
+              </>
             ) : <p className="mt-4 text-[#D9CFF2]">{communities ? <>No clubs here yet. <Link href="/communities/request" className="font-semibold text-[#D6EC6E] underline">Bring yours to Kintriva</Link>.</> : 'We couldn’t load communities just now.'}</p>}
             <Link href="/communities" className="mt-5 inline-block font-mono text-[14px] font-semibold text-[#D6EC6E] underline underline-offset-4">All communities →</Link>
           </div>
