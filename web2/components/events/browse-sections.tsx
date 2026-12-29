@@ -6,6 +6,8 @@ const ICONS: Record<string, LucideIcon> = {
   tech: Cpu, faith: Church, career: Briefcase, arts: Palette, sports: Trophy, departmental: GraduationCap,
   social: Users, health: HeartPulse, entrepreneurship: Rocket,
 };
+/** The icon for a category; anything unlisted gets a sparkle. */
+export const categoryIcon = (key: string): LucideIcon => ICONS[key] ?? Sparkles;
 const NICE: Record<string, string> = { tech: 'Tech', faith: 'Faith', career: 'Career', arts: 'Arts', sports: 'Sports', departmental: 'Departmental', social: 'Social', health: 'Health', entrepreneurship: 'Entrepreneurship', other: 'Other' };
 
 /** The topic an event belongs to: its community's category, written the same way every time. */

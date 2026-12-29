@@ -11,11 +11,11 @@ import { recall } from '@/lib/remember';
 import { Btn } from '@/components/ui/bits';
 import { CommunityLogo } from '@/components/communities/bits';
 import { Skyline, type Spot } from '@/components/home/skyline';
-import { categoryCounts, categoryLabel } from '@/components/events/browse-sections';
+import { categoryCounts, categoryIcon, categoryLabel } from '@/components/events/browse-sections';
 
 const cleanTitle = (t: string) => t.replace(/^\[(DEMO|TEST)\]\s*/i, '');
 
-/** The square on each category tile cycles through the brand colours. */
+/** The icon square on each category tile cycles through the brand colours. */
 const TILE_COLOURS = ['bg-[#D6EC6E]', 'bg-coral', 'bg-cream', 'bg-sky', 'bg-gold'];
 
 /** For visitors: what it takes to earn a stamp. */
@@ -86,17 +86,20 @@ export function Home({ events, communities }: { events: Event[] | null; communit
           <section aria-labelledby="cats-h" className="shell-w pt-[clamp(32px,5vw,56px)]">
             <h2 id="cats-h" className={h2}>Browse by category</h2>
             <ul className="mt-4 flex snap-x gap-3 overflow-x-auto pr-1 pb-2 [scrollbar-width:none]">
-              {cats.map(([key, n], i) => (
+              {cats.map(([key, n], i) => {
+                const Icon = categoryIcon(key);
+                return (
                 <li key={key} className="snap-start">
                   <Link href={`/events?category=${encodeURIComponent(key)}`} className="flex h-full w-[160px] flex-col gap-3 border-2 border-night bg-white/[.07] p-4 hover:bg-white/[.13]">
-                    <span aria-hidden="true" className={`size-7 border-2 border-night ${TILE_COLOURS[i % TILE_COLOURS.length]}`} />
+                    <span aria-hidden="true" className={`grid size-10 place-items-center border-2 border-night text-night ${TILE_COLOURS[i % TILE_COLOURS.length]}`}><Icon size={20} strokeWidth={2.25} /></span>
                     <span className="mt-auto">
                       <b className="block text-[16.5px] font-semibold">{categoryLabel(key)}</b>
                       <small className="text-[13.5px] text-[#D9CFF2]">{n} event{n === 1 ? '' : 's'}</small>
                     </span>
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
         ) : null}
