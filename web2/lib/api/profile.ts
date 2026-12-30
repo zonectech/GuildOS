@@ -13,6 +13,8 @@ export interface Profile {
   /** When they joined Kintriva (ISO date), for "On Kintriva since". */
   since: string;
   school: string; faculty: string; department: string; level: string; interests: string[]; skills: string[];
+  /** Their own links (LinkedIn, GitHub, a portfolio…), shown on the profile. */
+  links: string[];
   /** Privacy */
   visibility: 'PUBLIC' | 'PRIVATE' | 'UNLISTED'; showSchool: boolean; showCertificates: boolean;
   /** "Public participation history": your stamps on your public profile. On by default for new accounts. */
@@ -23,14 +25,14 @@ export interface Profile {
   pronouns?: string;
 }
 type RawProfileUser = { id: string; fullName: string; email?: string; createdAt?: string; profile?: Partial<{
-  username: string; avatar: string; coverImage: string; bio: string; tagline: string; university: string; faculty: string; department: string; level: string; interests: string[]; skills: string[];
+  username: string; avatar: string; coverImage: string; bio: string; tagline: string; socialLinks: string[]; university: string; faculty: string; department: string; level: string; interests: string[]; skills: string[];
   profileVisibility: Profile['visibility']; showUniversity: boolean; showCertificates: boolean; showTimeline: boolean;
 }> };
 const toProfile = (u: RawProfileUser): Profile => {
   const p = u.profile ?? {};
   return {
     id: u.id, fullName: u.fullName, email: u.email ?? '', username: p.username ?? '', avatar: mediaUrl(p.avatar), cover: /pattern:[a-z]+$/.test(p.coverImage ?? '') ? `pattern:${(p.coverImage ?? '').split('pattern:')[1]}` : mediaUrl(p.coverImage), bio: p.bio ?? '', tagline: p.tagline ?? '', since: u.createdAt ?? '',
-    school: p.university ?? '', faculty: p.faculty ?? '', department: p.department ?? '', level: p.level ?? '', interests: p.interests ?? [], skills: p.skills ?? [],
+    school: p.university ?? '', faculty: p.faculty ?? '', department: p.department ?? '', level: p.level ?? '', interests: p.interests ?? [], skills: p.skills ?? [], links: p.socialLinks ?? [],
     visibility: p.profileVisibility ?? 'PUBLIC', showSchool: p.showUniversity !== false, showCertificates: p.showCertificates !== false, showHistory: p.showTimeline === true,
   };
 };
@@ -38,7 +40,7 @@ const toProfile = (u: RawProfileUser): Profile => {
 export const myProfile = () => api<{ user: RawProfileUser }>('/api/profile').then((r) => toProfile(r.user));
 export const publicProfile = (username: string) => api<{ user: RawProfileUser; gender?: string; pronouns?: string }>(`/api/profile/${enc(username)}`).then((r) => ({ ...toProfile(r.user), gender: r.gender || undefined, pronouns: r.pronouns || undefined }));
 
-export type ProfilePatch = Partial<{ coverImage: string; fullName: string; username: string; bio: string; tagline: string; university: string; faculty: string; department: string; level: string; interests: string[]; skills: string[] }>;
+export type ProfilePatch = Partial<{ socialLinks: string[]; coverImage: string; fullName: string; username: string; bio: string; tagline: string; university: string; faculty: string; department: string; level: string; interests: string[]; skills: string[] }>;
 export const updateProfile = (patch: ProfilePatch) => api<{ user: RawProfileUser }>('/api/profile', { method: 'PATCH', body: JSON.stringify(patch) }).then((r) => toProfile(r.user));
 export function uploadAvatar(file: File) {
   const form = new FormData(); form.append('avatar', file);
