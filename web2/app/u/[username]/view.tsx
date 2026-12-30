@@ -1,6 +1,6 @@
 'use client';
 import { ApiError, isNotFound } from '@/lib/api/client';
-import { Band, PageHero } from '@/components/layout/page';
+import { Band } from '@/components/layout/page';
 import { NotFoundPanel } from '@/components/ui/not-found-panel';
 import { ErrorState } from '@/components/ui/error-state';
 import { useEffect, useState } from 'react';
@@ -60,8 +60,6 @@ export function PublicPassport({ username, initial = null }: { username: string;
   if (failed && !data) return <ErrorState error={failed} onRetry={() => { setFailed(null); setAttempt((n) => n + 1); }} />;
   return (
     <>
-    <PageHero compact width="medium" id="passport-h" eyebrow="Explore · Student passport" title={data ? <>{data.profile.fullName}<em>.</em></> : <>@{username}</>}
-      lead="Every stamp here is an event this student was checked in to by its organizers." />
     <Band width="medium" tight inner="flex flex-col gap-5 pb-20">
       {own && preview ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-paper">
@@ -71,7 +69,7 @@ export function PublicPassport({ username, initial = null }: { username: string;
       ) : null}
       {blocked && !data ? <div className="flex flex-col items-center gap-3 py-24 text-center"><Lock size={32} className="text-muted" /><p className="text-[16px] font-semibold">{blocked}</p></div> : null}
       {blocked && data ? <p className="flex items-center gap-2 rounded-2xl bg-mist p-4 text-[15px]"><Lock size={16} />{blocked}</p> : null}
-      {data ? <Passport data={data} mode={own && !preview ? 'owner' : 'public'} /> : !blocked ? <div className="shimmer h-[520px] rounded-none" /> : null}
+      {data ? <Passport data={data} mode={own && !preview ? 'owner' : 'public'} preview={own && preview} /> : !blocked ? <div className="shimmer h-[520px] rounded-none" /> : null}
     </Band>
     </>
   );

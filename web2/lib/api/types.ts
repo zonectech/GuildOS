@@ -164,6 +164,10 @@ export interface Stamp {
   certificateSerial: string | null;
   communityName: string;
   communitySlug: string;
+  /** Event type and flyer, and the host's logo, for the profile's event cards. */
+  eventType: string;
+  eventCover: string;
+  communityLogo: string;
 }
 
 export interface Certificate { serial: string; eventTitle: string; issuedAt: string }
