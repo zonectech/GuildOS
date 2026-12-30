@@ -71,8 +71,6 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
   const [book, setBook] = useState(false);
   const [readAll, setReadAll] = useState(false);
   const [allTags, setAllTags] = useState(false);
-  // Nothing earned yet: one welcome block stands in for the record and the empty lists.
-  const fresh = stamps !== null && attended.length === 0 && !(certificates?.length);
   const details = [p.department, p.level ? levelLabel(p.level) : '', owner || p.showSchool ? p.school : ''].filter(Boolean).join(' · ');
   const tags = [...new Set([...p.interests, ...p.skills])];
   const latest = useMemo(() => [...(stamps ?? [])].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')), [stamps]);
@@ -109,7 +107,8 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
             <div className="min-w-0 pt-1">
               <h1 className="break-words font-display text-[24px] font-extrabold leading-tight tracking-[-.01em] [overflow-wrap:anywhere] sm:text-[30px]">{p.fullName}{p.pronouns ? <span className="ml-2 align-middle whitespace-nowrap text-[15px] font-semibold text-muted">({p.pronouns})</span> : null}</h1>
               <p className="text-[14.5px] text-muted">{[p.username ? `@${p.username}` : '', genderLabel(p.gender)].filter(Boolean).join(' · ')}</p>
-              {showHistory && !fresh ? (
+              {/* Shown from the start, at 0 and New, so people see what they're working towards. */}
+              {showHistory && stamps !== null ? (
                 <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14.5px]">
                   <span><b className="text-[15.5px] tabular-nums"><Odometer value={attended.length} /></b> {attended.length === 1 ? 'stamp' : 'stamps'}</span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold tracking-[.05em] text-green-text uppercase">{levelOf(attended.length)}
