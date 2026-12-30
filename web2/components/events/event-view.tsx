@@ -5,7 +5,7 @@ import { PageHero } from '@/components/layout/page';
 import Image from 'next/image';
 import * as m from 'motion/react-m';
 import { useScroll, useTransform } from 'motion/react';
-import { ArrowRight, Award, BadgeCheck, CloudOff, ExternalLink, Flag, Globe, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Ticket, Users } from 'lucide-react';
+import { ArrowRight, Award, BadgeCheck, CloudOff, ExternalLink, Flag, Globe, LifeBuoy, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Ticket, Users } from 'lucide-react';
 import type { EventDetail } from '@/lib/api/types';
 import { getEvent } from '@/lib/api/events';
 import { respondCommunityPartnership, respondPersonHost } from '@/lib/api/host';
@@ -316,7 +316,10 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             ) : null}
           </m.section>
 
-          <Link href={`/feedback?from=${encodeURIComponent(`/events/${event.slug}`)}`} className="inline-flex w-fit items-center gap-1.5 text-[14px] text-muted hover:text-ink"><Flag size={13} />Report event</Link>
+          <span className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href={`/support?from=${encodeURIComponent(`/events/${event.slug}`)}`} className="inline-flex w-fit items-center gap-1.5 text-[14px] text-muted hover:text-ink"><LifeBuoy size={13} />Need help?</Link>
+            <Link href={`/feedback?from=${encodeURIComponent(`/events/${event.slug}`)}`} className="inline-flex w-fit items-center gap-1.5 text-[14px] text-muted hover:text-ink"><Flag size={13} />Report event</Link>
+          </span>
         </div>
 
         <aside className="hidden lg:block">

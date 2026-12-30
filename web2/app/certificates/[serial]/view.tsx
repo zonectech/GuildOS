@@ -44,7 +44,7 @@ export function CertificateView({ serial, initial = null }: { serial: string; in
         <div className="bg-surface p-5"><dt className="eyebrow">Serial</dt><dd className="mt-2 font-mono text-[15px] break-all">{c.serial}</dd></div>
         <div className="bg-surface p-5"><dt className="eyebrow">How it was earned</dt><dd className="mt-2 text-[16px] text-muted">{c.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'The event ran on another website. The organizers uploaded its attendance list, Kintriva matched this person by their verified email, and the organizers finalized it.' : 'Issued only to attendees who were scanned in and out and whose attendance the organizers finalized.'}</dd></div>
       </dl>
-      <p className="mt-4 text-[15px] text-muted">This page is the proof: the design itself carries no marks. <a href="/certificates" className="font-semibold text-green-text underline underline-offset-4">Check another certificate</a></p>
+      <p className="mt-4 text-[15px] text-muted">This page is the proof: the design itself carries no marks. <a href="/certificates" className="font-semibold text-green-text underline underline-offset-4">Check another certificate</a> · <a href={`/support?from=${encodeURIComponent(`/certificates/${serial}`)}`} className="font-semibold text-green-text underline underline-offset-4">Need help?</a></p>
     </Band>
     </>
   );

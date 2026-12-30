@@ -1,0 +1,49 @@
+/** The help center's answers, grouped by topic. Each key is stable, because "Did this help?" votes are stored by it. */
+export type HelpAnswer = { key: string; q: string; a: string };
+export type HelpGroup = { title: string; items: HelpAnswer[] };
+
+export const HELP_TOPICS = ['Registering or my pass', 'Certificates', 'Events on another site', 'Communities', 'Running an event', 'My account', 'Something else'] as const;
+
+export const HELP: HelpGroup[] = [
+  { title: 'Getting started', items: [
+    { key: 'what-is-kintriva', q: 'What is Kintriva?', a: 'A place to find campus events and communities. You register, show your pass at the door, and each event you attend adds a stamp to your profile, with a certificate when the event offers one.' },
+    { key: 'need-account', q: 'Do I need an account to look at events?', a: 'No. Anyone can browse events and communities. You need an account to register, save events or join a community.' },
+    { key: 'google-password', q: 'I signed up with Google. Can I also use a password?', a: 'Yes. Use Forgot password on the login page with your Google email, then set a password from the link we send you.' },
+    { key: 'cant-log-in', q: 'I can’t log in to my account', a: 'Use Forgot password on the login page to reset it. If your email was never verified, sign in and we will offer to send a new verification link.' },
+    { key: 'no-verify-email', q: 'I didn’t get the verification email', a: 'Check your spam folder first. After you sign in, you can send it again from the banner at the top of the site.' },
+  ] },
+  { title: 'Registering and passes', items: [
+    { key: 'how-register', q: 'How do I register for an event?', a: 'Open the event and press Register. Some events ask a few questions first. Once you’re in, your pass appears on the event page and in My events.' },
+    { key: 'where-pass', q: 'Where is my pass?', a: 'Open the account menu, then My events, and press Show pass. It also works without internet once it has loaded.' },
+    { key: 'check-in', q: 'How does check-in work?', a: 'Show your pass at the door so the team can scan you in, and again when you leave if the event checks people out. That is what turns into your stamp.' },
+    { key: 'cancel-place', q: 'Can I cancel my place?', a: 'Yes, until you’re checked in. Open the event and press Cancel my place. If there is a waitlist, the next person gets your spot.' },
+    { key: 'waitlist', q: 'What does the waitlist mean?', a: 'The event is full. If someone cancels, the first person on the waitlist moves in and gets an email.' },
+  ] },
+  { title: 'Certificates', items: [
+    { key: 'when-certificate', q: 'When do I get my certificate?', a: 'After the organizer finalizes attendance, usually a few days after the event. It shows on your profile and under Certificates.' },
+    { key: 'no-certificate', q: 'I attended but got no certificate', a: 'Certificates only go to people the organizer marked as attended, and only for events that offer one. Some events also ask you to scan out when you leave. If you think it’s a mistake, ask us below.' },
+    { key: 'certificate-name', q: 'The name on my certificate is wrong', a: 'Set the name you want printed in Settings, under Name on certificates, before the event ends. For a certificate already issued, ask the organizer to reissue it.' },
+    { key: 'check-certificate', q: 'How can someone check my certificate?', a: 'Share its link, or give them its ID, which starts with KTV- or GLD-. Anyone can check it on the Certificates page.' },
+  ] },
+  { title: 'Events on another site', items: [
+    { key: 'registration-on-luma', q: 'Why does an event say Registration on Luma?', a: 'The organizer runs registration and check-in on another site, like Luma or Eventbrite. Press Register here too, so we can count it for you, and it opens that site.' },
+    { key: 'other-site-counts', q: 'Will it still count on my profile?', a: 'Yes, when the organizer brings the attendance list over after the event. Your stamp and any certificate follow.' },
+    { key: 'other-site-email', q: 'Which email should I use?', a: 'Use the same email on both sites. That is how we match you to the attendance list.' },
+  ] },
+  { title: 'Communities', items: [
+    { key: 'join-community', q: 'How do I join a community?', a: 'Open the community and press Join. Some communities approve new members first.' },
+    { key: 'leave-community', q: 'How do I leave a community?', a: 'Open the community, press Joined, then Leave community.' },
+    { key: 'start-community', q: 'How do I start a community?', a: 'Open Communities and choose Request to create one. Our team checks each new community once. After that you can run events with no more approval.' },
+  ] },
+  { title: 'Running an event', items: [
+    { key: 'create-event', q: 'How do I create an event?', a: 'Press the + button, or Create on a computer, and follow the steps. You can save a draft and publish later.' },
+    { key: 'add-helpers', q: 'How do I add helpers for the door?', a: 'In your event’s workspace, open Team and add people with their duty. Helpers can scan passes and get their own stamp.' },
+    { key: 'bring-attendance', q: 'My event runs on Luma. How do I bring attendance over?', a: 'After the event, export the attendance list from Luma, or any site, as a CSV file with an email column. Upload it in your event’s workspace, then finalize.' },
+    { key: 'event-report', q: 'How do I download the event report?', a: 'In your event’s workspace, press Download report and choose CSV or PDF.' },
+  ] },
+  { title: 'Account and privacy', items: [
+    { key: 'who-sees-profile', q: 'Who can see my profile?', a: 'Anyone with the link, unless you change it. In Settings you can hide your school, stamps or certificates, or make your profile private.' },
+    { key: 'profile-links', q: 'Can I add links to my profile?', a: 'Yes. Add up to five, like LinkedIn or GitHub, in Settings under Links.' },
+    { key: 'data-delete', q: 'How do I get my data or delete my account?', a: 'Open Settings, then Your data. You can download a copy of everything Kintriva keeps about you, or delete your account.' },
+  ] },
+];

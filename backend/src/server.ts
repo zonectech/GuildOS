@@ -85,6 +85,7 @@ import { adminTicketsRouter } from './routes/admin.tickets.routes';
 import { institutionsRouter, adminInstitutionsRouter } from './routes/institutions.routes';
 import { onboardingAnalyticsRouter } from './routes/onboarding-analytics.routes';
 import { feedbackRouter } from './routes/feedback.routes';
+import { adminSupportRouter } from './routes/admin.support.routes';
 import { seedCoreInstitutions } from './services/institution.service';
 import { initRealtime } from './realtime';
 import './utils/email';
@@ -271,6 +272,7 @@ async function startServer() {
   app.use('/api/admin/analytics', adminAnalyticsRouter);
   app.use('/api/admin/watchtower', adminWatchtowerRouter);
   app.use('/api/admin/users', adminUsersRouter);
+  app.use('/api/admin/support', adminSupportRouter);
   app.use('/api/admin/seed', adminSeedRouter);
   app.use('/api/admin/inactive', adminInactiveRouter);
   app.use('/api/admin/content', adminContentRouter);

@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { Award, Bell, House, CalendarDays, ChevronDown, MessageCircle, CalendarPlus, Link2, LogOut, MessageSquare, Monitor, Moon, Plus, Settings, Sun, User as UserIcon, Users } from 'lucide-react';
+import { Award, Bell, CalendarDays, CalendarPlus, ChevronDown, House, LifeBuoy, Link2, LogOut, MessageCircle, MessageSquare, Monitor, Moon, Plus, Settings, Sun, User as UserIcon, Users } from 'lucide-react';
 import { useSession } from '@/lib/session';
 import { recall } from '@/lib/remember';
 import { myStamps, signOut } from '@/lib/api/session';
@@ -128,6 +128,7 @@ function AccountMenu({ up, compact }: { up?: boolean; compact?: boolean }) {
           <Link href="/me/certificates" role="menuitem" className={itemCls}><Award size={17} className="text-muted" />Certificates</Link>
           <Link href="/events/hosting" role="menuitem" className={itemCls}><CalendarPlus size={17} className="text-muted" />Organize</Link>
           <Link href="/me/edit" role="menuitem" className={itemCls}><Settings size={17} className="text-muted" />Settings</Link>
+          <Link href="/support" role="menuitem" className={itemCls}><LifeBuoy size={17} className="text-muted" />Help</Link>
           <Link href="/feedback" role="menuitem" className={itemCls}><MessageSquare size={17} className="text-muted" />Send feedback</Link>
           <div className="px-1.5 py-2"><ThemeSwitch /></div>
           <hr className="mx-2 my-1 border-line" />
