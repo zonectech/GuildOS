@@ -15,7 +15,7 @@ export interface Profile {
   school: string; faculty: string; department: string; level: string; interests: string[]; skills: string[];
   /** Privacy */
   visibility: 'PUBLIC' | 'PRIVATE' | 'UNLISTED'; showSchool: boolean; showCertificates: boolean;
-  /** "Public participation history": your stamps on your public profile. Off by default. */
+  /** "Public participation history": your stamps on your public profile. On by default for new accounts. */
   showHistory: boolean;
   /** Only set when the person chose to show it on their profile. */
   gender?: string;
