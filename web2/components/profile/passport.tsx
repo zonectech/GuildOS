@@ -55,7 +55,7 @@ const roleLine = (s: StampT) => (s.role === 'HELPED' ? `On the team${s.duty ? ` 
 /**
  * The passport, laid out like a marketplace profile: who you are with one proof number and a level,
  * a short About with skills, the events you went to as cards, your record, certificates, and
- * Edit (on your own profile) beside it on computers or at the bottom on phones. Nothing sits in a box.
+ * Edit (on your own profile) beside it on computers, or under the details on phones. Nothing sits in a box.
  * `mode` decides what shows: the owner's own view, or the public view (privacy rules applied).
  * Dates: stamps and certificates show the EVENT's date (the same source everywhere).
  */
@@ -74,10 +74,10 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
   const details = [owner || p.showSchool ? p.school : '', p.department, p.level ? levelLabel(p.level) : ''].filter(Boolean).join(' · ');
   const tags = [...new Set([...p.interests, ...p.skills])];
   const latest = useMemo(() => [...(stamps ?? [])].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')), [stamps]);
-  const actions = (where: 'side' | 'bar') => (
+  const actions = () => (
     <>
-      {owner && !preview ? <Btn kind="primary" size={where === 'bar' ? 'md' : 'md'} wide={where === 'side'} className={where === 'bar' ? 'flex-1' : ''} href="/me/edit"><Pencil size={15} />Edit profile</Btn> : null}
-      {owner && !preview && p.username && where === 'side' ? <Btn kind="ghost" wide href={`/u/${p.username}?preview=1`}><Eye size={15} />See what others see</Btn> : null}
+      {owner && !preview ? <Btn kind="primary" wide href="/me/edit"><Pencil size={15} />Edit profile</Btn> : null}
+      {owner && !preview && p.username ? <Btn kind="ghost" wide href={`/u/${p.username}?preview=1`}><Eye size={15} />See what others see</Btn> : null}
     </>
   );
   const side: [string, string][] = [
@@ -126,6 +126,8 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
               ); })}
             </ul>
           ) : owner && !preview ? <Link href="/me/edit" className="flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-green-text hover:underline"><Link2 size={15} />Add your links</Link> : null}
+          {/* Phones: Edit sits with the profile details, not in a floating bar. Computers have it in the side column. */}
+          {owner && !preview ? <Link href="/me/edit" className="flex w-fit items-center gap-1.5 pt-1 text-[14px] font-semibold text-green-text hover:underline lg:hidden"><Pencil size={15} />Edit profile</Link> : null}
         </header>
 
         <section aria-labelledby="about-h" className="flex flex-col gap-3">
@@ -167,14 +169,12 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
         {owner && showHistory && attended.length ? <Recap stamps={attended} /> : null}
         {owner && data.issues?.length ? <Issues issues={data.issues} /> : null}
 
-        {/* Phones: Edit stays in reach above the tab bar on your own profile. */}
-        {owner && !preview ? <div className="glass sticky bottom-[calc(92px+env(safe-area-inset-bottom))] z-10 -mt-4 flex gap-3 border-t border-line px-1 py-3 lg:hidden">{actions('bar')}</div> : null}
       </div>
 
       <aside aria-label="Profile summary" className="hidden flex-col gap-4 border-l border-line pl-8 lg:sticky lg:top-24 lg:flex">
         <div className="flex items-center gap-3"><Avatar name={p.fullName} src={p.avatar} size={44} /><span className="min-w-0"><b className="block truncate text-[15px]">{p.fullName}</b><small className="text-[12.5px] text-muted">{st.thisMonth ? 'Went to an event this month' : p.username ? `@${p.username}` : ''}</small></span></div>
         {side.length ? <dl className="flex flex-col">{side.map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line py-2.5 text-[14px]"><dt className="text-muted">{k}</dt><dd className="min-w-0 truncate text-right font-semibold" title={v}>{v}</dd></div>)}</dl> : null}
-        <div className="flex flex-col gap-3 pt-1">{actions('side')}</div>
+        <div className="flex flex-col gap-3 pt-1">{actions()}</div>
       </aside>
 
       <StampRecord stamp={open} onClose={() => setOpen(null)} owner={owner} registration={open ? data.registrations?.find((r) => r.event.id === open.eventId) : undefined}
