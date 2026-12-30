@@ -10,6 +10,8 @@ export interface Profile {
   id: string; fullName: string; email: string; username: string; avatar: string; cover: string; bio: string;
   /** One line under the name, up to 80 characters. */
   tagline: string;
+  /** When they joined Kintriva (ISO date), for "On Kintriva since". */
+  since: string;
   school: string; faculty: string; department: string; level: string; interests: string[]; skills: string[];
   /** Privacy */
   visibility: 'PUBLIC' | 'PRIVATE' | 'UNLISTED'; showSchool: boolean; showCertificates: boolean;
@@ -20,14 +22,14 @@ export interface Profile {
   /** Optional, e.g. she/her; empty when not given. */
   pronouns?: string;
 }
-type RawProfileUser = { id: string; fullName: string; email?: string; profile?: Partial<{
+type RawProfileUser = { id: string; fullName: string; email?: string; createdAt?: string; profile?: Partial<{
   username: string; avatar: string; coverImage: string; bio: string; tagline: string; university: string; faculty: string; department: string; level: string; interests: string[]; skills: string[];
   profileVisibility: Profile['visibility']; showUniversity: boolean; showCertificates: boolean; showTimeline: boolean;
 }> };
 const toProfile = (u: RawProfileUser): Profile => {
   const p = u.profile ?? {};
   return {
-    id: u.id, fullName: u.fullName, email: u.email ?? '', username: p.username ?? '', avatar: mediaUrl(p.avatar), cover: /pattern:[a-z]+$/.test(p.coverImage ?? '') ? `pattern:${(p.coverImage ?? '').split('pattern:')[1]}` : mediaUrl(p.coverImage), bio: p.bio ?? '', tagline: p.tagline ?? '',
+    id: u.id, fullName: u.fullName, email: u.email ?? '', username: p.username ?? '', avatar: mediaUrl(p.avatar), cover: /pattern:[a-z]+$/.test(p.coverImage ?? '') ? `pattern:${(p.coverImage ?? '').split('pattern:')[1]}` : mediaUrl(p.coverImage), bio: p.bio ?? '', tagline: p.tagline ?? '', since: u.createdAt ?? '',
     school: p.university ?? '', faculty: p.faculty ?? '', department: p.department ?? '', level: p.level ?? '', interests: p.interests ?? [], skills: p.skills ?? [],
     visibility: p.profileVisibility ?? 'PUBLIC', showSchool: p.showUniversity !== false, showCertificates: p.showCertificates !== false, showHistory: p.showTimeline === true,
   };

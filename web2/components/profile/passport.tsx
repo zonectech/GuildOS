@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
-import { Award, BadgeCheck, Camera, ChevronLeft, ChevronRight, Download, Eye, Flag, Flame, GraduationCap, Lock, MapPin, Pencil, Share2, Sparkles } from 'lucide-react';
+import { Award, BadgeCheck, Camera, ChevronLeft, ChevronRight, Download, Eye, Flag, Flame, GraduationCap, Lock, MapPin, Pencil, Share2, Sparkles, CalendarDays } from 'lucide-react';
 import type { Stamp as StampT } from '@/lib/api/types';
 import { genderLabel, reportIssue, streak, updateProfile, type AttendanceIssue, type MyCertificate, type MyRegistration, type Profile } from '@/lib/api/profile';
 import type { MyMembership } from '@/lib/api/communities';
@@ -120,7 +120,11 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
             </div>
           </div>
           <Tagline owner={owner && !preview} initial={p.tagline} />
-          {details ? <p className="flex items-start gap-2 text-[14.5px] text-muted"><GraduationCap size={17} className="mt-px shrink-0" />{details}</p> : null}
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[14.5px] text-muted">
+            {details ? <span className="flex items-start gap-2"><GraduationCap size={17} className="mt-px shrink-0" />{details}</span>
+              : owner && !preview ? <Link href="/me/edit" className="flex items-center gap-2 font-semibold text-green-text hover:underline"><GraduationCap size={17} />Add your school and course</Link> : null}
+            {p.since ? <span className="flex items-center gap-2"><CalendarDays size={16} className="shrink-0" />On Kintriva since {new Date(p.since).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span> : null}
+          </div>
         </header>
 
         <section aria-labelledby="about-h" className="flex flex-col gap-3">
@@ -149,8 +153,8 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
           </section>
         ) : <p className="flex items-center gap-2 text-[15px] text-muted"><Lock size={16} />{p.fullName.split(' ')[0]} keeps their event history private.</p>}
 
-        {showHistory && !fresh && stamps?.length ? <Record stamps={stamps} attended={attended.length} /> : null}
-        {showCerts && !fresh ? <Certificates list={certificates} owner={owner} /> : null}
+        {showHistory && stamps ? <Record stamps={stamps} attended={attended.length} /> : null}
+        {showCerts ? <Certificates list={certificates} owner={owner} /> : null}
 
         {owner && communities !== null ? (
           <section aria-labelledby="com-h" className="flex flex-col gap-3">
@@ -212,8 +216,8 @@ function Tagline({ owner, initial }: { owner: boolean; initial: string }) {
   if (!text && !owner) return null;
   return (
     <p className="flex items-start gap-2 text-[16px]">
-      {text ? <span className="min-w-0 break-words">{text}</span> : <button type="button" onClick={() => { setDraft(''); setEditing(true); }} className="font-semibold text-green-text hover:underline">Add a tagline</button>}
-      {owner ? <button type="button" onClick={() => { setDraft(text); setEditing(true); }} aria-label={text ? 'Edit your tagline' : 'Add a tagline'} className="-mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink"><Pencil size={15} /></button> : null}
+      {text ? <span className="min-w-0 break-words">{text}</span> : <button type="button" onClick={() => { setDraft(''); setEditing(true); }} className="inline-flex items-center gap-1.5 font-semibold text-green-text hover:underline"><Pencil size={15} />Add a tagline</button>}
+      {owner && text ? <button type="button" onClick={() => { setDraft(text); setEditing(true); }} aria-label={text ? 'Edit your tagline' : 'Add a tagline'} className="-mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink"><Pencil size={15} /></button> : null}
     </p>
   );
 }
@@ -245,7 +249,8 @@ function Record({ stamps, attended }: { stamps: StampT[]; attended: number }) {
     const hosted = stamps.filter((s) => s.role === 'HOSTED' || s.role === 'CO_HOSTED').length;
     if (helped) list.push(['On event teams', helped]);
     if (hosted) list.push(['Hosted', hosted]);
-    return list;
+    // Before the first stamp, the usual kinds at zero, so the record reads the same for everyone.
+    return list.length ? list : [['Workshops', 0], ['Seminars', 0], ['Meetups', 0], ['On event teams', 0]] as [string, number][];
   }, [stamps]);
   const max = Math.max(1, ...rows.map((r) => r[1]));
   return (
