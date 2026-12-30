@@ -7,7 +7,7 @@ import { myMemberships } from '@/lib/api/communities';
 import { useLoginGate, useSession } from '@/lib/session';
 import { remember, remembered } from '@/lib/remember';
 import { Passport, type PassportData } from '@/components/profile/passport';
-import { Band, Rail } from '@/components/layout/page';
+import { Band } from '@/components/layout/page';
 
 /** Your own passport, with everything (privacy only applies to what others see). */
 export function MyPassport() {
@@ -38,8 +38,7 @@ export function MyPassport() {
   if (error && !data) return <ErrorState error={error} title="Your passport didn’t load" onRetry={() => { setError(null); void load(); }} />;
   return (
     <>
-    <Rail width="medium" group="you" />
-    <Band width="medium" tight inner="flex flex-col gap-5 pb-12">
+    <Band width="medium" tight className="max-lg:pt-5!" inner="flex flex-col gap-5 pb-12">
       {data ? <Passport data={data} mode="owner" onIssueSent={(stamp, message) => {
         // Show it straight away, then refresh from the server.
         setData((d) => (d ? { ...d, issues: [{ id: `new-${Date.now()}`, status: 'SENT', message, response: '', createdAt: new Date().toISOString(), reviewedAt: null, event: { title: stamp.eventTitle, slug: stamp.eventSlug } }, ...(d.issues ?? [])] } : d));

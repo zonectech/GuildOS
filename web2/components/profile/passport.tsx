@@ -71,7 +71,7 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
   const [book, setBook] = useState(false);
   const [readAll, setReadAll] = useState(false);
   const [allTags, setAllTags] = useState(false);
-  const details = [p.department, p.level ? levelLabel(p.level) : '', owner || p.showSchool ? p.school : ''].filter(Boolean).join(' · ');
+  const details = [owner || p.showSchool ? p.school : '', p.department, p.level ? levelLabel(p.level) : ''].filter(Boolean).join(' · ');
   const tags = [...new Set([...p.interests, ...p.skills])];
   const latest = useMemo(() => [...(stamps ?? [])].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')), [stamps]);
   const share = async () => {
@@ -87,17 +87,16 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
     </>
   );
   const side: [string, string][] = [
-    ...(details ? [['Studies', details] as [string, string]] : []),
+    ...((owner || p.showSchool) && p.school ? [['School', p.school] as [string, string]] : []),
     ...(showHistory ? [['Stamps', String(attended.length)] as [string, string]] : []),
     ...(showCerts ? [['Certificates', String(certificates?.length ?? 0)] as [string, string]] : []),
     ...(owner && communities ? [['Communities', String(communities.length)] as [string, string]] : []),
-    ...(tags[0] ? [['Focus', tags[0]] as [string, string]] : []),
   ];
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-12">
-      <div className="flex min-w-0 flex-col gap-10">
-        <header className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-7">
+        <header className="flex flex-col gap-2.5">
           <div className="flex items-start gap-4 sm:gap-5">
             <span className="relative shrink-0">
               <Avatar name={p.fullName} src={p.avatar} size={96} className="sm:hidden" />
@@ -119,7 +118,7 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
             </div>
           </div>
           <Tagline owner={owner && !preview} initial={p.tagline} />
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[14.5px] text-muted">
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13.5px] text-muted">
             {details ? <span className="flex items-start gap-2"><GraduationCap size={17} className="mt-px shrink-0" />{details}</span>
               : owner && !preview ? <Link href="/me/edit" className="flex items-center gap-2 font-semibold text-green-text hover:underline"><GraduationCap size={17} />Add your school and course</Link> : null}
             {p.since ? <span className="flex items-center gap-2"><CalendarDays size={16} className="shrink-0" />On Kintriva since {new Date(p.since).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span> : null}
@@ -129,7 +128,7 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
         <section aria-labelledby="about-h" className="flex flex-col gap-3">
           <h2 id="about-h" className="text-[18px] font-extrabold">About me</h2>
           {p.bio ? (
-            <p className={`whitespace-pre-wrap break-words text-[15.5px] leading-relaxed text-muted ${readAll ? '' : 'line-clamp-4'}`}>{p.bio}</p>
+            <p className={`whitespace-pre-wrap break-words text-[15px] leading-relaxed text-muted ${readAll ? '' : 'line-clamp-4'}`}>{p.bio}</p>
           ) : <p className="text-[15px] text-muted">{owner ? <>Tell people a little about yourself. <Link href="/me/edit" className="font-semibold text-green-text hover:underline">Add a description</Link></> : 'No description yet.'}</p>}
           {p.bio && p.bio.length > 220 ? <button type="button" onClick={() => setReadAll((v) => !v)} className="w-fit text-[14px] font-semibold text-green-text hover:underline">{readAll ? 'Show less' : 'Read more'}</button> : null}
           {tags.length ? (
@@ -142,13 +141,11 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
 
         {showHistory ? (
           <section aria-labelledby="events-h" className="flex flex-col gap-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id="events-h" className="text-[18px] font-extrabold">{book ? 'Passport' : 'Events I attended'}</h2>
-              {latest.length > 3 || (book && latest.length) ? <button type="button" onClick={() => setBook((v) => !v)} className="font-mono text-[13px] font-semibold text-green-text underline underline-offset-4">{book ? 'Show cards' : `Show all ${latest.length}`}</button> : null}
-            </div>
+            <h2 id="events-h" className="text-[18px] font-extrabold">{book ? 'Passport' : 'Events I attended'}</h2>
             {stamps === null ? <div className="shimmer h-[260px] rounded-none" /> : !latest.length ? <Sleepy owner={owner} />
               : book ? <Book stamps={stamps} onOpen={setOpen} />
               : <div className="no-bar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">{latest.slice(0, 3).map((s) => <StampCard key={s.eventId + s.role} s={s} onOpen={setOpen} />)}</div>}
+            {latest.length > 3 || (book && latest.length) ? <button type="button" onClick={() => setBook((v) => !v)} className="w-fit font-mono text-[13.5px] font-semibold text-green-text underline underline-offset-4">{book ? 'Show cards' : `Show all ${latest.length} →`}</button> : null}
           </section>
         ) : <p className="flex items-center gap-2 text-[15px] text-muted"><Lock size={16} />{p.fullName.split(' ')[0]} keeps their event history private.</p>}
 
@@ -214,7 +211,7 @@ function Tagline({ owner, initial }: { owner: boolean; initial: string }) {
   }
   if (!text && !owner) return null;
   return (
-    <p className="flex items-start gap-2 text-[16px]">
+    <p className="flex items-start gap-2 text-[15.5px]">
       {text ? <span className="min-w-0 break-words">{text}</span> : <button type="button" onClick={() => { setDraft(''); setEditing(true); }} className="inline-flex items-center gap-1.5 font-semibold text-green-text hover:underline"><Pencil size={15} />Add a tagline</button>}
       {owner && text ? <button type="button" onClick={() => { setDraft(text); setEditing(true); }} aria-label={text ? 'Edit your tagline' : 'Add a tagline'} className="-mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink"><Pencil size={15} /></button> : null}
     </p>
