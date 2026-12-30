@@ -259,7 +259,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
     { value: liveNow.length, label: 'Live right now' },
     (() => { const n = new Set(all.map((e) => e.community.id)).size; return { value: n, label: n === 1 ? 'Community' : 'Communities' }; })(),
     (() => { const n = new Set(all.map((e) => (e.community.school ?? '').trim()).filter(Boolean)).size; return { value: n, label: n === 1 ? 'Campus' : 'Campuses' }; })(),
-    { value: upcoming.filter((e) => e.certificate !== 'NONE' && !e.external).length, label: 'With certificates' },
+    { value: upcoming.filter((e) => e.certificate !== 'NONE').length, label: 'With certificates' },
   ].filter((s) => s.value > 0);
 
   // On wider screens the view switch sits in the rail; on phones, above the list.

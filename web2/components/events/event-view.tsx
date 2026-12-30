@@ -187,16 +187,19 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             </Row>
             <VenueMap event={event} />
             <Row icon={<IconTile><Ticket size={20} /></IconTile>} title={status} sub={statusSub} />
-            {/* External listings get no certificate row: we don't verify attendance for them. */}
-            {!cancelled && !ext && (event.certificate !== 'NONE' || event.finalized) ? (
+            {/* Events run on another site can still give certificates: the organizer brings its attendance list here. */}
+            {!cancelled && (event.certificate !== 'NONE' || event.finalized) ? (
               <Row icon={<IconTile><Award size={20} className={event.certificate !== 'NONE' ? 'text-[var(--stamp-gold)]' : ''} /></IconTile>}
                 title={event.certificate !== 'NONE' ? (event.finalized ? 'Certificates issued' : 'Certificate available') : 'No certificate'}
                 sub={event.certificate !== 'NONE'
-                  ? (event.finalized ? 'To everyone whose attendance the organizer finalized' : 'Issued to attendees after the organizer finalizes attendance')
+                  ? (event.finalized ? 'To everyone whose attendance the organizer finalized'
+                    : ext ? `Given after the organizer brings the attendance list from ${ext}. Use the same email on both sites.` : 'Issued to attendees after the organizer finalizes attendance')
                   : event.finalized ? 'Attendance still counted on profiles' : 'Attendance still counts on your profile once the organizer finalizes it'} />
             ) : null}
             {ext && !cancelled ? (
-              <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15px]"><ExternalLink size={17} className="mt-0.5 shrink-0 text-muted" /><span><b>This is a listing.</b> Registration and attendance {past ? 'were' : 'are'} handled on {ext}, not here. {BRAND_NAME} doesn&apos;t scan or verify attendance for this event.</span></m.p>
+              <m.p variants={rise} className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15px]"><ExternalLink size={17} className="mt-0.5 shrink-0 text-muted" /><span>{event.certificate !== 'NONE' || event.finalized
+                ? <><b>Registration and check-in {past ? 'were' : 'are'} on {ext}.</b> Afterwards the organizer brings the attendance list to {BRAND_NAME}, so it counts on your profile when your email matches.</>
+                : <><b>This is a listing.</b> Registration and attendance {past ? 'were' : 'are'} handled on {ext}, not here. {BRAND_NAME} doesn&apos;t scan or verify attendance for this event.</>}</span></m.p>
             ) : null}
   </>;
 
