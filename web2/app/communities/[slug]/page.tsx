@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getCommunity, memberPreview } from '@/lib/api/communities';
 import { listEvents } from '@/lib/api/events';
 import { isNotFound } from '@/lib/api/client';
+import { communityJsonLd, jsonLd } from '@/lib/seo';
 import { CommunityView, type CommunityInitial } from './view';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -17,7 +18,7 @@ async function loadCommunity(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const ctx = await loadCommunity(slug);
-  return ctx ? { title: ctx.community.name, description: ctx.community.summary || undefined } : { title: 'Community' };
+  return ctx ? { title: ctx.community.name, description: ctx.community.summary || undefined, alternates: { canonical: `/communities/${encodeURIComponent(ctx.community.slug)}` } } : { title: 'Community' };
 }
 
 export default async function CommunityPage({ params }: Props) {
@@ -34,5 +35,5 @@ export default async function CommunityPage({ params }: Props) {
     ]);
     initial = { ctx, events, faces };
   }
-  return <CommunityView slug={slug} initial={initial} />;
+  return <>{ctx ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(communityJsonLd(ctx.community)) }} /> : null}<CommunityView slug={slug} initial={initial} /></>;
 }
