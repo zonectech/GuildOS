@@ -40,12 +40,13 @@ profileRouter.patch('/', requireAuth, async (req: AuthenticatedRequest, res) => 
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    const { fullName, username, phoneNumber, showPhoneNumber, bio, location, showLocation, socialLinks, showSocialLinks, graduationYear, profileVisibility, showEmail, showUniversity, showLeadership, showCertificates, showTimeline, allowRecruiterMessages, messageDeleteScope, university, faculty, department, level, interests, skills, avatar, coverImage } = req.body as {
+    const { fullName, username, phoneNumber, showPhoneNumber, bio, tagline, location, showLocation, socialLinks, showSocialLinks, graduationYear, profileVisibility, showEmail, showUniversity, showLeadership, showCertificates, showTimeline, allowRecruiterMessages, messageDeleteScope, university, faculty, department, level, interests, skills, avatar, coverImage } = req.body as {
       fullName?: string;
       username?: string;
       phoneNumber?: string;
       showPhoneNumber?: boolean;
       bio?: string;
+      tagline?: string;
       location?: string;
       showLocation?: boolean;
       socialLinks?: string[];
@@ -93,6 +94,7 @@ profileRouter.patch('/', requireAuth, async (req: AuthenticatedRequest, res) => 
       phoneNumber: phoneNumber ?? existingUser.profile.phoneNumber,
       showPhoneNumber: showPhoneNumber ?? existingUser.profile.showPhoneNumber,
       bio: bio ?? existingUser.profile.bio,
+      ...(typeof tagline === 'string' ? { tagline } : {}),
       location: location ?? existingUser.profile.location,
       showLocation: showLocation ?? existingUser.profile.showLocation,
       socialLinks: normalizedSocialLinks,

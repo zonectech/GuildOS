@@ -3,6 +3,8 @@ export type ProfileData = {
   phoneNumber: string;
   showPhoneNumber: boolean;
   bio: string;
+  /** One line under the name on the profile, up to 80 characters. */
+  tagline?: string;
   location: string;
   showLocation: boolean;
   socialLinks: string[];

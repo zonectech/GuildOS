@@ -59,6 +59,7 @@ const profileSchema = new Schema<ProfileData>(
     username: { type: String, default: '' },
     phoneNumber: { type: String, default: '' },
     bio: { type: String, default: '' },
+    tagline: { type: String, default: '', trim: true, maxlength: 80 },
     location: { type: String, default: '' },
     socialLinks: { type: [String], default: [] },
     graduationYear: { type: Number, default: null },

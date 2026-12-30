@@ -5,7 +5,7 @@ import * as m from 'motion/react-m';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 import { Award, BadgeCheck, Camera, ChevronLeft, ChevronRight, Download, Eye, Flag, Flame, GraduationCap, Lock, MapPin, Pencil, Share2, Sparkles } from 'lucide-react';
 import type { Stamp as StampT } from '@/lib/api/types';
-import { genderLabel, reportIssue, streak, type AttendanceIssue, type MyCertificate, type MyRegistration, type Profile } from '@/lib/api/profile';
+import { genderLabel, reportIssue, streak, updateProfile, type AttendanceIssue, type MyCertificate, type MyRegistration, type Profile } from '@/lib/api/profile';
 import type { MyMembership } from '@/lib/api/communities';
 import { API_BASE_URL, enc } from '@/lib/api/client';
 import { dateTile, typeStyle } from '@/lib/events';
@@ -119,6 +119,7 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
               ) : null}
             </div>
           </div>
+          <Tagline owner={owner && !preview} initial={p.tagline} />
           {details ? <p className="flex items-start gap-2 text-[14.5px] text-muted"><GraduationCap size={17} className="mt-px shrink-0" />{details}</p> : null}
         </header>
 
@@ -176,6 +177,44 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
       <StampRecord stamp={open} onClose={() => setOpen(null)} owner={owner} registration={open ? data.registrations?.find((r) => r.event.id === open.eventId) : undefined}
         reported={Boolean(open && data.issues?.some((i) => i.event?.slug === open.eventSlug && i.status === 'SENT'))} onIssueSent={onIssueSent} />
     </div>
+  );
+}
+
+/** The one line under the name. On your own profile a pen opens it for editing (or adding) in place. */
+const TAGLINE_MAX = 80;
+function Tagline({ owner, initial }: { owner: boolean; initial: string }) {
+  const toast = useToast();
+  const [text, setText] = useState(initial);
+  const [draft, setDraft] = useState(initial);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setText(initial); }, [initial]);
+  async function save() {
+    const next = draft.replace(/\s+/g, ' ').trim().slice(0, TAGLINE_MAX);
+    setBusy(true);
+    try { const p = await updateProfile({ tagline: next }); setText(p.tagline ?? next); setEditing(false); toast(next ? 'Tagline saved' : 'Tagline removed'); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Unable to save'); } finally { setBusy(false); }
+  }
+  if (editing) {
+    return (
+      <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="flex flex-col gap-2">
+        <label htmlFor="tagline-input" className="sr-only">Tagline</label>
+        <input id="tagline-input" autoFocus value={draft} maxLength={TAGLINE_MAX} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setEditing(false); }}
+          placeholder="e.g. Product design student who never misses a meetup" className="w-full border-b-2 border-line bg-transparent py-1.5 text-[16px] outline-none focus:border-green-text" />
+        <div className="flex items-center gap-3">
+          <Btn size="sm" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn>
+          <Btn size="sm" kind="ghost" type="button" onClick={() => setEditing(false)}>Cancel</Btn>
+          <small className="ml-auto text-[12.5px] text-muted tabular-nums">{draft.length}/{TAGLINE_MAX}</small>
+        </div>
+      </form>
+    );
+  }
+  if (!text && !owner) return null;
+  return (
+    <p className="flex items-start gap-2 text-[16px]">
+      {text ? <span className="min-w-0 break-words">{text}</span> : <button type="button" onClick={() => { setDraft(''); setEditing(true); }} className="font-semibold text-green-text hover:underline">Add a tagline</button>}
+      {owner ? <button type="button" onClick={() => { setDraft(text); setEditing(true); }} aria-label={text ? 'Edit your tagline' : 'Add a tagline'} className="-mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink"><Pencil size={15} /></button> : null}
+    </p>
   );
 }
 
