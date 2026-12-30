@@ -54,6 +54,7 @@ function normalizeProfile(profile?: Partial<ProfileData>): ProfileData {
     phoneNumber: profile?.phoneNumber?.trim() ?? '',
     showPhoneNumber: profile?.showPhoneNumber ?? false,
     bio: profile?.bio?.trim() ?? '',
+    tagline: (profile?.tagline ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
     location: profile?.location?.trim() ?? '',
     showLocation: profile?.showLocation ?? true,
     socialLinks: profile?.socialLinks ?? [],
@@ -390,6 +391,8 @@ class AuthStore {
 
     const { fullName: _fullName, ...profile } = input;
     const nextProfile = normalizeProfile(profile);
+    // Most callers pass the whole profile without the tagline; keep the saved one unless it was sent.
+    if (profile.tagline === undefined) nextProfile.tagline = normalizeProfile(user.profile).tagline;
     ensureUsernameFormat(nextProfile.username);
 
     const currentUsername = normalizeUsername(user.profile.username);
