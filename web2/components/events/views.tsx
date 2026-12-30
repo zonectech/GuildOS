@@ -178,7 +178,7 @@ export function EventGigCard({ event, attended, saved, onSave }: { event: Event;
   return (
     <div className={`group relative flex h-full flex-col gap-2.5 ${live ? 'live-card' : ''}`}>
       <Link href={`/events/${event.slug}`} onClick={rememberList} className="absolute inset-0 z-[1]" aria-label={`${cleanTitle(event.title)}, ${shortWhen(event)}`} />
-      <span className="relative block aspect-[16/10] overflow-hidden border-2 border-night bg-night">
+      <span className="relative block aspect-square overflow-hidden border-2 border-night bg-night">
         <span className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105">
           <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1280px) 24vw, (min-width: 640px) 46vw, 92vw" className={past ? 'saturate-[.55]' : ''} />
         </span>

@@ -33,11 +33,21 @@ export function shortTitle(t: string, max = 46) {
  * the type label sits under the cover, and the seal is reserved for events the student attended.
  * `caption` adds a short version of the title over the pattern, with safe padding on every side.
  */
-export function EventCover({ src, title, type, sizes, priority, caption, className = '', onRatio }: {
+export function EventCover({ src, title, type, sizes, priority, caption, className = '', onRatio, whole }: {
   src?: string; title: string; type: string; sizes: string; priority?: boolean; caption?: string; className?: string;
+  /** Show the whole flyer, with a soft blurred fill around it (the event page). Lists fill the frame instead, like a marketplace's cards. */
+  whole?: boolean;
   /** Called with the photo's width ÷ height once it loads, so a box can take the flyer's own shape. */
   onRatio?: (ratio: number) => void;
 }) {
+  if (src && !whole) {
+    // Lists: the flyer fills its frame, centred, with nothing beside it.
+    return (
+      <span className={`absolute inset-0 overflow-hidden bg-night ${className}`}>
+        <Image src={src} alt="" fill sizes={sizes} preload={priority} className="object-cover" onLoad={onRatio ? (e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) onRatio(i.naturalWidth / i.naturalHeight); } : undefined} />
+      </span>
+    );
+  }
   if (src) {
     // Show the whole photo, never cropped. Space around it is filled with a soft, blurred copy
     // (a tiny version of the same image, so it costs almost nothing to load).

@@ -207,7 +207,7 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
       lead={<Link href={event.community.slug ? `/communities/${event.community.slug}` : '/communities'} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></Link>}
       aside={<div className={`w-full ${coverRatio && coverRatio < 1.2 ? 'lg:w-[380px]' : 'lg:w-[460px]'}`}>
         <div className="border-2 border-night"><ParallaxCover scroller={scroller} ratio={coverRatio} muted={past} badge={<>{phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}</>}>
-          <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} onRatio={setCoverRatio} />
+          <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} onRatio={setCoverRatio} whole />
         </ParallaxCover></div>
         <p className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[.72rem] font-semibold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]"><span className="text-[#F5A060]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></p>
       </div>} />
