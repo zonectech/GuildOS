@@ -55,7 +55,7 @@ const roleLine = (s: StampT) => (s.role === 'HELPED' ? `On the team${s.duty ? ` 
 /**
  * The passport, laid out like a marketplace profile: who you are with one proof number and a level,
  * a short About with skills, the events you went to as cards, your record, certificates, and
- * Share (and Edit, for you) beside it on computers or at the bottom on phones. Nothing sits in a box.
+ * Edit (on your own profile) beside it on computers or at the bottom on phones. Nothing sits in a box.
  * `mode` decides what shows: the owner's own view, or the public view (privacy rules applied).
  * Dates: stamps and certificates show the EVENT's date (the same source everywhere).
  */
@@ -74,15 +74,9 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
   const details = [owner || p.showSchool ? p.school : '', p.department, p.level ? levelLabel(p.level) : ''].filter(Boolean).join(' · ');
   const tags = [...new Set([...p.interests, ...p.skills])];
   const latest = useMemo(() => [...(stamps ?? [])].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')), [stamps]);
-  const share = async () => {
-    if (!p.username) return;
-    const url = `${window.location.origin}/${p.username}`;
-    try { if (navigator.share) await navigator.share({ url, title: `${p.fullName} on Kintriva` }); else { await navigator.clipboard.writeText(url); toast('Profile link copied'); } } catch { /* closed the share sheet */ }
-  };
   const actions = (where: 'side' | 'bar') => (
     <>
       {owner && !preview ? <Btn kind="primary" size={where === 'bar' ? 'md' : 'md'} wide={where === 'side'} className={where === 'bar' ? 'flex-1' : ''} href="/me/edit"><Pencil size={15} />Edit profile</Btn> : null}
-      {p.username ? <Btn kind={owner && !preview ? 'secondary' : 'primary'} wide={where === 'side'} className={where === 'bar' ? 'flex-1' : ''} onClick={() => void share()}><Share2 size={15} />{where === 'bar' && owner ? 'Share' : 'Share profile'}</Btn> : null}
       {owner && !preview && p.username && where === 'side' ? <Btn kind="ghost" wide href={`/u/${p.username}?preview=1`}><Eye size={15} />See what others see</Btn> : null}
     </>
   );
@@ -173,8 +167,8 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
         {owner && showHistory && attended.length ? <Recap stamps={attended} /> : null}
         {owner && data.issues?.length ? <Issues issues={data.issues} /> : null}
 
-        {/* Phones: Edit and Share stay in reach above the tab bar. */}
-        {p.username || owner ? <div className="glass sticky bottom-[calc(92px+env(safe-area-inset-bottom))] z-10 -mt-4 flex gap-3 border-t border-line px-1 py-3 lg:hidden">{actions('bar')}</div> : null}
+        {/* Phones: Edit stays in reach above the tab bar on your own profile. */}
+        {owner && !preview ? <div className="glass sticky bottom-[calc(92px+env(safe-area-inset-bottom))] z-10 -mt-4 flex gap-3 border-t border-line px-1 py-3 lg:hidden">{actions('bar')}</div> : null}
       </div>
 
       <aside aria-label="Profile summary" className="hidden flex-col gap-4 border-l border-line pl-8 lg:sticky lg:top-24 lg:flex">
