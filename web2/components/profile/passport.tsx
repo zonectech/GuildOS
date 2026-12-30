@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
-import { Award, BadgeCheck, Camera, ChevronLeft, ChevronRight, Download, Eye, Flag, Flame, GraduationCap, Lock, MapPin, Pencil, Share2, Sparkles, CalendarDays } from 'lucide-react';
+import { Award, BadgeCheck, Camera, ChevronLeft, ChevronRight, Download, Eye, Flag, Flame, GraduationCap, Link2, Lock, MapPin, Pencil, Share2, Sparkles, CalendarDays } from 'lucide-react';
 import type { Stamp as StampT } from '@/lib/api/types';
 import { genderLabel, reportIssue, streak, updateProfile, type AttendanceIssue, type MyCertificate, type MyRegistration, type Profile } from '@/lib/api/profile';
 import type { MyMembership } from '@/lib/api/communities';
@@ -123,6 +123,15 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
               : owner && !preview ? <Link href="/me/edit" className="flex items-center gap-2 font-semibold text-green-text hover:underline"><GraduationCap size={17} />Add your school and course</Link> : null}
             {p.since ? <span className="flex items-center gap-2"><CalendarDays size={16} className="shrink-0" />On Kintriva since {new Date(p.since).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span> : null}
           </div>
+          {p.links.length ? (
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13.5px]" aria-label="Links">
+              {p.links.map((l) => { const site = siteOf(l); return (
+                <li key={l}>{site.href
+                  ? <a href={site.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="flex items-center gap-1.5 font-semibold text-green-text hover:underline"><Link2 size={15} className="shrink-0" />{site.label}</a>
+                  : <span className="flex items-center gap-1.5 text-muted"><Link2 size={15} className="shrink-0" />{l}</span>}</li>
+              ); })}
+            </ul>
+          ) : owner && !preview ? <Link href="/me/edit" className="flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-green-text hover:underline"><Link2 size={15} />Add your links</Link> : null}
         </header>
 
         <section aria-labelledby="about-h" className="flex flex-col gap-3">
@@ -178,6 +187,19 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
         reported={Boolean(open && data.issues?.some((i) => i.event?.slug === open.eventSlug && i.status === 'SENT'))} onIssueSent={onIssueSent} />
     </div>
   );
+}
+
+/** A link's site name for the profile ("LinkedIn", "GitHub"…), or its address for anything else. A bare @handle gets no link. */
+const SITES: [RegExp, string][] = [[/(^|\.)linkedin\.com$/, 'LinkedIn'], [/(^|\.)github\.com$/, 'GitHub'], [/(^|\.)(x|twitter)\.com$/, 'X'], [/(^|\.)instagram\.com$/, 'Instagram'],
+  [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'], [/(^|\.)facebook\.com$/, 'Facebook'], [/(^|\.)behance\.net$/, 'Behance'], [/(^|\.)dribbble\.com$/, 'Dribbble'], [/(^|\.)medium\.com$/, 'Medium']];
+function siteOf(raw: string): { href: string; label: string } {
+  if (raw.startsWith('@')) return { href: '', label: raw };
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return { href: '', label: raw };
+    const host = url.hostname.replace(/^www\./, '');
+    return { href: url.href, label: SITES.find(([re]) => re.test(host))?.[1] ?? host };
+  } catch { return { href: '', label: raw }; }
 }
 
 /** The one line under the name. On your own profile a pen opens it for editing (or adding) in place. */

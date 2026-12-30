@@ -100,7 +100,7 @@ export function EditProfile() {
     if (!p) return;
     setBusy(true);
     try {
-      await updateProfile({ fullName: p.fullName.trim(), username: p.username.trim(), bio: p.bio.trim(), university: p.school.trim(), department: p.department.trim(), level: p.level.trim(), interests: p.interests, skills: p.skills });
+      await updateProfile({ fullName: p.fullName.trim(), username: p.username.trim(), bio: p.bio.trim(), university: p.school.trim(), department: p.department.trim(), level: p.level.trim(), interests: p.interests, skills: p.skills, socialLinks: p.links.map((l) => l.trim()).filter(Boolean) });
       await updatePrivacy({ profileVisibility: p.visibility, showUniversity: p.showSchool, showCertificates: p.showCertificates, showTimeline: p.showHistory });
       if (guests) await setGuestVisibility(guests);
       if (pronouns !== null) await setPronouns(pronouns.trim());
@@ -185,6 +185,17 @@ export function EditProfile() {
           </div>
           <div className="flex flex-col gap-1.5"><span className={label}>Interests<Opt /></span><Tags value={p.interests} onChange={(v) => set('interests', v)} placeholder="AI, Design, Debate…" label="Add an interest" /><span className="text-[12.5px] text-muted">Press Enter after each one</span></div>
           <div className="flex flex-col gap-1.5"><span className={label}>Skills<Opt /></span><Tags value={p.skills} onChange={(v) => set('skills', v)} placeholder="Python, Public speaking…" label="Add a skill" /></div>
+          <div className="flex flex-col gap-2">
+            <span className={label}>Links<Opt /></span>
+            <span className="-mt-1 text-[13px] text-muted">LinkedIn, GitHub, X, Instagram or your portfolio. They show on your profile.</span>
+            {p.links.map((l, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <input className={field} type="url" inputMode="url" value={l} maxLength={300} onChange={(e) => set('links', p.links.map((x, j) => (j === i ? e.target.value : x)))} placeholder="https://linkedin.com/in/your-name" aria-label={`Link ${i + 1}`} />
+                <button type="button" onClick={() => set('links', p.links.filter((_, j) => j !== i))} className="shrink-0 px-2 py-2 text-[14px] font-semibold text-muted hover:text-ink" aria-label={`Remove link ${i + 1}`}>Remove</button>
+              </div>
+            ))}
+            {p.links.length < 5 ? <button type="button" onClick={() => set('links', [...p.links, ''])} className="w-fit text-[14.5px] font-semibold text-green-text hover:underline">+ Add a link</button> : null}
+          </div>
         </section>
 
         <section id="account" className="flex scroll-mt-28 flex-col gap-4">
