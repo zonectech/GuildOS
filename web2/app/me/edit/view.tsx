@@ -6,8 +6,7 @@ import * as m from 'motion/react-m';
 import Link from 'next/link';
 import { Camera, Database, GraduationCap, KeyRound, Loader2, ShieldCheck, UserRound, X } from 'lucide-react';
 import type { GuestVisibility } from '@/lib/api/types';
-import { COVER_STYLE } from '@/components/profile/cover';
-import { COVER_PATTERNS, coverPatternOf, GENDERS, guestVisibility, myProfile, privateDetails, setGender, setPronouns, setGuestVisibility, updatePrivacy, updateProfile, uploadAvatar, type Gender, type Profile } from '@/lib/api/profile';
+import { GENDERS, guestVisibility, myProfile, privateDetails, setGender, setPronouns, setGuestVisibility, updatePrivacy, updateProfile, uploadAvatar, type Gender, type Profile } from '@/lib/api/profile';
 import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
 import { Avatar } from '@/components/ui/avatar';
@@ -101,7 +100,7 @@ export function EditProfile() {
     if (!p) return;
     setBusy(true);
     try {
-      await updateProfile({ coverImage: `pattern:${coverPatternOf(p.cover)}`, fullName: p.fullName.trim(), username: p.username.trim(), bio: p.bio.trim(), university: p.school.trim(), department: p.department.trim(), level: p.level.trim(), interests: p.interests, skills: p.skills });
+      await updateProfile({ fullName: p.fullName.trim(), username: p.username.trim(), bio: p.bio.trim(), university: p.school.trim(), department: p.department.trim(), level: p.level.trim(), interests: p.interests, skills: p.skills });
       await updatePrivacy({ profileVisibility: p.visibility, showUniversity: p.showSchool, showCertificates: p.showCertificates, showTimeline: p.showHistory });
       if (guests) await setGuestVisibility(guests);
       if (pronouns !== null) await setPronouns(pronouns.trim());
@@ -143,11 +142,10 @@ export function EditProfile() {
 
         <section id="profile" className={card}>
           {head('Profile', 'How you show up on your passport and on guest lists.')}
-          {/* A live look at the top of your passport, with the cover and photo you pick. */}
+          {/* A live look at the top of your passport, with the photo you pick. */}
           <div className="overflow-hidden border-2 border-night">
-            <div className="h-24" style={COVER_STYLE[coverPatternOf(p.cover)]} aria-hidden="true" />
-            <div className="flex items-end gap-4 bg-surface px-4 pb-4">
-              <label className="relative -mt-10 shrink-0 cursor-pointer rounded-full bg-surface p-1" aria-busy={photoBusy}>
+            <div className="flex items-center gap-4 bg-surface p-4">
+              <label className="relative shrink-0 cursor-pointer rounded-full bg-surface p-1" aria-busy={photoBusy}>
                 {photoPreview
                   // A plain img, not the Avatar's next/image, because a local blob URL can't be optimized.
                   ? <span className={`block ${photoBusy ? 'opacity-70' : ''}`} style={{ width: 84, height: 84 }}><img src={photoPreview} alt="" width={84} height={84} className="size-full rounded-full object-cover shadow-[0_0_0_2px_var(--paper)]" /></span>
@@ -158,14 +156,6 @@ export function EditProfile() {
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void photo(e.target.files?.[0] ?? null); e.target.value = ''; }} />
               </label>
               <div className="min-w-0 pb-1"><b className="block truncate text-[16px]">{p.fullName || 'Your name'}{pronouns ? <span className="ml-1.5 text-[14px] font-normal text-muted">({pronouns})</span> : null}</b><span className="block truncate text-[14px] text-muted">{p.username ? `@${p.username}` : 'Pick a username'}</span></div>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2"><span className={label}>Cover pattern</span>
-            <div role="radiogroup" aria-label="Cover" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {COVER_PATTERNS.map((c) => (
-                <button key={c.id} type="button" role="radio" aria-checked={coverPatternOf(p.cover) === c.id} aria-label={c.label} onClick={() => set('cover', `pattern:${c.id}`)}
-                  className={`h-12 border-2 ${coverPatternOf(p.cover) === c.id ? 'border-night outline-2 outline-offset-2 outline-green-text' : 'border-line'}`} style={COVER_STYLE[c.id]} />
-              ))}
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
