@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
-import { Bookmark, CalendarPlus, CloudOff, Settings2, Ticket, Users } from 'lucide-react';
+import { Bookmark, CalendarPlus, CloudOff, ExternalLink, Settings2, Ticket, Users } from 'lucide-react';
 import type { Event } from '@/lib/api/types';
 import { calendarFeedUrl, goingEvents, hostedEvents, myDuties, savedEvents, toggleSaved, type GoingRow, type MyDuty } from '@/lib/api/events';
 import { cloneEvent } from '@/lib/api/host';
@@ -142,7 +142,9 @@ export function GoingView() {
             <EventTicket event={r.event} attended={attendanceState(r.event, r.attended) === 'ATTENDED'} />
             <span className="flex flex-wrap items-center gap-2">
               <span className={`ml-1 w-fit rounded-none px-2.5 py-0.5 text-[12px] font-semibold ${howItWent(r)[1]}`}>{howItWent(r)[0]}</span>
-              {r.pass && when === 'UPCOMING' ? <button type="button" onClick={() => setShowing(r)} className="inline-flex items-center gap-1.5 rounded-none border-2 border-line bg-surface px-3 py-1 text-[14px] font-semibold hover:bg-mist"><Ticket size={14} />Show pass</button> : null}
+              {/* Events run on another site have their ticket there, so no Kintriva pass. */}
+              {r.event.externalRegistration && when === 'UPCOMING' ? <a href={r.event.externalRegistration.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-none border-2 border-line bg-surface px-3 py-1 text-[14px] font-semibold hover:bg-mist"><ExternalLink size={14} />Ticket on {r.event.externalRegistration.label}</a>
+                : r.pass && when === 'UPCOMING' && !r.event.external ? <button type="button" onClick={() => setShowing(r)} className="inline-flex items-center gap-1.5 rounded-none border-2 border-line bg-surface px-3 py-1 text-[14px] font-semibold hover:bg-mist"><Ticket size={14} />Show pass</button> : null}
             </span>
           </div>
         ) }))} />
