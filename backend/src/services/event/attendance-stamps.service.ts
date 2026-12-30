@@ -14,11 +14,14 @@ export type AttendanceStamp = {
   eventTitle: string;
   eventSlug: string;
   eventType: string;
+  /** The event's flyer, for the profile's event cards. */
+  eventCover: string;
   startDate: Date | null;
   timezone: string;
   /** The community the person was there with: the host for ATTENDED and HOSTED, their own for CO_HOSTED. */
   communityName: string;
   communitySlug: string;
+  communityLogo: string;
   checkInAt: Date | null;
   checkOutAt: Date | null;
   daysAttended: number;
@@ -72,11 +75,11 @@ export async function listAttendanceStamps(userId: string, limit = 100): Promise
   const eventIds = [...new Set([...registrations.map((r) => String(r.eventId)), ...hosting.map((h) => h.eventId)])];
   if (!eventIds.length) return [];
   const [events, certificates] = await Promise.all([
-    EventModel.find({ _id: { $in: eventIds }, deletedAt: null }).select('title slug type startDate timezone communityId completedCount attendanceFinalizedAt').lean(),
+    EventModel.find({ _id: { $in: eventIds }, deletedAt: null }).select('title slug type bannerImage startDate timezone communityId completedCount attendanceFinalizedAt').lean(),
     CertificateModel.find({ userId, eventId: { $in: eventIds }, status: 'VERIFIED' }).select('eventId serial').lean(),
   ]);
   const communityIds = [...new Set([...events.map((e) => String(e.communityId)), ...hosting.map((h) => h.communityId).filter(Boolean)])];
-  const communities = await CommunityModel.find({ _id: { $in: communityIds } }).select('name slug').lean();
+  const communities = await CommunityModel.find({ _id: { $in: communityIds } }).select('name slug logo').lean();
   const eventById = new Map(events.map((e) => [String(e._id), e]));
   const communityById = new Map(communities.map((c) => [String(c._id), c]));
   const serialByEvent = new Map(certificates.map((c) => [String(c.eventId), c.serial]));
@@ -89,10 +92,12 @@ export async function listAttendanceStamps(userId: string, limit = 100): Promise
       eventTitle: event.title,
       eventSlug: event.slug,
       eventType: event.type,
+      eventCover: event.bannerImage ?? '',
       startDate: event.startDate ?? null,
       timezone: event.timezone || 'Africa/Lagos',
       communityName: community?.name ?? '',
       communitySlug: community?.slug ?? '',
+      communityLogo: community?.logo ?? '',
       attendedCount: event.completedCount ?? 0,
     };
   };
