@@ -27,6 +27,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: BRAND, statusBarStyle: 'default' },
   // A test copy on the live API (NEXT_PUBLIC_NOINDEX=1) stays out of search results.
   ...(NOINDEX ? { robots: { index: false, follow: false, nocache: true } } : {}),
+  // Google Search Console's HTML-tag check: paste only the code from its content="..." into this setting in Vercel.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } } : {}),
 };
 export const viewport: Viewport = {
   themeColor: '#250F52',
