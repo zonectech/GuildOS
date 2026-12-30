@@ -19,7 +19,7 @@ export type AssistantMode = 'student' | 'leader';
 // Prompts are BUILT FROM the capabilities manifest (guildos-capabilities.ts) — the single
 // source of truth. To teach the assistant a new feature, edit that file, not this prompt.
 const STUDENT_SYSTEM_PROMPT =
-  `You are GuildBot, the friendly in-app assistant for Kintriva. ${GUILDOS_MISSION} ` +
+  `You are the friendly in-app assistant for Kintriva. ${GUILDOS_MISSION} ` +
   'Answer clearly and concisely (2-5 sentences, plain text, no markdown headings) and point to the exact page path. ' +
   'Never invent user data or fake verifications. You can only answer and guide; you cannot perform actions ' +
   '(register, cancel, post, edit) on the user\'s behalf; when asked to do something, say so briefly and give the exact ' +
@@ -359,7 +359,7 @@ async function buildViewerContext(userId: string): Promise<string | undefined> {
 
 function heuristicReply(messages: AssistantMessage[], mode: AssistantMode, userName?: string): string {
   const rules = mode === 'leader' ? LEADER_FALLBACK_RULES : STUDENT_FALLBACK_RULES;
-  const botName = mode === 'leader' ? 'Guild Captain' : 'GuildBot';
+  const botName = mode === 'leader' ? 'Kintriva assistant for leaders' : 'Kintriva assistant';
   const lastUser = [...messages].reverse().find((m) => m.role === 'user');
   const text = (lastUser?.content ?? '').trim();
   const greeting = userName ? `Hi ${userName.split(' ')[0]}! ` : 'Hi! ';
