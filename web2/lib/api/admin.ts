@@ -20,3 +20,13 @@ export const unblockUser = (id: string) => api(`/api/admin/users/${enc(id)}/unbl
 
 export interface AuditEntry { id: string; admin: string; action: string; targetType: string; targetId: string; note?: string; createdAt: string }
 export const adminAudit = (page = 1) => api<{ entries: AuditEntry[]; total: number; page: number; pages: number }>(`/api/admin/audit?page=${page}`);
+
+/** Support inbox: help-center questions and site feedback. */
+export type SupportItem = {
+  id: string; kind: 'QUESTION' | 'FEEDBACK'; topic: string; status: 'OPEN' | 'DONE'; name: string; email: string; signedIn: boolean;
+  message: string; page: string; reply: string; repliedAt: string | null; createdAt: string;
+};
+export type SupportInbox = { items: SupportItem[]; total: number; open: number; pages: number; page: number; votes: { key: string; yes: number; no: number }[] };
+export const supportInbox = (status: 'open' | 'done' | 'all', page = 1) => api<SupportInbox>(`/api/admin/support?status=${status}&page=${page}`);
+export const replySupport = (id: string, message: string) => api(`/api/admin/support/${enc(id)}/reply`, { method: 'POST', body: JSON.stringify({ message }) });
+export const setSupportStatus = (id: string, status: 'OPEN' | 'DONE') => api(`/api/admin/support/${enc(id)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
