@@ -3,6 +3,8 @@ import { optionalAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { makeRateLimit } from '../middleware/rate-limit';
 import { ProductFeedbackModel } from '../models/product-feedback.model';
 import { HelpVoteModel } from '../models/help-vote.model';
+import { aiLimiter } from '../middleware/rate-limit';
+import { askHelp } from '../services/help-ask.service';
 import { authStore } from '../store/auth-store';
 import { categoryEmail, sendEmail } from '../utils/email';
 import { config } from '../config';
@@ -54,5 +56,16 @@ feedbackRouter.post('/help-vote', voteLimiter, async (req, res) => {
     return res.json({ ok: true });
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to save' });
+  }
+});
+
+/** Ask Kintriva: a short answer from the help answers, with the answers it used. */
+feedbackRouter.post('/ask', aiLimiter, async (req, res) => {
+  const question = String(((req.body ?? {}) as { question?: unknown }).question ?? '').trim().slice(0, 400);
+  if (question.length < 3) return res.status(400).json({ error: 'Type your question first' });
+  try {
+    return res.json(await askHelp(question));
+  } catch (error) {
+    return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to answer right now' });
   }
 });
