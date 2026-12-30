@@ -234,6 +234,13 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             </m.section>
           ) : null}
 
+          {/* The organizer's tags: each one opens the events with that tag. */}
+          {event.tags?.length ? (
+            <m.ul variants={rise} aria-label="Tags" className="flex flex-wrap gap-2">
+              {event.tags.map((t) => <li key={t}><Link href={`/events?tag=${encodeURIComponent(t)}`} className="inline-block bg-mist px-3 py-1 text-[13.5px] font-semibold hover:text-green-text">#{t}</Link></li>)}
+            </m.ul>
+          ) : null}
+
           {event.whatToBring ? (
             <m.section variants={rise} aria-labelledby="bring-h">
               <h2 id="bring-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 text-[15.5px] font-semibold text-muted">What to bring</h2>
