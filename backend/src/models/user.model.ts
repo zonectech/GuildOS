@@ -67,7 +67,7 @@ const profileSchema = new Schema<ProfileData>(
     showUniversity: { type: Boolean, default: true },
     showLeadership: { type: Boolean, default: true },
     showCertificates: { type: Boolean, default: true },
-    showTimeline: { type: Boolean, default: false },
+    showTimeline: { type: Boolean, default: true },
     availability: { type: String, enum: ['OPEN', 'CASUAL', 'CLOSED'], default: 'CLOSED' },
     jobSeeking: { type: Boolean, default: false },
     internshipSeeking: { type: Boolean, default: false },

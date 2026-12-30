@@ -477,7 +477,7 @@ export async function saveProfile(userId: string, input: ProfileSetupInput) {
     showUniversity: input.showUniversity ?? true,
     showLeadership: input.showLeadership ?? true,
     showCertificates: input.showCertificates ?? true,
-    showTimeline: input.showTimeline ?? false,
+    showTimeline: input.showTimeline ?? true,
     availability: input.availability ?? 'CLOSED',
     jobSeeking: input.jobSeeking ?? false,
     internshipSeeking: input.internshipSeeking ?? false,

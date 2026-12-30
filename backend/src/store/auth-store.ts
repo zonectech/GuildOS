@@ -65,7 +65,8 @@ function normalizeProfile(profile?: Partial<ProfileData>): ProfileData {
     showUniversity: profile?.showUniversity ?? true,
     showLeadership: profile?.showLeadership ?? true,
     showCertificates: profile?.showCertificates ?? true,
-    showTimeline: profile?.showTimeline ?? false,
+    // New accounts show their stamps on their profile; anyone can turn it off in Settings.
+    showTimeline: profile?.showTimeline ?? true,
     availability: profile?.availability ?? 'CLOSED',
     jobSeeking: profile?.jobSeeking ?? false,
     internshipSeeking: profile?.internshipSeeking ?? false,

@@ -207,7 +207,7 @@ export function EditProfile() {
             <span className={label}>On your profile</span>
             {gender && gender !== 'PREFER_NOT_TO_SAY' ? <Switch on={showGender} onChange={(v) => { setTouched(true); setShowGender(v); }} title="Show my gender" body="Off by default. Never shown on guest lists." /> : null}
             <Switch on={p.showSchool} onChange={(v) => set('showSchool', v)} title="Show my school" body="Your school on your public profile." />
-            <Switch on={p.showHistory} onChange={(v) => set('showHistory', v)} title="Show my stamps" body="Your participation history, on your public profile. Off by default." />
+            <Switch on={p.showHistory} onChange={(v) => set('showHistory', v)} title="Show my stamps" body="Your participation history, on your public profile. On by default, so people see the events you went to." />
             <Switch on={p.showCertificates} onChange={(v) => set('showCertificates', v)} title="Show certificates" body="Let people see and verify your certificates." />
             <Switch on={p.visibility === 'PRIVATE'} onChange={(v) => set('visibility', v ? 'PRIVATE' : 'PUBLIC')} title="Private profile" body="Nobody else can open your profile. You still appear on guest lists by the choice above." />
           </div>
