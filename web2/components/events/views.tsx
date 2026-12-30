@@ -65,7 +65,7 @@ function HostMark({ event }: { event: Event }) {
   );
 }
 
-const CertChip = ({ event }: { event: Event }) => (event.certificate !== 'NONE' && !event.external && phaseOf(event) !== 'CANCELLED'
+const CertChip = ({ event }: { event: Event }) => (event.certificate !== 'NONE' && phaseOf(event) !== 'CANCELLED'
   ? <span className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[10px] font-semibold text-night uppercase"><Award size={11} />Cert</span> : null);
 
 /**
@@ -174,7 +174,7 @@ export function EventGigCard({ event, attended, saved, onSave }: { event: Event;
   const past = phase === 'AFTER' || phase === 'CANCELLED';
   const hideHost = useContext(HideHost);
   const [broken, setBroken] = useState(false);
-  const cert = event.certificate !== 'NONE' && !event.external && phase !== 'CANCELLED';
+  const cert = event.certificate !== 'NONE' && phase !== 'CANCELLED';
   return (
     <div className={`group relative flex h-full flex-col gap-2.5 ${live ? 'live-card' : ''}`}>
       <Link href={`/events/${event.slug}`} onClick={rememberList} className="absolute inset-0 z-[1]" aria-label={`${cleanTitle(event.title)}, ${shortWhen(event)}`} />

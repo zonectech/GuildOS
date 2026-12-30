@@ -106,7 +106,7 @@ export function EventCard({ event, priority, attended }: { event: Event; priorit
           <p className="flex items-center gap-1.5 truncate text-[15px] text-muted"><MapPin size={14} className="shrink-0" />{placeLabel(event)}</p>
           <div className="mt-auto flex items-center justify-between gap-2 border-t-2 border-dashed border-[color-mix(in_srgb,var(--ink)_22%,transparent)] pt-3">
             <GoingLine event={event} phase={phase} />
-            {event.certificate !== 'NONE' && phase !== 'CANCELLED' && !event.external ? <span title="Certificate for attendees, issued after the organizer finalizes attendance" className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[11.5px] font-semibold text-night uppercase"><Award size={12} />Cert</span> : null}
+            {event.certificate !== 'NONE' && phase !== 'CANCELLED' ? <span title="Certificate for attendees, issued after the organizer finalizes attendance" className="inline-flex shrink-0 items-center gap-1 border-2 border-night bg-gold px-1.5 py-0.5 font-mono text-[11.5px] font-semibold text-night uppercase"><Award size={12} />Cert</span> : null}
           </div>
           <span className="truncate text-[14px] text-muted">by <b className="font-semibold text-ink">{event.community.name}</b></span>
         </div>
