@@ -353,14 +353,42 @@ function ImportBox({ communityId, onImport }: { communityId: string; onImport: (
   );
 }
 
+/** The flyer standard: square up to 4:5 portrait, at least 800 pixels on the short side (Luma asks for square, 800 × 800 or more). */
+const FLYER = { minSide: 800, minRatio: 0.78, maxRatio: 1.05, maxBytes: 5 * 1024 * 1024 };
+/** Reads the picture's size in the browser; returns why it's outside the standard, or '' when it fits. */
+async function flyerCheck(f: File): Promise<string> {
+  const size = await new Promise<{ w: number; h: number } | null>((resolve) => {
+    const url = URL.createObjectURL(f);
+    const img = new window.Image();
+    img.onload = () => { resolve({ w: img.naturalWidth, h: img.naturalHeight }); URL.revokeObjectURL(url); };
+    img.onerror = () => { resolve(null); URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+  if (!size) return '';
+  const { w, h } = size;
+  const r = w / h;
+  const issues: string[] = [];
+  if (Math.min(w, h) < FLYER.minSide) issues.push(`It's small (${w} × ${h}), so it may look blurry. Aim for at least 800 × 800.`);
+  if (r > FLYER.maxRatio) issues.push(`It's wide (${w} × ${h}). Event lists show flyers as squares, so its sides will be cut off there.`);
+  else if (r < FLYER.minRatio) issues.push(`It's tall (${w} × ${h}). Event lists show flyers as squares, so its top and bottom will be cut off there.`);
+  return issues.join(' ');
+}
+
 function CoverPicker({ draft, onUpload, onClear, onType }: { draft: EventDraft; onUpload: (path: string) => void; onClear: () => void; onType: (t: EventDraft['type']) => void }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  // A flyer outside the standard waits here until they choose to use it anyway or pick another.
+  const [held, setHeld] = useState<{ file: File; why: string } | null>(null);
+  async function upload(f: File) {
+    setHeld(null); setBusy(true);
+    try { onUpload(await uploadCover(f)); } catch (e) { toast(e instanceof Error ? e.message : 'Upload failed'); } finally { setBusy(false); }
+  }
   async function pick(f: File | null) {
     if (!f) return;
-    if (f.size > 5 * 1024 * 1024) { toast('That image is over 5 MB'); return; }
-    setBusy(true);
-    try { onUpload(await uploadCover(f)); } catch (e) { toast(e instanceof Error ? e.message : 'Upload failed'); } finally { setBusy(false); }
+    if (f.size > FLYER.maxBytes) { toast('That image is over 5 MB. Try a smaller copy.'); return; }
+    const why = await flyerCheck(f);
+    if (why) { setHeld({ file: f, why }); return; }
+    void upload(f);
   }
   return (
     <div className="flex flex-col gap-2">
@@ -381,9 +409,20 @@ function CoverPicker({ draft, onUpload, onClear, onType }: { draft: EventDraft; 
           <ImagePlus size={17} className="text-green-text" />{busy ? 'Uploading…' : draft.bannerImage ? 'Change photo' : 'Upload a flyer or photo'}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} disabled={busy} />
         </label>
-        {draft.bannerImage ? <button type="button" onClick={onClear} className="inline-flex items-center gap-1 text-[14px] font-semibold text-muted hover:text-ink"><X size={14} />Use the {typeStyle(draft.type).label.toLowerCase()} pattern instead</button>
-          : <span className="text-[12.5px] text-muted">Any shape works, square and tall flyers too: the whole flyer always shows. No photo? The cover uses a pattern for the type you pick.</span>}
+        {draft.bannerImage ? <button type="button" onClick={onClear} className="inline-flex items-center gap-1 text-[14px] font-semibold text-muted hover:text-ink"><X size={14} />Use the {typeStyle(draft.type).label.toLowerCase()} pattern instead</button> : null}
       </div>
+      <span className="text-[12.5px] text-muted">Best: a square or 4:5 portrait flyer, at least 800 × 800 pixels (JPG, PNG or WebP, up to 5 MB). Event lists show it filled to a square; the event page shows all of it. No photo? The cover uses a pattern for the type you pick.</span>
+      {held ? (
+        <div role="alert" className="flex flex-col gap-2.5 border-l-4 border-coral py-1 pl-3">
+          <p className="text-[14.5px]">{held.why}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => void upload(held.file)} className="inline-flex items-center border-2 border-night bg-surface px-3 py-1.5 font-mono text-[13px] font-semibold">Use anyway</button>
+            <label className="inline-flex cursor-pointer items-center border-2 border-night bg-coral px-3 py-1.5 font-mono text-[13px] font-semibold text-night">Choose another
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void pick(e.target.files?.[0] ?? null)} />
+            </label>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
