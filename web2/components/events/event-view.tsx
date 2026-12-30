@@ -201,14 +201,15 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
 
   return (
     <>
-    <PageHero id="event-h" compact eyebrow={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[#F5A060]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></span>}
+    {/* Title and host first, then the flyer, then the type and date under it. */}
+    <PageHero id="event-h" compact
       title={event.title}
       lead={<Link href={event.community.slug ? `/communities/${event.community.slug}` : '/communities'} className="inline-flex items-center gap-3 hover:underline"><CommunityLogo c={event.community} size={36} className="ring-2 ring-cream" /><span>Hosted by <b className="inline-flex items-center gap-1 text-cream">{event.community.name}{event.community.verified ? <BadgeCheck size={16} aria-label="Verified community" /> : null}</b></span></Link>}
-      asideFirst
-      aside={<div className={`w-full border-2 border-night ${coverRatio && coverRatio < 1.2 ? 'lg:w-[380px]' : 'lg:w-[460px]'}`}>
-        <ParallaxCover scroller={scroller} ratio={coverRatio} muted={past} badge={<>{phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}</>}>
+      aside={<div className={`w-full ${coverRatio && coverRatio < 1.2 ? 'lg:w-[380px]' : 'lg:w-[460px]'}`}>
+        <div className="border-2 border-night"><ParallaxCover scroller={scroller} ratio={coverRatio} muted={past} badge={<>{phase === 'LIVE' ? <span className="absolute top-4 left-4"><LiveBadge /></span> : pastChip}</>}>
           <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1080px) 1040px, 100vw" priority caption={event.title} onRatio={setCoverRatio} />
-        </ParallaxCover>
+        </ParallaxCover></div>
+        <p className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[.72rem] font-semibold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]"><span className="text-[#F5A060]">{st.label}</span><span aria-hidden>·</span><span>{when.day}</span></p>
       </div>} />
     <m.div variants={page} initial={arrived ? 'hidden' : false} animate="show" className="shell-w pt-8 pb-10">
       {detail.viewerPersonHostInvite || detail.viewerPartnershipInvite ? (
