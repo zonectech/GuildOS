@@ -19,6 +19,7 @@ import { Btn, Chip } from '@/components/ui/bits';
 import { HeroStats, PageHero, Rail } from '@/components/layout/page';
 import { Sheet, useIsDesktop } from '@/components/ui/sheet';
 import { Stamp } from '@/components/brand/stamp';
+import { useToast } from '@/components/ui/toast';
 import { jumpTo, takeRestore } from '@/lib/back';
 import { fmtDate } from '@/lib/format';
 import { CategoryTiles, categoryCounts, categoryLabel, categoryOf } from '@/components/events/browse-sections';
@@ -107,6 +108,7 @@ function DemoBanner({ show }: { show: boolean }) {
 
 export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const { user } = useSession();
+  const toast = useToast();
   const [events, setEvents] = useState<Event[] | null>(initial ?? cached);
   // Whether the cards have to arrive (fade in) or came with the page.
   const [appear] = useState(() => !(initial ?? cached));
@@ -128,12 +130,12 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const [saved, setSaved] = useState<Set<string>>(new Set());
   useEffect(() => { if (!user) { setSaved(new Set()); return; } savedEvents().then((l) => setSaved(new Set(l.map((e) => e.id)))).catch(() => undefined); }, [user]);
   const toggleSave = useCallback((e: Event) => {
-    if (!user) { window.location.href = `/login?next=${encodeURIComponent('/events')}`; return; }
+    if (!user) { toast('Sign in to save events', undefined, { subtitle: 'Tap here to sign in', onClick: () => { window.location.href = `/login?next=${encodeURIComponent('/events')}`; } }); return; }
     const was = saved.has(e.id);
     setSaved((cur) => { const n = new Set(cur); if (was) n.delete(e.id); else n.add(e.id); return n; });
     toggleSaved(e.id).then((r) => setSaved((cur) => { const n = new Set(cur); if (r.bookmarked) n.add(e.id); else n.delete(e.id); return n; }))
       .catch(() => setSaved((cur) => { const n = new Set(cur); if (was) n.add(e.id); else n.delete(e.id); return n; }));
-  }, [user, saved]);
+  }, [user, saved, toast]);
   // A link like /events?category=tech (from the home page tiles) opens the list already filtered.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
