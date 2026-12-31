@@ -65,6 +65,11 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
   const [communityId, setCommunityId] = useState(existing?.communityId ?? '');
   const [draft, setDraft] = useState<EventDraft>(existing?.draft ?? emptyDraft());
   const [ev, setEv] = useState<HostEvent | null>(existing ?? null);
+  // The saved event, read by saves that started before React re-rendered with it.
+  const evRef = useRef<HostEvent | null>(existing ?? null);
+  // One save at a time: a change made while a save is running is saved right after it, so a new draft is created once.
+  const inFlight = useRef<Promise<void> | null>(null);
+  const queued = useRef<EventDraft | null>(null);
   const [step, setStep] = useState(0);
   usePageHint(`step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -106,7 +111,19 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
   const set = <K extends keyof EventDraft>(k: K, v: EventDraft[K]) => { dirty.current = true; if (published0) setSave({ state: 'idle', at: Date.now() }); setDraft((d) => ({ ...d, [k]: v })); };
 
   /* Autosave: a draft is created once there is a title, then patched 1.2 s after the last change. */
-  const persist = useCallback(async (d: EventDraft) => {
+  const persist = useCallback(async (d: EventDraft): Promise<void> => {
+    if (inFlight.current) { queued.current = d; return inFlight.current; }
+    const run = persistNow(d).finally(() => {
+      inFlight.current = null;
+      const next = queued.current;
+      queued.current = null;
+      if (next) void persistRef.current(next);
+    });
+    inFlight.current = run;
+    return run;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [communityId]);
+  async function persistNow(d: EventDraft) {
     if (!communityId || d.title.trim().length < 3) return;
     const questionError = d.attendanceSource === 'EXTERNAL' ? '' : registrationQuestionError(d.registrationQuestions);
     if (questionError) {
@@ -116,8 +133,10 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
     setSave({ state: 'saving', at: Date.now() });
     try {
       const body = { ...d, shortDescription: d.shortDescription || d.description.slice(0, 240) };
-      const next = ev ? await saveDraft(ev.id, body) : await createDraft(communityId, body);
-      if (!ev) window.history.replaceState(null, '', `/events/${next.slug}/edit`);
+      const cur = evRef.current;
+      const next = cur ? await saveDraft(cur.id, body) : await createDraft(communityId, body);
+      if (!cur) window.history.replaceState(null, '', `/events/${next.slug}/edit`);
+      evRef.current = next;
       setEv(next);
       setSave({ state: 'saved', at: Date.now() });
     } catch (e) {
@@ -129,7 +148,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
       }
       setSave({ state: 'error', at: Date.now(), message: e instanceof Error ? e.message : 'Not saved' });
     }
-  }, [communityId, ev]);
+  }
   const persistRef = useRef(persist);
   persistRef.current = persist;
   useEffect(() => {
@@ -150,9 +169,14 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
     setBusy(true);
     try {
       dirty.current = false;
+      queued.current = null;
+      // Let a save that is already running finish first, so publishing never creates a second copy.
+      if (inFlight.current) await inFlight.current.catch(() => undefined);
       const body = { ...draft, shortDescription: draft.shortDescription || draft.description.slice(0, 240) };
-      const saved = ev ? await saveDraft(ev.id, body) : await createDraft(communityId, body);
+      const cur = evRef.current;
+      const saved = cur ? await saveDraft(cur.id, body) : await createDraft(communityId, body);
       const done = published0 ? saved : await publishEvent(saved.id);
+      evRef.current = done;
       setEv(done);
       if (published0) { toast('Changes saved'); router.push(`/events/${done.slug}/manage`); return; }
       setPublished(done);
