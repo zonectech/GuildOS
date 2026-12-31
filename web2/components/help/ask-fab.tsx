@@ -40,13 +40,13 @@ export function AskFab() {
       {open ? (
         <>
           {/* Phones: dim the page behind the sheet. Computers keep the page usable. */}
-          <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-[55] bg-[color-mix(in_srgb,var(--night)_55%,transparent)] lg:hidden" />
+          <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-[55] bg-night/55 lg:hidden" />
           <div role="dialog" aria-modal="false" aria-labelledby="ask-chat-h"
             className="fixed inset-x-0 bottom-0 z-[60] flex h-[82dvh] flex-col border-t-2 border-night bg-paper text-ink lg:inset-x-auto lg:right-6 lg:bottom-6 lg:h-[min(560px,calc(100dvh-120px))] lg:w-[390px] lg:border-2 lg:shadow-[6px_6px_0_var(--maroon)]">
             <span aria-hidden className="mx-auto mt-2 block h-1 w-11 shrink-0 bg-[var(--muted)] opacity-60 lg:hidden" />
             <AskChat path={path} hint={hint} onClose={() => setOpen(false)}
               onShow={(key) => go(`/support?open=${encodeURIComponent(key)}`)}
-              onTeam={(q) => go(`/support?q=${encodeURIComponent(q)}#ask`)} />
+              onTeam={(q) => go(`/support?q=${encodeURIComponent(q)}&from=${encodeURIComponent(path)}#ask`)} />
           </div>
         </>
       ) : null}
