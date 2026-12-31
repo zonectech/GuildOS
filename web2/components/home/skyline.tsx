@@ -89,9 +89,12 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
       dpr = Math.min(devicePixelRatio || 1, 3);
       const byWidth = w < 560 ? Math.max(4, w / 78) : w < 1000 ? w / 104 : Math.min(w / 128, 13);
       // The whole hero (text and game) fits one screen: tiles shrink to the height left under the text.
-      // Playing: the game fills the stage. Otherwise the hero is as tall as its text and skyline, with the
-      // skyline sized by width but never taller than the screen has room for (no empty band above it).
-      const room = (mode === 'play' ? st.clientHeight : innerHeight - 64) - (txt?.offsetHeight ?? 0);
+      // Playing: the game fills the stage. Otherwise size the skyline by the room left below the canvas's
+      // own top — which already counts the nav, the text and the gap above it — so the ground is never cut
+      // off below the fold on shorter laptops (leave a small bottom margin).
+      const room = mode === 'play'
+        ? st.clientHeight - (txt?.offsetHeight ?? 0)
+        : innerHeight - cv.getBoundingClientRect().top - 12;
       const css = room > 0 ? Math.max(3, Math.min(byWidth, room / V)) : byWidth;
       const nk = Math.max(3, Math.round(css * dpr)), nw = Math.round(w * dpr);
       // Same tile size and width: keep the drawings we have, just put the label back in place.
