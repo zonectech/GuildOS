@@ -27,6 +27,7 @@ import { Opt, Req, RequiredNote } from '@/components/ui/req';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { eventShareUrl } from '@/lib/share-link';
 import { TagsField } from '@/components/host/tags-field';
+import { usePageHint } from '@/lib/page-hint';
 
 const STEPS = ['Basics', 'How students join', 'Certificate', 'Preview'];
 const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none transition-colors focus:border-green-text';
@@ -65,6 +66,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
   const [draft, setDraft] = useState<EventDraft>(existing?.draft ?? emptyDraft());
   const [ev, setEv] = useState<HostEvent | null>(existing ?? null);
   const [step, setStep] = useState(0);
+  usePageHint(`step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`);
   const [dir, setDir] = useState<1 | -1>(1);
   const [save, setSave] = useState<Save>({ state: existing ? 'saved' : 'idle', at: Date.now() });
   const [now, setNow] = useState(Date.now());

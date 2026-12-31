@@ -1,4 +1,5 @@
 'use client';
+import { usePageHint } from '@/lib/page-hint';
 import { API_BASE_URL, isNotFound } from '@/lib/api/client';
 import { NotFoundPanel } from '@/components/ui/not-found-panel';
 import { ErrorState } from '@/components/ui/error-state';
@@ -73,6 +74,7 @@ export function Workspace({ slug }: { slug: string }) {
   const loadPeople = useCallback(async () => { if (!ev || ev.status === 'DRAFT') return; setPeopleError(null); try { setPeople(await registrations(ev.id)); } catch (e) { setPeopleError(e); } }, [ev]);
 
   const [tab, setTab] = useState<'overview' | 'people' | 'reports' | 'form' | 'team'>('overview');
+  usePageHint(`${tab} tab`);
   // Students' attendance reports: loaded here so the tab can show how many are waiting.
   const [reports, setReports] = useState<IssueReport[] | null>(null);
   const loadReports = useCallback(async () => { if (!ev || ev.status === 'DRAFT') return; try { setReports(await issueReports(ev.id)); } catch { /* the tab just stays hidden */ } }, [ev]);
