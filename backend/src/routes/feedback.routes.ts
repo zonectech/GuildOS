@@ -64,7 +64,12 @@ feedbackRouter.post('/ask', aiLimiter, async (req, res) => {
   const question = String(((req.body ?? {}) as { question?: unknown }).question ?? '').trim().slice(0, 400);
   if (question.length < 3) return res.status(400).json({ error: 'Type your question first' });
   try {
-    return res.json(await askHelp(question));
+    // Only the page address and a short step or tab label come with the question.
+    const raw = ((req.body ?? {}) as { page?: { path?: unknown; hint?: unknown } }).page;
+    const page = raw && typeof raw.path === 'string' && raw.path.startsWith('/')
+      ? { path: raw.path.slice(0, 200), hint: typeof raw.hint === 'string' ? raw.hint.slice(0, 80) : '' }
+      : undefined;
+    return res.json(await askHelp(question, page));
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to answer right now' });
   }

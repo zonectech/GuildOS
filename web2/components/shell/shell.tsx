@@ -20,6 +20,7 @@ import { areaOf } from '@/lib/nav';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { clearAllDoors, pendingEverywhere, syncEverywhere } from '@/lib/door';
 import { clearOffline } from '@/lib/offline';
+import { AskFab } from '@/components/help/ask-fab';
 
 
 export function Logo() {
@@ -246,6 +247,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         ) : null}
         {children}
       </div>
+      <AskFab />
 
       {/* Phones: a tab bar on paper, ruled in ink. */}
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t-2 border-night bg-surface px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">

@@ -1,4 +1,5 @@
 'use client';
+import { usePageHint } from '@/lib/page-hint';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { HandleField, type HandleState } from '@/components/communities/handle-field';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
@@ -45,6 +46,7 @@ export function ManageView({ slug }: { slug: string }) {
   const [ctx, setCtx] = useState<CommunityPage | null>(null);
   const [events, setEvents] = useState<Event[] | null>(null);
   const [tab, setTab] = useState<Tab>('overview');
+  usePageHint(`${tab} tab`);
   // ?tab=members|events|settings opens that tab (links from the setup checklist).
   useEffect(() => { const t = new URLSearchParams(window.location.search).get('tab'); if (t === 'members' || t === 'events' || t === 'settings') setTab(t); }, []);
   const [error, setError] = useState<unknown>(null);

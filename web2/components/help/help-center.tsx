@@ -134,7 +134,7 @@ function Ask() {
 type AskResult = { answer: string; sure: boolean; sources: { key: string; q: string }[]; link: { href: string; label: string } | null; ai: boolean };
 
 /** Ask Kintriva: a short answer, or numbered steps, drawn from the help answers, with the page to go to. */
-export function AskKintriva({ onShow, onTeam, autoFocus, bare }: { onShow: (key: string) => void; onTeam?: (question: string) => void; autoFocus?: boolean; bare?: boolean }) {
+export function AskKintriva({ onShow, onTeam, autoFocus, bare, page }: { onShow: (key: string) => void; onTeam?: (question: string) => void; autoFocus?: boolean; bare?: boolean; page?: () => { path: string; hint: string } }) {
   const [q, setQ] = useState('');
   const [asked, setAsked] = useState('');
   const [busy, setBusy] = useState(false);
@@ -145,7 +145,7 @@ export function AskKintriva({ onShow, onTeam, autoFocus, bare }: { onShow: (key:
     e.preventDefault();
     const text = q.trim(); if (text.length < 3) return;
     setBusy(true); setError(''); setRes(null); setSolved(false); setAsked(text);
-    try { setRes(await api<AskResult>('/api/feedback/ask', { method: 'POST', body: JSON.stringify({ question: text }) })); }
+    try { setRes(await api<AskResult>('/api/feedback/ask', { method: 'POST', body: JSON.stringify({ question: text, ...(page ? { page: page() } : {}) }) })); }
     catch (err) { setError(err instanceof Error ? err.message : 'Unable to answer right now'); }
     finally { setBusy(false); }
   }
