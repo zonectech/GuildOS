@@ -88,7 +88,7 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
   ];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-12">
+    <div className={`grid gap-10 lg:items-start lg:gap-12 ${owner && !preview ? 'lg:grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
       <div className="flex min-w-0 flex-col gap-7">
         <header className="flex flex-col gap-2.5">
           <div className="flex items-start gap-4 sm:gap-5">
@@ -171,11 +171,13 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
 
       </div>
 
-      <aside aria-label="Profile summary" className="hidden flex-col gap-4 border-l border-line pl-8 lg:sticky lg:top-24 lg:flex">
-        {/* The header beside this already shows the name, handle and avatar, so the summary card leads with the stats instead of repeating them. */}
-        {side.length ? <dl className="flex flex-col">{side.map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line py-2.5 text-[14px]"><dt className="text-muted">{k}</dt><dd className="min-w-0 truncate text-right font-semibold" title={v}>{v}</dd></div>)}</dl> : null}
-        <div className="flex flex-col gap-3 pt-1">{actions()}</div>
-      </aside>
+      {/* Only on your own profile: a visitor sees the school, stamps and certificates in the sections on the left, so a summary card there would just repeat them. This keeps your Edit and preview actions and an at-a-glance count. */}
+      {owner && !preview ? (
+        <aside aria-label="Profile summary" className="hidden flex-col gap-4 border-l border-line pl-8 lg:sticky lg:top-24 lg:flex">
+          {side.length ? <dl className="flex flex-col">{side.map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line py-2.5 text-[14px]"><dt className="text-muted">{k}</dt><dd className="min-w-0 truncate text-right font-semibold" title={v}>{v}</dd></div>)}</dl> : null}
+          <div className="flex flex-col gap-3 pt-1">{actions()}</div>
+        </aside>
+      ) : null}
 
       <StampRecord stamp={open} onClose={() => setOpen(null)} owner={owner} registration={open ? data.registrations?.find((r) => r.event.id === open.eventId) : undefined}
         reported={Boolean(open && data.issues?.some((i) => i.event?.slug === open.eventSlug && i.status === 'SENT'))} onIssueSent={onIssueSent} />
