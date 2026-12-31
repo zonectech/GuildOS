@@ -97,7 +97,7 @@ export function CommunityCard({ c, next, live }: { c: Community; next?: Event | 
           {c.category ? <span className="w-fit rounded-none bg-mist px-2.5 py-0.5 text-[11.5px] font-semibold text-muted">{categoryLabel(c.category)}</span> : null}
           <span className="mt-auto flex items-center justify-between gap-2 pt-2 text-[14px]">
             <span className="flex items-center gap-2 font-semibold text-muted">
-              {user && faces.length ? <AvatarStack people={faces.slice(0, 4)} total={0} max={4} size={24} cascade={false} label={`${c.memberCount} members`} /> : <Users size={14} />}
+              {user && faces.length ? <AvatarStack people={faces.slice(0, 4)} total={0} max={4} size={24} cascade={false} label={`${c.memberCount} ${c.memberCount === 1 ? 'member' : 'members'}`} /> : <Users size={14} />}
               <span className="tabular-nums">{c.memberCount} member{c.memberCount === 1 ? '' : 's'}</span>
             </span>
           </span>

@@ -123,8 +123,8 @@ export function CommunitiesView() {
           <div className="no-bar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             {yours.map((c) => (
               <Link key={c.id} href={`/communities/${c.slug}`} className="flex w-[220px] shrink-0 items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3 shadow-card hover:bg-mist">
-                <CommunityLogo c={c} size={44} />
-                <span className="min-w-0"><b className="flex items-center gap-1 text-[15px]"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick size={14} /> : null}</b><small className="block truncate text-[12.5px] text-muted">{next.get(c.id) ? 'Event coming up' : `${c.memberCount} members`}</small></span>
+                <CommunityLogo c={c} size={44} className="ring-2 ring-line" />
+                <span className="min-w-0"><b className="flex items-center gap-1 text-[15px]"><span className="truncate">{c.name}</span>{c.verified ? <VerifiedTick size={14} /> : null}</b><small className="block truncate text-[12.5px] text-muted">{next.get(c.id) ? 'Event coming up' : `${c.memberCount} ${c.memberCount === 1 ? 'member' : 'members'}`}</small></span>
               </Link>
             ))}
           </div>
