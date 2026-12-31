@@ -182,7 +182,6 @@ export function EventGigCard({ event, attended, saved, onSave }: { event: Event;
         <span className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105">
           <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1280px) 24vw, (min-width: 640px) 46vw, 92vw" className={past ? 'saturate-[.55]' : ''} />
         </span>
-        <span className="absolute top-2.5 left-2.5"><DateTile value={event.startDate} tz={event.timezone} size="sm" /></span>
         {onSave ? (
           <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onSave(event); }} aria-pressed={Boolean(saved)} aria-label={saved ? `Remove ${cleanTitle(event.title)} from saved` : `Save ${cleanTitle(event.title)}`}
             className="absolute top-2 right-2 z-[2] grid size-9 place-items-center rounded-full bg-[rgb(25_10_56/.6)] text-cream backdrop-blur-sm hover:bg-[rgb(25_10_56/.8)]">
