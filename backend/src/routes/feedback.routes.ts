@@ -69,7 +69,10 @@ feedbackRouter.post('/ask', aiLimiter, optionalAuth, async (req: AuthenticatedRe
     const page = raw && typeof raw.path === 'string' && raw.path.startsWith('/')
       ? { path: raw.path.slice(0, 200), hint: typeof raw.hint === 'string' ? raw.hint.slice(0, 80) : '' }
       : undefined;
-    return res.json(await askHelp(question, page, req.userId));
+    // The last question and answer in this chat, so a follow-up makes sense.
+    const prev = ((req.body ?? {}) as { previous?: { q?: unknown; a?: unknown } }).previous;
+    const previous = prev && typeof prev.q === 'string' && typeof prev.a === 'string' ? { q: prev.q.slice(0, 400), a: prev.a.slice(0, 900) } : undefined;
+    return res.json(await askHelp(question, page, req.userId, previous));
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to answer right now' });
   }

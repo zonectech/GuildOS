@@ -131,7 +131,7 @@ function Ask() {
   );
 }
 
-type AskResult = { answer: string; sure: boolean; sources: { key: string; q: string }[]; link: { href: string; label: string } | null; ai: boolean };
+export type AskResult = { answer: string; sure: boolean; sources: { key: string; q: string }[]; link: { href: string; label: string } | null; ai: boolean };
 
 /** Ask Kintriva: a short answer, or numbered steps, drawn from the help answers, with the page to go to. */
 export function AskKintriva({ onShow, onTeam, autoFocus, bare, page }: { onShow: (key: string) => void; onTeam?: (question: string) => void; autoFocus?: boolean; bare?: boolean; page?: () => { path: string; hint: string } }) {
@@ -182,7 +182,7 @@ export function AskKintriva({ onShow, onTeam, autoFocus, bare, page }: { onShow:
           </div>
         ) : null}
       </div>
-      <p className="mt-2 text-[12.5px] text-muted">Answers come from Kintriva’s help answers. If it isn’t sure, it says so.</p>
+      <p className="mt-2 text-[12.5px] text-muted">Answers use Kintriva’s help, the page you came from and your own status. If it isn’t sure, it says so.</p>
     </section>
   );
 }
