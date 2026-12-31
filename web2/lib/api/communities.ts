@@ -154,3 +154,4 @@ export type CommunityReviews = {
 };
 /** A community's public rating and latest written reviews (from checked-in attendees). */
 export const communityReviews = (id: string, limit = 10) => api<CommunityReviews>(`/api/communities/${enc(id)}/reviews?limit=${limit}`);
+export const eventReviews = (id: string, limit = 10) => api<CommunityReviews>(`/api/events/${enc(id)}/reviews?limit=${limit}`);

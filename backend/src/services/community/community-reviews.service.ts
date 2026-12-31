@@ -31,9 +31,22 @@ const shortName = (full: string) => {
  * reviews. Ratings come only from checked-in attendees of its events, so they're hard to fake.
  */
 export async function getCommunityReviews(communityId: string, limit = 10): Promise<CommunityReviews> {
-  const empty: CommunityReviews = { average: 0, count: 0, breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, reviews: [] };
-  if (!mongoose.isValidObjectId(communityId)) return empty;
+  if (!mongoose.isValidObjectId(communityId)) return emptyReviews();
   const events = await EventModel.find({ communityId, deletedAt: null }).select('_id title slug').lean();
+  return reviewsFor(events, limit);
+}
+
+/** One event's rating and reviews, the same way, for its own page. */
+export async function getEventReviews(eventId: string, limit = 10): Promise<CommunityReviews> {
+  if (!mongoose.isValidObjectId(eventId)) return emptyReviews();
+  const events = await EventModel.find({ _id: eventId, deletedAt: null }).select('_id title slug').lean();
+  return reviewsFor(events, limit);
+}
+
+const emptyReviews = (): CommunityReviews => ({ average: 0, count: 0, breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, reviews: [] });
+
+async function reviewsFor(events: { _id: mongoose.Types.ObjectId; title: string; slug: string }[], limit: number): Promise<CommunityReviews> {
+  const empty = emptyReviews();
   if (!events.length) return empty;
   const ids = events.map((e) => e._id);
   const [stars, latest] = await Promise.all([
