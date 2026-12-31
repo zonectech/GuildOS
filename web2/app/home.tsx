@@ -61,10 +61,10 @@ export function Home({ events, communities }: { events: Event[] | null; communit
   const [week, weekIsWeek] = useMemo(() => {
     const soon = Date.now() + 7 * 864e5;
     const inWeek = upcoming.filter((e) => e.startDate && new Date(e.startDate).getTime() <= soon);
-    return inWeek.length ? [inWeek.slice(0, 3), true] as const : [upcoming.slice(0, 3), false] as const;
+    return inWeek.length ? [inWeek.slice(0, 4), true] as const : [upcoming.slice(0, 4), false] as const;
   }, [upcoming]);
   const cats = useMemo(() => categoryCounts(upcoming), [upcoming]);
-  const clubs = useMemo(() => [...(communities ?? [])].sort((a, b) => b.memberCount - a.memberCount).slice(0, 3), [communities]);
+  const clubs = useMemo(() => [...(communities ?? [])].sort((a, b) => b.memberCount - a.memberCount).slice(0, 4), [communities]);
 
   // Each building stands for one of the next events; it lights up when you're going or it's live.
   const spots: Spot[] = useMemo(() => upcoming.slice(0, 5).map((e) => ({ title: cleanTitle(e.title), when: shortWhen(e), lit: going.has(e.id) || phaseOf(e) === 'LIVE', slug: e.slug })), [upcoming, going]);
@@ -126,7 +126,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
               ))}
             </ul>
             {/* Computers: the same events as cards with their flyers. */}
-            <ul className="mt-5 hidden gap-6 lg:grid lg:grid-cols-3">
+            <ul className="mt-5 hidden gap-5 lg:grid lg:grid-cols-4">
               {week.map((e) => <li key={e.id}><EventGigCard event={e} /></li>)}
             </ul>
             </>
@@ -154,7 +154,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                 ))}
               </ul>
               {/* Computers: cards with cover, logo, school and size. */}
-              <ul className="mt-5 hidden gap-6 lg:grid lg:grid-cols-3">
+              <ul className="mt-5 hidden gap-5 lg:grid lg:grid-cols-4">
                 {clubs.map((c) => <li key={c.id} className="text-ink"><CommunityCard c={c} next={upcoming.find((e) => e.community.slug === c.slug) ?? null} /></li>)}
               </ul>
               </>
