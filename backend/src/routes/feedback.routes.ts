@@ -60,7 +60,7 @@ feedbackRouter.post('/help-vote', voteLimiter, async (req, res) => {
 });
 
 /** Ask Kintriva: a short answer from the help answers, with the answers it used. */
-feedbackRouter.post('/ask', aiLimiter, async (req, res) => {
+feedbackRouter.post('/ask', aiLimiter, optionalAuth, async (req: AuthenticatedRequest, res) => {
   const question = String(((req.body ?? {}) as { question?: unknown }).question ?? '').trim().slice(0, 400);
   if (question.length < 3) return res.status(400).json({ error: 'Type your question first' });
   try {
@@ -69,7 +69,7 @@ feedbackRouter.post('/ask', aiLimiter, async (req, res) => {
     const page = raw && typeof raw.path === 'string' && raw.path.startsWith('/')
       ? { path: raw.path.slice(0, 200), hint: typeof raw.hint === 'string' ? raw.hint.slice(0, 80) : '' }
       : undefined;
-    return res.json(await askHelp(question, page));
+    return res.json(await askHelp(question, page, req.userId));
   } catch (error) {
     return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to answer right now' });
   }
