@@ -91,8 +91,8 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                 const Icon = categoryIcon(key);
                 return (
                 <li key={key} className="snap-start">
-                  <Link href={`/events?category=${encodeURIComponent(key)}`} className="flex items-center gap-2.5 border-2 border-night bg-white/[.07] py-2 pr-4 pl-2 whitespace-nowrap hover:bg-white/[.13] lg:flex-col lg:items-start lg:gap-4 lg:p-4 lg:shadow-[5px_5px_0_#190A38] lg:hover:shadow-[3px_3px_0_#190A38]">
-                    <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center border-2 border-night text-night lg:size-11 ${TILE_COLOURS[i % TILE_COLOURS.length]}`}><Icon size={16} strokeWidth={2.25} className="lg:size-5" /></span>
+                  <Link href={`/events?category=${encodeURIComponent(key)}`} className="flex items-center gap-2.5 border-2 border-night bg-white/[.07] py-2 pr-4 pl-2 whitespace-nowrap hover:bg-white/[.13] lg:gap-3 lg:p-3 lg:shadow-[5px_5px_0_#190A38] lg:hover:shadow-[3px_3px_0_#190A38]">
+                    <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center border-2 border-night text-night lg:size-10 ${TILE_COLOURS[i % TILE_COLOURS.length]}`}><Icon size={16} strokeWidth={2.25} className="lg:size-5" /></span>
                     <span className="leading-tight">
                       <b className="block text-[15px] font-semibold lg:text-[17px]">{categoryLabel(key)}</b>
                       <small className="text-[12.5px] text-[#D9CFF2]">{n} event{n === 1 ? '' : 's'}</small>
