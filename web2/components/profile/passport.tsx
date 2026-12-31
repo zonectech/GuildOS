@@ -172,7 +172,7 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
       </div>
 
       <aside aria-label="Profile summary" className="hidden flex-col gap-4 border-l border-line pl-8 lg:sticky lg:top-24 lg:flex">
-        <div className="flex items-center gap-3"><Avatar name={p.fullName} src={p.avatar} size={44} /><span className="min-w-0"><b className="block truncate text-[15px]">{p.fullName}</b><small className="text-[12.5px] text-muted">{st.thisMonth ? 'Went to an event this month' : p.username ? `@${p.username}` : ''}</small></span></div>
+        {/* The header beside this already shows the name, handle and avatar, so the summary card leads with the stats instead of repeating them. */}
         {side.length ? <dl className="flex flex-col">{side.map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line py-2.5 text-[14px]"><dt className="text-muted">{k}</dt><dd className="min-w-0 truncate text-right font-semibold" title={v}>{v}</dd></div>)}</dl> : null}
         <div className="flex flex-col gap-3 pt-1">{actions()}</div>
       </aside>
