@@ -243,7 +243,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[22px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[14px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
                   <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="text-[14px] font-semibold text-green-text hover:underline">See all</button></div>
-                {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} members`} blurred={!user} /> : null}
+                {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} ${c.memberCount === 1 ? 'member' : 'members'}`} blurred={!user} /> : null}
               </div>
               {!isNew ? (
                 <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
