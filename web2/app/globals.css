@@ -40,7 +40,7 @@
 }
 /* Dark (the default): one deep purple, the same as the hero, with cream type and ink outlines.
    Cards and quieter bands are lighter steps of the same green, never a darker one. */
-.dark {
+.dark, .on-dark {
   --paper: #3D1D7D;
   --surface: #4A2A8C;
   --raised: #5A3BA0;
