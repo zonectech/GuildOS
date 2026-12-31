@@ -55,7 +55,7 @@ function Grid({ list, label, attended, view, action, appear, moving }: { list: E
   if (view === 'tickets') {
     body = <div className="flex flex-col gap-3">{list.map((e, i) => item(e, i, <EventTicket event={e} attended={attended.has(e.id)} />))}</div>;
   } else if (view === 'cards') {
-    body = <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">{list.map((e, i) => item(e, i, <EventGigCard event={e} attended={attended.has(e.id)} saved={save?.saved.has(e.id)} onSave={save?.toggle} />))}</div>;
+    body = <div className="grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{list.map((e, i) => item(e, i, <EventGigCard event={e} attended={attended.has(e.id)} saved={save?.saved.has(e.id)} onSave={save?.toggle} />))}</div>;
   } else {
     // List: grouped by day under sticky headers, on a thin timeline.
     const days: { day: string; events: Event[] }[] = [];
