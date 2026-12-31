@@ -97,7 +97,7 @@ function DemoBanner({ show }: { show: boolean }) {
           className="border-b-2 border-[#2D1566] bg-night text-cream">
           <div className="shell-w flex min-h-[44px] items-center gap-3 text-[15px]">
           <FlaskConical size={16} className="shrink-0 text-gold" />
-          <span className="flex-1"><b className="mr-2 font-mono text-[12px] tracking-[.06em] text-gold uppercase">Demo data</b>Some events here are samples for testing (the AI Builders Club ones).</span>
+          <span className="flex-1"><b className="mr-2 font-mono text-[12px] tracking-[.06em] text-gold uppercase">Demo data</b>Events with “Demo” in the title are samples made by the Kintriva team to show how the site works.</span>
           <button type="button" onClick={dismiss} aria-label="Dismiss" className="grid size-9 shrink-0 place-items-center hover:bg-[rgb(247_247_242/.14)]"><X size={16} /></button>
           </div>
         </m.div>
@@ -216,7 +216,7 @@ export function Discover({ initial = null }: { initial?: Event[] | null }) {
   const reset = () => { setCollection('all'); setSearch(''); setDay(''); setWhen('NOW'); setPlace(''); setSchoolPick(''); setTypes([]); setCertOnly(false); setCategory(''); setTag(''); setWeek(false); };
   const pickedDay = day ? fmtDate(`${day}T12:00:00`) : '';
   const showPanel = wide && panel;
-  const demo = all.some((e) => e.slug.startsWith('demo-'));
+  const demo = all.some((e) => e.slug.startsWith('demo-') || /^demo\b/i.test(e.title));
   const upcomingAll = all.filter((e) => { const ph = phaseOf(e); return ph === 'LIVE' || ph === 'BEFORE'; });
   const categories = categoryCounts(upcomingAll);
 
