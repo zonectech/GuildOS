@@ -13,6 +13,7 @@ import { CommunityCard, CommunityLogo } from '@/components/communities/bits';
 import { EventGigCard } from '@/components/events/views';
 import { Skyline, type Spot } from '@/components/home/skyline';
 import { categoryCounts, categoryIcon, categoryLabel } from '@/components/events/browse-sections';
+import { AskFab } from '@/components/help/ask-fab';
 
 const cleanTitle = (t: string) => t.replace(/^\[(DEMO|TEST)\]\s*/i, '');
 
@@ -213,6 +214,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
           </nav>
         </div>
       </footer>
+      <AskFab />
     </>
   );
 }
