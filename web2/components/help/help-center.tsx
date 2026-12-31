@@ -15,6 +15,13 @@ const field = 'w-full border-b-2 border-line bg-transparent px-0.5 py-2 text-[15
 export function HelpCenter() {
   const [q, setQ] = useState('');
   const [group, setGroup] = useState('All');
+  const params = useSearchParams();
+  // Arriving from the floating Ask box: open the answer it pointed to.
+  useEffect(() => {
+    const key = params.get('open');
+    if (!key) return;
+    requestAnimationFrame(() => { const d = document.getElementById(`help-${key}`) as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } });
+  }, [params]);
   const groups = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return HELP.filter((g) => group === 'All' || g.title === group)
@@ -76,9 +83,10 @@ function Answer({ item }: { item: HelpAnswer }) {
 
 function Ask() {
   const { user } = useSession();
-  const from = useSearchParams().get('from') ?? '';
+  const sp = useSearchParams();
+  const from = sp.get('from') ?? '';
   const [topic, setTopic] = useState<string>(HELP_TOPICS[0]);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(() => (sp.get('q') ?? '').slice(0, 2000));
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -126,7 +134,7 @@ function Ask() {
 type AskResult = { answer: string; sure: boolean; sources: { key: string; q: string }[]; link: { href: string; label: string } | null; ai: boolean };
 
 /** Ask Kintriva: a short answer, or numbered steps, drawn from the help answers, with the page to go to. */
-function AskKintriva({ onShow }: { onShow: (key: string) => void }) {
+export function AskKintriva({ onShow, onTeam, autoFocus, bare }: { onShow: (key: string) => void; onTeam?: (question: string) => void; autoFocus?: boolean; bare?: boolean }) {
   const [q, setQ] = useState('');
   const [asked, setAsked] = useState('');
   const [busy, setBusy] = useState(false);
@@ -142,16 +150,17 @@ function AskKintriva({ onShow }: { onShow: (key: string) => void }) {
     finally { setBusy(false); }
   }
   function toTeam() {
+    if (onTeam) { onTeam(asked); return; }
     window.dispatchEvent(new CustomEvent('help:ask-team', { detail: asked }));
     document.getElementById('ask')?.scrollIntoView({ behavior: 'smooth' });
   }
   const lines = res?.answer.split('\n').filter(Boolean) ?? [];
   const steps = lines.length > 1 && lines.every((l) => /^\d+[.)]\s/.test(l)) ? lines.map((l) => l.replace(/^\d+[.)]\s*/, '')) : null;
   return (
-    <section aria-labelledby="askk-h" className="mt-5 border-t border-line pt-4">
-      <h2 id="askk-h" className="flex items-center gap-2 text-[15px] font-extrabold">Ask Kintriva <span className="bg-green-text px-1.5 py-px font-mono text-[10.5px] font-bold tracking-[.06em] text-paper">AI</span></h2>
-      <form onSubmit={ask} className="mt-2.5 flex items-end gap-3">
-        <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={400} placeholder="Ask in your own words" aria-label="Ask Kintriva a question"
+    <section aria-labelledby="askk-h" className={bare ? '' : 'mt-5 border-t border-line pt-4'}>
+      <h2 id="askk-h" className={`${bare ? 'sr-only' : 'flex'} items-center gap-2 text-[15px] font-extrabold`}>Ask Kintriva <span className="bg-green-text px-1.5 py-px font-mono text-[10.5px] font-bold tracking-[.06em] text-paper">AI</span></h2>
+      <form onSubmit={ask} className={`${bare ? '' : 'mt-2.5'} flex items-end gap-3`}>
+        <input autoFocus={autoFocus} value={q} onChange={(e) => setQ(e.target.value)} maxLength={400} placeholder="Ask in your own words" aria-label="Ask Kintriva a question"
           className="min-w-0 flex-1 border-b-2 border-[var(--muted)] bg-transparent px-0.5 py-2 text-[16px] outline-none placeholder:text-muted focus:border-green-text" />
         <Btn type="submit" size="sm" disabled={busy || q.trim().length < 3}>{busy ? 'Asking…' : 'Ask'}</Btn>
       </form>
