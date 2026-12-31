@@ -158,6 +158,7 @@ import {
 import { EventPolicyError } from '../services/event-abuse.service';
 import { recordAdminAction } from '../services/admin-audit.service';
 import { cached, shortPublicCacheHeader } from '../utils/response-cache';
+import { getEventReviews } from '../services/community/community-reviews.service';
 
 // How long the public browse lists may be reused. Short, so new items still appear quickly.
 const LIST_CACHE_TTL_MS = 20_000;
@@ -192,6 +193,16 @@ eventsRouter.post('/:id/partner-opened', requireAuth, async (req: AuthenticatedR
     return res.json({ openedAt: registration.partnerRegistrationOpenedAt });
   } catch (error) { const message = error instanceof Error ? error.message : 'Unable to record registration visit'; return res.status(statusFor(message)).json({ error: message }); }
 });
+// One event's stars and written reviews, for its page. Only checked-in attendees can rate.
+eventsRouter.get('/:id/reviews', async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 30);
+    return res.json(await getEventReviews(req.params.id, limit));
+  } catch (error) {
+    return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to load reviews' });
+  }
+});
+
 eventsRouter.get('/:id/external-reports', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
   try { return res.json({ reports: await listExternalReports(req.params.id, req.userId as string) }); }
   catch (error) { const message = error instanceof Error ? error.message : 'Unable to load reports'; return res.status(statusFor(message)).json({ error: message }); }

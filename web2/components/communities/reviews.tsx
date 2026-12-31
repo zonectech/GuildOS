@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
-import { communityReviews, type CommunityReviews } from '@/lib/api/communities';
+import { communityReviews, eventReviews, type CommunityReviews } from '@/lib/api/communities';
 import { Avatar } from '@/components/ui/avatar';
 import { fmtDate } from '@/lib/format';
 
@@ -21,9 +21,19 @@ function Stars({ value, size = 14 }: { value: number; size?: number }) {
  * Ratings come only from attendees who were checked in, so they're hard to fake.
  */
 export function CommunityReviewsSection({ communityId, name }: { communityId: string; name: string }) {
+  return <ReviewsSection id={communityId} load={communityReviews} from={`attendees of ${name}\u2019s events`} empty="No ratings yet. Attendees rate events after they end, and their stars show here." />;
+}
+
+/** The same section for one event's page, Fiverr-gig style. Shows nothing until someone has rated it. */
+export function EventReviewsSection({ eventId }: { eventId: string }) {
+  return <ReviewsSection id={eventId} load={eventReviews} from="attendees who checked in" hideEvent hideEmpty />;
+}
+
+function ReviewsSection({ id, load, from, empty, hideEvent, hideEmpty }: { id: string; load: (id: string) => Promise<CommunityReviews>; from: string; empty?: string; hideEvent?: boolean; hideEmpty?: boolean }) {
   const [data, setData] = useState<CommunityReviews | null>(null);
   const [failed, setFailed] = useState(false);
-  useEffect(() => { communityReviews(communityId).then(setData).catch(() => setFailed(true)); }, [communityId]);
+  useEffect(() => { load(id).then(setData).catch(() => setFailed(true)); }, [id, load]);
+  if (hideEmpty && data && !data.count) return null;
   if (failed) return null;
   if (!data) return <div className="shimmer h-40" aria-busy="true" aria-label="Loading reviews" />;
   const max = Math.max(1, ...Object.values(data.breakdown));
@@ -35,7 +45,7 @@ export function CommunityReviewsSection({ communityId, name }: { communityId: st
           <div className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
             <div className="flex flex-col gap-1">
               <span className="flex items-center gap-2 font-display text-[2.4rem] leading-none font-extrabold"><Star size={28} className="fill-coral text-coral" />{data.average.toFixed(1)}</span>
-              <span className="text-[14px] text-muted">{data.count} rating{data.count === 1 ? '' : 's'} from attendees of {name}&apos;s events</span>
+              <span className="text-[14px] text-muted">{data.count} rating{data.count === 1 ? '' : 's'} from {from}</span>
             </div>
             <table className="w-full text-[14px]">
               <caption className="sr-only">How the ratings split</caption>
@@ -62,13 +72,13 @@ export function CommunityReviewsSection({ communityId, name }: { communityId: st
                     </span>
                   </span>
                   <p className="text-[15px] whitespace-pre-wrap break-words">{r.comment}</p>
-                  {r.event.slug ? <Link href={`/events/${r.event.slug}`} className="w-fit font-mono text-[12.5px] font-semibold text-muted underline underline-offset-4">{r.event.title}</Link> : null}
+                  {r.event.slug && !hideEvent ? <Link href={`/events/${r.event.slug}`} className="w-fit font-mono text-[12.5px] font-semibold text-muted underline underline-offset-4">{r.event.title}</Link> : null}
                 </li>
               ))}
             </ul>
           ) : <p className="text-[15px] text-muted">No written reviews yet.</p>}
         </>
-      ) : <p className="text-[15px] text-muted">No ratings yet. Attendees rate events after they end, and their stars show here.</p>}
+      ) : <p className="text-[15px] text-muted">{empty}</p>}
     </section>
   );
 }

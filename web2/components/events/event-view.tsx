@@ -36,6 +36,8 @@ import { isOffline, savedPass } from '@/lib/offline';
 import type { GoingRow } from '@/lib/api/events';
 import { Pass } from './register-card';
 import { Btn } from '@/components/ui/bits';
+import { EventReviewsSection } from '@/components/communities/reviews';
+import { SHOW_COMMUNITY_RATINGS } from '@/lib/flags';
 
 const Row = ({ icon, title, sub, children }: { icon: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) => (
   <m.div variants={rise} className="flex items-center gap-3.5">
@@ -315,6 +317,9 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
               </div>
             ) : null}
           </m.section>
+
+          {/* Kept hidden with community ratings until NEXT_PUBLIC_SHOW_COMMUNITY_RATINGS is 1; shows only once someone has rated. */}
+          {SHOW_COMMUNITY_RATINGS && !event.external ? <EventReviewsSection eventId={event.id} /> : null}
 
           <span className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href={`/support?from=${encodeURIComponent(`/events/${event.slug}`)}`} className="inline-flex w-fit items-center gap-1.5 text-[14px] text-muted hover:text-ink"><LifeBuoy size={13} />Need help?</Link>
