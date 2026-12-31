@@ -51,6 +51,9 @@ export function EditProfile() {
   const toast = useToast();
   const { user, loading, setUser } = useSession();
   const [p, setP] = useState<Profile | null>(null);
+  // First and last name, kept together as one name: first name, then last name.
+  const [names, setNames] = useState<[string, string] | null>(null);
+  useEffect(() => { if (p && !names) { const parts = p.fullName.trim().split(/\s+/).filter(Boolean); setNames([parts[0] ?? '', parts.slice(1).join(' ')]); } }, [p, names]);
   // The username saved on the account. It can change once every 30 days; profile links use it, certificates don't.
   const [savedUsername, setSavedUsername] = useState<string | null>(null);
   // null until loaded: never save a default over the student's real choice.
@@ -78,6 +81,7 @@ export function EditProfile() {
   if (!p && failed) return <ErrorState error={failed} title="Your profile didn’t load" onRetry={() => setAttempt((n) => n + 1)} />;
   if (!p) return <div className="mx-auto max-w-2xl px-4 pt-10"><div className="shimmer h-[520px] rounded-none" /></div>;
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => { setTouched(true); setP((x) => (x ? { ...x, [k]: v } : x)); };
+  const setName = (i: 0 | 1, v: string) => { const next: [string, string] = i === 0 ? [v, names?.[1] ?? ''] : [names?.[0] ?? '', v]; setNames(next); set('fullName', `${next[0].trim()} ${next[1].trim()}`.trim()); };
 
   async function photo(f: File | null) {
     if (!f) return;
@@ -123,7 +127,7 @@ export function EditProfile() {
   const label = 'text-[15px] font-semibold';
   const card = 'box flex scroll-mt-28 flex-col gap-5 p-5 sm:p-6';
   const head = (title: string, body: string) => <div className="flex flex-col gap-1 border-b-2 border-mist pb-4"><h2 className="text-[18px] font-extrabold">{title}</h2><p className="text-[15px] text-muted">{body}</p></div>;
-  const canSave = !busy && p.fullName.trim().length >= 2 && !(p.username.length < 3 && (p.username.length > 0 || Boolean(savedUsername)));
+  const canSave = !busy && Boolean(names?.[0].trim() && names?.[1].trim()) && !(p.username.length < 3 && (p.username.length > 0 || Boolean(savedUsername)));
 
   return (
     <>
@@ -159,7 +163,8 @@ export function EditProfile() {
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5"><span className={label}>Name<Req /></span><input className={field} value={p.fullName} maxLength={80} onChange={(e) => set('fullName', e.target.value)} /></label>
+            <label className="flex flex-col gap-1.5"><span className={label}>First name<Req /></span><input className={field} autoComplete="given-name" value={names?.[0] ?? ''} maxLength={40} onChange={(e) => setName(0, e.target.value)} /></label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Last name<Req /></span><input className={field} autoComplete="family-name" value={names?.[1] ?? ''} maxLength={40} onChange={(e) => setName(1, e.target.value)} /></label>
             <label className="flex flex-col gap-1.5"><span className={label}>Username<Req /></span><input className={field} value={p.username} maxLength={30} autoCapitalize="none" spellCheck={false} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} /><span className="text-[12.5px] text-muted">{savedUsername && p.username !== savedUsername ? 'Links to your old profile address stop working. Certificates keep working. You can change it once every 30 days.' : '3 to 30 small letters, numbers or _. You can change it once every 30 days.'}</span></label>
             {certName !== null ? <label className="flex flex-col gap-1.5 sm:col-span-2"><span className={label}>Name on certificates<Opt /></span><input className={field} value={certName} maxLength={100} onChange={(e) => { setTouched(true); setCertNameValue(e.target.value); }} placeholder={p.fullName} /><span className="text-[12.5px] text-muted">Your full name as it should appear on certificates, for example on school records. Leave it empty to use your name above.</span></label> : null}
             <label className="flex flex-col gap-1.5"><span className={label}>Pronouns<Opt /></span><input className={field} value={pronouns ?? ''} maxLength={30} onChange={(e) => { setTouched(true); setPronounsValue(e.target.value); }} placeholder="e.g. she/her, he/him, they/them" /><span className="text-[12.5px] text-muted">Shown next to your name</span></label>
