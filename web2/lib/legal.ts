@@ -84,7 +84,7 @@ export const TERMS: readonly LegalSection[] = [
   },
 ] as const;
 
-export const PRIVACY_UPDATED = 'December 26, 2026';
+export const PRIVACY_UPDATED = 'December 31, 2026';
 export const PRIVACY: readonly LegalSection[] = [
   {
     title: '1. Who looks after your data',
@@ -119,7 +119,7 @@ export const PRIVACY: readonly LegalSection[] = [
       'Anyone with the link: your public profile, if you keep it public, and the check page of each certificate (the name on it, the event, the community and the date). You choose what your profile shows in Settings, under Privacy.',
       'Other students: guest lists show you as you chose (everyone, your department only, or hidden). Album photos show to everyone or only to people who attended, as the person who added them chose.',
       'Community leaders and their event team: your name, email, department and attendance for their own events, so they can run the door and issue certificates. A team list link shows names shortened.',
-      'Services that run Kintriva for us, each only for its own job: hosting and database providers that run the site and store its data, a storage service for photos and logos, an email service that sends verification and event emails, an error-reporting service that tells us when something breaks, Google (for "Continue with Google", and for writing event captions when an organizer asks), and a payment company for paid tickets. They may only use your data to do that job for us.',
+      'Services that run Kintriva for us, each only for its own job: hosting and database providers that run the site and store its data, a storage service for photos and logos, an email service that sends verification and event emails, an error-reporting service that tells us when something breaks, Google (for "Continue with Google"), an AI service that writes event captions when an organizer asks and answers questions in Ask Kintriva (it gets your question, the page you are on and, if you are signed in, your own status there, such as whether you are registered), and a payment company for paid tickets. They may only use your data to do that job for us.',
     ],
   },
   {
