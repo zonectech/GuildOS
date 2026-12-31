@@ -1,7 +1,7 @@
 import { aiChat, isAiConfigured, stripEmDashes } from './ai-provider';
 import { HELP, type HelpAnswer } from '../content/help';
 import { pageGuide } from '../content/page-guides';
-import { helpFacts } from './help-facts.service';
+import { certificateCheck, helpFacts } from './help-facts.service';
 
 const STOP = new Set('the a an to of on in for is it and do does how what why can cant can’t when where with was not get got im i my me you your this that there are be will have has from at or if so about any just'.split(' '));
 const ALL: (HelpAnswer & { group: string })[] = HELP.flatMap((g) => g.items.map((i) => ({ ...i, group: g.title })));
@@ -28,6 +28,9 @@ export type HelpAskResult = { answer: string; sure: boolean; sources: { key: str
  * must say NOT_SURE when they don't cover the question. Without AI, the closest answer is shown as is.
  */
 export async function askHelp(question: string, page?: { path?: string; hint?: string }, userId?: string): Promise<HelpAskResult> {
+  // A certificate code gets a straight answer from the record, with or without AI.
+  const cert = await certificateCheck(question);
+  if (cert) return { answer: cert.text, sure: true, sources: [], link: { href: `/certificates/${encodeURIComponent(cert.serial)}`, label: 'Open the certificate check' }, ai: false };
   const where = page?.path ? pageGuide(page.path, page.hint ?? '') : null;
   const ranked = rankHelp(question, 5, where?.guide.keys ?? []);
   const sources = (hits: typeof ranked) => hits.slice(0, 2).map(({ a }) => ({ key: a.key, q: a.q }));

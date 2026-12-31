@@ -6,6 +6,7 @@ import { getCommunityBySlug } from './community/community-core.service';
 import { MembershipModel } from '../models/membership.model';
 import { CommunityJoinRequestModel } from '../models/community-join-request.model';
 import { UserModel } from '../models/user.model';
+import { getCertificateBySerial } from './event/event-certificate.service';
 
 /**
  * Live facts for Ask Kintriva, read only: the asker's own status (never anyone else's) and the public
@@ -91,4 +92,25 @@ export async function helpFacts(path: string, userId?: string): Promise<string[]
     }
   } catch { /* facts are a bonus; the guide still answers */ }
   return facts.slice(0, 12);
+}
+
+/**
+ * A certificate code in the question, checked the same way the public check page does. The answer is
+ * built from the record itself, not by the AI, so it can't be talked into calling a fake one real.
+ */
+const CODE = /\b(?:KTV|GLD)-\d{4}-[A-Z0-9]{6,12}\b/i;
+export async function certificateCheck(question: string): Promise<{ serial: string; text: string } | null> {
+  const m = question.match(CODE);
+  if (!m) return null;
+  const serial = m[0].toUpperCase();
+  try {
+    const c = await getCertificateBySerial(serial) as Record<string, any>;
+    const date = c.eventDate ? new Date(c.eventDate).toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const what = [c.eventTitle && `for ${c.eventTitle}`, c.communityName && `by ${c.communityName}`, date && `on ${date}`].filter(Boolean).join(' ');
+    if (c.verified) return { serial, text: `Yes, ${serial} is a real Kintriva certificate. It was issued to ${c.attendeeName}${what ? ` ${what}` : ''}.` };
+    const why = c.status === 'REVOKED' ? 'was withdrawn by the organizer' : c.status === 'EXPIRED' ? 'has expired' : 'is not valid';
+    return { serial, text: `${serial} was issued to ${c.attendeeName}${what ? ` ${what}` : ''}, but it ${why}, so it no longer counts.` };
+  } catch {
+    return { serial, text: `No Kintriva certificate has the code ${serial}. Check that every letter and number matches the certificate.` };
+  }
 }
