@@ -7,6 +7,7 @@ import { MembershipModel } from '../models/membership.model';
 import { CommunityJoinRequestModel } from '../models/community-join-request.model';
 import { UserModel } from '../models/user.model';
 import { getCertificateBySerial } from './event/event-certificate.service';
+import { findEventMemberships, membershipWith } from './event/event-shared';
 
 /**
  * Live facts for Ask Kintriva, read only: the asker's own status (never anyone else's) and the public
@@ -30,7 +31,7 @@ const REG: Record<string, string> = {
 
 async function eventFacts(slug: string, userId?: string): Promise<string[]> {
   const ev = await EventModel.findOne({ slug, deletedAt: null })
-    .select('title status visibility startDate endDate mode venue registrationDeadline registrationClosed waitlistEnabled attendanceSource partnerRegistrationLabel cancellationReason')
+    .select('title status visibility communityId startDate endDate mode venue registrationDeadline registrationClosed waitlistEnabled attendanceSource partnerRegistrationLabel cancellationReason certificateEnabled certificateAudience')
     .lean() as Record<string, any> | null;
   if (!ev || ev.status === 'DRAFT' || ev.visibility === 'PRIVATE') return [];
   const facts = [`Event: ${ev.title}.`];
@@ -44,7 +45,11 @@ async function eventFacts(slug: string, userId?: string): Promise<string[]> {
   else if (ev.registrationDeadline) facts.push(`Registration ${new Date(ev.registrationDeadline) < new Date() ? 'closed' : 'closes'} ${when(ev.registrationDeadline)}.`);
   const over = ['COMPLETED', 'ARCHIVED'].includes(ev.status) || (ev.endDate && new Date(ev.endDate) < new Date());
   if (over) facts.push('The event has ended.');
+  if (ev.certificateEnabled) facts.push(ev.certificateAudience === 'TEAM' ? 'This event gives certificates to its event team only, not to attendees.' : external ? 'This event gives a Kintriva certificate once the organizer matches you from their attendee list.' : 'This event gives a certificate. You get it after you are scanned in and out and the organizer confirms who attended.');
+  else facts.push('This event does not give a certificate.');
   if (!userId) return facts;
+  const runs = await findEventMemberships(ev as { _id: unknown; communityId: unknown }, userId).then((m) => Boolean(membershipWith(m, 'COORDINATOR'))).catch(() => false);
+  if (runs) { facts.push('You run this event, so you manage it from the Manage page and do not need to register.'); return facts; }
   const reg = await EventRegistrationModel.findOne({ eventId: ev._id, userId }).select('status').lean() as { status?: string } | null;
   facts.push(reg?.status ? (REG[reg.status] ?? '') : `You have not registered${external ? ' on Kintriva' : ''}.`);
   if (reg?.status === 'COMPLETED') {

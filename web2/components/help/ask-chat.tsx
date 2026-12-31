@@ -117,7 +117,7 @@ export function AskChat({ path, hint, onShow, onTeam, onClose }: {
       <div className="border-t border-[color-mix(in_srgb,var(--muted)_25%,transparent)] px-3.5 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom))]">
         <form onSubmit={(e) => { e.preventDefault(); void ask(q); }} className="flex items-center gap-2 border-2 border-night bg-surface py-1.5 pr-1.5 pl-3">
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} maxLength={400} placeholder={turns.length ? 'Ask a follow-up' : 'Ask in your own words'} aria-label="Ask Kintriva a question"
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted" />
+            className="min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-[16px] text-ink shadow-none outline-none ring-0 placeholder:text-muted focus:border-0 focus:shadow-none focus:ring-0" />
           <button type="submit" disabled={busy || q.trim().length < 3} aria-label="Send" className="grid size-[38px] shrink-0 place-items-center border-2 border-night bg-coral text-night disabled:opacity-50"><ArrowUp size={19} strokeWidth={2.6} /></button>
         </form>
         {turns.length === 0 ? <p className="mt-1.5 text-[11.5px] leading-snug text-muted">Answers use Kintriva’s help, this page and your own status. It never changes anything for you.</p> : null}
