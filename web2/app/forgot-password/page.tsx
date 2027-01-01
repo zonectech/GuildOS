@@ -19,7 +19,7 @@ export default function ForgotPasswordPage() {
     finally { setBusy(false); }
   }
   if (sent) return (
-    <AuthCard stamp="On its way" title="Check your email" lead={<>If an account uses <b className="text-ink">{email.trim()}</b>, a link to reset your password is on its way. It works once.</>}>
+    <AuthCard stamp="On its way" title="Check your email" lead={<>If an account uses <b className="text-ink">{email.trim()}</b>, a link to reset your password is on its way. It works once. If it isn’t in your inbox in a few minutes, check your spam folder.</>}>
       <Btn size="lg" wide href="/login">Back to sign in</Btn>
     </AuthCard>
   );

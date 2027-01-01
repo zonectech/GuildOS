@@ -12,7 +12,7 @@ export const HELP: HelpGroup[] = [
     { key: 'need-account', q: 'Do I need an account to look at events?', a: 'No. Anyone can browse events and communities. You need an account to register, save events or join a community.', link: { href: '/signup', label: 'Create an account' } },
     { key: 'google-password', q: 'I signed up with Google. Can I also use a password?', a: 'Yes. Use Forgot password on the login page with your Google email, then set a password from the link we send you.', link: { href: '/forgot-password', label: 'Set a password' } },
     { key: 'cant-log-in', q: 'I can’t log in to my account', a: 'Use Forgot password on the login page to reset it. If your email was never verified, sign in and we will offer to send a new verification link.', link: { href: '/forgot-password', label: 'Reset my password' } },
-    { key: 'no-verify-email', q: 'I didn’t get the verification email', a: 'Check your spam folder first. After you sign in, you can send it again from the banner at the top of the site.' },
+    { key: 'no-verify-email', q: 'I didn’t get the email or the code', a: 'Check your spam or junk folder first, and mark it Not spam so the next one lands in your inbox. For the verification email, sign in and send it again from the banner at the top of the site. For a 6-digit code, press Resend after a minute.' },
   ] },
   { title: 'Registering and passes', items: [
     { key: 'how-register', q: 'How do I register for an event?', a: 'Open the event and press Register. Some events ask a few questions first. Once you’re in, your pass appears on the event page and in My events.', link: { href: '/events', label: 'Find an event' } },

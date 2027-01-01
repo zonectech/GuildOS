@@ -111,7 +111,7 @@ export function RequestFlow() {
   }
   async function sendCode() {
     setBusy(true); setError('');
-    try { await sendSchoolCode(schoolEmail.trim()); setCodeSent(true); toast('Code sent. Check your school inbox.'); }
+    try { await sendSchoolCode(schoolEmail.trim()); setCodeSent(true); toast('Code sent. Check your school inbox, and your spam folder.'); }
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to send the code'); }
     finally { setBusy(false); }
   }
