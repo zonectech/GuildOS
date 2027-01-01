@@ -10,14 +10,15 @@ import { QuestionEditor, registrationQuestionError } from '@/components/host/reg
 import { createDraft, EVENT_TYPES, emptyDraft, importLink, publishEvent, saveDraft, uploadCover, type EventDraft, type HostEvent } from '@/lib/api/host';
 import { canManage, myMemberships, type MyMembership } from '@/lib/api/communities';
 import { ApiError, mediaUrl } from '@/lib/api/client';
-import { typeStyle } from '@/lib/events';
+import { placeLabel, shortWhen, typeStyle } from '@/lib/events';
 import { eventFormProblems } from '@/lib/event-form-validation';
 import { spring } from '@/lib/motion';
 import { useLoginGate, useSession } from '@/lib/session';
 import { StepFlow } from '@/components/flow/step-flow';
 import { Celebration } from '@/components/celebrate/celebration';
 import { SealText, Stamp } from '@/components/brand/stamp';
-import { EventCard } from '@/components/events/event-card';
+import { EventGigCard } from '@/components/events/views';
+import { EventCover } from '@/components/events/cover';
 import { CommunityLogo } from '@/components/communities/bits';
 import { Btn } from '@/components/ui/bits';
 import { Sheet } from '@/components/ui/sheet';
@@ -286,7 +287,7 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
               <CertificateStep draft={draft} set={set} />
             ) : (
               <div className="flex flex-col gap-5">
-                <div className="lg:hidden"><EventCard event={preview} /></div>
+                <div className="max-w-[320px] lg:hidden"><EventGigCard event={preview} /></div>
                 <ul className="flex flex-col gap-2 rounded-none border-2 border-line bg-surface p-5 text-[15px]">
                   <li><b>{draft.type === 'OTHER' && draft.typeLabel.trim() ? draft.typeLabel.trim() : typeLabel(draft.type)}</b> · {draft.mode === 'PHYSICAL' ? draft.venue || 'Venue not set' : draft.mode === 'VIRTUAL' ? 'Online' : `${draft.venue || 'Venue not set'} + online`}</li>
                   <li>{draft.attendanceSource === 'EXTERNAL' ? <>Listing only: students register on <b>{draft.partnerRegistrationLabel || 'the partner site'}</b>. No Kintriva check-in at the door.</> : <>Register on Kintriva · {draft.capacity ? `${draft.capacity} places` : 'no limit'} · {draft.audience === 'SCHOOL' ? 'my school only' : 'open to everyone'} · guest list {draft.guestListVisible ? 'visible' : 'hidden'} · {draft.qrEnabled ? `QR check-in${draft.checkOutRequired ? ' and check-out' : ''}` : 'no check-in'}</>}</li>
@@ -309,14 +310,14 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
         <aside className="hidden lg:block" aria-label="Live preview">
           <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3">
             <p className="flex items-center gap-1.5 text-[14px] font-semibold tracking-[.08em] text-muted font-mono uppercase"><Eye size={15} />Live preview</p>
-            <EventCard event={preview} />
+            <EventGigCard event={preview} />
             <p className="text-[12.5px] text-muted">This is how your event appears on Events and on {community?.name ?? 'your community'}&apos;s page.</p>
           </div>
         </aside>
       </div>
 
       <button type="button" onClick={() => setShowPreview(true)} className="fixed right-4 bottom-[calc(84px+env(safe-area-inset-bottom))] z-30 inline-flex h-11 items-center gap-2 rounded-none bg-ink px-4 text-[15px] font-semibold text-paper shadow-lift lg:hidden"><Eye size={17} />Preview</button>
-      <Sheet open={showPreview} onClose={() => setShowPreview(false)} title="Preview"><div className="px-5 pb-6"><EventCard event={preview} /></div></Sheet>
+      <Sheet open={showPreview} onClose={() => setShowPreview(false)} title="Preview"><div className="mx-auto max-w-[340px] px-5 pb-6"><EventGigCard event={preview} /></div></Sheet>
       <Sheet open={templateSheet} onClose={() => setTemplateSheet(false)} title="Save event template">
         <div className="flex flex-col gap-4 px-5 pb-6">
           <p className="text-[15px] text-muted">Keep the event description, registration rules, questions and certificate setup for the next edition. Templates stay on this device; event dates are always set fresh.</p>
@@ -345,7 +346,15 @@ function PublishedBody({ event, community, preview, unlisted }: { event: HostEve
       <span>{unlisted ? <>It&apos;s live but not listed: only people with the link can find it, and nobody was told. Share the link below with the people you want there.</> : <>It&apos;s now on Events and in {community?.name ?? 'your community'}&apos;s Upcoming list. Members who follow you get a notification.</>}</span>
       {unlisted ? null : (
       <m.div initial={{ y: -90, scale: 0.85, rotate: -4, opacity: 0 }} animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.5 }} className="pointer-events-none">
-          <div className="rounded-2xl border-2 border-line bg-surface p-2 text-ink"><p className="px-2 pb-1 text-[13px] font-semibold text-muted">Upcoming · {community?.name}</p><div className="max-h-[150px] overflow-hidden rounded-xl"><EventCard event={{ ...preview, id: event.id, slug: event.slug }} /></div></div>
+          <div className="flex items-center gap-3.5 text-ink">
+            <span className="relative block aspect-square w-[92px] shrink-0 overflow-hidden border-2 border-night bg-night"><EventCover src={preview.cover} title={preview.title} type={preview.type} sizes="92px" /></span>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-[12.5px] font-semibold text-muted">Upcoming · {community?.name}</span>
+              <b className="line-clamp-2 text-[15.5px] leading-snug font-semibold">{preview.title}</b>
+              <span className="text-[13.5px] font-bold">{shortWhen(preview)}</span>
+              <span className="line-clamp-1 text-[13px] text-muted">{placeLabel(preview)}</span>
+            </span>
+          </div>
         </m.div>
       )}
       <div className="flex flex-wrap gap-2">
