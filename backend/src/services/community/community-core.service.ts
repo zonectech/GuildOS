@@ -17,6 +17,7 @@ import { MembershipActivityModel } from '../../models/membership-activity.model'
 import { authStore } from '../../store/auth-store';
 import { canRequestCommunity } from '../community-access-policy';
 import { createNotification } from '../notification.service';
+import { alertAdminsOfReview } from './review-alerts';
 import { communityWalletSnapshot } from './community-wallet.service';
 import { isRankingEnabled } from '../ranking/ranking.config';
 import { rankCommunitiesForUser } from '../ranking/community-ranking.service';
@@ -368,6 +369,10 @@ export async function createCommunity(input: {
       verified: community.verificationStatus === 'VERIFIED',
     });
     await logMembershipActivity(founderMembership._id, community._id, 'MEMBER_JOINED', input.creatorId, { role: 'FOUNDER' });
+  }
+
+  if (community.verificationStatus === 'PENDING') {
+    void alertAdminsOfReview({ kind: 'community', name: community.name, detail: `${community.name} at ${community.university} is waiting for approval.` });
   }
 
   return community;

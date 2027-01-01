@@ -5,6 +5,7 @@ import { CommunityModel } from '../../models/community.model';
 import { EventModel } from '../../models/event.model';
 import { UserModel } from '../../models/user.model';
 import { createNotification } from '../notification.service';
+import { alertAdminsOfReview } from './review-alerts';
 import { sendEmail, chapterCodeEmail } from '../../utils/email';
 import { requireEditableEvent } from '../event/event-core.service';
 
@@ -67,6 +68,7 @@ export async function submitChapterProof(communityId: string, actorId: string, i
   if (programEmail && !c.chapterProof.emailVerified) {
     try { await sendChapterCode(communityId, actorId); codeSent = true; } catch { /* the file, if any, still goes to review; the owner can resend */ }
   }
+  void alertAdminsOfReview({ kind: 'chapter', name: c.name, detail: `${c.name} asks to be verified as a chapter of ${organization}.` });
   return { ...(await getChapterCheck(communityId, actorId)), codeSent };
 }
 
