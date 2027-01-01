@@ -35,5 +35,10 @@
   },
   "engines": {
     "node": "24.x"
+  },
+  "overrides": {
+    "mongoose": {
+      "mongodb": "6.22.0"
+    }
   }
 }
