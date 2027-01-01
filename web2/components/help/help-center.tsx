@@ -30,8 +30,7 @@ export function HelpCenter() {
   }, [q, group]);
   return (
     <div className="mx-auto w-[min(calc(100%-32px),1100px)] pt-6 pb-16 lg:pt-10">
-      <p className="eyebrow text-[var(--muted)]">Help</p>
-      <h1 className="mt-2 font-display text-[28px] leading-tight font-extrabold tracking-[-.02em] lg:text-[38px]">How can we help?</h1>
+      <h1 className="font-display text-[28px] leading-tight font-extrabold tracking-[-.02em] lg:text-[38px]">How can we help?</h1>
       <p className="mt-1.5 text-[15px] text-muted">Short answers to what students and organizers ask most.</p>
       <AskKintriva onShow={(key) => { setQ(''); setGroup('All'); requestAnimationFrame(() => { const d = document.getElementById(`help-${key}`) as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }); }} />
       <label className="mt-5 flex items-center gap-2.5 border-b-2 border-[var(--muted)] px-0.5 py-2 focus-within:border-green-text">

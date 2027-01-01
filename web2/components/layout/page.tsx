@@ -10,7 +10,7 @@ import { capCount, useLiveCounts } from '@/components/shell/live';
 
 /*
  * The site's page frame, after hacktoberfest.com: every screen opens with a deep-green hero band
- * (mono eyebrow, condensed heading, lead, actions), then a cream rail with its group's tabs,
+ * (condensed heading, lead, actions; `eyebrow` is accepted but no longer drawn), then a cream rail with its group's tabs,
  * then content in full-width bands ruled off in ink.
  */
 
@@ -19,7 +19,7 @@ export type Width = keyof typeof WIDTH;
 export const widthCls = (w: Width) => WIDTH[w];
 
 /** The hero band at the top of a page. */
-export function PageHero({ eyebrow, title, lead, actions, aside, asideFirst, children, center, compact, width = 'wide', id }: {
+export function PageHero({ title, lead, actions, aside, asideFirst, children, center, compact, width = 'wide', id }: {
   eyebrow?: React.ReactNode; title: React.ReactNode; lead?: React.ReactNode; actions?: React.ReactNode;
   /** Right-hand column on wide screens (stats, a logo, a status). */
   aside?: React.ReactNode;
@@ -35,8 +35,7 @@ export function PageHero({ eyebrow, title, lead, actions, aside, asideFirst, chi
       <div className={`${WIDTH[width]} ${pad} ${center ? 'flex flex-col items-center text-center' : ''}`}>
         <div className={aside ? 'grid items-end gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1fr)_auto]' : ''}>
           <div className={center ? 'flex flex-col items-center' : ''}>
-            {eyebrow ? <p className="font-mono text-[.72rem] font-semibold tracking-[.08em] text-[#D9CFF2] uppercase md:text-[.78rem]">{eyebrow}</p> : null}
-            <h1 id={id ?? 'page-h'} className={`${eyebrow ? 'mt-3.5' : ''} ${compact ? 'text-[clamp(1.58rem,3.18vw,2.53rem)]' : 'text-[clamp(1.87rem,4.04vw,3.25rem)]'} leading-[1] font-extrabold tracking-[-.03em] break-words [&_em]:not-italic`}>{title}</h1>
+            <h1 id={id ?? 'page-h'} className={`${compact ? 'text-[clamp(1.58rem,3.18vw,2.53rem)]' : 'text-[clamp(1.87rem,4.04vw,3.25rem)]'} leading-[1] font-extrabold tracking-[-.03em] break-words [&_em]:not-italic`}>{title}</h1>
             {lead ? <div className={`mt-4 max-w-[60ch] text-[1rem] leading-[1.55] text-[#D9CFF2] ${center ? 'mx-auto' : ''}`}>{lead}</div> : null}
             {actions ? <div className={`mt-7 flex flex-wrap gap-3.5 pr-1.5 pb-1.5 ${center ? 'justify-center' : ''}`}>{actions}</div> : null}
           </div>
@@ -75,13 +74,12 @@ export function Band({ tone = 'paper', width = 'wide', tight, className = '', in
   );
 }
 
-/** A band's heading: mono eyebrow, condensed title, optional lead and action on the right. */
-export function BandHead({ eyebrow, title, lead, action, small }: { eyebrow?: string; title: React.ReactNode; lead?: React.ReactNode; action?: React.ReactNode; small?: boolean }) {
+/** A band's heading (`eyebrow` is accepted but not drawn): condensed title, optional lead and action on the right. */
+export function BandHead({ title, lead, action, small }: { eyebrow?: string; title: React.ReactNode; lead?: React.ReactNode; action?: React.ReactNode; small?: boolean }) {
   return (
     <div className="mb-8 flex flex-col items-start gap-5 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        {eyebrow ? <p className="eyebrow text-red dark:text-gold">{eyebrow}</p> : null}
-        <h2 className={`${eyebrow ? 'mt-3' : ''} ${small ? 'text-[clamp(1.3rem,2.16vw,1.73rem)]' : 'text-[clamp(1.44rem,2.6vw,2.16rem)]'} leading-[1] font-extrabold tracking-[-.03em]`}>{title}</h2>
+        <h2 className={`${small ? 'text-[clamp(1.3rem,2.16vw,1.73rem)]' : 'text-[clamp(1.44rem,2.6vw,2.16rem)]'} leading-[1] font-extrabold tracking-[-.03em]`}>{title}</h2>
         {lead ? <div className="mt-3 max-w-[60ch] text-[1.02rem] leading-[1.55] text-muted">{lead}</div> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
