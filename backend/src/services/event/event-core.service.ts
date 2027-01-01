@@ -23,6 +23,7 @@ import { EventSpeakerModel } from '../../models/event-speaker.model';
 import { refundEventTickets, refundDayScopedTickets } from './event-ticket.service';
 import { notifySponsorshipEventCancelled, hideSponsorAnnouncementPosts } from '../sponsorship-notify.service';
 import { refundEventSponsorships } from '../sponsorship-payment.service';
+import { publicNamedHosts } from './event-named-hosts-public';
 import { chapterSponsorFor } from '../community/chapter-sponsor';
 import { EventSponsorModel } from '../../models/event-sponsor.model';
 import { EventBookmarkModel } from '../../models/event-bookmark.model';
@@ -362,6 +363,7 @@ export async function getEventBySlug(slug: string, viewerId?: string) {
     speakers,
     sponsors,
     chapterSponsor: chapterSponsorFor(community, event),
+    namedHosts: await publicNamedHosts(event as any),
     community: community
       ? {
           id: community._id.toString(), name: community.name, slug: community.slug, logo: community.logo,

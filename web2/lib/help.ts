@@ -41,6 +41,7 @@ export const HELP: HelpGroup[] = [
   ] },
   { title: 'Running an event', items: [
     { key: 'create-event', q: 'How do I create an event?', a: 'Press the + button, or Create on a computer, and follow the steps. You can save a draft and publish later.', link: { href: '/events/new', label: 'Create an event' } },
+    { key: 'event-hosts', q: 'How do I add a chief host, host or co-host?', a: 'In your event’s workspace, open Team, then Hosts. Pick Chief host, Host or Co-host and type their name. If they are on Kintriva, add their handle so their name links to their profile. They show under Hosted by on the event page, and it doesn’t let them manage the event.', link: { href: '/events/hosting', label: 'Open Organize' } },
     { key: 'add-helpers', q: 'How do I add helpers for the door?', a: 'In your event’s workspace, open Team and add people with their duty. Helpers can scan passes and get their own stamp.', link: { href: '/events/hosting', label: 'Open Organize' } },
     { key: 'bring-attendance', q: 'My event runs on Luma. How do I bring attendance over?', a: 'After the event, export the attendance list from Luma, or any site, as a CSV file with an email column. Upload it in your event’s workspace, then finalize.', link: { href: '/events/hosting', label: 'Open Organize' } },
     { key: 'event-report', q: 'How do I download the event report?', a: 'In your event’s workspace, press Download report and choose CSV or PDF.', link: { href: '/events/hosting', label: 'Open Organize' } },

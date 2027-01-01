@@ -14,12 +14,12 @@ const G: [RegExp, PageGuide][] = [
     'Preview': 'Preview: check how the event will look, go back to fix anything, then press Publish event.',
   } }],
   [/^\/events\/[^/]+\/edit$/, { name: 'Edit event', about: 'The same steps as creating an event. Change what you need and press Save changes on the last step.', keys: ['create-event'] }],
-  [/^\/events\/[^/]+\/manage$/, { name: 'Event workspace', about: 'The organizer\u2019s workspace for one event, in tabs: Overview, Attendees, Reports, Registration form and Team. Overview has the event\u2019s numbers, sharing, the report download and, after the event, the attendance steps.', keys: ['add-helpers', 'bring-attendance', 'event-report'], steps: {
+  [/^\/events\/[^/]+\/manage$/, { name: 'Event workspace', about: 'The organizer\u2019s workspace for one event, in tabs: Overview, Attendees, Reports, Registration form and Team. Overview has the event\u2019s numbers, sharing, the report download and, after the event, the attendance steps.', keys: ['add-helpers', 'bring-attendance', 'event-report', 'event-hosts'], steps: {
     'overview tab': 'Overview tab: see registrations and check-ins, share the event, download the report, and after the event review and finalize attendance so stamps and certificates go out.',
     'people tab': 'Attendees tab: see everyone who registered, approve or decline requests on approval events, and check people in or out by hand.',
     'reports tab': 'Reports tab: read and respond to reports students sent about the event.',
     'form tab': 'Registration form tab: add or change the questions students answer when they register.',
-    'team tab': 'Team tab: add helpers with their duty and arrival time. Helpers can scan passes at the door and get their own stamp. You can share the duty list.',
+    'team tab': 'Team tab: add helpers with their duty and arrival time. Helpers can scan passes at the door and get their own stamp. You can share the duty list. Hosts lists a chief host, host or co-host by name, with a Kintriva handle if they have one. Speakers and Sponsors are here too.',
   } }],
   [/^\/events\/[^/]+\/team$/, { name: 'Event team list', about: 'The list of helpers for an event with each person\u2019s duty, arrival time and the organizer\u2019s note. Save as PDF keeps a copy.', keys: ['add-helpers'] }],
   [/^\/events\/going$/, { name: 'My events', about: 'Events you registered for. Press Show pass to open your QR pass for the door. Events on another site show a Ticket on link instead, because their ticket is on that site.', keys: ['where-pass', 'check-in', 'cancel-place', 'registration-on-luma'] }],

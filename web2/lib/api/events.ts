@@ -29,6 +29,7 @@ type RawDetail = {
   viewerDuty?: { duty: string; note: string; reportAt: string | null } | null;
   organizer?: { id: string; name: string; username: string; avatar?: string } | null;
   personCoHosts?: { id: string; name: string; username: string; avatar?: string }[];
+  namedHosts?: { id: string; role: 'CHIEF_HOST' | 'HOST' | 'CO_HOST'; name: string; username?: string; avatar?: string }[];
   viewerPersonHostInvite?: { id: string } | null;
   viewerPartnershipInvite?: { partnershipId: string; communityName: string } | null;
   certificateOffer: Event['certificate'];
@@ -99,6 +100,7 @@ export async function getEvent(slug: string): Promise<EventDetail> {
     viewerDuty: r.viewerDuty ?? null,
     organizer: r.organizer ? { ...r.organizer, avatar: mediaUrl(r.organizer.avatar) } : null,
     personCoHosts: (r.personCoHosts ?? []).map((p) => ({ ...p, avatar: mediaUrl(p.avatar) })),
+    namedHosts: (r.namedHosts ?? []).map((h) => ({ id: h.id, role: h.role, name: h.name, username: h.username ?? '', avatar: mediaUrl(h.avatar) })),
     viewerPersonHostInvite: r.viewerPersonHostInvite ?? null,
     viewerPartnershipInvite: r.viewerPartnershipInvite ?? null,
     saved: Boolean(r.viewerBookmarked),
