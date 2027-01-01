@@ -275,17 +275,26 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             </m.section>
           ) : null}
 
-          {detail.sponsors.length ? (
-            <m.section variants={rise} aria-labelledby="sponsors-h">
-              <h2 id="sponsors-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 text-[15.5px] font-semibold text-muted">Sponsored by</h2>
-              <ul className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                {detail.sponsors.map((s) => {
-                  const inner = <>{s.logo ? <img src={s.logo} alt="" className="h-10 w-auto max-w-[120px] object-contain" /> : null}<b className="text-[15px]">{s.name}</b></>;
-                  return <li key={s.id}>{s.website ? <a href={s.website} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-2.5 hover:underline">{inner}</a> : <span className="flex items-center gap-2.5">{inner}</span>}</li>;
-                })}
-              </ul>
-            </m.section>
-          ) : null}
+          {detail.sponsors.length || (detail.chapterSponsor && !detail.chapterSponsor.hidden) ? (() => {
+            const chapter = detail.chapterSponsor && !detail.chapterSponsor.hidden ? detail.chapterSponsor : null;
+            return (
+              <m.section variants={rise} aria-labelledby="sponsors-h">
+                <h2 id="sponsors-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 text-[15.5px] font-semibold text-muted">Sponsored by</h2>
+                <ul className="flex flex-wrap items-center gap-x-6 gap-y-4">
+                  {chapter ? (
+                    <li className="flex items-center gap-2.5">
+                      {chapter.logo ? <img src={chapter.logo} alt="" className="size-10 shrink-0 rounded-full bg-cream object-contain" /> : <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-cream text-[14px] font-bold text-[#3D1D7D]">{chapter.name.slice(0, 1).toUpperCase()}</span>}
+                      <span><b className="block text-[15px]">{chapter.name}</b><small className="block text-[12.5px] text-muted">Chapter organization</small></span>
+                    </li>
+                  ) : null}
+                  {detail.sponsors.map((s) => {
+                    const inner = <>{s.logo ? <img src={s.logo} alt="" className="h-10 w-auto max-w-[120px] object-contain" /> : null}<span><b className="block text-[15px]">{s.name}</b>{chapter ? <small className="block text-[12.5px] font-normal text-muted">Added for this event</small> : null}</span></>;
+                    return <li key={s.id}>{s.website ? <a href={s.website} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-2.5 hover:underline">{inner}</a> : <span className="flex items-center gap-2.5">{inner}</span>}</li>;
+                  })}
+                </ul>
+              </m.section>
+            );
+          })() : null}
 
           {phase === 'LIVE' || phase === 'AFTER' ? <MemoriesSection eventId={event.id} eventTitle={event.title} signedIn={Boolean(user)} /> : null}
 

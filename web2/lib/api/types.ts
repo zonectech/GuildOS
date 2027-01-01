@@ -206,6 +206,8 @@ export interface EventDetail {
   saved: boolean;
   speakers: { id: string; name: string; title: string; organization: string; photo: string; role: string }[];
   sponsors: { id: string; name: string; logo: string; website: string; onCertificate: boolean }[];
+  /** A verified chapter's organization, filled in automatically; `hidden` when the organizer hid it here. */
+  chapterSponsor: { name: string; logo: string; hidden: boolean } | null;
   coHosts: Community[];
   contacts: { name: string; phone: string; email: string }[];
 }

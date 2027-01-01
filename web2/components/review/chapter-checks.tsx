@@ -1,0 +1,60 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import { decideChapter, pendingChapters, type PendingChapter } from '@/lib/api/chapter';
+import { Crest } from '@/components/brand/crest';
+import { Btn } from '@/components/ui/bits';
+import { useToast } from '@/components/ui/toast';
+
+/** Admin only: chapters waiting for a check, one card each, as in the approved prototype. */
+export function ChapterChecks() {
+  const toast = useToast();
+  const [list, setList] = useState<PendingChapter[] | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState('');
+  const load = useCallback(() => pendingChapters().then(setList).catch(() => setList([])), []);
+  useEffect(() => { void load(); }, [load]);
+  if (!list?.length) return null;
+
+  async function decide(id: string, decision: 'VERIFY' | 'MORE' | 'DECLINE', text = '') {
+    setBusy(id + decision);
+    try {
+      await decideChapter(id, decision, text);
+      toast(decision === 'VERIFY' ? 'Chapter verified' : decision === 'MORE' ? 'Question sent' : 'Declined');
+      setAsking(null); setNote(''); await load();
+    } catch (e) { toast(e instanceof Error ? e.message : 'Unable to save the decision'); }
+    finally { setBusy(''); }
+  }
+
+  return (
+    <section aria-labelledby="chapters-h" className="flex flex-col gap-4">
+      <div><h2 id="chapters-h" className="text-[18px] font-extrabold">Chapter checks</h2><p className="mt-1 text-[14px] text-muted">Admin only. One card per chapter waiting.</p></div>
+      {list.map((c) => (
+        <article key={c.id} className="flex flex-col gap-3 border-t-2 border-line pt-4">
+          <div className="flex items-center gap-3">
+            <Crest name={c.name} logo={c.logo} size={44} tilt={0} />
+            <span className="min-w-0"><b className="block truncate text-[16px]">{c.name}</b><small className="block text-[13px] text-muted">Lead: {c.lead || 'Unknown'} · asks to show as a campus chapter of {c.organization}</small></span>
+          </div>
+          <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-2 border-t border-line pt-3 text-[15px]">
+            <dt className="text-muted">Program email</dt><dd>{c.proof.programEmail ? (c.proof.emailVerified ? 'Code confirmed ✓' : `${c.proof.programEmail} · code not confirmed`) : '—'}</dd>
+            <dt className="text-muted">Acceptance email</dt><dd>{c.proof.file ? <a href={c.proof.file} target="_blank" rel="noopener noreferrer" className="font-semibold text-green-text hover:underline">Open the file</a> : '—'}</dd>
+            <dt className="text-muted">Profile link</dt><dd className="truncate">{c.proof.profileUrl ? <a href={c.proof.profileUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-green-text hover:underline">{c.proof.profileUrl.replace(/^https:\/\//, '')}</a> : '—'}</dd>
+          </dl>
+          {asking === c.id ? (
+            <div className="flex flex-col gap-2">
+              <textarea className="min-h-[80px] w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-green-text" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What do you need from the lead?" aria-label="What you need from the lead" />
+              <span className="flex gap-2"><Btn size="sm" disabled={note.trim().length < 5 || busy === c.id + 'MORE'} onClick={() => void decide(c.id, 'MORE', note)}>Send question</Btn><Btn size="sm" kind="secondary" onClick={() => { setAsking(null); setNote(''); }}>Cancel</Btn></span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Btn size="sm" disabled={busy === c.id + 'VERIFY'} onClick={() => void decide(c.id, 'VERIFY')}>Verify chapter</Btn>
+              <Btn size="sm" kind="secondary" onClick={() => setAsking(c.id)}>Ask for more</Btn>
+              <button type="button" disabled={busy === c.id + 'DECLINE'} onClick={() => void decide(c.id, 'DECLINE')} className="px-1 text-[14px] font-bold text-muted hover:text-ink">Decline</button>
+            </div>
+          )}
+          <p className="text-[13px] text-muted">Declining keeps the community running as a club of its own. The lead gets a notification either way.</p>
+        </article>
+      ))}
+    </section>
+  );
+}

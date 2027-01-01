@@ -176,6 +176,7 @@ export function RequestFlow() {
                 <Chip on={chapter} onClick={() => setD((x) => ({ ...x, chapter: true, role: !x.role || x.role === 'Founder' || x.role === 'President' ? 'Campus lead' : x.role }))}>A campus chapter</Chip>
               </div>
               {chapter ? <input className={field} value={d.parentOrg ?? ''} maxLength={80} onChange={(e) => set('parentOrg', e.target.value)} placeholder="The organization, e.g. Google Developer Groups" aria-label="The organization it belongs to" /> : null}
+              {chapter ? <small className="text-[13px] text-muted">After you send this, show that you lead the chapter in your community’s Settings. The organization shows on your page once a reviewer verifies it.</small> : null}
             </div>
             <div className="flex flex-col gap-2"><Label required>Your role</Label>
               <div className="flex flex-wrap gap-2">{roles.map((r) => <Chip key={r} on={d.role === r} onClick={() => { pickedOther.current = r === 'Other' ? 'role' : null; set('role', r); }}>{r}</Chip>)}</div>

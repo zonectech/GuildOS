@@ -58,6 +58,16 @@ export type CommunityDocument = {
   founder: mongoose.Types.ObjectId;
   /** The bigger organization this is a campus chapter of (e.g. a company's student program); '' for a club of its own. */
   parentOrganization: string;
+  /** Whether a reviewer has checked that the lead really leads a chapter of parentOrganization. */
+  chapterStatus: 'NONE' | 'PENDING' | 'MORE_INFO' | 'VERIFIED' | 'DECLINED';
+  parentOrganizationLogo: string;
+  /** Verified chapters list the organization under "Sponsored by" on their events unless this is off. */
+  chapterAutoSponsor: boolean;
+  /** Private proof for the chapter check; never sent to the public (select: false). */
+  chapterProof?: {
+    programEmail: string; emailVerified: boolean; codeHash: string; codeExpires: Date | null; codeAttempts: number; codeSentAt: Date | null;
+    file: string; profileUrl: string; submittedAt: Date | null; reviewerNote: string; reviewedAt: Date | null; reviewedBy: mongoose.Types.ObjectId | null;
+  };
   adminSuspended: boolean;
   archivedAt: Date | null;
   archivedBy: mongoose.Types.ObjectId | null;
@@ -132,6 +142,19 @@ const communitySchema = new Schema<CommunityDocument>(
     },
     founder: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     parentOrganization: { type: String, default: '', trim: true, maxlength: 80 },
+    chapterStatus: { type: String, enum: ['NONE', 'PENDING', 'MORE_INFO', 'VERIFIED', 'DECLINED'], default: 'NONE' },
+    parentOrganizationLogo: { type: String, default: '', trim: true },
+    chapterAutoSponsor: { type: Boolean, default: true },
+    chapterProof: {
+      type: new Schema({
+        programEmail: { type: String, default: '' }, emailVerified: { type: Boolean, default: false },
+        codeHash: { type: String, default: '' }, codeExpires: { type: Date, default: null }, codeAttempts: { type: Number, default: 0 }, codeSentAt: { type: Date, default: null },
+        file: { type: String, default: '' }, profileUrl: { type: String, default: '' }, submittedAt: { type: Date, default: null },
+        reviewerNote: { type: String, default: '' }, reviewedAt: { type: Date, default: null }, reviewedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+      }, { _id: false }),
+      default: undefined,
+      select: false,
+    },
     adminSuspended: { type: Boolean, default: false },
     archivedAt: { type: Date, default: null },
     archivedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },

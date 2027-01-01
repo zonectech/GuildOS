@@ -1033,7 +1033,11 @@ export async function updateCommunity(
       .slice(0, 10);
   }
   if (input.visibility !== undefined) community.visibility = input.visibility;
-  if (input.parentOrganization !== undefined) community.parentOrganization = String(input.parentOrganization ?? '').trim().slice(0, 80);
+  if (input.parentOrganization !== undefined) {
+    const next = String(input.parentOrganization ?? '').trim().slice(0, 80);
+    // A new organization needs a new chapter check.
+    if (next !== (community.parentOrganization ?? '')) { community.parentOrganization = next; community.chapterStatus = 'NONE'; }
+  }
   if (input.autoApprove !== undefined) community.autoApprove = input.autoApprove;
   if (input.accentColor !== undefined) {
     if (!(COMMUNITY_ACCENTS as readonly string[]).includes(input.accentColor)) throw new Error('Pick one of the accent colours offered');

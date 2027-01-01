@@ -35,6 +35,9 @@ export interface CommunityCard {
   replyIdentity: 'NAME_AND_TITLE' | 'TITLE_ONLY';
   /** The bigger organization this is a campus chapter of; '' for a club of its own. */
   parentOrganization: string;
+  /** Only a VERIFIED chapter may show its organization to the public. */
+  chapterStatus: 'NONE' | 'PENDING' | 'MORE_INFO' | 'VERIFIED' | 'DECLINED';
+  parentOrganizationLogo: string;
 }
 
 type RawCommunity = {
@@ -42,7 +45,7 @@ type RawCommunity = {
   university?: string; verificationStatus?: string; memberCount?: number; eventCount?: number; visibility?: 'PUBLIC' | 'PRIVATE'; autoApprove?: boolean;
   chatLinks?: { platform: string; url: string; label?: string }[]; whatsappLink?: string; createdAt?: string; rules?: string[];
   accentColor?: string; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>>; replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY';
-  parentOrganization?: string;
+  parentOrganization?: string; chapterStatus?: CommunityCard['chapterStatus']; parentOrganizationLogo?: string;
 };
 export const toCommunity = (c: RawCommunity): CommunityCard => ({
   id: c._id, slug: c.slug, name: c.name, summary: c.shortDescription ?? '', description: c.description ?? '', logo: mediaUrl(c.logo), cover: mediaUrl(c.coverImage),
@@ -53,6 +56,8 @@ export const toCommunity = (c: RawCommunity): CommunityCard => ({
   socials: { instagram: c.socialLinks?.instagram ?? '', x: c.socialLinks?.x ?? '', tiktok: c.socialLinks?.tiktok ?? '', linkedin: c.socialLinks?.linkedin ?? '', youtube: c.socialLinks?.youtube ?? '', facebook: c.socialLinks?.facebook ?? '', website: c.socialLinks?.website ?? '' },
   replyIdentity: c.replyIdentity ?? 'NAME_AND_TITLE',
   parentOrganization: c.parentOrganization ?? '',
+  chapterStatus: c.chapterStatus ?? 'NONE',
+  parentOrganizationLogo: mediaUrl(c.parentOrganizationLogo),
 });
 
 /** The help hub powers the docs and the assistant; it is not a campus community, so lists leave it out. */

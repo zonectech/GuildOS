@@ -145,6 +145,7 @@ import {
   setSponsorshipInquiryStatus,
 } from '../services/sponsorship.service';
 import { getSponsorshipReceipt, startSponsorshipCheckout, verifySponsorshipPayment } from '../services/sponsorship-payment.service';
+import { setChapterSponsorHidden } from '../services/community/chapter.service';
 import { getEventPremiumQuote, startEventPremiumCheckout, verifyPremiumPayment, reconcileEventPayments } from '../services/premium.service';
 import { payEventPremiumFromWallet, walletBalanceForPremium } from '../services/community.service';
 import { EventModel } from '../models/event.model';
@@ -1776,6 +1777,11 @@ eventsRouter.post('/:id/volunteers/copy', requireCommunityAuth, async (req: Auth
     const message = error instanceof Error ? error.message : 'Unable to copy that team';
     return res.status(statusFor(message)).json({ error: message });
   }
+});
+
+eventsRouter.patch('/:id/chapter-sponsor', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json(await setChapterSponsorHidden(req.params.id, req.userId as string, Boolean(req.body?.hidden))); }
+  catch (error) { const message = error instanceof Error ? error.message : 'Unable to change the sponsor'; return res.status(statusFor(message)).json({ error: message }); }
 });
 
 eventsRouter.post('/:id/sponsors', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
