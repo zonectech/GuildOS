@@ -35,16 +35,17 @@ export function shortTitle(t: string, max = 46) {
  */
 export function EventCover({ src, title, type, sizes, priority, caption, className = '', onRatio, whole }: {
   src?: string; title: string; type: string; sizes: string; priority?: boolean; caption?: string; className?: string;
-  /** Show the whole flyer, with a soft blurred fill around it (the event page). Lists fill the frame instead, like a marketplace's cards. */
+  /** Show the whole flyer, with a soft blurred fill around it (the event page). Lists show the whole flyer too, on a plain dark frame. */
   whole?: boolean;
   /** Called with the photo's width ÷ height once it loads, so a box can take the flyer's own shape. */
   onRatio?: (ratio: number) => void;
 }) {
   if (src && !whole) {
-    // Lists: the flyer fills its frame, centred, with nothing beside it.
+    // Lists: the whole flyer, never cropped, centred on a plain dark frame (no blur beside it).
+    // Card frames are 4:5, the tallest flyer the upload check allows, so most flyers fill them.
     return (
       <span className={`absolute inset-0 overflow-hidden bg-night ${className}`}>
-        <Image src={src} alt="" fill sizes={sizes} preload={priority} className="object-cover" onLoad={onRatio ? (e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) onRatio(i.naturalWidth / i.naturalHeight); } : undefined} />
+        <Image src={src} alt="" fill sizes={sizes} preload={priority} className="object-contain" onLoad={onRatio ? (e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) onRatio(i.naturalWidth / i.naturalHeight); } : undefined} />
       </span>
     );
   }

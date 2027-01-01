@@ -117,7 +117,7 @@ export function HappeningNow({ events, attended, live = true }: { events: Event[
             <div key={e.id} className={`relative w-[min(78vw,330px)] shrink-0 snap-start rounded-none ${live ? 'live-card' : ''}`}>
               <Link href={`/events/${e.slug}`} onClick={rememberList}
                 className="pop group flex h-full flex-col overflow-hidden border-2 border-night bg-surface">
-                <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-night">
+                <div className="relative aspect-[4/5] overflow-hidden border-b-2 border-night bg-night">
                   <div className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105"><EventCover src={e.cover} title={e.title} type={e.type} sizes="330px" /></div>
                   <span className="absolute top-3 left-3">{live ? <LiveBadge /> : <span className="inline-flex border-2 border-night bg-cream px-2 py-[3px] font-mono text-[11.5px] font-semibold text-night">{startsIn(e)}</span>}</span>
                   {attended?.has(e.id) ? <AttendedSeal event={e} /> : null}

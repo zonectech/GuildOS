@@ -347,7 +347,7 @@ function PublishedBody({ event, community, preview, unlisted }: { event: HostEve
       {unlisted ? null : (
       <m.div initial={{ y: -90, scale: 0.85, rotate: -4, opacity: 0 }} animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.5 }} className="pointer-events-none">
           <div className="flex items-center gap-3.5 text-ink">
-            <span className="relative block aspect-square w-[92px] shrink-0 overflow-hidden border-2 border-night bg-night"><EventCover src={preview.cover} title={preview.title} type={preview.type} sizes="92px" /></span>
+            <span className="relative block aspect-[4/5] w-[92px] shrink-0 overflow-hidden border-2 border-night bg-night"><EventCover src={preview.cover} title={preview.title} type={preview.type} sizes="92px" /></span>
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-[12.5px] font-semibold text-muted">Upcoming · {community?.name}</span>
               <b className="line-clamp-2 text-[15.5px] leading-snug font-semibold">{preview.title}</b>
@@ -446,7 +446,7 @@ function CoverPicker({ draft, onUpload, onClear, onType }: { draft: EventDraft; 
         </label>
         {draft.bannerImage ? <button type="button" onClick={onClear} className="inline-flex items-center gap-1 text-[14px] font-semibold text-muted hover:text-ink"><X size={14} />Use the {typeStyle(draft.type).label.toLowerCase()} pattern instead</button> : null}
       </div>
-      <span className="text-[12.5px] text-muted">Best: a square or 4:5 portrait flyer, at least 800 × 800 pixels (JPG, PNG or WebP, up to 5 MB). Event lists show it filled to a square; the event page shows all of it. No photo? The cover uses a pattern for the type you pick.</span>
+      <span className="text-[12.5px] text-muted">Best: a square or 4:5 portrait flyer, at least 800 × 800 pixels (JPG, PNG or WebP, up to 5 MB). Event lists and the event page show all of it, never cropped. No photo? The cover uses a pattern for the type you pick.</span>
       {held ? (
         <div role="alert" className="flex flex-col gap-2.5 border-l-4 border-coral py-1 pl-3">
           <p className="text-[14.5px]">{held.why}</p>
