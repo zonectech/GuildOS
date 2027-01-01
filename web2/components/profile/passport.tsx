@@ -241,7 +241,7 @@ function StampCard({ s, onOpen }: { s: StampT; onOpen: (s: StampT) => void }) {
   const role = roleLine(s);
   return (
     <button type="button" onClick={() => onOpen(s)} className="group flex w-[250px] shrink-0 flex-col gap-2 text-left md:w-auto" aria-label={`${s.eventTitle}, ${fmtDate(s.date, null, { year: true })}`}>
-      <span className="relative block aspect-[4/5] w-full overflow-hidden border-2 border-night bg-night">
+      <span className="relative block aspect-square w-full overflow-hidden border-2 border-night bg-night">
         <span className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105"><EventCover src={s.eventCover} title={s.eventTitle} type={s.eventType} sizes="(min-width: 768px) 30vw, 250px" /></span>
         <span className="absolute top-1.5 right-1.5" style={{ opacity: inkOf(s.eventId) }}><Stamp label={s.communityName || s.eventTitle} date={dateTile(s.date)} ink={s.role === 'ATTENDED' ? 'green' : s.role === 'HELPED' ? 'coral' : 'gold'} size={56} tilt={tiltOf(s.eventId)} /></span>
       </span>

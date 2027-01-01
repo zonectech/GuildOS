@@ -347,7 +347,7 @@ function PublishedBody({ event, community, preview, unlisted }: { event: HostEve
       {unlisted ? null : (
       <m.div initial={{ y: -90, scale: 0.85, rotate: -4, opacity: 0 }} animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.5 }} className="pointer-events-none">
           <div className="flex items-center gap-3.5 text-ink">
-            <span className="relative block aspect-[4/5] w-[92px] shrink-0 overflow-hidden border-2 border-night bg-night"><EventCover src={preview.cover} title={preview.title} type={preview.type} sizes="92px" /></span>
+            <span className="relative block aspect-square w-[92px] shrink-0 overflow-hidden border-2 border-night bg-night"><EventCover src={preview.cover} title={preview.title} type={preview.type} sizes="92px" /></span>
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-[12.5px] font-semibold text-muted">Upcoming · {community?.name}</span>
               <b className="line-clamp-2 text-[15.5px] leading-snug font-semibold">{preview.title}</b>
@@ -388,8 +388,8 @@ function ImportBox({ communityId, onImport }: { communityId: string; onImport: (
   );
 }
 
-/** The flyer standard: square up to 4:5 portrait, at least 800 pixels on the short side (Luma asks for square, 800 × 800 or more). */
-const FLYER = { minSide: 800, minRatio: 0.78, maxRatio: 1.05, maxBytes: 5 * 1024 * 1024 };
+/** The flyer standard: square, at least 800 × 800 pixels (as Luma asks). A little either way still counts as square. */
+const FLYER = { minSide: 800, minRatio: 0.95, maxRatio: 1.05, maxBytes: 5 * 1024 * 1024 };
 /** Reads the picture's size in the browser; returns why it's outside the standard, or '' when it fits. */
 async function flyerCheck(f: File): Promise<string> {
   const size = await new Promise<{ w: number; h: number } | null>((resolve) => {
@@ -404,8 +404,8 @@ async function flyerCheck(f: File): Promise<string> {
   const r = w / h;
   const issues: string[] = [];
   if (Math.min(w, h) < FLYER.minSide) issues.push(`It's small (${w} × ${h}), so it may look blurry. Aim for at least 800 × 800.`);
-  if (r > FLYER.maxRatio) issues.push(`It's wide (${w} × ${h}). Event lists show flyers as squares, so its sides will be cut off there.`);
-  else if (r < FLYER.minRatio) issues.push(`It's tall (${w} × ${h}). Event lists show flyers as squares, so its top and bottom will be cut off there.`);
+  if (r > FLYER.maxRatio) issues.push(`It's wide (${w} × ${h}), not square. Event lists show flyers as squares, so it will show smaller there, with empty bands above and below.`);
+  else if (r < FLYER.minRatio) issues.push(`It's tall (${w} × ${h}), not square. Event lists show flyers as squares, so it will show smaller there, with empty bands at the sides.`);
   return issues.join(' ');
 }
 
@@ -446,7 +446,7 @@ function CoverPicker({ draft, onUpload, onClear, onType }: { draft: EventDraft; 
         </label>
         {draft.bannerImage ? <button type="button" onClick={onClear} className="inline-flex items-center gap-1 text-[14px] font-semibold text-muted hover:text-ink"><X size={14} />Use the {typeStyle(draft.type).label.toLowerCase()} pattern instead</button> : null}
       </div>
-      <span className="text-[12.5px] text-muted">Best: a square or 4:5 portrait flyer, at least 800 × 800 pixels (JPG, PNG or WebP, up to 5 MB). Event lists and the event page show all of it, never cropped. No photo? The cover uses a pattern for the type you pick.</span>
+      <span className="text-[12.5px] text-muted">Best: a square flyer, at least 800 × 800 pixels (JPG, PNG or WebP, up to 5 MB). Event lists and the event page show all of it, never cropped. No photo? The cover uses a pattern for the type you pick.</span>
       {held ? (
         <div role="alert" className="flex flex-col gap-2.5 border-l-4 border-coral py-1 pl-3">
           <p className="text-[14.5px]">{held.why}</p>

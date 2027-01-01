@@ -104,7 +104,7 @@ export function EventTicket({ event, attended, href, actionLabel }: { event: Eve
             <CertChip event={event} />
           </span>
         </span>
-        <span className="relative m-2.5 aspect-[4/5] shrink-0 overflow-hidden rounded-none bg-night max-[460px]:hidden">
+        <span className="relative m-2.5 aspect-square shrink-0 overflow-hidden rounded-none bg-night max-[460px]:hidden">
           <EventCover src={event.cover} title={event.title} type={event.type} sizes="90px" className={past ? 'saturate-[.55]' : ''} />
         </span>
       </Link>
@@ -142,7 +142,7 @@ export function EventCompactCard({ event, attended }: { event: Event; attended?:
     <m.div whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }} transition={spring.soft} className={`group relative rounded-none ${live ? 'live-card' : ''}`}>
       <Link href={`/events/${event.slug}`} onClick={rememberList} aria-label={`${event.title}, ${shortWhen(event)}`}
         className={`flex flex-col overflow-hidden rounded-none border-2 bg-surface shadow-card transition-shadow hover:shadow-lift border-night`}>
-        <span className="relative aspect-[4/5] overflow-hidden border-b-2 border-night bg-night">
+        <span className="relative aspect-square overflow-hidden border-b-2 border-night bg-night">
           <span className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105"><EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1024px) 30vw, 92vw" className={past ? 'saturate-[.55]' : ''} /></span>
           <span className="absolute inset-x-0 top-0 flex items-start justify-between p-2.5">
             <DateTile value={event.startDate} tz={event.timezone} size="sm" />
@@ -178,7 +178,7 @@ export function EventGigCard({ event, attended, saved, onSave }: { event: Event;
   return (
     <div className={`group relative flex h-full flex-col gap-2.5 ${live ? 'live-card' : ''}`}>
       <Link href={`/events/${event.slug}`} onClick={rememberList} className="absolute inset-0 z-[1]" aria-label={`${cleanTitle(event.title)}, ${shortWhen(event)}`} />
-      <span className="relative block aspect-[4/5] overflow-hidden border-2 border-night bg-night">
+      <span className="relative block aspect-square overflow-hidden border-2 border-night bg-night">
         <span className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105">
           <EventCover src={event.cover} title={event.title} type={event.type} sizes="(min-width: 1280px) 24vw, (min-width: 640px) 46vw, 92vw" className={past ? 'saturate-[.55]' : ''} />
         </span>
