@@ -244,15 +244,15 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
                 <span className="text-[15px] text-muted">Join now and you&apos;ll hear about its first events before anyone else.</span>
               </div>
             ) : null}
-            {/* Phones skip the new-community note and member count: the Members tab has them. */}
-            <dl className={`${isNew ? 'hidden lg:flex' : 'flex'} flex-col gap-4 border-t-2 border-line pt-5`}>
+            {/* Phones end the side panel at the buttons: counts, rating and links show on computers only. */}
+            <dl className="hidden flex-col gap-4 border-t-2 border-line pt-5 lg:flex">
               <div className="hidden flex-col gap-2.5 lg:flex">
                 <div className="flex items-start justify-between gap-2"><span><dd className="font-display text-[22px] leading-none font-extrabold"><CountUp to={c.memberCount} /></dd><dt className="mt-1 text-[14px] text-muted">{c.memberCount === 1 ? 'Member' : 'Members'}</dt></span>
                   <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="text-[14px] font-semibold text-green-text hover:underline">See all</button></div>
                 {stack.length ? <AvatarStack people={stack} total={c.memberCount} max={6} size={30} label={`${c.memberCount} ${c.memberCount === 1 ? 'member' : 'members'}`} blurred={!user} /> : null}
               </div>
               {!isNew ? (
-                <div className="grid grid-cols-2 gap-3 border-line lg:border-t lg:pt-4">
+                <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
                   {([['Events hosted', eventCount], ['Total check-ins', checkIns]] as const).filter(([, v]) => v > 0).map(([k, v]) => (
                     <div key={k as string}><dd className="font-display text-[20px] leading-none font-extrabold"><CountUp to={v as number} /></dd><dt className="mt-1 text-[14px] text-muted">{k}</dt></div>
                   ))}
@@ -266,7 +266,7 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
               ) : null}
             </dl>
             {links.length ? (
-              <div className="box flex flex-col p-2">
+              <div className="box hidden flex-col p-2 lg:flex">
                 <p className="px-3 pt-2 pb-1 text-[13px] font-semibold text-muted">Find them on</p>
                 {links.map((l) => (
                   <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 py-2.5 text-[15px] font-semibold hover:bg-mist">
