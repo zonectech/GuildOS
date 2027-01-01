@@ -42,7 +42,7 @@ export function ChapterSettings({ communityId, onChange }: { communityId: string
   async function chooseLogo(f?: File) {
     if (!f) return;
     setBusy('logo');
-    try { const r = await uploadImages(f, null); done(await saveChapterDisplay(communityId, { logo: r.logo }), 'Logo saved'); }
+    try { const wasVerified = c?.status === 'VERIFIED'; const r = await uploadImages(f, null); const x = await saveChapterDisplay(communityId, { logo: r.logo }); done(x, wasVerified && x.status === 'PENDING' ? 'Logo saved — back to a reviewer to confirm the new logo' : 'Logo saved'); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to upload the logo'); }
     finally { setBusy(''); if (logoRef.current) logoRef.current.value = ''; }
   }

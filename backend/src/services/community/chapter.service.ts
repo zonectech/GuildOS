@@ -103,10 +103,19 @@ export async function verifyChapterCode(communityId: string, actorId: string, co
   return { verified: true };
 }
 
-/** Logo and automatic sponsor are the owner's to change at any time; they only show once verified. */
+/** The automatic sponsor toggle is the owner's to change at any time. The logo only shows once
+ *  verified, and a new logo on an already-verified chapter is an impersonation vector, so it goes
+ *  back to a reviewer before it shows again. */
 export async function updateChapterDisplay(communityId: string, actorId: string, input: { logo?: string; autoSponsor?: boolean }) {
   const c = await ownedCommunity(communityId, actorId);
-  if (input.logo !== undefined) c.parentOrganizationLogo = cleanUpload(input.logo);
+  if (input.logo !== undefined) {
+    const logo = cleanUpload(input.logo);
+    if (logo !== (c.parentOrganizationLogo ?? '') && c.chapterStatus === 'VERIFIED') {
+      c.chapterStatus = 'PENDING';
+      c.chapterProof = { ...(c.chapterProof ?? emptyProof()), submittedAt: new Date(), reviewedAt: null, reviewedBy: null, reviewerNote: '' };
+    }
+    c.parentOrganizationLogo = logo;
+  }
   if (input.autoSponsor !== undefined) c.chapterAutoSponsor = Boolean(input.autoSponsor);
   await c.save();
   return getChapterCheck(communityId, actorId);

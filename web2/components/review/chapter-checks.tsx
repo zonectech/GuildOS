@@ -29,6 +29,15 @@ export function ChapterChecks() {
   return (
     <section aria-labelledby="chapters-h" className="flex flex-col gap-4">
       <div><h2 id="chapters-h" className="text-[18px] font-extrabold">Chapter checks</h2><p className="mt-1 text-[14px] text-muted">Admin only. One card per chapter waiting.</p></div>
+      <details className="rounded-2xl border-2 border-line bg-mist px-4 py-3 text-[14px]">
+        <summary className="cursor-pointer font-semibold text-ink">Before you verify a chapter</summary>
+        <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-muted">
+          <li>Prefer the <b className="text-ink">program email with a confirmed code</b> — it is the only proof that can’t be faked.</li>
+          <li>If there’s only a file or link, the acceptance email must name <b className="text-ink">this community and this lead</b>, not just the organization.</li>
+          <li>Check the <b className="text-ink">logo is the real organization’s</b>, not a look-alike — it shows as a sponsor on their events once verified.</li>
+          <li>When anything is unclear, <b className="text-ink">Ask for more</b> rather than verify. Declining keeps the community running as a club.</li>
+        </ul>
+      </details>
       {list.map((c) => (
         <article key={c.id} className="flex flex-col gap-3 border-t-2 border-line pt-4">
           <div className="flex items-center gap-3">
