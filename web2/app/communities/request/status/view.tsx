@@ -38,7 +38,8 @@ export function RequestStatusView() {
     setList((prev) => { changed = JSON.stringify(prev?.map((r) => [r.id, r.status])) !== JSON.stringify(next.map((r) => [r.id, r.status])); return next; });
     // The big moment, once per approved community.
     const fresh = next.find((r) => r.status === 'APPROVED' && !seen(r.id));
-    if (fresh) setCelebrate(fresh);
+    // Mark it seen as soon as it shows, so leaving the page any way never brings it back.
+    if (fresh) { try { localStorage.setItem(SEEN(fresh.id), '1'); } catch { /* storage blocked */ } setCelebrate(fresh); }
     return changed;
   }, [user]);
 
@@ -50,7 +51,7 @@ export function RequestStatusView() {
   // While something is under review, check now and then (paused when the tab is hidden).
   usePoll(load, 20_000, Boolean(list?.some((r) => r.status === 'IN_REVIEW' || r.status === 'UPDATED')));
 
-  const closeCelebration = () => { if (celebrate) { try { localStorage.setItem(SEEN(celebrate.id), '1'); } catch { /* storage blocked */ } } setCelebrate(null); };
+  const closeCelebration = () => setCelebrate(null);
   if (!user) return gate;
 
   return (
@@ -79,7 +80,7 @@ export function RequestStatusView() {
         seal={celebrate ? <Crest name={celebrate.name} logo={celebrate.logo} size={190} tilt={0} /> : null}
         title={`${celebrate?.name ?? ''} is approved`}
         body={<>Your community is verified. You can run events, and every attendee&apos;s stamp carries your crest.</>}
-        action={<Btn kind="gold" size="lg" onClick={closeCelebration}>Set up your community</Btn>} />
+        action={<Btn kind="gold" size="lg" href={celebrate ? `/communities/${celebrate.slug}/manage?tab=settings` : undefined} onClick={closeCelebration}>Set up your community</Btn>} />
     </div>
     </>
   );
@@ -122,7 +123,8 @@ function SetupChecklist({ r }: { r: CommunityVerificationRequest }) {
     { label: 'Add a cover', done: Boolean(r.cover), href: `/communities/${r.slug}/manage?tab=settings` },
     { label: 'Write a bio', done: r.description.trim().length > 40, href: `/communities/${r.slug}/manage?tab=settings` },
     { label: 'Set community rules', done: r.hasRules, href: `/communities/${r.slug}/manage?tab=settings` },
-    { label: 'Invite admins', done: r.leaderCount > 1, href: `/communities/${r.slug}/manage?tab=members` },
+    // Ticks once someone else is a leader: invite them, then make them Admin in Members.
+    { label: 'Make someone an admin', hint: 'Invite them, then choose Admin for them in Members.', done: r.leaderCount > 1, href: `/communities/${r.slug}/manage?tab=members` },
     { label: 'Create your first event', done: r.eventCount > 0, href: `/events/new?community=${r.slug}` },
   ];
   const done = items.filter((i) => i.done).length;
@@ -135,7 +137,7 @@ function SetupChecklist({ r }: { r: CommunityVerificationRequest }) {
             <Link href={i.href} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-mist">
               <m.span initial={false} animate={{ scale: i.done ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.3, delay: n * 0.05 }}
                 className={`grid size-6 shrink-0 place-items-center rounded-full border-2 ${i.done ? 'border-green bg-green text-white' : 'border-line'}`}>{i.done ? <Check size={13} strokeWidth={3.5} /> : null}</m.span>
-              <span className={`text-[15px] ${i.done ? 'text-muted line-through' : 'font-semibold'}`}>{i.label}</span>
+              <span className="min-w-0"><span className={`block text-[15px] ${i.done ? 'text-muted line-through' : 'font-semibold'}`}>{i.label}</span>{'hint' in i && i.hint && !i.done ? <small className="block text-[13px] text-muted">{i.hint}</small> : null}</span>
             </Link>
           </li>
         ))}
