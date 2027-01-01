@@ -8,6 +8,7 @@ import { createNotification } from '../notification.service';
 import { alertAdminsOfReview } from './review-alerts';
 import { sendEmail, chapterCodeEmail } from '../../utils/email';
 import { requireEditableEvent } from '../event/event-core.service';
+import { chapterLeadSchool, schoolEmailNeeded, twinMessage, verifiedChapterTwin } from './chapter-school';
 
 /**
  * Campus chapters: a community that belongs to a bigger organization. The lead shows proof
@@ -37,9 +38,12 @@ function emptyProof() {
 export async function getChapterCheck(communityId: string, actorId: string) {
   const c = await ownedCommunity(communityId, actorId);
   const p = c.chapterProof;
+  const school = await chapterLeadSchool(actorId, c.university);
+  const twin = c.chapterStatus === 'VERIFIED' ? null : await verifiedChapterTwin(c.university, c.parentOrganization ?? '', c._id.toString());
   return {
     status: c.chapterStatus ?? 'NONE', organization: c.parentOrganization ?? '', logo: c.parentOrganizationLogo ?? '', autoSponsor: c.chapterAutoSponsor !== false,
     programEmail: p?.programEmail ?? '', emailVerified: Boolean(p?.emailVerified), file: p?.file ?? '', profileUrl: p?.profileUrl ?? '', reviewerNote: p?.reviewerNote ?? '',
+    school: c.university, schoolEmail: school.email, schoolEmailOk: school.ok, twin: twin?.name ?? '',
   };
 }
 
@@ -48,6 +52,9 @@ export async function submitChapterProof(communityId: string, actorId: string, i
   const c = await ownedCommunity(communityId, actorId);
   const organization = String(input.organization ?? c.parentOrganization ?? '').trim().slice(0, 80);
   if (organization.length < 2) throw new Error('Add the organization your chapter belongs to');
+  const twin = await verifiedChapterTwin(c.university, organization, c._id.toString());
+  if (twin) throw new Error(twinMessage(twin, organization, c.university));
+  if (!(await chapterLeadSchool(actorId, c.university)).ok) throw new Error(schoolEmailNeeded(c.university));
   const programEmail = String(input.programEmail ?? '').trim().toLowerCase();
   if (programEmail && (programEmail.length > 254 || !looksLikeEmail(programEmail))) throw new Error('Enter a valid program email');
   const file = cleanUpload(input.file);
@@ -136,7 +143,12 @@ export async function listPendingChapters() {
   const rows = await CommunityModel.find({ chapterStatus: 'PENDING', archivedAt: null }).select('+chapterProof name slug logo university founder parentOrganization parentOrganizationLogo').sort({ updatedAt: 1 }).limit(100).lean();
   const founders = await UserModel.find({ _id: { $in: rows.map((r) => r.founder) } }).select('fullName').lean();
   const nameOf = new Map(founders.map((u) => [u._id.toString(), u.fullName]));
+  const extra = new Map(await Promise.all(rows.map(async (r) => {
+    const [school, twin] = await Promise.all([chapterLeadSchool(r.founder.toString(), r.university), verifiedChapterTwin(r.university, r.parentOrganization ?? '', r._id.toString())]);
+    return [r._id.toString(), { schoolEmail: school.email, schoolEmailOk: school.ok, twin: twin?.name ?? '' }] as const;
+  })));
   return rows.map((r) => ({
+    ...extra.get(r._id.toString()),
     id: r._id.toString(), name: r.name, slug: r.slug, logo: r.logo, school: r.university, organization: r.parentOrganization, organizationLogo: r.parentOrganizationLogo,
     lead: nameOf.get(r.founder.toString()) ?? '',
     proof: { programEmail: r.chapterProof?.programEmail ?? '', emailVerified: Boolean(r.chapterProof?.emailVerified), file: r.chapterProof?.file ?? '', profileUrl: r.chapterProof?.profileUrl ?? '', submittedAt: r.chapterProof?.submittedAt ?? null },
@@ -150,6 +162,10 @@ export async function decideChapter(adminId: string, communityId: string, decisi
   if (decision !== 'VERIFY' && decision !== 'MORE' && decision !== 'DECLINE') throw new Error('Choose verify, ask for more or decline');
   const text = String(note ?? '').trim().slice(0, 500);
   if (decision === 'MORE' && text.length < 5) throw new Error('Say what you need from the lead');
+  if (decision === 'VERIFY') {
+    const twin = await verifiedChapterTwin(c.university, c.parentOrganization, c._id.toString());
+    if (twin) throw new Error(twinMessage(twin, c.parentOrganization, c.university));
+  }
   c.chapterStatus = decision === 'VERIFY' ? 'VERIFIED' : decision === 'MORE' ? 'MORE_INFO' : 'DECLINED';
   c.chapterProof = { ...(c.chapterProof ?? emptyProof()), reviewerNote: text, reviewedAt: new Date(), reviewedBy: new mongoose.Types.ObjectId(adminId) };
   await c.save();

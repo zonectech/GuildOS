@@ -4,6 +4,8 @@ export type ChapterStatus = 'NONE' | 'PENDING' | 'MORE_INFO' | 'VERIFIED' | 'DEC
 export type ChapterCheck = {
   status: ChapterStatus; organization: string; logo: string; autoSponsor: boolean;
   programEmail: string; emailVerified: boolean; file: string; profileUrl: string; reviewerNote: string;
+  /** The lead's verified school email for the chapter's school, and the verified chapter of the same organization there, if any. */
+  school: string; schoolEmail: string; schoolEmailOk: boolean; twin: string;
 };
 type RawCheck = Omit<ChapterCheck, 'logo'> & { logo: string };
 const toCheck = (c: RawCheck): ChapterCheck => ({ ...c, logo: mediaUrl(c.logo) });
@@ -24,6 +26,7 @@ export const setChapterSponsorHidden = (eventId: string, hidden: boolean) => api
 /* ── Admin ── */
 export type PendingChapter = {
   id: string; name: string; slug: string; logo: string; school: string; organization: string; organizationLogo: string; lead: string;
+  schoolEmail: string; schoolEmailOk: boolean; twin: string;
   proof: { programEmail: string; emailVerified: boolean; file: string; profileUrl: string; submittedAt: string | null };
 };
 export const pendingChapters = () => api<{ chapters: PendingChapter[] }>('/api/admin/communities/chapters/pending')
