@@ -11,8 +11,8 @@ import { requireEditableEvent } from '../event/event-core.service';
 import { chapterLeadSchool, schoolEmailNeeded, twinMessage, verifiedChapterTwin } from './chapter-school';
 
 /**
- * Campus chapters: a community that belongs to a bigger organization. The lead shows proof
- * (a program email confirmed by code, or the acceptance email as a file), an admin checks it,
+ * Campus chapters: a community that belongs to a bigger organization. The lead verifies a school email
+ * from the chapter's school and confirms their program email by code (the acceptance email is extra), an admin checks it,
  * and only then does the organization's name and logo show, and fill in as a sponsor on events.
  */
 export type ChapterDecision = 'VERIFY' | 'MORE' | 'DECLINE';
@@ -58,7 +58,7 @@ export async function submitChapterProof(communityId: string, actorId: string, i
   const programEmail = String(input.programEmail ?? '').trim().toLowerCase();
   if (programEmail && (programEmail.length > 254 || !looksLikeEmail(programEmail))) throw new Error('Enter a valid program email');
   const file = cleanUpload(input.file);
-  if (!programEmail && !file) throw new Error('Add your program email or your acceptance email');
+  if (!programEmail) throw new Error('Add your program email: the address the organization gave you as a lead or ambassador');
   const previous = c.chapterProof ?? emptyProof();
   const sameEmail = Boolean(programEmail) && previous.programEmail === programEmail;
   if (organization !== c.parentOrganization) c.chapterAutoSponsor = true;
@@ -163,6 +163,10 @@ export async function decideChapter(adminId: string, communityId: string, decisi
   const text = String(note ?? '').trim().slice(0, 500);
   if (decision === 'MORE' && text.length < 5) throw new Error('Say what you need from the lead');
   if (decision === 'VERIFY') {
+    // Both emails are what tells a real chapter apart: the school email shows they study there,
+    // the confirmed program email shows the organization made them a lead.
+    if (!c.chapterProof?.emailVerified) throw new Error('The lead hasn’t confirmed their program email yet. Ask for more, or wait for the code to be confirmed.');
+    if (!(await chapterLeadSchool(c.founder.toString(), c.university)).ok) throw new Error('The lead hasn’t verified a school email from this school yet.');
     const twin = await verifiedChapterTwin(c.university, c.parentOrganization, c._id.toString());
     if (twin) throw new Error(twinMessage(twin, c.parentOrganization, c.university));
   }

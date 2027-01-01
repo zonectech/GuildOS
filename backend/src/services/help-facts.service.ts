@@ -3,6 +3,8 @@ import { EventModel } from '../models/event.model';
 import { EventRegistrationModel } from '../models/event-registration.model';
 import { CertificateModel } from '../models/certificate.model';
 import { getCommunityBySlug } from './community/community-core.service';
+import { CommunityModel } from '../models/community.model';
+import { chapterLeadSchool } from './community/chapter-school';
 import { MembershipModel } from '../models/membership.model';
 import { CommunityJoinRequestModel } from '../models/community-join-request.model';
 import { UserModel } from '../models/user.model';
@@ -69,6 +71,16 @@ async function communityFacts(slug: string, userId?: string): Promise<string[]> 
     CommunityJoinRequestModel.findOne({ communityId: c._id, userId }).select('status').lean() as Promise<{ status?: string } | null>,
   ]);
   facts.push(member ? 'You are a member.' : request?.status === 'PENDING' ? 'Your request to join is waiting for the leaders.' : request?.status === 'REJECTED' ? 'Your request to join was declined.' : 'You are not a member.');
+  // The owner's own chapter check, so "why isn't my chapter showing?" gets a real answer.
+  if (c.parentOrganization && String(c.founder?._id ?? c.founder) === userId) {
+    const own = await CommunityModel.findById(c._id).select('+chapterProof chapterStatus university parentOrganization').lean() as Record<string, any> | null;
+    if (own) {
+      const school = await chapterLeadSchool(userId, own.university ?? '');
+      const status: Record<string, string> = { NONE: 'not sent for review yet', PENDING: 'waiting for a reviewer', MORE_INFO: 'waiting for more from you', VERIFIED: 'verified', DECLINED: 'not approved' };
+      facts.push(`You own this community. Its chapter check for ${own.parentOrganization} is ${status[own.chapterStatus ?? 'NONE'] ?? 'not sent yet'}.`);
+      if (own.chapterStatus !== 'VERIFIED') facts.push(`Your school email from ${own.university} is ${school.ok ? 'verified' : 'not verified yet'}. Your program email is ${own.chapterProof?.emailVerified ? 'confirmed' : own.chapterProof?.programEmail ? 'added but not confirmed with the code yet' : 'not added yet'}. Both are needed, in Settings under Campus chapter of.`);
+    }
+  }
   return facts;
 }
 
