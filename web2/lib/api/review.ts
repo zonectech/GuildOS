@@ -96,6 +96,10 @@ export function uploadLetter(file: File) {
 export interface NewCommunity {
   name: string; school: string; category: string; summary: string; description: string; chatLink: string;
   logo: string; cover: string; method: 'SCHOOL_EMAIL' | 'LETTER'; letter: string; note: string; handle: string;
+  /** Set for a campus chapter of a bigger organization. */
+  parentOrganization?: string;
+  /** The creator's title on the team, e.g. Founder or Campus lead. */
+  creatorTitle?: string;
 }
 const platformOf = (url: string) => (/whatsapp/i.test(url) ? 'WHATSAPP' : /discord/i.test(url) ? 'DISCORD' : /t\.me|telegram/i.test(url) ? 'TELEGRAM' : /slack/i.test(url) ? 'SLACK' : 'OTHER');
 
@@ -107,6 +111,7 @@ export async function submitCommunity(c: NewCommunity) {
       logo: c.logo, coverImage: c.cover, chatLinks: [{ platform: platformOf(c.chatLink), url: c.chatLink }],
       visibility: 'PUBLIC', autoApprove: true,
       verificationMethod: c.method === 'SCHOOL_EMAIL' ? 'UNIVERSITY_EMAIL' : 'MANUAL', endorsementLetter: c.letter, requestNote: c.note,
+      parentOrganization: c.parentOrganization ?? '', creatorTitle: c.creatorTitle ?? '',
     }),
   });
   return toRequest(r.community);

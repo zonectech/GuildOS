@@ -275,6 +275,18 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             </m.section>
           ) : null}
 
+          {detail.sponsors.length ? (
+            <m.section variants={rise} aria-labelledby="sponsors-h">
+              <h2 id="sponsors-h" className="mb-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2 text-[15.5px] font-semibold text-muted">Sponsored by</h2>
+              <ul className="flex flex-wrap items-center gap-x-6 gap-y-4">
+                {detail.sponsors.map((s) => {
+                  const inner = <>{s.logo ? <img src={s.logo} alt="" className="h-10 w-auto max-w-[120px] object-contain" /> : null}<b className="text-[15px]">{s.name}</b></>;
+                  return <li key={s.id}>{s.website ? <a href={s.website} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-2.5 hover:underline">{inner}</a> : <span className="flex items-center gap-2.5">{inner}</span>}</li>;
+                })}
+              </ul>
+            </m.section>
+          ) : null}
+
           {phase === 'LIVE' || phase === 'AFTER' ? <MemoriesSection eventId={event.id} eventTitle={event.title} signedIn={Boolean(user)} /> : null}
 
           <m.section variants={rise} aria-labelledby="hosts-h">

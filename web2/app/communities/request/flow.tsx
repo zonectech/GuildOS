@@ -20,9 +20,11 @@ import { HandleField, toHandle, type HandleState } from '@/components/communitie
 
 const CATEGORIES = ['Tech', 'Faith', 'Career', 'Arts', 'Sports', 'Departmental', 'Social', 'Health', 'Entrepreneurship', 'Other'];
 const ROLES = ['Founder', 'President', 'Executive member', 'Faculty adviser', 'Other'];
+/** A campus chapter of a bigger organization: its leader is a lead, not a founder. */
+const CHAPTER_ROLES = ['Campus lead', 'Co-lead', 'Core team member', 'Faculty adviser', 'Other'];
 const DRAFT = 'otr-community-request';
 
-type Draft = { handle: string; name: string; school: string; category: string; otherCategory: string; summary: string; description: string; role: string; otherRole: string; chatLink: string; method: 'SCHOOL_EMAIL' | 'LETTER'; note: string };
+type Draft = { handle: string; name: string; school: string; category: string; otherCategory: string; summary: string; description: string; role: string; otherRole: string; chatLink: string; method: 'SCHOOL_EMAIL' | 'LETTER'; note: string; chapter?: boolean; parentOrg?: string };
 const EMPTY: Draft = { handle: '', name: '', school: '', category: '', otherCategory: '', summary: '', description: '', role: '', otherRole: '', chatLink: '', method: 'LETTER', note: '' };
 /** "Other" means what they typed. */
 const categoryOf = (d: Draft) => (d.category === 'Other' ? d.otherCategory.trim() : d.category);
@@ -84,7 +86,10 @@ export function RequestFlow() {
   const coverUrl = useObjectUrl(cover);
   const schoolVerified = Boolean(proof?.verified && proof.selectedMatches);
 
+  const chapter = Boolean(d.chapter);
+  const roles = chapter ? CHAPTER_ROLES : ROLES;
   const missingDetails = [
+    chapter && (d.parentOrg ?? '').trim().length < 2 ? 'the organization it belongs to' : '',
     d.name.trim().length < 3 ? 'community name' : '', handleState === 'bad' ? 'a free handle' : '', d.school.trim().length < 2 ? 'school' : '', !d.category ? 'category' : d.category === 'Other' && d.otherCategory.trim().length < 2 ? 'your category' : '',
     d.summary.trim().length < 10 ? 'what your community does' : '', !d.role ? 'your role' : d.role === 'Other' && d.otherRole.trim().length < 2 ? 'what your role is' : '',
     !/^https?:\/\/\S+\.\S+/.test(d.chatLink.trim()) ? 'group chat link' : '', !logo ? 'logo' : '',
@@ -124,7 +129,8 @@ export function RequestFlow() {
       const req = await submitCommunity({
         name: d.name.trim(), handle: (d.handle || toHandle(d.name)).replace(/-+$/, ''), school: d.school.trim(), category: categoryOf(d), summary: d.summary.trim(), description: d.description.trim(),
         chatLink: d.chatLink.trim(), logo: images.logo, cover: images.coverImage, method: d.method, letter: letter?.path ?? '',
-        note: [`Role: ${roleOf(d)}.`, d.note.trim()].filter(Boolean).join(' '),
+        note: [`Role: ${roleOf(d)}.`, chapter ? `Campus chapter of ${(d.parentOrg ?? '').trim()}.` : '', d.note.trim()].filter(Boolean).join(' '),
+        parentOrganization: chapter ? (d.parentOrg ?? '').trim() : '', creatorTitle: roleOf(d),
       });
       try { localStorage.removeItem(DRAFT); } catch { /* storage blocked */ }
       router.push(`/communities/request/status?sent=${req.id}`);
@@ -164,8 +170,15 @@ export function RequestFlow() {
             <label className="flex flex-col gap-1.5"><Label hint="Goals, activities, who can join.">More about it <span className="font-normal text-muted">(optional)</span></Label>
               <textarea className={`${field} h-auto min-h-[110px] py-3`} maxLength={2000} value={d.description} onChange={(e) => set('description', e.target.value)} />
             </label>
+            <div className="flex flex-col gap-2"><Label required hint="A campus chapter belongs to a bigger organization, like a company's student program. Its leader shows as a lead, not a founder.">Whose community is it?</Label>
+              <div className="flex flex-wrap gap-2">
+                <Chip on={!chapter} onClick={() => setD((x) => ({ ...x, chapter: false, role: CHAPTER_ROLES.includes(x.role) && !ROLES.includes(x.role) ? '' : x.role }))}>Our own club</Chip>
+                <Chip on={chapter} onClick={() => setD((x) => ({ ...x, chapter: true, role: !x.role || x.role === 'Founder' || x.role === 'President' ? 'Campus lead' : x.role }))}>A campus chapter</Chip>
+              </div>
+              {chapter ? <input className={field} value={d.parentOrg ?? ''} maxLength={80} onChange={(e) => set('parentOrg', e.target.value)} placeholder="The organization, e.g. Google Developer Groups" aria-label="The organization it belongs to" /> : null}
+            </div>
             <div className="flex flex-col gap-2"><Label required>Your role</Label>
-              <div className="flex flex-wrap gap-2">{ROLES.map((r) => <Chip key={r} on={d.role === r} onClick={() => { pickedOther.current = r === 'Other' ? 'role' : null; set('role', r); }}>{r}</Chip>)}</div>
+              <div className="flex flex-wrap gap-2">{roles.map((r) => <Chip key={r} on={d.role === r} onClick={() => { pickedOther.current = r === 'Other' ? 'role' : null; set('role', r); }}>{r}</Chip>)}</div>
               {d.role === 'Other' ? <input autoFocus={pickedOther.current === 'role'} className={field} value={d.otherRole} maxLength={60} onChange={(e) => set('otherRole', e.target.value)} placeholder="Type your role, e.g. Publicity secretary" aria-label="Your role" /> : null}
             </div>
             <label className="flex flex-col gap-1.5"><Label required hint="WhatsApp, Telegram or Discord. Members use it to reach the community.">Group chat link</Label>
@@ -263,6 +276,7 @@ export function RequestFlow() {
             </div>
             <dl className="grid gap-2 rounded-2xl border-2 border-line bg-surface p-4 text-[15px] sm:grid-cols-[150px_1fr]">
               <dt className="text-muted">Your role</dt><dd className="font-semibold">{roleOf(d)}</dd>
+              {chapter ? <><dt className="text-muted">Chapter of</dt><dd className="font-semibold">{(d.parentOrg ?? '').trim()}</dd></> : null}
               <dt className="text-muted">Evidence</dt><dd className="font-semibold">{d.method === 'SCHOOL_EMAIL' ? `School email: ${proof?.email}` : `Letter: ${letter?.file.name}`}</dd>
               <dt className="text-muted">Group chat</dt><dd className="truncate font-semibold">{d.chatLink}</dd>
               {d.note ? <><dt className="text-muted">Note</dt><dd>{d.note}</dd></> : null}
