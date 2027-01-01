@@ -262,7 +262,7 @@ export function Skyline({ spots, title, lead, actions }: { spots: Spot[]; title:
     <div ref={stage} className={`relative flex touch-manipulation flex-col justify-between overflow-hidden text-cream select-none ${playing ? 'h-[calc(100svh-var(--nav-h)-74px-env(safe-area-inset-bottom))] min-h-[460px] lg:h-[calc(100svh-var(--nav-h)-4px)] lg:min-h-[560px]' : 'gap-10 lg:gap-12'}`}>
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
       <div ref={copy} className="relative shrink-0 px-[max(5vw,16px)] pt-[clamp(24px,4vw,52px)] pb-2">
-        <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 min-[860px]:grid-cols-[minmax(0,1fr)_auto] ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
+        <div className={`mx-auto grid max-w-[1280px] items-end gap-x-10 gap-y-5 transition-[opacity,transform,visibility] duration-300 ${playing ? 'invisible -translate-y-2.5 opacity-0' : ''}`}>
           <div>
             <h1 className="max-w-[13em] text-[clamp(1.87rem,3.9vw,3.25rem)] leading-[1] font-extrabold tracking-[-.03em]">
               {result ? (result.best ? <>New best: <em className="not-italic">{tickets(result.n)}</em></> : <>Campus run: <em className="not-italic">{tickets(result.n)}</em></>) : title}

@@ -126,7 +126,7 @@ export function HappeningNow({ events, attended, live = true }: { events: Event[
                   <b className="line-clamp-2 font-display text-[19px] leading-[1.02] font-extrabold tracking-[-.02em]">{e.title}</b>
                   <span className="truncate font-mono text-[12.5px] text-muted">{shortWhen(e)} · {e.mode === 'VIRTUAL' ? 'Online' : e.venue || e.state || 'Venue to be announced'}</span>
                   <span className="truncate text-[14px] text-muted">by <b className="font-semibold text-ink">{e.community.name}</b></span>
-                  <span className="mt-auto pt-1"><GoingLine event={e} phase={phase} /></span>
+                  <span className="mt-auto pt-1 empty:hidden"><GoingLine event={e} phase={phase} /></span>
                 </div>
               </Link>
             </div>

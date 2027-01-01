@@ -53,7 +53,8 @@ export function GoingLine({ event, phase }: { event: Event; phase: EventPhase })
   if (event.external) return <span className="truncate text-[14px] font-semibold text-muted">{event.externalRegistration ? `Registration on ${event.externalRegistration.label}` : 'Registration on another site'}</span>;
   const guests = faces ?? emptyGuestList(event);
   const verb = countWord(event);
-  if (!guests.count) return <span ref={ref} className="text-[14px] font-semibold text-muted">{verb === 'attended' ? 'No attendance recorded' : verb === 'registered' ? 'Attendance not final yet' : 'Be the first to go'}</span>;
+  // Nobody yet on an upcoming event: say nothing rather than filler.
+  if (!guests.count) return verb === 'attended' || verb === 'registered' ? <span ref={ref} className="text-[14px] font-semibold text-muted">{verb === 'attended' ? 'No attendance recorded' : 'Attendance not final yet'}</span> : null;
   const pictured = user ? guests.entries.slice(0, Math.min(4, guests.count)).map((g) => ({ id: g.id, name: g.name, avatar: g.avatar })) : [];
   const others = guests.count - pictured.length;
   const names = pictured.slice(0, 2).map((p) => p.name);

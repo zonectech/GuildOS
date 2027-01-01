@@ -188,7 +188,8 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
             <Row icon={<IconTile>{event.mode === 'VIRTUAL' ? <Globe size={20} /> : <MapPin size={20} />}</IconTile>} title={placeLabel(event)} sub={placeSub}>
             </Row>
             <VenueMap event={event} />
-            <Row icon={<IconTile><Ticket size={20} /></IconTile>} title={status} sub={statusSub} />
+            {/* Open registration here is on the register card already, so this row only says other states. */}
+            {status === 'Registration open' ? null : <Row icon={<IconTile><Ticket size={20} /></IconTile>} title={status} sub={statusSub} />}
             {/* Events run on another site can still give certificates: the organizer brings its attendance list here. */}
             {!cancelled && (event.certificate !== 'NONE' || event.finalized) ? (
               <Row icon={<IconTile><Award size={20} className={event.certificate !== 'NONE' ? 'text-[var(--stamp-gold)]' : ''} /></IconTile>}

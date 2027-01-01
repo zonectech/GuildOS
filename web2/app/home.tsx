@@ -110,13 +110,13 @@ export function Home({ events, communities }: { events: Event[] | null; communit
           <h2 id="week-h" className={h2}>{weekIsWeek ? 'This week on campus' : week.length ? 'Coming up on campus' : 'Events'}</h2>
           {week.length ? (
             <>
-            <ul className="mt-4 flex max-w-[720px] flex-col gap-3 lg:hidden">
+            <ul className="mt-2 flex max-w-[720px] flex-col divide-y divide-white/15 lg:hidden">
               {week.map((e) => (
                 <li key={e.id}>
-                  <Link href={`/events/${e.slug}`} className="flex items-center gap-4 border-2 border-night bg-white/[.07] p-3 pr-4 shadow-[5px_5px_0_#190A38] hover:shadow-[3px_3px_0_#190A38]">
+                  <Link href={`/events/${e.slug}`} className="group flex items-center gap-4 py-3">
                     {e.startDate ? <DayTile iso={e.startDate} /> : null}
                     <span className="min-w-0">
-                      <b className="block truncate text-[16.5px] font-semibold">{cleanTitle(e.title)}</b>
+                      <b className="block truncate text-[16.5px] font-semibold group-hover:underline">{cleanTitle(e.title)}</b>
                       <small className="block truncate text-[14px] text-[#D9CFF2]">
                         {e.community.name}{e.goingCount ? ` · ${e.goingCount} going` : ''}{going.has(e.id) ? ' · You’re going' : ''}{phaseOf(e) === 'LIVE' ? ' · Live now' : ''}
                       </small>
@@ -147,7 +147,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
                       <CommunityLogo c={c} size={48} className="border-2 border-night" />
                       <span className="min-w-0">
                         <b className="block text-[16.5px] font-semibold group-hover:underline">{c.name}</b>
-                        <small className="line-clamp-2 text-[14px] text-[#D9CFF2]">{c.summary || c.school || `${c.memberCount} members`}</small>
+                        <small className="line-clamp-1 text-[14px] text-[#D9CFF2]">{c.summary || c.school || `${c.memberCount} members`}</small>
                       </span>
                     </Link>
                   </li>
@@ -164,13 +164,14 @@ export function Home({ events, communities }: { events: Event[] | null; communit
         </section>
       </div>
 
-      {/* How a stamp works, or where your stamp book stands. */}
+      {/* How a stamp works for visitors; for students, their stamp book once it has stamps. */}
+      {user && !stampCount ? null : (
       <section aria-labelledby="stamp-h" className="light border-y-2 border-night bg-cream text-night">
         <div className="shell-w py-[clamp(32px,5vw,56px)]">
           {user ? (
             <>
               <h2 id="stamp-h" className={h2}>Your stamp book</h2>
-              <p className="mt-3 text-[16px]">{stampCount === null ? 'Opening your stamp book…' : stampCount ? `${stampCount} stamp${stampCount === 1 ? '' : 's'} collected so far.` : 'Empty for now. Attend your first event and its stamp lands here.'}</p>
+              <p className="mt-3 text-[16px]">{`${stampCount} stamp${stampCount === 1 ? '' : 's'} collected so far.`}</p>
               <Link href="/me" className="mt-4 inline-block font-mono text-[14px] font-semibold underline underline-offset-4">Open your profile →</Link>
             </>
           ) : (
@@ -183,6 +184,7 @@ export function Home({ events, communities }: { events: Event[] | null; communit
           )}
         </div>
       </section>
+      )}
 
       {/* For club leaders. */}
       <section aria-labelledby="organizers-h" className="light border-b-2 border-night bg-gold text-night">
