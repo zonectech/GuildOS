@@ -33,7 +33,7 @@ export function ChapterChecks() {
         <summary className="cursor-pointer font-semibold text-ink">Before you verify a chapter</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-muted">
           <li>The lead’s <b className="text-ink">school email must be from the chapter’s school</b>. Where the school’s email domain isn’t known yet, check the address yourself.</li>
-          <li>Prefer the <b className="text-ink">program email with a confirmed code</b> — it is the only proof that can’t be faked.</li>
+          <li>Best case: <b className="text-ink">both the school email and the program email are verified</b>. A program email with a confirmed code is the strongest proof that they lead the chapter.</li>
           <li>If there’s only a file or link, the acceptance email must name <b className="text-ink">this community and this lead</b>, not just the organization.</li>
           <li>Check the <b className="text-ink">logo is the real organization’s</b>, not a look-alike — it shows as a sponsor on their events once verified.</li>
           <li>When anything is unclear, <b className="text-ink">Ask for more</b> rather than verify. Declining keeps the community running as a club.</li>
@@ -45,6 +45,7 @@ export function ChapterChecks() {
             <Crest name={c.name} logo={c.logo} size={44} tilt={0} />
             <span className="min-w-0"><b className="block truncate text-[16px]">{c.name}</b><small className="block text-[13px] text-muted">Lead: {c.lead || 'Unknown'} · asks to show as a campus chapter of {c.organization}</small></span>
           </div>
+          {c.schoolEmailOk && c.proof.emailVerified ? <p className="text-[14px] font-semibold text-green-text">School email and program email both verified ✓</p> : null}
           <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-2 border-t border-line pt-3 text-[15px]">
             <dt className="text-muted">School email</dt><dd>{c.schoolEmail ? (c.schoolEmailOk ? `${c.schoolEmail} ✓` : `${c.schoolEmail} · not from ${c.school}`) : 'Not verified'}</dd>
             <dt className="text-muted">Program email</dt><dd>{c.proof.programEmail ? (c.proof.emailVerified ? 'Code confirmed ✓' : `${c.proof.programEmail} · code not confirmed`) : '—'}</dd>
