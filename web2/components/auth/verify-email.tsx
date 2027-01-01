@@ -63,7 +63,7 @@ export function ChangeEmail() {
       const r = await api<{ user?: { email?: string } }>('/api/auth/change-email', { method: 'POST', body: JSON.stringify({ email: email.trim(), password }) });
       setUser({ ...user, email: r.user?.email ?? email.trim().toLowerCase() });
       setEmail(''); setPassword('');
-      toast('Email changed. Check your inbox for the new link.');
+      toast('Email changed. Check your inbox, and spam, for the new link.');
     } catch (err) { setError(friendlyError(err)); }
     finally { setBusy(false); }
   }

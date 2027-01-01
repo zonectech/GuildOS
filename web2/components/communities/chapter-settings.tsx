@@ -69,7 +69,7 @@ export function ChapterSettings({ communityId, onChange }: { communityId: string
     setBusy('send');
     try {
       const x = await submitChapter(communityId, { organization: org.trim(), programEmail: email.trim(), file: proof?.path ?? c?.file ?? '', profileUrl: profile.trim() });
-      done(x, x.codeSent ? 'Sent for review. Check your program email for the code.' : 'Sent for review');
+      done(x, x.codeSent ? 'Sent for review. Check your program email for the code, and its spam folder.' : 'Sent for review');
     } catch (e) { toast(e instanceof Error ? e.message : 'Unable to send'); }
     finally { setBusy(''); }
   }
@@ -81,13 +81,13 @@ export function ChapterSettings({ communityId, onChange }: { communityId: string
   }
   async function resend() {
     setBusy('resend');
-    try { await resendChapterCode(communityId); toast('New code sent'); }
+    try { await resendChapterCode(communityId); toast('New code sent. Check spam too.'); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to send the code'); }
     finally { setBusy(''); }
   }
   async function sendSchool() {
     setBusy('school');
-    try { await sendSchoolCode(schoolEmail.trim()); setSchoolSent(true); toast('Code sent. Check your school inbox.'); }
+    try { await sendSchoolCode(schoolEmail.trim()); setSchoolSent(true); toast('Code sent. Check your school inbox, and your spam folder.'); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to send the code'); }
     finally { setBusy(''); }
   }
@@ -139,7 +139,7 @@ export function ChapterSettings({ communityId, onChange }: { communityId: string
           <span className="flex flex-wrap gap-2"><input className={`${field} max-w-[180px]`} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 digits" aria-label="Six-digit code" />
             <Btn size="sm" disabled={code.length !== 6 || busy === 'code'} onClick={() => void confirm()}>{busy === 'code' ? 'Checking…' : 'Confirm'}</Btn>
             <Btn size="sm" kind="secondary" disabled={busy === 'resend'} onClick={() => void resend()}>Send a new code</Btn></span>
-          <small className="text-[13px] text-muted">We sent it to {c.programEmail}.</small>
+          <small className="text-[13px] text-muted">We sent it to {c.programEmail}. Not there? Check spam.</small>
         </div>
       ) : null}
 
