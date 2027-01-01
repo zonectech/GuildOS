@@ -11,7 +11,7 @@ export async function resolveCommunitySchool(userId: string, school = '') {
  const institutions=await InstitutionModel.find({active:true}).select('name aliases emailDomains').lean();
  const matched=proof.verified?institutions.find(i=>institutionAcceptsEmail(i,proof.email)):null;
  const selected=school.trim()?await findInstitutionByName(school):matched;
- return { email:proof.email, verified:proof.verified, matchedSchool:matched?.name || '', selectedSchool:selected?.name || school.trim(), selectedMatches:Boolean(selected && proof.verified && institutionAcceptsEmail(selected,proof.email)), profileSchool:user.profile?.university || '', faculty:user.profile?.faculty || '', department:user.profile?.department || '' };
+ return { email:proof.email, verified:proof.verified, matchedSchool:matched?.name || '', selectedSchool:selected?.name || school.trim(), selectedMatches:Boolean(selected && proof.verified && institutionAcceptsEmail(selected,proof.email)), selectedDomainsKnown:Boolean(selected?.emailDomains?.length), profileSchool:user.profile?.university || '', faculty:user.profile?.faculty || '', department:user.profile?.department || '' };
 }
 
 /** Unknown schools are proposals, never active registry institutions or trusted domains. */

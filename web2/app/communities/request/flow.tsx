@@ -84,7 +84,7 @@ export function RequestFlow() {
   const pickedOther = useRef<'category' | 'role' | null>(null);
   const logoUrl = useObjectUrl(logo);
   const coverUrl = useObjectUrl(cover);
-  const schoolVerified = Boolean(proof?.verified && proof.selectedMatches);
+  const schoolVerified = Boolean(proof?.verified && (proof.selectedMatches || (d.chapter && !proof.selectedDomainsKnown)));
 
   const chapter = Boolean(d.chapter);
   const roles = chapter ? CHAPTER_ROLES : ROLES;
@@ -96,7 +96,7 @@ export function RequestFlow() {
   ].filter(Boolean);
   const stepOk = [
     missingDetails.length === 0,
-    d.method === 'SCHOOL_EMAIL' ? schoolVerified : Boolean(letter) && d.note.trim().length >= 20,
+    chapter || d.method === 'SCHOOL_EMAIL' ? schoolVerified : Boolean(letter) && d.note.trim().length >= 20,
     true,
   ];
   const go = (to: number) => { setError(''); setDir(to > step ? 1 : -1); setStep(to); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -128,7 +128,7 @@ export function RequestFlow() {
       const images = await uploadImages(logo, cover);
       const req = await submitCommunity({
         name: d.name.trim(), handle: (d.handle || toHandle(d.name)).replace(/-+$/, ''), school: d.school.trim(), category: categoryOf(d), summary: d.summary.trim(), description: d.description.trim(),
-        chatLink: d.chatLink.trim(), logo: images.logo, cover: images.coverImage, method: d.method, letter: letter?.path ?? '',
+        chatLink: d.chatLink.trim(), logo: images.logo, cover: images.coverImage, method: chapter ? 'SCHOOL_EMAIL' : d.method, letter: chapter ? '' : letter?.path ?? '',
         note: [`Role: ${roleOf(d)}.`, chapter ? `Campus chapter of ${(d.parentOrg ?? '').trim()}.` : '', d.note.trim()].filter(Boolean).join(' '),
         parentOrganization: chapter ? (d.parentOrg ?? '').trim() : '', creatorTitle: roleOf(d),
       });
@@ -173,7 +173,7 @@ export function RequestFlow() {
             <div className="flex flex-col gap-2"><Label required hint="A campus chapter belongs to a bigger organization, like a company's student program. Its leader shows as a lead, not a founder.">Whose community is it?</Label>
               <div className="flex flex-wrap gap-2">
                 <Chip on={!chapter} onClick={() => setD((x) => ({ ...x, chapter: false, role: CHAPTER_ROLES.includes(x.role) && !ROLES.includes(x.role) ? '' : x.role }))}>Our own club</Chip>
-                <Chip on={chapter} onClick={() => setD((x) => ({ ...x, chapter: true, role: !x.role || x.role === 'Founder' || x.role === 'President' ? 'Campus lead' : x.role }))}>A campus chapter</Chip>
+                <Chip on={chapter} onClick={() => setD((x) => ({ ...x, chapter: true, method: 'SCHOOL_EMAIL', role: !x.role || x.role === 'Founder' || x.role === 'President' ? 'Campus lead' : x.role }))}>A campus chapter</Chip>
               </div>
               {chapter ? <input className={field} value={d.parentOrg ?? ''} maxLength={80} onChange={(e) => set('parentOrg', e.target.value)} placeholder="The organization, e.g. Google Developer Groups" aria-label="The organization it belongs to" /> : null}
               {chapter ? <small className="text-[13px] text-muted">After you send this, show that you lead the chapter in your community’s Settings. The organization shows on your page once a reviewer verifies it.</small> : null}
@@ -211,10 +211,10 @@ export function RequestFlow() {
           <section className="flex flex-col gap-5">
             <p className="flex items-start gap-3 rounded-2xl border-2 border-line bg-surface p-4 text-[15px]">
               <Info size={18} className="mt-0.5 shrink-0 text-green-text" />
-              <span>A school email shows you&apos;re a student there. It doesn&apos;t prove you lead this community, so reviewers check both <b>who you are</b> and <b>that you&apos;re allowed to run it</b>. Choose the evidence you have.</span>
+              <span>A school email shows you&apos;re a student there. It doesn&apos;t prove you lead this community, so reviewers check both <b>who you are</b> and <b>that you&apos;re allowed to run it</b>. {chapter ? <>A campus chapter needs a school email from {d.school || 'its school'}.</> : 'Choose the evidence you have.'}</span>
             </p>
             <div role="radiogroup" aria-label="Evidence" className="grid gap-3 sm:grid-cols-2">
-              {([['SCHOOL_EMAIL', Mail, 'Verify a school email', 'Get a 6-digit code at your school address.'], ['LETTER', FileText, 'Upload an authorization letter', 'From your adviser, SUG or faculty. PDF or photo.']] as const).map(([v, Icon, title, sub]) => (
+              {([['SCHOOL_EMAIL', Mail, 'Verify a school email', 'Get a 6-digit code at your school address.'], ['LETTER', FileText, 'Upload an authorization letter', 'From your adviser, SUG or faculty. PDF or photo.']] as const).filter(([v]) => !chapter || v === 'SCHOOL_EMAIL').map(([v, Icon, title, sub]) => (
                 <m.button key={v} type="button" role="radio" aria-checked={d.method === v} onClick={() => set('method', v)} whileTap={{ scale: 0.98 }}
                   className={`flex flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-colors ${d.method === v ? 'border-green-text bg-tint' : 'border-line bg-surface hover:border-[color-mix(in_srgb,var(--ink)_20%,var(--line))]'}`}>
                   <Icon size={22} className="text-green-text" /><b className="text-[16px]">{title}</b><small className="text-[14px] text-muted">{sub}</small>
@@ -223,7 +223,7 @@ export function RequestFlow() {
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
-              {d.method === 'SCHOOL_EMAIL' ? (
+              {chapter || d.method === 'SCHOOL_EMAIL' ? (
                 <m.div key="email" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-col gap-3">
                   {schoolVerified ? (
                     <p className="flex items-center gap-2.5 rounded-2xl bg-tint px-4 py-3 text-[16px] font-semibold text-green-text"><BadgeCheck size={20} />{proof?.email} is verified for {proof?.matchedSchool || d.school}.</p>
@@ -239,7 +239,7 @@ export function RequestFlow() {
                             <Btn onClick={() => void confirmCode()} disabled={busy || code.length !== 6}>Confirm</Btn></span>
                         </label>
                       ) : null}
-                      {proof && proof.verified && !proof.selectedMatches ? <p className="text-[14px] text-coral-text">Your verified school email is for {proof.matchedSchool}, not {d.school}. Use an address from {d.school}, or upload a letter.</p> : null}
+                      {proof && proof.verified && !proof.selectedMatches ? <p className="text-[14px] text-coral-text">Your verified school email is for {proof.matchedSchool}, not {d.school}. Use an address from {d.school}{chapter ? '' : ', or upload a letter'}.</p> : null}
                     </>
                   )}
                   <label className="flex flex-col gap-1.5"><Label hint="Anything that helps the reviewer.">Note to the reviewer <span className="font-normal text-muted">(optional)</span></Label>
@@ -278,7 +278,7 @@ export function RequestFlow() {
             <dl className="grid gap-2 rounded-2xl border-2 border-line bg-surface p-4 text-[15px] sm:grid-cols-[150px_1fr]">
               <dt className="text-muted">Your role</dt><dd className="font-semibold">{roleOf(d)}</dd>
               {chapter ? <><dt className="text-muted">Chapter of</dt><dd className="font-semibold">{(d.parentOrg ?? '').trim()}</dd></> : null}
-              <dt className="text-muted">Evidence</dt><dd className="font-semibold">{d.method === 'SCHOOL_EMAIL' ? `School email: ${proof?.email}` : `Letter: ${letter?.file.name}`}</dd>
+              <dt className="text-muted">Evidence</dt><dd className="font-semibold">{chapter || d.method === 'SCHOOL_EMAIL' ? `School email: ${proof?.email}` : `Letter: ${letter?.file.name}`}</dd>
               <dt className="text-muted">Group chat</dt><dd className="truncate font-semibold">{d.chatLink}</dd>
               {d.note ? <><dt className="text-muted">Note</dt><dd>{d.note}</dd></> : null}
             </dl>

@@ -76,7 +76,7 @@ export async function myRequests(userId: string): Promise<CommunityVerificationR
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
 }
 
-export type SchoolProof = { email: string; verified: boolean; matchedSchool: string; selectedSchool: string; selectedMatches: boolean; profileSchool: string };
+export type SchoolProof = { email: string; verified: boolean; matchedSchool: string; selectedSchool: string; selectedMatches: boolean; selectedDomainsKnown?: boolean; profileSchool: string };
 export const schoolProof = (school: string) => api<SchoolProof>(`/api/community-access/school${school ? `?university=${enc(school)}` : ''}`);
 export const sendSchoolCode = (email: string) => api<{ retryAfterSeconds?: number }>('/api/community-access/email/send', { method: 'POST', body: JSON.stringify({ email }) });
 export const verifySchoolCode = (code: string) => api<{ verified: boolean }>('/api/community-access/email/verify', { method: 'POST', body: JSON.stringify({ code }) });

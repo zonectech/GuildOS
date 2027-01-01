@@ -1,6 +1,7 @@
 import { toPersonCard } from '../../utils/public-shapes';
 import { resolveOrProposeInstitution } from '../community-school.service';
 import { schoolEmailVerification } from '../community-access.service';
+import { schoolEmailNeeded } from './chapter-school';
 import { randomUUID } from 'node:crypto';
 import { hasApprovedCommunityAccess } from '../community-access-policy';
 import mongoose from 'mongoose';
@@ -289,6 +290,12 @@ export async function createCommunity(input: {
     .lean();
 
   const proof = schoolEmailVerification(creatorDoc ?? {});
+  // A campus chapter's lead must verify a school email from the chapter's school (one they
+  // signed up with counts). Where the school's domains aren't known, any verified school email counts.
+  if (String(input.parentOrganization ?? '').trim()) {
+    const domains = institution.emailDomains ?? [];
+    if (!proof.verified || (domains.length && !institutionAcceptsEmail(institution, proof.email))) throw new Error(schoolEmailNeeded(institution.name));
+  }
   const policy = await communityVerificationPolicy({
     schoolEmail: proof.email,
     schoolEmailVerified: proof.verified,
