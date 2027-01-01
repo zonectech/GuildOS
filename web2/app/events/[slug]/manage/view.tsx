@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
-import { Notice, PageHero, Rail } from '@/components/layout/page';
+import { Notice, PageHero } from '@/components/layout/page';
 import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, Ban, BellRing, Trash2, Check, ClipboardCheck, Clock3, Copy, CopyPlus, Download, ExternalLink, FileCheck2, FileSpreadsheet, FileText, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
@@ -125,14 +125,14 @@ export function Workspace({ slug }: { slug: string }) {
       actions={<>
           <Btn kind="secondary" href={`/events/${ev.slug}`}><ExternalLink size={15} />View page</Btn>
           {phase !== 'AFTER' && phase !== 'CANCELLED' ? <Btn kind="secondary" href={`/events/${ev.slug}/edit`}><Pencil size={15} />Edit</Btn> : null}
-          <CloneButton eventId={ev.id} />
+          {/* Running it again matters once it's over; before then it's in Your events too. */}
+          {phase === 'AFTER' || phase === 'CANCELLED' ? <CloneButton eventId={ev.id} /> : null}
           <CopyLink slug={ev.slug} />
           {/* Promotion only makes sense while people can still come. */}
           {ev.status !== 'DRAFT' && phase !== 'AFTER' && phase !== 'CANCELLED' ? <WhatsAppShare ev={ev} /> : null}
           {ev.status !== 'DRAFT' && phase !== 'AFTER' && phase !== 'CANCELLED' ? <Captions ev={ev} /> : null}
           {ev.status !== 'DRAFT' ? <ReportDownloads ev={ev} /> : null}
       </>} />
-    <Rail group="organize" active="/events/hosting" />
     {/* Tabs, like the community workspace: each part of running an event has its own page. */}
     <div className="light sticky top-[var(--nav-h)] z-20 border-b-2 border-night bg-sand text-night">
       <nav aria-label="Event workspace" className="shell-w no-bar flex gap-6 overflow-x-auto">
@@ -315,6 +315,8 @@ function EventInsights({ ev }: { ev: Loaded }) {
   useEffect(() => { eventAnalytics(ev.id).then(setData).catch(() => undefined); }, [ev.id]);
   if (!data) return null;
   const phase = phaseOf(ev);
+  // Before the event with nobody registered, a row of zeros tells the organizer nothing.
+  if (phase === 'BEFORE' && !data.registrationCount) return null;
   const registrationRate = ev.draft.capacity ? Math.min(100, Math.round((data.registrationCount / ev.draft.capacity) * 100)) : null;
   const attendanceValue = phase === 'BEFORE' ? 'Not started'
     : phase === 'LIVE' && !data.averageAttendanceDuration ? 'Tracking'
@@ -480,7 +482,7 @@ function Before({ ev, people, reload }: { ev: Loaded; people: AttendanceRecord[]
         <p className="text-[16px]">{ev.draft.attendanceSource === 'EXTERNAL' ? <>Students register on {ev.draft.partnerRegistrationLabel || 'the partner site'}. This page is a listing.</> : <>Registration is open{ev.draft.registrationDeadline ? ` until ${fmtWhen(ev.draft.registrationDeadline)}` : ''}. The door scanner appears here two hours before the start.</>}</p>
         {ev.draft.attendanceSource === 'GUILDOS' ? <p className="text-[14px] text-muted">Automatic reminders are enabled for registered students. Saved-event reminders also run for people who have not registered yet.</p> : null}
         <div className="flex flex-wrap gap-2">
-          {ev.draft.attendanceSource === 'GUILDOS' ? <Btn onClick={() => setSheet('update')}><Megaphone size={16} />Send update to registered students</Btn> : null}
+          {ev.draft.attendanceSource === 'GUILDOS' && ev.registrationCount > 0 ? <Btn onClick={() => setSheet('update')}><Megaphone size={16} />Send update to registered students</Btn> : null}
           <Btn kind="secondary" onClick={() => setSheet('cancel')}><Ban size={16} />Cancel event</Btn>
           {ev.registrationCount === 0 ? <DeleteEvent ev={ev} /> : null}
         </div>
