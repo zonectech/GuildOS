@@ -23,6 +23,7 @@ import { EventSpeakerModel } from '../../models/event-speaker.model';
 import { refundEventTickets, refundDayScopedTickets } from './event-ticket.service';
 import { notifySponsorshipEventCancelled, hideSponsorAnnouncementPosts } from '../sponsorship-notify.service';
 import { refundEventSponsorships } from '../sponsorship-payment.service';
+import { chapterSponsorFor } from '../community/chapter-sponsor';
 import { EventSponsorModel } from '../../models/event-sponsor.model';
 import { EventBookmarkModel } from '../../models/event-bookmark.model';
 import { EventPartnershipModel } from '../../models/event-partnership.model';
@@ -360,6 +361,7 @@ export async function getEventBySlug(slug: string, viewerId?: string) {
     judges: event.type === 'HACKATHON' ? await getPublicHackathonJudges(String(event._id)) : [],
     speakers,
     sponsors,
+    chapterSponsor: chapterSponsorFor(community, event),
     community: community
       ? {
           id: community._id.toString(), name: community.name, slug: community.slug, logo: community.logo,

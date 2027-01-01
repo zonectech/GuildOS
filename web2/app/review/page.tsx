@@ -14,6 +14,7 @@ import { Crest } from '@/components/brand/crest';
 import { Btn, SkeletonCard } from '@/components/ui/bits';
 import { SwipeRow } from '@/components/ui/swipe-row';
 import { DecisionSheet, type DecisionKind } from '@/components/review/decision-sheet';
+import { ChapterChecks } from '@/components/review/chapter-checks';
 import { useToast } from '@/components/ui/toast';
 
 const CHIP: Record<RequestStatus, [string, string]> = {
@@ -85,6 +86,7 @@ export default function ReviewQueuePage() {
         </ul>
       )}
       <p className="text-center text-[12.5px] text-muted sm:hidden">On a phone: swipe right to approve, left to decline.</p>
+      <ChapterChecks />
       <DecisionSheet request={pending?.r ?? null} kind={pending?.kind ?? null} onClose={() => setPending(null)}
         onDone={(k) => { toast(k === 'APPROVE' ? 'Approved' : k === 'DECLINE' ? 'Declined' : 'Question sent'); setPending(null); void load(); }} />
     </div>

@@ -35,6 +35,7 @@ type RawDetail = {
   viewerBookmarked?: boolean;
   speakers?: { _id: string; fullName: string; title: string; organization: string; photo: string; speakerType?: string }[];
   sponsors?: { _id: string; name: string; logo?: string; website?: string; showOnCertificate?: boolean }[];
+  chapterSponsor?: { name: string; logo?: string; hidden?: boolean } | null;
   coHosts?: { partnershipId: string; name: string; slug: string; logo: string }[];
 };
 
@@ -102,6 +103,7 @@ export async function getEvent(slug: string): Promise<EventDetail> {
     viewerPartnershipInvite: r.viewerPartnershipInvite ?? null,
     saved: Boolean(r.viewerBookmarked),
     speakers: (r.speakers ?? []).map((s) => ({ id: s._id, name: s.fullName, title: s.title, organization: s.organization, photo: mediaUrl(s.photo), role: SPEAKER_ROLES[s.speakerType ?? ''] ?? '' })),
+    chapterSponsor: r.chapterSponsor ? { name: r.chapterSponsor.name, logo: mediaUrl(r.chapterSponsor.logo), hidden: Boolean(r.chapterSponsor.hidden) } : null,
     sponsors: (r.sponsors ?? []).map((s) => ({ id: s._id, name: s.name, logo: mediaUrl(s.logo), website: /^https:\/\//i.test(s.website ?? '') ? s.website ?? '' : '', onCertificate: Boolean(s.showOnCertificate) })),
     coHosts: (r.coHosts ?? []).map((c) => ({ id: c.partnershipId, name: c.name, slug: c.slug, logo: mediaUrl(c.logo), verified: true })),
     contacts: ((r.event as RawEvent & { contacts?: EventDetail['contacts'] }).contacts ?? []),

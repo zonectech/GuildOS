@@ -4,6 +4,7 @@ import { rejectCommunity, listPendingCommunities, requestCommunityInfo, verifyCo
 import { getPremiumMonthlyPrice, setPremiumMonthlyPrice, getPremiumEventPrice, setPremiumEventPrice, getGatewayFeeConfig, setGatewayFeeConfig, getPaymentGateway, setPaymentGateway } from '../services/premium.service';
 import { isGatewayConfigured } from '../services/payment-gateway.service';
 import { recordAdminAction } from '../services/admin-audit.service';
+import { decideChapter, listPendingChapters } from '../services/community/chapter.service';
 
 export const adminCommunitiesRouter = Router();
 
@@ -41,6 +42,22 @@ adminCommunitiesRouter.patch('/premium/price', requireAuth, requireRole('ADMIN')
     return res.json({ price: value, eventPrice: eventValue, gatewayFee: fee, gateway: activeGateway });
   } catch (error) {
     return res.status(400).json({ error: error instanceof Error ? error.message : 'Unable to update price' });
+  }
+});
+
+adminCommunitiesRouter.get('/chapters/pending', requireAuth, requireRole('ADMIN'), async (_req, res) => {
+  try { return res.json({ chapters: await listPendingChapters() }); }
+  catch (error) { return res.status(500).json({ error: error instanceof Error ? error.message : 'Unable to fetch chapter checks' }); }
+});
+
+adminCommunitiesRouter.patch('/:id/chapter', requireAuth, requireRole('ADMIN'), async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await decideChapter(req.userId as string, req.params.id, req.body?.decision, req.body?.note);
+    await recordAdminAction({ adminId: req.userId as string, action: 'CHAPTER_REVIEW', targetType: 'COMMUNITY', targetId: req.params.id, note: `${req.body?.decision ?? ''}` });
+    return res.json(result);
+  } catch (error) {
+    const m = error instanceof Error ? error.message : 'Unable to save the decision';
+    return res.status(m === 'Community not found' ? 404 : 400).json({ error: m });
   }
 });
 

@@ -8,7 +8,7 @@ import { CommunityReviewsSection } from '@/components/communities/reviews';
 import { usePathname } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { Building2, CalendarDays, Check, ChevronDown, Clock, ExternalLink, LogOut, MapPin, MessageCircle, Search, Settings2, Share2, Star, Tag, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, Clock, ExternalLink, LogOut, MapPin, MessageCircle, Search, Settings2, Share2, Star, Tag, X } from 'lucide-react';
 import type { Event, Stamp as StampT } from '@/lib/api/types';
 import { ACCENTS, canManage, getCommunity, join, leave, memberPreview, people, ratings, ROLE_LABEL, type CommunityPage, type Person } from '@/lib/api/communities';
 import { listEvents } from '@/lib/api/events';
@@ -207,9 +207,13 @@ export function CommunityView({ slug, initial = null }: { slug: string; initial?
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-[#D9CFF2]">
           {c.school ? <li className="inline-flex items-center gap-1.5"><MapPin size={16} aria-hidden="true" />{c.school}</li> : null}
           {c.category ? <li className="inline-flex items-center gap-1.5"><Tag size={16} aria-hidden="true" />{c.category}</li> : null}
-          {c.parentOrganization ? <li className="inline-flex items-center gap-1.5"><Building2 size={16} aria-hidden="true" />Campus chapter of {c.parentOrganization}</li> : null}
           {c.createdAt ? <li className="inline-flex items-center gap-1.5"><CalendarDays size={16} aria-hidden="true" />On Kintriva since {new Date(c.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</li> : null}
         </ul>
+        {c.chapterStatus === 'VERIFIED' && c.parentOrganization ? (
+          <p className="mt-3 inline-flex items-center gap-2 text-[15px] text-cream"><OrgLogo src={c.parentOrganizationLogo} name={c.parentOrganization} />Campus chapter of <b>{c.parentOrganization}</b></p>
+        ) : ctx.viewerRole === 'FOUNDER' && c.parentOrganization && (c.chapterStatus === 'PENDING' || c.chapterStatus === 'MORE_INFO') ? (
+          <p className="mt-3 max-w-[62ch] text-[14px] text-[#D9CFF2]"><span className="font-mono text-[12px] font-semibold text-[var(--orange,#F5A060)]">Only you see this:</span> your chapter check is with a reviewer. The organization’s name and logo show here once it’s verified.</p>
+        ) : null}
         <p className="mt-3 flex flex-wrap gap-x-5 text-[15px] text-[#D9CFF2]">
           <button type="button" onClick={() => { setTab('members'); requestAnimationFrame(() => document.getElementById('community-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} className="hover:underline"><b className="text-cream">{c.memberCount.toLocaleString()}</b> {c.memberCount === 1 ? 'Member' : 'Members'}</button>
           <span><b className="text-cream">{eventCount.toLocaleString()}</b> {eventCount === 1 ? 'Event' : 'Events'}</span>
@@ -457,14 +461,14 @@ function About({ ctx }: { ctx: CommunityPage }) {
         <dl className="grid grid-cols-[90px_1fr] gap-y-2 border-t-2 border-line pt-4 text-[15px]">
           <dt className="text-muted">School</dt><dd>{c.school || '—'}</dd>
           <dt className="text-muted">Category</dt><dd>{c.category || '—'}</dd>
-          {c.parentOrganization ? <><dt className="text-muted">Chapter of</dt><dd>{c.parentOrganization}</dd></> : null}
+          {c.chapterStatus === 'VERIFIED' && c.parentOrganization ? <><dt className="text-muted">Chapter of</dt><dd className="inline-flex items-center gap-2"><OrgLogo src={c.parentOrganizationLogo} name={c.parentOrganization} />{c.parentOrganization}</dd></> : null}
           {c.createdAt ? <><dt className="text-muted">Since</dt><dd>{new Date(c.createdAt).getFullYear()}</dd></> : null}
           <dt className="text-muted">Joining</dt><dd>{c.visibility === 'PRIVATE' || !c.autoApprove ? 'By approval' : 'Open to everyone'}</dd>
         </dl>
         {leaders.length ? (
           <div className="flex flex-col gap-2 border-t-2 border-line pt-4">
             <b className="text-[15.5px] font-semibold text-muted">Leaders</b>
-            {leaders.map((p) => <span key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} src={p.avatar} size={34} /><span className="min-w-0"><b className="block truncate text-[15px]">{p.name}</b><small className="text-[12px] text-muted">{p.title || ROLE_LABEL[p.role]}</small></span></span>)}
+            {leaders.map((p) => <span key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} src={p.avatar} size={34} /><span className="min-w-0"><b className="block truncate text-[15px]">{p.name}</b><small className="text-[12px] text-muted">{c.parentOrganization && c.chapterStatus !== 'VERIFIED' ? ROLE_LABEL[p.role] : p.title || ROLE_LABEL[p.role]}</small></span></span>)}
           </div>
         ) : null}
         {!canManage(ctx.viewerRole) ? <ContactButton communityId={c.id} communityName={c.name} label="Message the community" /> : <Btn kind="secondary" href={`/inbox/team/${c.slug}`}><MessageCircle size={17} />Community inbox</Btn>}
@@ -521,4 +525,11 @@ function socialUrl(site: string, value: string) {
   if (site === 'website' || v.includes('/')) return `https://${v}`;
   const handle = v.replace(/^@/, '');
   return site === 'instagram' ? `https://instagram.com/${handle}` : `https://x.com/${handle}`;
+}
+
+/** The chapter organization's logo: a small round mark beside its name, with no box around it. */
+function OrgLogo({ src, name }: { src: string; name: string }) {
+  return src
+    ? <img src={src} alt="" className="size-[22px] shrink-0 rounded-full bg-cream object-contain" />
+    : <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-cream text-[10px] font-bold text-[#3D1D7D]">{name.slice(0, 1).toUpperCase()}</span>;
 }

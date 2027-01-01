@@ -8,6 +8,7 @@ import { sendCommunityAnnouncement } from '../services/community-announcement.se
 import { getCommunityFeedbackInsights } from '../services/event/event-analytics.service';
 import { getCommunityReviews } from '../services/community/community-reviews.service';
 import { getCommunitySponsors } from '../services/sponsorship.service';
+import { clearChapter, getChapterCheck, sendChapterCode, submitChapterProof, updateChapterDisplay, verifyChapterCode } from '../services/community/chapter.service';
 import { normalizeHandle, handleProblem, handleTaken, suggestHandle } from '../services/community/community-shared';
 import { createCommunity, respondToReview,
   createCommunityInviteLink,
@@ -958,6 +959,32 @@ communitiesRouter.patch('/:id/ownership', requireCommunityAuth, async (req: Auth
     const status = message === 'Community not found' ? 404 : message === 'Membership not found' ? 404 : message === 'Only the founder can transfer ownership' ? 403 : 400;
     return res.status(status).json({ error: message });
   }
+});
+
+// Campus chapter check: owner only. The proof never leaves these routes or the admin review.
+communitiesRouter.get('/:id/chapter', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json({ chapter: await getChapterCheck(req.params.id, req.userId as string) }); }
+  catch (error) { const m = error instanceof Error ? error.message : 'Unable to load the chapter check'; return res.status(m === 'Community not found' ? 404 : m.startsWith('Only') ? 403 : 400).json({ error: m }); }
+});
+communitiesRouter.post('/:id/chapter', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json({ chapter: await submitChapterProof(req.params.id, req.userId as string, req.body ?? {}) }); }
+  catch (error) { const m = error instanceof Error ? error.message : 'Unable to send the chapter check'; return res.status(m === 'Community not found' ? 404 : m.startsWith('Only') ? 403 : 400).json({ error: m }); }
+});
+communitiesRouter.post('/:id/chapter/code', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json(await sendChapterCode(req.params.id, req.userId as string)); }
+  catch (error) { const m = error instanceof Error ? error.message : 'Unable to send the code'; return res.status(m.startsWith('Only') ? 403 : m.startsWith('Wait') ? 429 : 400).json({ error: m }); }
+});
+communitiesRouter.post('/:id/chapter/verify', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json(await verifyChapterCode(req.params.id, req.userId as string, String(req.body?.code ?? ''))); }
+  catch (error) { const m = error instanceof Error ? error.message : 'Unable to check the code'; return res.status(m.startsWith('Only') ? 403 : 400).json({ error: m }); }
+});
+communitiesRouter.patch('/:id/chapter', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json({ chapter: await updateChapterDisplay(req.params.id, req.userId as string, { logo: req.body?.logo, autoSponsor: req.body?.autoSponsor }) }); }
+  catch (error) { const m = error instanceof Error ? error.message : 'Unable to save'; return res.status(m.startsWith('Only') ? 403 : 400).json({ error: m }); }
+});
+communitiesRouter.delete('/:id/chapter', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json({ chapter: await clearChapter(req.params.id, req.userId as string) }); }
+  catch (error) { const m = error instanceof Error ? error.message : 'Unable to change this'; return res.status(m.startsWith('Only') ? 403 : 400).json({ error: m }); }
 });
 
 communitiesRouter.get('/:id/join-requests', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {

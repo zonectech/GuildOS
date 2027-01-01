@@ -287,6 +287,23 @@ export function communityAccessCodeEmail(name: string, code: string): EmailTempl
   return { subject, text, html };
 }
 
+export function chapterCodeEmail(name: string, code: string, organization: string): EmailTemplate {
+  const subject = `Your ${config.brandName} chapter code`;
+  const text = `Hi ${firstName(name)},\n\nYour code is: ${code}\n\nEnter it on ${config.brandName} to confirm this email for your ${organization} campus chapter. It expires in 15 minutes. If you didn't ask for it, you can ignore this email.`;
+  const html = shell({
+    chip: { label: 'Campus chapter', bg: CATEGORY.CONFIRMATION.chipBg },
+    preheader: `Your code is ${code}`,
+    heading: 'Confirm your program email',
+    bodyHtml: `<p style="margin:0 0 14px;">Hi ${esc(firstName(name))},</p>
+      <p style="margin:0 0 14px;">Enter this code on ${esc(BRAND.name)} to confirm this email for your ${esc(organization)} campus chapter.</p>
+      <div style="display:inline-block;margin:4px 0 2px;padding:16px 20px;background:${BRAND.lime};border:2px solid ${BRAND.border};box-shadow:4px 4px 0 ${BRAND.ink};">
+        <p style="font-family:${FONT.mono};font-size:30px;line-height:1;font-weight:700;letter-spacing:8px;color:${BRAND.ink};margin:0;">${esc(code)}</p>
+      </div>`,
+    note: 'This code expires in 15 minutes. If you didn’t request it, you can ignore this email.',
+  });
+  return { subject, text, html };
+}
+
 export function verificationEmailTemplate(name: string, verificationUrl: string): EmailTemplate {
   const subject = `Confirm your ${config.brandName} email`;
   const text = `Hi ${firstName(name)},\n\nConfirm your email to finish setting up your ${config.brandName} account. Visit:\n${verificationUrl}\n\nIf you did not create this account, you can ignore this email.\n\n${textFooter()}`;

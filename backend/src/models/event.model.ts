@@ -395,6 +395,8 @@ export type EventDocument = {
   certificatesIssued: number;
   createdBy: mongoose.Types.ObjectId;
   deletedAt: Date | null;
+  /** The organizer hid their verified chapter's organization from this event's sponsors. */
+  hideChapterSponsor: boolean;
   reminderSentAt: Date | null;
   /** "Starting in less than an hour" nudge stamp (event start / multi-day Day 1). */
   finalReminderSentAt: Date | null;
@@ -642,6 +644,7 @@ const eventSchema = new Schema<EventDocument>(
     certificatesIssued: { type: Number, default: 0 },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     deletedAt: { type: Date, default: null },
+    hideChapterSponsor: { type: Boolean, default: false },
     reminderSentAt: { type: Date, default: null },
     finalReminderSentAt: { type: Date, default: null },
     dayRemindersSent: { type: [String], default: [] },

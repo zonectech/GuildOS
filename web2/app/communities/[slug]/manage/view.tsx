@@ -1,5 +1,6 @@
 'use client';
 import { usePageHint } from '@/lib/page-hint';
+import { ChapterSettings } from '@/components/communities/chapter-settings';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { HandleField, type HandleState } from '@/components/communities/handle-field';
 import { Notice, PageHero, Rail } from '@/components/layout/page';
@@ -445,7 +446,6 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
   const [handle, setHandle] = useState(c.slug);
   const [handleState, setHandleState] = useState<HandleState>('ok');
   const [summary, setSummary] = useState(c.summary);
-  const [parentOrg, setParentOrg] = useState(c.parentOrganization);
   const [description, setDescription] = useState(c.description);
   const [rules, setRules] = useState(c.rules.join('\n'));
   const [open, setOpen] = useState(c.visibility === 'PUBLIC' && c.autoApprove);
@@ -478,7 +478,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
       await updateCommunity(c.id, {
         ...(name.trim() !== c.name ? { name: name.trim() } : {}),
         ...(nextHandle !== c.slug ? { handle: nextHandle } : {}),
-        shortDescription: summary.trim(), description: description.trim(), parentOrganization: parentOrg.trim(),
+        shortDescription: summary.trim(), description: description.trim(),
         rules: rules.split('\n').map((r) => r.trim()).filter(Boolean),
         visibility: c.visibility, autoApprove: open, accentColor: accent, replyIdentity, socialLinks: Object.fromEntries(Object.entries(socials).map(([k, v]) => [k, v.trim()])),
         ...(chat.trim() ? { chatLinks: [{ platform, url: chat.trim() }] } : {}),
@@ -521,7 +521,7 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
           <HandleField value={handle} onChange={setHandle} exceptId={c.id} onState={setHandleState} />
           <small className="text-[14px] text-muted">You can change it once every 30 days. Old links keep working.</small></div>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Short bio<Opt /></span><textarea className={`${field} min-h-[80px]`} maxLength={160} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
-        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Campus chapter of<Opt /></span><input className={field} maxLength={80} value={parentOrg} onChange={(e) => setParentOrg(e.target.value)} placeholder="Leave empty for a club of your own, e.g. Google Developer Groups" /><small className="text-[13px] text-muted">Fill this in if your community belongs to a bigger organization. The page then shows it as that organization's campus chapter.</small></label>
+        <ChapterSettings communityId={c.id} onChange={() => void reload()} />
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">About<Opt /></span><textarea className={`${field} min-h-[120px]`} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           {([['Logo', setLogo, logo, logoUrl], ['Cover', setCover, cover, coverUrl]] as const).map(([label, set, f, url]) => (
