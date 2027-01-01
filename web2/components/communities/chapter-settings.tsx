@@ -160,9 +160,9 @@ export function ChapterSettings({ communityId, onChange }: { communityId: string
               <small className="text-[13px] text-muted">Required for chapters: it shows you’re a student there. Gmail and Outlook don’t count. You only do this once.</small>
             </div>
           )}
-          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Your program email <span className="font-normal text-muted">(the address the organization gave you as a lead or ambassador, if it gave you one)</span></span>
+          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Your program email <span className="font-normal text-green-text">(recommended)</span> <span className="font-normal text-muted">the address the organization gave you as a lead or ambassador</span></span>
             <input className={field} inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@organization.example" />
-            <small className="text-[13px] text-muted">We send a 6-digit code to it.</small>
+            <small className="text-[13px] text-muted">We send a 6-digit code to it. If you have one, verify it as well as your school email: chapters with both are the quickest to verify.</small>
           </label>
           <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Or your acceptance email <span className="font-normal text-muted">(a screenshot or PDF of the email that made you lead or ambassador)</span></span>
             <span className="flex flex-wrap items-center gap-3.5">
