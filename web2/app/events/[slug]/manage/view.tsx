@@ -31,6 +31,7 @@ import { DoorWorkspace } from '@/components/host/door-workspace';
 import { DeskGuestList } from '@/components/host/desk-guest-list';
 import { EventSpeakers } from '@/components/host/event-speakers';
 import { EventSponsors } from '@/components/host/event-sponsors';
+import { EventNamedHosts } from '@/components/host/event-named-hosts';
 import { EventTeamTools } from '@/components/host/event-team-tools';
 import { doorBySlug } from '@/lib/door';
 import { isOffline } from '@/lib/offline';
@@ -164,6 +165,7 @@ export function Workspace({ slug }: { slug: string }) {
       {tab === 'team' ? <>
       {(phase === 'BEFORE' || phase === 'LIVE' || phase === 'AFTER') && !external ? <Helpers ev={ev} ended={phase === 'AFTER'} reloadPeople={loadPeople} /> : null}
       {phase !== 'CANCELLED' ? <EventTeamTools eventId={ev.id} /> : null}
+      {phase !== 'CANCELLED' ? <EventNamedHosts eventId={ev.id} slug={ev.slug} /> : null}
       {phase !== 'CANCELLED' && !external ? <EventSpeakers eventId={ev.id} slug={ev.slug} /> : null}
       {phase !== 'CANCELLED' && !external ? <EventSponsors eventId={ev.id} slug={ev.slug} /> : null}
       </> : null}

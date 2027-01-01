@@ -8,7 +8,7 @@ import { useScroll, useTransform } from 'motion/react';
 import { ArrowRight, Award, BadgeCheck, CloudOff, ExternalLink, Flag, Globe, LifeBuoy, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Ticket, Users } from 'lucide-react';
 import type { EventDetail } from '@/lib/api/types';
 import { getEvent } from '@/lib/api/events';
-import { respondCommunityPartnership, respondPersonHost } from '@/lib/api/host';
+import { NAMED_HOST_LABEL, respondCommunityPartnership, respondPersonHost } from '@/lib/api/host';
 import { isNotFound } from '@/lib/api/client';
 import { ErrorState } from '@/components/ui/error-state';
 import { NotFoundPanel } from '@/components/ui/not-found-panel';
@@ -319,6 +319,18 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
                   <span className="shrink-0 rounded-none bg-tint px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap text-green-text">Lead organizer</span>
                 </Link>
               ) : null}
+              {detail.namedHosts.map((h) => {
+                const inner = (
+                  <>
+                    <Avatar name={h.name} src={h.avatar || undefined} size={56} />
+                    <span className="min-w-0 flex-1"><b className="block truncate text-[16px]">{h.name}</b>{h.username ? <small className="block truncate text-[14px] text-muted">@{h.username}</small> : null}</span>
+                    <span className={`shrink-0 rounded-none px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap ${h.role === 'CHIEF_HOST' ? 'bg-tint text-green-text' : 'bg-mist text-muted'}`}>{NAMED_HOST_LABEL[h.role]}</span>
+                  </>
+                );
+                return h.username
+                  ? <Link key={h.id} href={`/u/${h.username}`} className="group -mx-2 flex items-center gap-4 px-2 py-2 hover:bg-mist">{inner}</Link>
+                  : <div key={h.id} className="-mx-2 flex items-center gap-4 px-2 py-2">{inner}</div>;
+              })}
               {detail.personCoHosts.map((p) => (
                 <Link key={p.id} href={`/u/${p.username}`} className="group -mx-2 flex items-center gap-4 px-2 py-2 hover:bg-mist">
                   <Avatar name={p.name} src={p.avatar} size={56} />

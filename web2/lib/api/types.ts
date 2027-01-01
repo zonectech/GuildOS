@@ -201,6 +201,8 @@ export interface EventDetail {
   viewerDuty: { duty: string; note: string; reportAt: string | null } | null;
   organizer: { id: string; name: string; username: string; avatar: string } | null;
   personCoHosts: { id: string; name: string; username: string; avatar: string }[];
+  /** Hosts typed in by the organizer: chief host first. username is empty when they have no public Kintriva profile. */
+  namedHosts: { id: string; role: 'CHIEF_HOST' | 'HOST' | 'CO_HOST'; name: string; username: string; avatar: string }[];
   viewerPersonHostInvite: { id: string } | null;
   viewerPartnershipInvite: { partnershipId: string; communityName: string } | null;
   saved: boolean;

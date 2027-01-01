@@ -358,6 +358,14 @@ export const addSpeaker = (eventId: string, s: SpeakerInput) =>
   api<{ speaker: { _id: string } }>(`/api/events/${enc(eventId)}/speakers`, { method: 'POST', body: JSON.stringify(s) });
 export const removeSpeaker = (eventId: string, speakerId: string) =>
   api(`/api/events/${enc(eventId)}/speakers/${enc(speakerId)}`, { method: 'DELETE' });
+/** Hosts typed in by hand, shown under "Hosted by". `username` is an optional Kintriva handle. */
+export type NamedHostRole = 'CHIEF_HOST' | 'HOST' | 'CO_HOST';
+export const NAMED_HOST_LABEL: Record<NamedHostRole, string> = { CHIEF_HOST: 'Chief host', HOST: 'Host', CO_HOST: 'Co-host' };
+export const addNamedHost = (eventId: string, h: { role: NamedHostRole; name: string; username?: string }) =>
+  api<{ host: { _id: string } }>(`/api/events/${enc(eventId)}/named-hosts`, { method: 'POST', body: JSON.stringify(h) });
+export const removeNamedHost = (eventId: string, hostId: string) =>
+  api(`/api/events/${enc(eventId)}/named-hosts/${enc(hostId)}`, { method: 'DELETE' });
+
 /** Sponsors shown on the event page. `logo` is an /uploads path from `uploadSpeakerPhoto`. */
 export type SponsorInput = { name: string; logo?: string; website?: string; showOnCertificate?: boolean };
 export const addSponsor = (eventId: string, s: SponsorInput) =>

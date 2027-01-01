@@ -146,6 +146,7 @@ import {
 } from '../services/sponsorship.service';
 import { getSponsorshipReceipt, startSponsorshipCheckout, verifySponsorshipPayment } from '../services/sponsorship-payment.service';
 import { setChapterSponsorHidden } from '../services/community/chapter.service';
+import { addNamedHost, removeNamedHost } from '../services/event/event-named-hosts';
 import { getEventPremiumQuote, startEventPremiumCheckout, verifyPremiumPayment, reconcileEventPayments } from '../services/premium.service';
 import { payEventPremiumFromWallet, walletBalanceForPremium } from '../services/community.service';
 import { EventModel } from '../models/event.model';
@@ -1782,6 +1783,16 @@ eventsRouter.post('/:id/volunteers/copy', requireCommunityAuth, async (req: Auth
 eventsRouter.patch('/:id/chapter-sponsor', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
   try { return res.json(await setChapterSponsorHidden(req.params.id, req.userId as string, Boolean(req.body?.hidden))); }
   catch (error) { const message = error instanceof Error ? error.message : 'Unable to change the sponsor'; return res.status(statusFor(message)).json({ error: message }); }
+});
+
+// Hosts typed in by hand (chief host, host, co-host), shown under "Hosted by" on the event page.
+eventsRouter.post('/:id/named-hosts', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.status(201).json(await addNamedHost(req.params.id, req.userId as string, req.body ?? {})); }
+  catch (error) { const message = error instanceof Error ? error.message : 'Unable to add the host'; return res.status(statusFor(message)).json({ error: message }); }
+});
+eventsRouter.delete('/:id/named-hosts/:hostId', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {
+  try { return res.json(await removeNamedHost(req.params.id, req.params.hostId, req.userId as string)); }
+  catch (error) { const message = error instanceof Error ? error.message : 'Unable to remove the host'; return res.status(statusFor(message)).json({ error: message }); }
 });
 
 eventsRouter.post('/:id/sponsors', requireCommunityAuth, async (req: AuthenticatedRequest, res) => {

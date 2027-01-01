@@ -397,6 +397,8 @@ export type EventDocument = {
   deletedAt: Date | null;
   /** The organizer hid their verified chapter's organization from this event's sponsors. */
   hideChapterSponsor: boolean;
+  /** Hosts the organizer types in by hand (chief host, host, co-host), with a Kintriva handle when they have one. */
+  namedHosts: { _id?: mongoose.Types.ObjectId; role: 'CHIEF_HOST' | 'HOST' | 'CO_HOST'; name: string; username: string }[];
   reminderSentAt: Date | null;
   /** "Starting in less than an hour" nudge stamp (event start / multi-day Day 1). */
   finalReminderSentAt: Date | null;
@@ -645,6 +647,14 @@ const eventSchema = new Schema<EventDocument>(
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     deletedAt: { type: Date, default: null },
     hideChapterSponsor: { type: Boolean, default: false },
+    namedHosts: {
+      type: [new Schema({
+        role: { type: String, enum: ['CHIEF_HOST', 'HOST', 'CO_HOST'], default: 'HOST' },
+        name: { type: String, trim: true, maxlength: 80, default: '' },
+        username: { type: String, trim: true, lowercase: true, maxlength: 40, default: '' },
+      })],
+      default: [],
+    },
     reminderSentAt: { type: Date, default: null },
     finalReminderSentAt: { type: Date, default: null },
     dayRemindersSent: { type: [String], default: [] },
