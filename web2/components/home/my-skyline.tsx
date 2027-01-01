@@ -86,8 +86,7 @@ export function MySkyline({ record, name, signedIn }: { record: SkylineRecord; n
   return (
     <div className="grid items-center gap-x-12 gap-y-8 min-[820px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div>
-        <p className="eyebrow">Your record, drawn</p>
-        <h2 className="band-heading mt-3">Your own <em className="">campus skyline.</em></h2>
+        <h2 className="band-heading">Your own <em className="">campus skyline.</em></h2>
         <p className="mt-4 mb-6 max-w-[52ch] text-[1.08rem] leading-[1.6]">It starts as empty plots and grows only from what you do. The more you take part, the more it looks like your own story.</p>
         <dl className="mb-7 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
           {[['Attend an event', 'a floor goes up'], ['Join a community', 'a tree grows'], ['Earn a certificate', 'a star appears']].map(([a, b]) => (

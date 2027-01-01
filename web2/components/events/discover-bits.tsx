@@ -98,8 +98,7 @@ export function HappeningNow({ events, attended, live = true }: { events: Event[
     <section aria-labelledby="now-h" className="flex flex-col gap-3">
       <div className="flex items-end justify-between">
         <div>
-          <p className="eyebrow flex items-center gap-2.5">{live ? <><span className="live-ring size-2.5 rounded-full bg-red" />Live right now</> : 'Next on the calendar'}</p>
-          <h2 id="now-h" className="band-heading mt-3">{live ? <>Happening <em>now.</em></> : <>Coming up <em>next.</em></>}</h2>
+          <h2 id="now-h" className="band-heading flex items-center gap-3">{live ? <span aria-hidden className="live-ring size-3 rounded-full bg-red" /> : null}{live ? <>Happening <em>now.</em></> : <>Coming up <em>next.</em></>}</h2>
         </div>
         {can.prev || can.next ? (
           <div className="hidden gap-1.5 sm:flex">
