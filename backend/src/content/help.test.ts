@@ -13,5 +13,7 @@ describe('help answers', () => {
     expect(rankHelp('my certificate is not showing')[0].a.key).toMatch(/certificate/);
     expect(rankHelp('event says registration on luma')[0].a.key).toBe('registration-on-luma');
     expect(rankHelp('where is my pass')[0].a.key).toBe('where-pass');
+    expect(rankHelp('how do I set up a campus chapter')[0].a.key).toBe('campus-chapter');
+    expect(rankHelp('two chapters same organization one school')[0].a.key).toBe('chapter-one-per-school');
   });
 });

@@ -33,8 +33,9 @@ export function ChapterChecks() {
         <summary className="cursor-pointer font-semibold text-ink">Before you verify a chapter</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-muted">
           <li>The lead’s <b className="text-ink">school email must be from the chapter’s school</b>. Where the school’s email domain isn’t known yet, check the address yourself.</li>
-          <li>Best case: <b className="text-ink">both the school email and the program email are verified</b>. A program email with a confirmed code is the strongest proof that they lead the chapter.</li>
-          <li>If there’s only a file or link, the acceptance email must name <b className="text-ink">this community and this lead</b>, not just the organization.</li>
+          <li>Both emails are required: the <b className="text-ink">school email</b> shows they study at this school, and the <b className="text-ink">confirmed program email</b> shows the organization made them a lead. Verify stays off until both are done.</li>
+          <li>Check the program email’s <b className="text-ink">domain belongs to the organization</b>, not a free mailbox that anyone could make.</li>
+          <li>If they added an acceptance email, it should name <b className="text-ink">this community and this lead</b>, not just the organization.</li>
           <li>Check the <b className="text-ink">logo is the real organization’s</b>, not a look-alike — it shows as a sponsor on their events once verified.</li>
           <li>When anything is unclear, <b className="text-ink">Ask for more</b> rather than verify. Declining keeps the community running as a club.</li>
         </ul>
@@ -48,7 +49,7 @@ export function ChapterChecks() {
           {c.schoolEmailOk && c.proof.emailVerified ? <p className="text-[14px] font-semibold text-green-text">School email and program email both verified ✓</p> : null}
           <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-2 border-t border-line pt-3 text-[15px]">
             <dt className="text-muted">School email</dt><dd>{c.schoolEmail ? (c.schoolEmailOk ? `${c.schoolEmail} ✓` : `${c.schoolEmail} · not from ${c.school}`) : 'Not verified'}</dd>
-            <dt className="text-muted">Program email</dt><dd>{c.proof.programEmail ? (c.proof.emailVerified ? 'Code confirmed ✓' : `${c.proof.programEmail} · code not confirmed`) : '—'}</dd>
+            <dt className="text-muted">Program email</dt><dd>{c.proof.programEmail ? `${c.proof.programEmail}${c.proof.emailVerified ? ' · code confirmed ✓' : ' · code not confirmed'}` : '—'}</dd>
             <dt className="text-muted">Acceptance email</dt><dd>{c.proof.file ? <a href={c.proof.file} target="_blank" rel="noopener noreferrer" className="font-semibold text-green-text hover:underline">Open the file</a> : '—'}</dd>
             <dt className="text-muted">Profile link</dt><dd className="truncate">{c.proof.profileUrl ? <a href={c.proof.profileUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-green-text hover:underline">{c.proof.profileUrl.replace(/^https:\/\//, '')}</a> : '—'}</dd>
           </dl>
@@ -60,7 +61,8 @@ export function ChapterChecks() {
           ) : (
             <div className="flex flex-wrap items-center gap-2.5">
               {c.twin ? <p className="w-full text-[14px] font-semibold text-coral-text">{c.twin} is already the verified {c.organization} chapter at {c.school}. Only one per school can be verified.</p> : null}
-              <Btn size="sm" disabled={busy === c.id + 'VERIFY' || Boolean(c.twin)} onClick={() => void decide(c.id, 'VERIFY')}>Verify chapter</Btn>
+              <Btn size="sm" disabled={busy === c.id + 'VERIFY' || Boolean(c.twin) || !c.schoolEmailOk || !c.proof.emailVerified} onClick={() => void decide(c.id, 'VERIFY')}>Verify chapter</Btn>
+              {!c.twin && (!c.schoolEmailOk || !c.proof.emailVerified) ? <span className="text-[13px] text-muted">Verify opens once both emails are done.</span> : null}
               <Btn size="sm" kind="secondary" onClick={() => setAsking(c.id)}>Ask for more</Btn>
               <button type="button" disabled={busy === c.id + 'DECLINE'} onClick={() => void decide(c.id, 'DECLINE')} className="px-1 text-[14px] font-bold text-muted hover:text-ink">Decline</button>
             </div>

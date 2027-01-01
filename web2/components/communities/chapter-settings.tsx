@@ -65,7 +65,7 @@ export function ChapterSettings({ communityId, onChange }: { communityId: string
     finally { setBusy(''); }
   }
   async function send() {
-    if (!email.trim() && !proof && !c?.file) { toast('Add your program email or your acceptance email'); return; }
+    if (!email.trim()) { toast('Add your program email: the address the organization gave you as a lead or ambassador'); return; }
     setBusy('send');
     try {
       const x = await submitChapter(communityId, { organization: org.trim(), programEmail: email.trim(), file: proof?.path ?? c?.file ?? '', profileUrl: profile.trim() });
@@ -160,11 +160,11 @@ export function ChapterSettings({ communityId, onChange }: { communityId: string
               <small className="text-[13px] text-muted">Required for chapters: it shows you’re a student there. Gmail and Outlook don’t count. You only do this once.</small>
             </div>
           )}
-          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Your program email <span className="font-normal text-green-text">(recommended)</span> <span className="font-normal text-muted">the address the organization gave you as a lead or ambassador</span></span>
+          <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Your program email <span className="font-normal text-muted">(the address the organization gave you as a lead or ambassador)</span></span>
             <input className={field} inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@organization.example" />
-            <small className="text-[13px] text-muted">We send a 6-digit code to it. If you have one, verify it as well as your school email: chapters with both are the quickest to verify.</small>
+            <small className="text-[13px] text-muted">Required. We send a 6-digit code to it. Your school email and this program email together show a reviewer it’s the real chapter.</small>
           </label>
-          <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Or your acceptance email <span className="font-normal text-muted">(a screenshot or PDF of the email that made you lead or ambassador)</span></span>
+          <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Your acceptance email<Opt /> <span className="font-normal text-muted">a screenshot or PDF of the email that made you lead or ambassador, if you want to add it</span></span>
             <span className="flex flex-wrap items-center gap-3.5">
               <label className="cursor-pointer text-[14px] font-bold text-green-text">{busy === 'file' ? 'Uploading…' : proof ? proof.name : c.file ? 'Replace the file' : 'Choose the file'}
                 <input ref={fileRef} type="file" accept="application/pdf,image/png,image/jpeg" className="sr-only" onChange={(e) => void chooseProof(e.target.files?.[0])} />
@@ -175,7 +175,7 @@ export function ChapterSettings({ communityId, onChange }: { communityId: string
           <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Your profile on the program’s site<Opt /></span>
             <input className={field} inputMode="url" value={profile} onChange={(e) => setProfile(e.target.value)} placeholder="https://…" />
           </label>
-          <Btn className="self-start" disabled={busy === 'send' || busy === 'file' || !c.schoolEmailOk || Boolean(c.twin && !orgChanged)} onClick={() => void send()}>{busy === 'send' ? 'Sending…' : 'Send for review'}</Btn>
+          <Btn className="self-start" disabled={busy === 'send' || busy === 'file' || !c.schoolEmailOk || !email.trim() || Boolean(c.twin && !orgChanged)} onClick={() => void send()}>{busy === 'send' ? 'Sending…' : 'Send for review'}</Btn>
         </div>
       ) : null}
     </div>
