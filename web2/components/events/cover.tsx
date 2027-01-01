@@ -42,7 +42,7 @@ export function EventCover({ src, title, type, sizes, priority, caption, classNa
 }) {
   if (src && !whole) {
     // Lists: the whole flyer, never cropped, centred on a plain dark frame (no blur beside it).
-    // Card frames are 4:5, the tallest flyer the upload check allows, so most flyers fill them.
+    // Card frames are square, the flyer standard (as on Luma), so square flyers fill them.
     return (
       <span className={`absolute inset-0 overflow-hidden bg-night ${className}`}>
         <Image src={src} alt="" fill sizes={sizes} preload={priority} className="object-contain" onLoad={onRatio ? (e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) onRatio(i.naturalWidth / i.naturalHeight); } : undefined} />
