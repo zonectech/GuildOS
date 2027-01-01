@@ -56,6 +56,8 @@ export type CommunityDocument = {
   /** A reviewer asked for more before deciding. The community stays PENDING; the founder answers with an update. */
   infoRequest: { message: string; requestedAt: Date | null; requestedBy: mongoose.Types.ObjectId | null; response: string; respondedAt: Date | null };
   founder: mongoose.Types.ObjectId;
+  /** The bigger organization this is a campus chapter of (e.g. a company's student program); '' for a club of its own. */
+  parentOrganization: string;
   adminSuspended: boolean;
   archivedAt: Date | null;
   archivedBy: mongoose.Types.ObjectId | null;
@@ -129,6 +131,7 @@ const communitySchema = new Schema<CommunityDocument>(
       respondedAt: { type: Date, default: null },
     },
     founder: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    parentOrganization: { type: String, default: '', trim: true, maxlength: 80 },
     adminSuspended: { type: Boolean, default: false },
     archivedAt: { type: Date, default: null },
     archivedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },

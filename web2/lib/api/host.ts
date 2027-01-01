@@ -358,6 +358,12 @@ export const addSpeaker = (eventId: string, s: SpeakerInput) =>
   api<{ speaker: { _id: string } }>(`/api/events/${enc(eventId)}/speakers`, { method: 'POST', body: JSON.stringify(s) });
 export const removeSpeaker = (eventId: string, speakerId: string) =>
   api(`/api/events/${enc(eventId)}/speakers/${enc(speakerId)}`, { method: 'DELETE' });
+/** Sponsors shown on the event page. `logo` is an /uploads path from `uploadSpeakerPhoto`. */
+export type SponsorInput = { name: string; logo?: string; website?: string; showOnCertificate?: boolean };
+export const addSponsor = (eventId: string, s: SponsorInput) =>
+  api<{ sponsor: { _id: string } }>(`/api/events/${enc(eventId)}/sponsors`, { method: 'POST', body: JSON.stringify(s) });
+export const removeSponsor = (eventId: string, sponsorId: string) =>
+  api(`/api/events/${enc(eventId)}/sponsors/${enc(sponsorId)}`, { method: 'DELETE' });
 export function uploadSpeakerPhoto(file: File) {
   const form = new FormData(); form.append('speakerPhoto', file);
   return api<Record<string, string>>('/api/events/upload', { method: 'POST', body: form }).then((r) => r.speakerPhoto ?? '');

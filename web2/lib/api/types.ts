@@ -205,6 +205,7 @@ export interface EventDetail {
   viewerPartnershipInvite: { partnershipId: string; communityName: string } | null;
   saved: boolean;
   speakers: { id: string; name: string; title: string; organization: string; photo: string; role: string }[];
+  sponsors: { id: string; name: string; logo: string; website: string; onCertificate: boolean }[];
   coHosts: Community[];
   contacts: { name: string; phone: string; email: string }[];
 }

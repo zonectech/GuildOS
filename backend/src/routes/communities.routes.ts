@@ -510,6 +510,8 @@ communitiesRouter.post('/', requireCommunityRequester, async (req: Authenticated
       endorsementLetter: req.body.endorsementLetter,
       requestNote: req.body.requestNote,
       handle: req.body.handle,
+      parentOrganization: req.body.parentOrganization,
+      creatorTitle: req.body.creatorTitle,
       creatorId: req.userId as string,
     });
 
@@ -565,6 +567,7 @@ communitiesRouter.patch('/:id', requireCommunityAuth, async (req: AuthenticatedR
       accentColor: req.body.accentColor,
       replyIdentity: req.body.replyIdentity,
       socialLinks: req.body.socialLinks,
+      parentOrganization: req.body.parentOrganization,
     });
 
     return res.json({ community });

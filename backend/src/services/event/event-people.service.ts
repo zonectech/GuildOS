@@ -495,16 +495,21 @@ export async function awardEventVolunteer(
 export async function addEventSponsor(
   eventId: string,
   actorId: string,
-  input: { name?: string; logo?: string; website?: string },
+  input: { name?: string; logo?: string; website?: string; showOnCertificate?: boolean },
 ) {
   await requireEditableEvent(eventId, actorId);
   ensureNonEmpty(input.name, 'Sponsor name');
+  const website = input.website?.trim() ?? '';
+  if (website && !/^https:\/\/[^\s]+$/i.test(website)) throw new Error('Sponsor website must start with https://');
+  const logo = input.logo?.trim() ?? '';
+  if (logo && !logo.startsWith('/uploads/') && !logo.startsWith('https://')) throw new Error('Upload the sponsor logo here');
 
   return EventSponsorModel.create({
     eventId,
-    name: input.name!.trim(),
-    logo: input.logo?.trim() ?? '',
-    website: input.website?.trim() ?? '',
+    name: input.name!.trim().slice(0, 80),
+    logo,
+    website,
+    showOnCertificate: Boolean(input.showOnCertificate),
   });
 }
 

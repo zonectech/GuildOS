@@ -33,6 +33,8 @@ export interface CommunityCard {
   accent: Accent; socials: Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>;
   /** How team replies are signed for students. */
   replyIdentity: 'NAME_AND_TITLE' | 'TITLE_ONLY';
+  /** The bigger organization this is a campus chapter of; '' for a club of its own. */
+  parentOrganization: string;
 }
 
 type RawCommunity = {
@@ -40,6 +42,7 @@ type RawCommunity = {
   university?: string; verificationStatus?: string; memberCount?: number; eventCount?: number; visibility?: 'PUBLIC' | 'PRIVATE'; autoApprove?: boolean;
   chatLinks?: { platform: string; url: string; label?: string }[]; whatsappLink?: string; createdAt?: string; rules?: string[];
   accentColor?: string; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>>; replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY';
+  parentOrganization?: string;
 };
 export const toCommunity = (c: RawCommunity): CommunityCard => ({
   id: c._id, slug: c.slug, name: c.name, summary: c.shortDescription ?? '', description: c.description ?? '', logo: mediaUrl(c.logo), cover: mediaUrl(c.coverImage),
@@ -49,6 +52,7 @@ export const toCommunity = (c: RawCommunity): CommunityCard => ({
   accent: (c.accentColor && c.accentColor in ACCENTS ? c.accentColor : 'green') as Accent,
   socials: { instagram: c.socialLinks?.instagram ?? '', x: c.socialLinks?.x ?? '', tiktok: c.socialLinks?.tiktok ?? '', linkedin: c.socialLinks?.linkedin ?? '', youtube: c.socialLinks?.youtube ?? '', facebook: c.socialLinks?.facebook ?? '', website: c.socialLinks?.website ?? '' },
   replyIdentity: c.replyIdentity ?? 'NAME_AND_TITLE',
+  parentOrganization: c.parentOrganization ?? '',
 });
 
 /** The help hub powers the docs and the assistant; it is not a campus community, so lists leave it out. */
@@ -101,8 +105,8 @@ export const memberPreview = (id: string) => api<{ members: { id: string; fullNa
   .then((r) => r.members.map((m) => ({ id: m.id, name: m.fullName, avatar: mediaUrl(m.avatar) })));
 /** The public member list (hidden for private communities unless you're a member), 30 at a time. */
 export const people = (id: string, opts: { q?: string; cursor?: string } = {}) =>
-  api<{ items: { id: string; role: string; timestamp: string | null; user: RawUser }[]; nextCursor: string | null; total: number }>(`/api/communities/${enc(id)}/people?kind=members&limit=30${opts.q ? `&q=${enc(opts.q)}` : ''}${opts.cursor ? `&cursor=${enc(opts.cursor)}` : ''}`)
-    .then((r) => ({ people: r.items.map((i) => toPerson(i.id, i.role, i.timestamp, i.user)), nextCursor: r.nextCursor, total: r.total }));
+  api<{ items: { id: string; role: string; title?: string; timestamp: string | null; user: RawUser }[]; nextCursor: string | null; total: number }>(`/api/communities/${enc(id)}/people?kind=members&limit=30${opts.q ? `&q=${enc(opts.q)}` : ''}${opts.cursor ? `&cursor=${enc(opts.cursor)}` : ''}`)
+    .then((r) => ({ people: r.items.map((i) => toPerson(i.id, i.role, i.timestamp, i.user, i.title ?? '')), nextCursor: r.nextCursor, total: r.total }));
 
 export const join = (id: string) => api<{ message: string }>(`/api/communities/${enc(id)}/join`, { method: 'POST' }).finally(forgetMemberships);
 export const leave = (id: string) => api<{ message: string }>(`/api/communities/${enc(id)}/leave`, { method: 'POST' }).finally(forgetMemberships);
@@ -143,7 +147,7 @@ export const setTitle = (id: string, membershipId: string, title: string) => api
 /** Whether a handle is free; `except` is the community's own id when it's changing its handle. */
 export const checkHandle = (h: string, except?: string) =>
   api<{ handle: string; ok: boolean; reason?: string; suggestion?: string }>(`/api/communities/handle-check?h=${enc(h)}${except ? `&except=${enc(except)}` : ''}`);
-export interface CommunityPatch { handle?: string; replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY'; name?: string; shortDescription?: string; description?: string; logo?: string; coverImage?: string; autoApprove?: boolean; visibility?: 'PUBLIC' | 'PRIVATE'; chatLinks?: { platform: string; url: string }[]; rules?: string[]; accentColor?: Accent; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>> }
+export interface CommunityPatch { parentOrganization?: string; handle?: string; replyIdentity?: 'NAME_AND_TITLE' | 'TITLE_ONLY'; name?: string; shortDescription?: string; description?: string; logo?: string; coverImage?: string; autoApprove?: boolean; visibility?: 'PUBLIC' | 'PRIVATE'; chatLinks?: { platform: string; url: string }[]; rules?: string[]; accentColor?: Accent; socialLinks?: Partial<Record<'instagram' | 'x' | 'tiktok' | 'linkedin' | 'youtube' | 'facebook' | 'website', string>> }
 export const updateCommunity = (id: string, patch: CommunityPatch) => api<{ community: RawCommunity }>(`/api/communities/${enc(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }).then((r) => toCommunity(r.community));
 
 export type CommunityReviews = {

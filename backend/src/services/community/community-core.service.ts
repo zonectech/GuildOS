@@ -236,6 +236,10 @@ export async function createCommunity(input: {
   requestNote?: string;
   /** The handle the leader picked; one is made from the name when it's left out. */
   handle?: string;
+  /** Set when the community is a campus chapter of a bigger organization. */
+  parentOrganization?: string;
+  /** The creator's title on the team, e.g. Founder or Campus lead. */
+  creatorTitle?: string;
   creatorId: string;
 }) {
   ensureNonEmpty(input.name, 'Community name');
@@ -333,6 +337,7 @@ export async function createCommunity(input: {
     verificationMethod: policy.verificationMethod,
     endorsementLetter: input.endorsementLetter?.trim() ?? '',
     requestNote: String(input.requestNote ?? '').trim().slice(0, 600),
+    parentOrganization: String(input.parentOrganization ?? '').trim().slice(0, 80),
     verifiedBy: policy.verificationStatus === 'VERIFIED' ? input.creatorId : null,
     verifiedAt: policy.verificationStatus === 'VERIFIED' ? new Date() : null,
     verificationNotes: policy.reason ?? '',
@@ -349,6 +354,7 @@ export async function createCommunity(input: {
     communityId: community._id,
     role: 'FOUNDER',
     assignedBy: input.creatorId,
+    title: String(input.creatorTitle ?? '').trim().slice(0, 60),
   });
 
   const founderMembership = await MembershipModel.findOne({ communityId: community._id, userId: input.creatorId });
@@ -696,6 +702,7 @@ export async function listCommunityPeoplePaged(
           id: membership._id.toString(),
           kind: 'MEMBER' as const,
           role: membership.role,
+          title: membership.title ?? '',
           timestamp: membership.joinedAt ? new Date(membership.joinedAt).toISOString() : null,
           user: toPersonCard(user),
         };
@@ -936,6 +943,7 @@ export async function updateCommunity(
     replyIdentity: string;
     socialLinks: Partial<Record<SocialSite, string>>;
     handle: string;
+    parentOrganization: string;
   }>,
 ) {
   const community = await CommunityModel.findById(communityId);
@@ -1025,6 +1033,7 @@ export async function updateCommunity(
       .slice(0, 10);
   }
   if (input.visibility !== undefined) community.visibility = input.visibility;
+  if (input.parentOrganization !== undefined) community.parentOrganization = String(input.parentOrganization ?? '').trim().slice(0, 80);
   if (input.autoApprove !== undefined) community.autoApprove = input.autoApprove;
   if (input.accentColor !== undefined) {
     if (!(COMMUNITY_ACCENTS as readonly string[]).includes(input.accentColor)) throw new Error('Pick one of the accent colours offered');
