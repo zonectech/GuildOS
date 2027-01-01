@@ -82,7 +82,7 @@ function Inbox() {
       actions={live.team ? <Btn kind="secondary" href="/inbox/team"><MessageCircle size={15} />Your community inbox{badge(live.team)}</Btn> : null} />
     <Rail width="medium" group="inbox" />
     <div className="mx-auto w-[min(calc(100%-30px),1040px)] md:w-[min(calc(100%-40px),1040px)] relative flex flex-col gap-5 pt-6 pb-24 lg:pt-8">
-      <nav aria-label="Inbox" className="no-bar relative z-[1] flex gap-7 overflow-x-auto border-2 border-line bg-surface px-4 pt-3">
+      <nav aria-label="Inbox" className="no-bar relative z-[1] flex gap-7 overflow-x-auto border-b-2 border-line pt-1">
         {tabs.map(([v, label, n]) => (
           <button key={v} type="button" onClick={() => go(v)} aria-pressed={tab === v} className={`relative flex items-center whitespace-nowrap pb-3 text-[15px] font-semibold ${tab === v ? 'text-ink' : 'text-muted hover:text-ink'}`}>
             {label}{badge(n)}{tab === v ? <m.span layoutId="inbox-tab" className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-ink" transition={spring.snap} /> : null}
@@ -91,6 +91,10 @@ function Inbox() {
       </nav>
 
       {tab === 'chats' ? (
+        // No chats yet: just the empty note, not an empty panel around it.
+        chats !== null && !chats.length && !chatId ? (
+          <Empty title="No chats yet" body="Use “Contact the host” on any event or community page to ask a question." action={<Btn href="/events">Find an event</Btn>} />
+        ) : (
         <div className={`relative z-[1] grid overflow-hidden rounded-none border-2 border-line bg-surface shadow-card lg:min-h-[560px] lg:grid-cols-[340px_minmax(0,1fr)] ${chatId ? 'h-[calc(100dvh-290px)] min-h-[400px] lg:h-auto' : 'min-h-[560px]'}`}>
           <ul className={`flex flex-col divide-y divide-line overflow-y-auto border-line lg:border-r ${chatId ? 'hidden lg:flex' : ''}`}>
             {failed.chats && chats === null ? <li className="p-3"><ErrorState compact error={failed.chats} onRetry={retry} /></li> : chats === null ? [0, 1, 2].map((i) => <li key={i} className="p-4"><div className="shimmer h-12 rounded-xl" /></li>)
@@ -109,6 +113,7 @@ function Inbox() {
               : <div className="grid flex-1 place-items-center p-8 text-center text-muted"><span className="flex flex-col items-center gap-2"><MessageCircle size={30} />Pick a conversation</span></div>}
           </section>
         </div>
+        )
       ) : tab === 'groups' ? (
         groupCommunityId ? <div className="h-[78dvh] min-h-[520px] sm:min-h-[560px] lg:min-h-[620px]"><GroupChats communityId={groupCommunityId} communitySlug={groupCommunitySlug || undefined} preferredEventId={groupEventId || undefined} /></div>
           : <MyGroupRooms userId={user.id} />

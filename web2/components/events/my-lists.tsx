@@ -115,7 +115,8 @@ export function GoingView() {
   return (
     <Frame next="/events/going" group="you" eyebrow="You · My events" title={<>Events you&apos;re <em>going to.</em></>}
       lead="Your registrations and passes. Show the pass at the door, get scanned in and out, and the stamp is yours."
-      actions={<Btn kind="secondary" onClick={() => void syncCalendar()} disabled={syncBusy}><CalendarPlus size={16} />{syncBusy ? 'Creating link…' : 'Sync my calendar'}</Btn>}>
+      // Syncing only helps once there is something coming up.
+      actions={split.UPCOMING.length ? <Btn kind="secondary" onClick={() => void syncCalendar()} disabled={syncBusy}><CalendarPlus size={16} />{syncBusy ? 'Creating link…' : 'Sync my calendar'}</Btn> : undefined}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">{(['UPCOMING', 'PAST'] as const).map((k) => <Chip key={k} on={when === k} onClick={() => setWhen(k)}>{k === 'UPCOMING' ? 'Upcoming' : 'Past'} {rows ? split[k].length : ''}</Chip>)}</div>
       </div>
@@ -235,7 +236,6 @@ export function HostingView() {
               {e.status === 'DRAFT' ? <Link href={`/events/${e.slug}/edit`} className="font-semibold text-green-text hover:underline">Finish draft</Link> : <Link href={`/events/${e.slug}/manage`} className="inline-flex items-center gap-1 font-semibold text-green-text hover:underline"><Settings2 size={13} />Manage event</Link>}
               {e.status !== 'DRAFT' ? <Link href={`/events/${e.slug}`} className="font-semibold text-muted hover:text-ink hover:underline">View event page</Link> : null}
               {e.status !== 'DRAFT' ? <button type="button" onClick={() => void runAgain(e.id)} disabled={Boolean(cloning)} className="font-semibold text-muted hover:text-ink hover:underline disabled:opacity-50">{cloning === e.id ? 'Creating draft…' : 'Run again'}</button> : null}
-              <span className="text-muted">{e.community.name}</span>
             </span>
           </div>
         ) }))} />
