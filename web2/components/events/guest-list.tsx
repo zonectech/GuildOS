@@ -57,6 +57,8 @@ export function GuestSection({ event, viewer, me }: { event: Event; viewer: User
 
   // External listings have no guest list here: registration and attendance live on the other site.
   if (phase === 'CANCELLED' || event.external) return null;
+  // Nobody going yet on an upcoming event: leave the section out instead of an empty list.
+  if (!count && !me && verb === 'going') return null;
   return (
     <section aria-labelledby="guests-h">
       <div className="flex items-center justify-between gap-3 border-b border-[color-mix(in_srgb,currentColor_18%,transparent)] pb-2">

@@ -204,7 +204,7 @@ export function EventGigCard({ event, attended, saved, onSave }: { event: Event;
         </span>
       )}
       <b className="line-clamp-2 text-[16px] leading-snug font-semibold">{cleanTitle(event.title)}</b>
-      <span className="relative z-[2] w-fit text-[13.5px] text-muted"><GoingLine event={event} phase={phase} /></span>
+      <span className="relative z-[2] w-fit text-[13.5px] text-muted empty:hidden"><GoingLine event={event} phase={phase} /></span>
       <span className="flex flex-col">
         <span className="text-[14.5px] font-bold">{shortWhen(event)}</span>
         <span className="flex items-start gap-1 text-[13.5px] text-muted"><MapPin size={13} className="mt-[3px] shrink-0" /><span className="line-clamp-2">{placeLabel(event)}</span></span>
