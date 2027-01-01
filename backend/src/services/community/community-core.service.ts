@@ -1028,10 +1028,8 @@ export async function updateCommunity(
   if (input.whatsappLink !== undefined) community.whatsappLink = input.whatsappLink.trim();
   if (input.channelLink !== undefined) community.channelLink = input.channelLink.trim();
   if (input.chatLinks !== undefined) {
+    // A leader can clear the link later (a group closed, or none yet); only a new request needs one.
     const nextLinks = normalizeChatLinks(input.chatLinks);
-    if (!nextLinks.length) {
-      throw new Error('Keep at least one chat link (WhatsApp, Discord, Telegram, Slack, or other) so members can reach the community');
-    }
     community.chatLinks = nextLinks;
     // Keep the legacy field in sync for old clients.
     community.whatsappLink = nextLinks.find((link) => link.platform === 'WHATSAPP')?.url ?? '';

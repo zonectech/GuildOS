@@ -481,7 +481,8 @@ function SettingsTab({ ctx, reload }: { ctx: CommunityPage; reload: () => Promis
         shortDescription: summary.trim(), description: description.trim(),
         rules: rules.split('\n').map((r) => r.trim()).filter(Boolean),
         visibility: c.visibility, autoApprove: open, accentColor: accent, replyIdentity, socialLinks: Object.fromEntries(Object.entries(socials).map(([k, v]) => [k, v.trim()])),
-        ...(chat.trim() ? { chatLinks: [{ platform, url: chat.trim() }] } : {}),
+        // An empty box clears the link, so the page stops showing the button.
+        chatLinks: chat.trim() ? [{ platform, url: chat.trim() }] : [],
         ...(images?.logo ? { logo: images.logo } : {}), ...(images?.coverImage ? { coverImage: images.coverImage } : {}),
       });
       toast('Community settings saved'); setLogo(null); setCover(null);
