@@ -150,7 +150,7 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
             {stamps === null ? <div className="shimmer h-[260px] rounded-none" /> : !latest.length ? <Sleepy owner={owner} />
               : book ? <Book stamps={stamps} onOpen={setOpen} />
               : <div className="no-bar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">{latest.slice(0, 3).map((s) => <StampCard key={s.eventId + s.role} s={s} onOpen={setOpen} />)}</div>}
-            {latest.length ? <button type="button" onClick={() => setBook((v) => !v)} className="w-fit font-mono text-[13.5px] font-semibold text-green-text underline underline-offset-4">{book ? 'Show cards' : latest.length > 3 ? `Show all ${latest.length} →` : 'Open my passport →'}</button> : null}
+            {latest.length > 3 || (book && latest.length) ? <button type="button" onClick={() => setBook((v) => !v)} className="w-fit font-mono text-[13.5px] font-semibold text-green-text underline underline-offset-4">{book ? 'Show cards' : `Show all ${latest.length} →`}</button> : null}
           </section>
         ) : <p className="flex items-center gap-2 text-[15px] text-muted"><Lock size={16} />{p.fullName.split(' ')[0]} keeps their event history private.</p>}
 
