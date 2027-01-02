@@ -19,6 +19,7 @@ import { OtherEmails } from '@/components/auth/other-emails';
 import { PasswordSettings } from '@/components/auth/password-settings';
 import { YourData } from '@/components/auth/your-data';
 import { myCertificateName, saveCertificateName } from '@/lib/api/host';
+import { useBottomBar } from '@/lib/bottom-bar';
 
 const field = 'w-full border-2 border-line bg-paper px-4 py-3 text-[16px] text-ink outline-none focus:border-green-text';
 const LEVELS = ['100', '200', '300', '400', '500', '600', 'Postgraduate'];
@@ -73,6 +74,7 @@ export function EditProfile() {
   const pickedOtherLevel = useRef(false);
   // The save bar shows once something changes, so it doesn't cover the page for people who only look.
   const [touched, setTouched] = useState(false);
+  useBottomBar(touched || busy);
   // The name printed on certificates, when it differs from the account name (null until loaded).
   const [certName, setCertNameValue] = useState<string | null>(null);
   useEffect(() => { if (user) myCertificateName().then((r) => setCertNameValue((cur) => cur ?? r.certificateName)).catch(() => undefined); }, [user]);
