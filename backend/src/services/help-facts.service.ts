@@ -47,7 +47,7 @@ async function eventFacts(slug: string, userId?: string): Promise<string[]> {
   else if (ev.registrationDeadline) facts.push(`Registration ${new Date(ev.registrationDeadline) < new Date() ? 'closed' : 'closes'} ${when(ev.registrationDeadline)}.`);
   const over = ['COMPLETED', 'ARCHIVED'].includes(ev.status) || (ev.endDate && new Date(ev.endDate) < new Date());
   if (over) facts.push('The event has ended.');
-  if (ev.certificateEnabled) facts.push(ev.certificateAudience === 'TEAM' ? 'This event gives certificates to its event team only, not to attendees.' : external ? 'This event gives a Kintriva certificate once the organizer matches you from their attendee list.' : 'This event gives a certificate. You get it after you are scanned in and out and the organizer confirms who attended.');
+  if (ev.certificateEnabled) facts.push(ev.certificateAudience === 'TEAM' ? 'This event gives certificates to its event team only, not to attendees.' : external ? 'This event gives a Kintriva certificate once the organizer matches you from their attendee list.' : 'This event gives a certificate. You get it after you check in and out, at the door or online, and the organizer confirms who attended.');
   else facts.push('This event does not give a certificate.');
   if (!userId) return facts;
   const runs = await findEventMemberships(ev as { _id: unknown; communityId: unknown }, userId).then((m) => Boolean(membershipWith(m, 'COORDINATOR'))).catch(() => false);
