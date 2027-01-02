@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
-import { ArrowLeft, ArrowRight, BadgeCheck, FileText, ImagePlus, Info, Mail, ShieldCheck, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BadgeCheck, Eye, FileText, ImagePlus, Info, Mail, ShieldCheck, Upload } from 'lucide-react';
 import { useLoginGate, useSession } from '@/lib/session';
 import { schoolProof, sendSchoolCode, submitCommunity, uploadImages, uploadLetter, verifySchoolCode, type SchoolProof } from '@/lib/api/review';
 import { spring } from '@/lib/motion';
@@ -16,6 +16,7 @@ import { ChatIcon } from '@/components/brand/chat-icon';
 import { useToast } from '@/components/ui/toast';
 import { LogoCropper } from '@/components/ui/logo-cropper';
 import { CoverArt } from '@/components/communities/cover-art';
+import { CommunityCardPreview } from '@/components/communities/bits';
 import { HandleField, toHandle, type HandleState } from '@/components/communities/handle-field';
 
 const CATEGORIES = ['Tech', 'Faith', 'Career', 'Arts', 'Sports', 'Departmental', 'Social', 'Health', 'Entrepreneurship', 'Other'];
@@ -145,11 +146,12 @@ export function RequestFlow() {
   );
   return (
     <>
-    <PageHero compact width="narrow" id="request-h" eyebrow="Organize · Start a community" title={<>Start a <em>community.</em></>}
+    <PageHero compact id="request-h" eyebrow="Organize · Start a community" title={<>Start a <em>community.</em></>}
       lead="Tell us about your community and show you’re allowed to run it. A reviewer checks every request once; after that you run events freely."
       actions={<Btn kind="secondary" href="/communities/request/status">Your requests</Btn>} />
-    <Rail width="narrow" group="organize" aside={<span className="font-mono text-[13px] text-[#5B4F78]" aria-live="polite">{saved ? 'Draft saved on this device' : ' '}</span>} />
-    <Band width="narrow" tight inner="flex flex-col gap-7 pb-16">
+    <Rail group="organize" aside={<span className="font-mono text-[13px] text-[#5B4F78]" aria-live="polite">{saved ? 'Draft saved on this device' : ' '}</span>} />
+    <Band tight inner="grid gap-8 pb-16 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="flex min-w-0 flex-col gap-7">
 
       <p className="-mb-2 text-[14px] text-muted"><span aria-hidden className="text-coral-text">*</span> Required</p>
       <StepFlow steps={['Details', 'Evidence', 'Review']} current={step} direction={dir}>
@@ -194,7 +196,7 @@ export function RequestFlow() {
               <ImagePick label="Cover" optional hint="1600 × 600 works best. Keep words away from the edges. You can add it later." url={coverUrl} onPick={setCover} />
             </div>
             {/* A live look at your community header, with the logo and cover you pick. */}
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1.5 lg:hidden">
               <Label>Preview</Label>
               <div className="overflow-hidden rounded-2xl border-2 border-line">
                 {coverUrl ? <img src={coverUrl} alt="" className="h-24 w-full object-cover" /> : <div className="h-24 bg-[linear-gradient(135deg,var(--tint),var(--mist))]" />}
@@ -299,6 +301,15 @@ export function RequestFlow() {
         )
           : <Btn size="lg" onClick={() => void submit()} disabled={busy}>{busy ? 'Sending…' : 'Submit for review'}</Btn>}
       </div>
+      </div>
+
+      <aside className="hidden lg:block" aria-label="Live preview">
+        <div className="sticky top-[calc(var(--nav-h)+24px)] flex flex-col gap-3">
+          <p className="flex items-center gap-1.5 text-[14px] font-semibold tracking-[.08em] text-muted font-mono uppercase"><Eye size={15} />Live preview</p>
+          <CommunityCardPreview name={d.name.trim()} school={d.school.trim()} category={categoryOf(d)} logoUrl={logoUrl || undefined} coverUrl={coverUrl || undefined} />
+          <p className="text-[12.5px] text-muted">This is how your community appears on Communities once it&apos;s approved.</p>
+        </div>
+      </aside>
     </Band>
     </>
   );
