@@ -38,7 +38,7 @@ function Icon({ kind }: { kind: Notice['category'] }) {
 }
 const actionsFor = (n: Notice): Item['actions'] => {
   if (n.category === 'CERTIFICATE') return [{ label: 'View certificate', href: n.link }];
-  if ((n.category === 'REGISTRATION' || n.category === 'REMINDER') && n.eventSlug) return [{ label: 'View pass', href: `/events/${n.eventSlug}` }];
+  if ((n.category === 'REGISTRATION' || n.category === 'REMINDER') && n.eventSlug) return [{ label: 'View event', href: `/events/${n.eventSlug}` }];
   if (n.category === 'STAMP') return [{ label: 'See your passport', href: '/me' }];
   if (n.category === 'EVENT_UPDATE' && n.eventSlug) return [{ label: 'View event', href: `/events/${n.eventSlug}` }];
   return [];
