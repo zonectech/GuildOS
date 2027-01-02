@@ -141,7 +141,9 @@ export type NotificationCategory = 'EVENT_UPDATE' | 'REMINDER' | 'REGISTRATION' 
 export function categorize(n: { type: string; title: string; link: string }): NotificationCategory {
   const t = n.title; const link = n.link || '';
   if (n.type === 'MESSAGE') return 'MESSAGE';
-  if (n.type === 'CERTIFICATE_EARNED' || /certificate/i.test(t)) return 'CERTIFICATE';
+  // Matched on the notice's own wording, never a bare "certificate", which an event's title can contain
+  // ("Online Certificate Test starts soon" is a reminder, not a certificate).
+  if (n.type === 'CERTIFICATE_EARNED' || /^\/certificates\//.test(link) || /^You earned an? (\S+ )?certificate|awarded you a certificate$|^Your certificate |^Certificate burst/i.test(t)) return 'CERTIFICATE';
   if (/^Thanks for attending/i.test(t)) return 'STAMP';
   if (/\/manage(\?|$)|^(Wrap-up|Ticket sold|Attendance issue|New join request)/i.test(link + ' ' + t) || /^(Wrap-up|Ticket sold|Attendance issue|New join request)/i.test(t)) return 'ORGANIZER';
   if (/^(Venue updated|New date|Postponed|Event cancelled)|cancelled:|cancelled$/i.test(t)) return 'EVENT_UPDATE';

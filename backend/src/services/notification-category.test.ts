@@ -17,6 +17,12 @@ describe('notification categories', () => {
     expect(c("You're registered: ML Workshop")).toBe('REGISTRATION');
     expect(c('Thanks for attending ML Workshop')).toBe('STAMP');
     expect(c('You earned a certificate for ML Workshop', '/certificates/OTR-1', 'CERTIFICATE_EARNED')).toBe('CERTIFICATE');
+    expect(c('You earned a volunteer certificate for ML Workshop')).toBe('CERTIFICATE');
+    expect(c('AI Builders awarded you a certificate')).toBe('CERTIFICATE');
+    // An event whose title says "certificate" keeps its own category.
+    expect(c('Online Certificate Test starts soon', '/events/online-certificate-test')).toBe('REMINDER');
+    expect(c("You're registered: Online Certificate Test", '/events/online-certificate-test')).toBe('REGISTRATION');
+    expect(c('Thanks for attending Certificate Clinic', '/me')).toBe('STAMP');
   });
   it('community and organizer items', () => {
     expect(c('Your request to join AI Builders was approved', '/communities/ai', 'JOIN_APPROVED')).toBe('COMMUNITY');

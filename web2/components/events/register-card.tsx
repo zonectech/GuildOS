@@ -116,13 +116,22 @@ function OnlineJoin({ detail, reg, onChange }: { detail: EventDetail; reg: Regis
   );
 }
 
-function Rate({ eventId, initial }: { eventId: string; initial: number }) {
+function Rate({ eventId, initial, initialComment = '' }: { eventId: string; initial: number; initialComment?: string }) {
   const [rating, setRating] = useState(initial);
   const [hover, setHover] = useState(0);
+  const [comment, setComment] = useState(initialComment);
+  const [sentComment, setSentComment] = useState(initialComment);
+  const [busy, setBusy] = useState(false);
   const toast = useToast();
-  const save = (n: number) => { setRating(n); rateEvent(eventId, n).then(() => toast('Thanks! The organizer will see your rating.')).catch((e: Error) => toast(e.message)); };
+  const save = (n: number) => { setRating(n); rateEvent(eventId, n, sentComment).then(() => toast('Thanks! The organizer will see your rating.')).catch((e: Error) => toast(e.message)); };
+  async function send() {
+    setBusy(true);
+    try { await rateEvent(eventId, rating, comment.trim()); setSentComment(comment.trim()); toast('Thanks! The organizer will see your review.'); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Unable to send your review'); }
+    finally { setBusy(false); }
+  }
   return (
-    <div className="flex flex-col items-center gap-1.5">
+    <div className="flex w-full flex-col items-center gap-1.5">
       <b className="text-[16px]">{rating ? 'Your rating' : 'How was it?'}</b>
       <div role="radiogroup" aria-label="Rate this event" className="flex" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
@@ -132,6 +141,20 @@ function Rate({ eventId, initial }: { eventId: string; initial: number }) {
           </m.button>
         ))}
       </div>
+      {/* After the stars: a few words for the organizer, kept with the rating. */}
+      {rating ? (
+        <div className="mt-1 flex w-full flex-col gap-2 text-left">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[14px] font-semibold">Your review <span className="font-normal text-muted">(optional)</span></span>
+            <textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} rows={3} placeholder="What went well? What could be better?"
+              className="w-full resize-y rounded-none border-2 border-line bg-surface px-3 py-2 text-[15px] outline-none focus:border-green-text" />
+          </label>
+          <span className="flex items-center justify-between gap-3">
+            <small className="text-[12.5px] text-muted">{comment.length}/500 · the organizer sees it with your rating</small>
+            <Btn size="sm" kind="secondary" onClick={() => void send()} disabled={busy || comment.trim() === sentComment}>{busy ? 'Sending…' : sentComment ? 'Update review' : 'Send review'}</Btn>
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -226,7 +249,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
         <p className="text-[16px]"><b>You attended.</b> It counts on your profile.</p>
         {detail.viewerCertificateSerial ? <Btn wide kind="gold" href={`/certificates/${detail.viewerCertificateSerial}`}>View your certificate</Btn>
           : event.certificate !== 'NONE' && viewer?.emailVerified === false ? <p className="rounded-2xl bg-[color-mix(in_srgb,var(--gold)_30%,var(--surface))] px-4 py-3 text-[15px]">Your certificate is waiting: verify your email and it&apos;s issued straight away. <ResendVerification email={viewer.email} /></p> : null}
-        {!event.multiDay ? <Rate eventId={event.id} initial={detail.viewerRating?.rating ?? 0} /> : null}
+        {!event.multiDay ? <Rate eventId={event.id} initial={detail.viewerRating?.rating ?? 0} initialComment={detail.viewerRating?.comment ?? ''} /> : null}
       </div>
     ) : !held ? (
       <p className="rounded-2xl bg-mist px-4 py-3 text-[15px]">This event has ended.</p>
