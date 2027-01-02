@@ -150,7 +150,7 @@ export function Passport({ data, mode, onIssueSent, preview }: { data: PassportD
             {stamps === null ? <div className="shimmer h-[260px] rounded-none" /> : !latest.length ? <Sleepy owner={owner} />
               : book ? <Book stamps={stamps} onOpen={setOpen} />
               : <div className="no-bar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">{latest.slice(0, 3).map((s) => <StampCard key={s.eventId + s.role} s={s} onOpen={setOpen} />)}</div>}
-            {latest.length > 3 || (book && latest.length) ? <button type="button" onClick={() => setBook((v) => !v)} className="w-fit font-mono text-[13.5px] font-semibold text-green-text underline underline-offset-4">{book ? 'Show cards' : `Show all ${latest.length} →`}</button> : null}
+            {latest.length ? <button type="button" onClick={() => setBook((v) => !v)} className="w-fit font-mono text-[13.5px] font-semibold text-green-text underline underline-offset-4">{book ? 'Show cards' : latest.length > 3 ? `Show all ${latest.length} →` : 'Open my passport →'}</button> : null}
           </section>
         ) : <p className="flex items-center gap-2 text-[15px] text-muted"><Lock size={16} />{p.fullName.split(' ')[0]} keeps their event history private.</p>}
 
@@ -243,7 +243,7 @@ function StampCard({ s, onOpen }: { s: StampT; onOpen: (s: StampT) => void }) {
     <button type="button" onClick={() => onOpen(s)} className="group flex w-[250px] shrink-0 flex-col gap-2 text-left md:w-auto" aria-label={`${s.eventTitle}, ${fmtDate(s.date, null, { year: true })}`}>
       <span className="relative block aspect-square w-full overflow-hidden border-2 border-night bg-night">
         <span className="absolute inset-0 transition-transform duration-700 ease-out-soft group-hover:scale-105"><EventCover src={s.eventCover} title={s.eventTitle} type={s.eventType} sizes="(min-width: 768px) 30vw, 250px" /></span>
-        <span className="absolute top-1.5 right-1.5" style={{ opacity: inkOf(s.eventId) }}><Stamp label={s.communityName || s.eventTitle} date={dateTile(s.date)} ink={s.role === 'ATTENDED' ? 'green' : s.role === 'HELPED' ? 'coral' : 'gold'} size={56} tilt={tiltOf(s.eventId)} /></span>
+        <span className="absolute top-1.5 right-1.5" style={{ opacity: inkOf(s.eventId) }}><Stamp label={s.communityName || s.eventTitle} date={dateTile(s.date)} ink={s.role === 'ATTENDED' ? 'green' : s.role === 'HELPED' ? 'coral' : 'gold'} size={80} tilt={tiltOf(s.eventId)} /></span>
       </span>
       {s.communityName ? <span className="flex min-w-0 items-center gap-2 text-[13px] font-semibold"><CommunityLogo c={{ name: s.communityName, logo: s.communityLogo }} size={22} /><span className="truncate">{s.communityName}</span></span> : null}
       <b className="line-clamp-2 text-[15px] leading-snug group-hover:text-green-text">{s.eventTitle}</b>
@@ -399,7 +399,7 @@ function Sleepy({ owner }: { owner: boolean }) {
         <span aria-hidden className="absolute -top-2 -right-3 font-display text-[18px] font-extrabold text-muted">z<span className="text-[16px]">z</span></span>
       </m.span>
       <b className="text-[16px]">{owner ? 'Your first stamp is one event away' : 'No stamps yet.'}</b>
-      {owner ? <p className="max-w-[40ch] text-[15px] text-muted">Register for an event and get scanned in at the door. The stamp lands here, with badges and certificates as you go.</p> : null}
+      {owner ? <p className="max-w-[40ch] text-[15px] text-muted">Register for an event and check in, at the door or from the event page if it’s online. The stamp lands here, with badges and certificates as you go.</p> : null}
       {owner ? <Btn href="/events">Find an event</Btn> : null}
     </div>
   );

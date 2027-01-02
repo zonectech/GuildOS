@@ -149,7 +149,7 @@ function RecordChip() {
   const { user } = useSession();
   const [record, setRecord] = useState<{ count: number; latest: string } | null>(null);
   useEffect(() => {
-    if (user) recall(`stamps:${user.id}`, () => myStamps(user.username), (s) => setRecord({ count: s.length, latest: s[0]?.eventTitle ?? '' })).catch(() => undefined);
+    if (user) recall(`stamps:${user.id}`, () => myStamps(user.username), (s) => { const att = s.filter((x) => x.role === 'ATTENDED'); setRecord({ count: att.length, latest: att[0]?.eventTitle ?? '' }); }).catch(() => undefined);
   }, [user]);
   if (!user) return null;
   const count = record?.count ?? 0;
