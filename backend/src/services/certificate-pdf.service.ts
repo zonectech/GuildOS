@@ -4,7 +4,7 @@ import { config } from '../config';
 import { CertificateModel } from '../models/certificate.model';
 import { CommunityModel } from '../models/community.model';
 import { buildCertificatePdf, buildSimpleTextPdf } from './pdf/simple-pdf';
-import { renderCertificateJpeg } from './certificate-render.service';
+import { renderCertificateJpeg, renderCertificatePreviewJpeg, type CertificateRenderInput } from './certificate-render.service';
 
 function effectiveStatus(input: { status?: string | null; expiresAt?: Date | null }) {
   if (input.status === 'REVOKED') return 'REVOKED';
@@ -28,8 +28,58 @@ function buildSignature(payload: string) {
   return createHmac('sha256', key).update(payload).digest('hex');
 }
 
+type CertificateDoc = NonNullable<Awaited<ReturnType<typeof loadCertificate>>>;
+
+function loadCertificate(serial: string) {
+  return CertificateModel.findOne({ serial }).lean();
+}
+
+/** Everything the drawing needs, taken from a stored certificate. */
+async function renderInputFor(certificate: CertificateDoc, status: string): Promise<CertificateRenderInput> {
+  const community = certificate.communityId
+    ? await CommunityModel.findById(certificate.communityId).select('logo').lean().catch(() => null)
+    : null;
+  return {
+    serial: certificate.serial,
+    status,
+    attendeeName: certificate.attendeeName,
+    eventTitle: certificate.eventTitle,
+    communityName: certificate.communityName,
+    university: certificate.university ?? '',
+    type: certificate.type ?? 'ATTENDANCE',
+    sectionName: certificate.sectionName ?? '',
+    eventDate: certificate.eventDate ?? null,
+    issuedAt: certificate.issuedAt ?? null,
+    verificationUrl: siteLink(`/certificates/${encodeURIComponent(certificate.serial)}`),
+    attendanceEvidence: certificate.attendanceEvidence ?? 'GUILDOS',
+    mode: certificate.mode ?? 'STANDARD',
+    templateImage: certificate.templateImage ?? '',
+    namePlacement: certificate.namePlacement ?? null,
+    qrBox: certificate.qrBox ?? null,
+    signatureBox: certificate.signatureBox ?? null,
+    content: certificate.content ?? null,
+    communityLogo: (community as { logo?: string } | null)?.logo ?? '',
+    brandName: config.brandName,
+  };
+}
+
+/** The certificate as a lighter picture, for its public page. */
+// Drawing is heavy, so a picture is kept for five minutes; a revoked certificate shows as not valid after that.
+const previewCache = new Map<string, { at: number; picture: { jpeg: Buffer; width: number; height: number } }>();
+
+export async function renderCertificatePreview(serial: string) {
+  const hit = previewCache.get(serial);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.picture;
+  const certificate = await loadCertificate(serial);
+  if (!certificate) throw new Error('Certificate not found');
+  const picture = await renderCertificatePreviewJpeg(await renderInputFor(certificate, effectiveStatus(certificate)));
+  if (previewCache.size >= 50) previewCache.delete(previewCache.keys().next().value as string);
+  previewCache.set(serial, { at: Date.now(), picture });
+  return picture;
+}
+
 export async function generateSignedCertificatePdf(serial: string) {
-  const certificate = await CertificateModel.findOne({ serial }).lean();
+  const certificate = await loadCertificate(serial);
   if (!certificate) {
     throw new Error('Certificate not found');
   }
@@ -70,31 +120,7 @@ export async function generateSignedCertificatePdf(serial: string) {
 
   // Page one is the certificate itself (the organizer's artwork or the Kintriva design); page two
   // keeps the signed record, so the file can still be checked offline.
-  const community = certificate.communityId
-    ? await CommunityModel.findById(certificate.communityId).select('logo').lean().catch(() => null)
-    : null;
-  const picture = await renderCertificateJpeg({
-    serial: certificate.serial,
-    status,
-    attendeeName: certificate.attendeeName,
-    eventTitle: certificate.eventTitle,
-    communityName: certificate.communityName,
-    university: certificate.university ?? '',
-    type: certificate.type ?? 'ATTENDANCE',
-    sectionName: certificate.sectionName ?? '',
-    eventDate: certificate.eventDate ?? null,
-    issuedAt: certificate.issuedAt ?? null,
-    verificationUrl: siteLink(`/certificates/${encodeURIComponent(certificate.serial)}`),
-    attendanceEvidence: certificate.attendanceEvidence ?? 'GUILDOS',
-    mode: certificate.mode ?? 'STANDARD',
-    templateImage: certificate.templateImage ?? '',
-    namePlacement: certificate.namePlacement ?? null,
-    qrBox: certificate.qrBox ?? null,
-    signatureBox: certificate.signatureBox ?? null,
-    content: certificate.content ?? null,
-    communityLogo: (community as { logo?: string } | null)?.logo ?? '',
-    brandName: config.brandName,
-  }).catch(() => null);
+  const picture = await renderCertificateJpeg(await renderInputFor(certificate, status)).catch(() => null);
   const record = { title: `${config.brandName} Signed Certificate Record`, lines, footer: `${config.brandName} · ${certificate.serial}` };
   // If drawing fails for any reason, the signed record alone still downloads.
   const checkUrl = siteLink(`/certificates/${encodeURIComponent(certificate.serial)}`);

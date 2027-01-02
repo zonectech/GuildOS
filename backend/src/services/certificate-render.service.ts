@@ -95,6 +95,21 @@ function wrap(ctx: SKRSContext2D, text: string, maxWidth: number) {
   return lines;
 }
 
+/** Splits a name into two lines of about the same width, at a space. */
+export function splitName(ctx: SKRSContext2D, text: string): [string, string] {
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length < 2) return [text, ''];
+  let best: [string, string] = [words[0], words.slice(1).join(' ')];
+  let gap = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(' ');
+    const b = words.slice(i).join(' ');
+    const d = Math.abs(ctx.measureText(a).width - ctx.measureText(b).width);
+    if (d < gap) { gap = d; best = [a, b]; }
+  }
+  return best;
+}
+
 /** Largest font size (down to min) at which text fits on one line. */
 function fitSize(ctx: SKRSContext2D, text: string, font: (px: number) => string, start: number, min: number, maxWidth: number) {
   let px = start;
@@ -239,8 +254,20 @@ async function renderStandard(input: CertificateRenderInput) {
   const nameWidth = right - left - 420;
   y += 150;
   ctx.fillStyle = NIGHT;
-  const namePx = fitSize(ctx, input.attendeeName, (px) => `900 ${px}px ${DISPLAY}`, 150, 70, nameWidth);
-  ctx.fillText(input.attendeeName, left, y);
+  // A long name first gets smaller, then goes onto two lines, and only as a last resort is shortened.
+  const nameFont = (px: number) => `900 ${px}px ${DISPLAY}`;
+  let namePx = fitSize(ctx, input.attendeeName, nameFont, 150, 70, nameWidth);
+  let nameWrapped = false;
+  if (ctx.measureText(input.attendeeName).width > nameWidth) {
+    ctx.font = nameFont(110);
+    const [a, b] = splitName(ctx, input.attendeeName);
+    const longer = ctx.measureText(a).width >= ctx.measureText(b).width ? a : b;
+    namePx = fitSize(ctx, longer, nameFont, 110, 56, nameWidth);
+    ctx.fillText(clip(ctx, a, nameWidth), left, y);
+    if (b) { y += Math.round(namePx * 1.08); ctx.fillText(clip(ctx, b, nameWidth), left, y); nameWrapped = true; y += Math.round(namePx * 0.08); }
+  } else {
+    ctx.fillText(input.attendeeName, left, y);
+  }
   y += Math.round(namePx * 0.3);
   ctx.fillRect(left, y, Math.min(760, nameWidth), 9);
 
@@ -251,11 +278,16 @@ async function renderStandard(input: CertificateRenderInput) {
     || (input.type === 'VOLUNTEER'
       ? `served on the event team${input.sectionName ? ` (${input.sectionName})` : ''} for ${input.eventTitle}, hosted by ${input.communityName}${where}${when ? `, on ${when}` : ''}, as confirmed by the organizers.`
       : null)
-    || `attended ${input.eventTitle}${section}, hosted by ${input.communityName}${where}${when ? `, on ${when}` : ''}, ${input.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'as confirmed by the organizers’ attendance list' : 'and was scanned in and out by the organizers'}.`;
+    || `attended ${input.eventTitle}${section}, hosted by ${input.communityName}${where}${when ? `, on ${when}` : ''}, ${input.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'as confirmed by the organizers’ attendance list' : 'and was checked in and out on Kintriva'}.`;
   y += 100;
   ctx.fillStyle = '#2A1A4F';
   ctx.font = `400 46px ${SANS}`;
-  for (const line of wrap(ctx, sentence, right - left - 460).slice(0, 4)) { ctx.fillText(line, left, y); y += 68; }
+  const sentenceLines = wrap(ctx, sentence, right - left - 460);
+  const keep = nameWrapped ? 3 : 4;
+  sentenceLines.slice(0, keep).forEach((line, i) => {
+    ctx.fillText(i === keep - 1 && sentenceLines.length > keep ? clip(ctx, `${line} ${sentenceLines.slice(keep).join(' ')}`, right - left - 460) : line, left, y);
+    y += 68;
+  });
 
   seal(ctx, right - 200, m + 560, 200, valid ? GREEN : MUTED, input.communityName, valid ? (input.type === 'VOLUNTEER' ? 'HELPED' : 'ATTENDED') : input.status, valid ? String(new Date(input.eventDate ?? input.issuedAt ?? Date.now()).getFullYear()) : '');
 
@@ -360,8 +392,21 @@ async function renderCustom(input: CertificateRenderInput) {
   ctx.fillStyle = p.color || '#111111';
   const nx = (clamp(p.x, 0, 100) / 100) * W;
   const room = align === 'center' ? Math.min(nx, W - nx) * 2 : align === 'left' ? W - nx : nx;
-  fitSize(ctx, input.attendeeName, (s) => `600 ${s}px Georgia, "Times New Roman", serif`, px, Math.max(10, Math.round(px * 0.5)), room * 0.96);
-  ctx.fillText(input.attendeeName, nx, (clamp(p.y, 0, 100) / 100) * H);
+  const serif = (s: number) => `600 ${s}px Georgia, "Times New Roman", serif`;
+  const ny = (clamp(p.y, 0, 100) / 100) * H;
+  fitSize(ctx, input.attendeeName, serif, px, Math.max(10, Math.round(px * 0.6)), room * 0.96);
+  if (ctx.measureText(input.attendeeName).width > room * 0.96) {
+    // Too long for one line on their artwork: two lines centred on their spot, then shortened if still too long.
+    const [a, b] = splitName(ctx, input.attendeeName);
+    const longer = ctx.measureText(a).width >= ctx.measureText(b).width ? a : b;
+    const s = fitSize(ctx, longer, serif, Math.round(px * 0.8), Math.max(10, Math.round(px * 0.4)), room * 0.96);
+    if (b) {
+      ctx.fillText(clip(ctx, a, room * 0.96), nx, ny - s * 0.55);
+      ctx.fillText(clip(ctx, b, room * 0.96), nx, ny + s * 0.55);
+    } else ctx.fillText(clip(ctx, a, room * 0.96), nx, ny);
+  } else {
+    ctx.fillText(input.attendeeName, nx, ny);
+  }
 
   if (input.qrBox && [input.qrBox.x, input.qrBox.y, input.qrBox.size].every(Number.isFinite)) {
     const box = { x: clamp(input.qrBox.x, 0, 100), y: clamp(input.qrBox.y, 0, 100), size: clamp(input.qrBox.size, 5, 70) };
@@ -388,6 +433,17 @@ async function renderCustom(input: CertificateRenderInput) {
 
   if (input.status !== 'VERIFIED') notValidBand(ctx, W, H, input.status);
   return { jpeg: canvas.toBuffer('image/jpeg', 92), width: W, height: H };
+}
+
+/** A lighter copy for showing on a web page: about 1400 pixels wide. */
+export async function renderCertificatePreviewJpeg(input: CertificateRenderInput, width = 1400) {
+  const full = await renderCertificateJpeg(input);
+  if (full.width <= width) return full;
+  const img = await loadImage(full.jpeg);
+  const h = Math.round((full.height * width) / full.width);
+  const canvas = createCanvas(width, h);
+  canvas.getContext('2d').drawImage(img, 0, 0, width, h);
+  return { jpeg: canvas.toBuffer('image/jpeg', 82), width, height: h };
 }
 
 export async function renderCertificateJpeg(input: CertificateRenderInput) {

@@ -11,7 +11,7 @@ import {
   setCertificateExpiry,
 } from '../services/event.service';
 import { recordCertificateView } from '../services/profile-view.service';
-import { generateSignedCertificatePdf } from '../services/certificate-pdf.service';
+import { generateSignedCertificatePdf, renderCertificatePreview } from '../services/certificate-pdf.service';
 
 
 export const certificatesRouter = Router();
@@ -43,6 +43,19 @@ certificatesRouter.get('/verify/:serial', optionalAuth, async (req: Authenticate
     return res.json({ certificate });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to verify certificate';
+    return res.status(message === 'Certificate not found' ? 404 : 400).json({ error: message });
+  }
+});
+
+// The certificate as a picture, for its public page. Short cache, so a revoked one shows as not valid soon.
+certificatesRouter.get('/:serial/image', async (req, res) => {
+  try {
+    const picture = await renderCertificatePreview(req.params.serial);
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.send(picture.jpeg);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to render certificate';
     return res.status(message === 'Certificate not found' ? 404 : 400).json({ error: message });
   }
 });

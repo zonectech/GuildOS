@@ -36,16 +36,32 @@ export function CertificateView({ serial, initial = null }: { serial: string; in
         <Btn kind="secondary" href={`${API_BASE_URL}/api/certificates/${enc(c.serial)}/pdf`}><Download size={16} />Download PDF</Btn>
         <Btn kind="secondary" onClick={() => void share()}><Share2 size={16} />Share</Btn>
       </>}
-      aside={<m.span className="block" initial={arrived ? { scale: 1.8, rotate: -30, opacity: 0 } : false} animate={{ scale: 1, rotate: -8, opacity: 1 }} transition={spring.bouncy}>
+      aside={<m.span className="hidden sm:block" initial={arrived ? { scale: 1.8, rotate: -30, opacity: 0 } : false} animate={{ scale: 1, rotate: -8, opacity: 1 }} transition={spring.bouncy}>
         <Stamp label={c.communityName} ink={c.verified ? 'green' : 'ink'} state={c.verified ? 'stamped' : 'locked'} size={170} center={<SealText>{String(c.verified ? 'VALID' : c.status)}</SealText>} />
       </m.span>} />
     <Band width="medium" tight>
+      <CertificatePicture serial={c.serial} name={c.attendeeName} event={c.eventTitle} />
       <dl className="grid gap-px border-2 border-line bg-line sm:grid-cols-2">
         <div className="bg-surface p-5"><dt className="eyebrow">Serial</dt><dd className="mt-2 font-mono text-[15px] break-all">{c.serial}</dd></div>
-        <div className="bg-surface p-5"><dt className="eyebrow">How it was earned</dt><dd className="mt-2 text-[16px] text-muted">{c.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'The event ran on another website. The organizers uploaded its attendance list, Kintriva matched this person by their verified email, and the organizers finalized it.' : 'Issued only to attendees who were scanned in and out and whose attendance the organizers finalized.'}</dd></div>
+        <div className="bg-surface p-5"><dt className="eyebrow">How it was earned</dt><dd className="mt-2 text-[16px] text-muted">{c.attendanceEvidence === 'ORGANIZER_IMPORT' ? 'The event ran on another website. The organizers uploaded its attendance list, Kintriva matched this person by their verified email, and the organizers finalized it.' : 'Issued only to attendees who checked in and out, at the door or online, and whose attendance the organizers finalized.'}</dd></div>
       </dl>
       <p className="mt-4 text-[15px] text-muted">This page is the proof: the design itself carries no marks. <a href="/certificates" className="font-semibold text-green-text underline underline-offset-4">Check another certificate</a> · <a href={`/support?from=${encodeURIComponent(`/certificates/${serial}`)}`} className="font-semibold text-green-text underline underline-offset-4">Need help?</a></p>
     </Band>
     </>
+  );
+}
+
+/** The certificate itself, as the attendee would print it. Tapping it opens the full picture. */
+function CertificatePicture({ serial, name, event }: { serial: string; name: string; event: string }) {
+  const src = `${API_BASE_URL}/api/certificates/${enc(serial)}/image`;
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  if (state === 'failed') return null;
+  return (
+    <a href={src} target="_blank" rel="noopener" className="relative mb-8 block" aria-label={`Open the certificate for ${name} full size`}>
+      {state === 'loading' && <span className="shimmer absolute inset-0" aria-hidden />}
+      <img src={src} alt={`Certificate for ${name}, ${event}`} width={1400} height={990}
+        className={`block h-auto w-full transition-opacity ${state === 'ready' ? 'opacity-100' : 'opacity-0'}`}
+        onLoad={() => setState('ready')} onError={() => setState('failed')} />
+    </a>
   );
 }

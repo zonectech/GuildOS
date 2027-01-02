@@ -44,7 +44,7 @@ export function CertificateGallery() {
           <div className="flex flex-col items-center gap-3 border-2 border-dashed border-line px-6 py-14 text-center">
             <Stamp state="empty" size={110} tilt={-6} />
             <b className="text-[16px]">No certificates yet</b>
-            <p className="max-w-sm text-muted">Events marked with a certificate give you one after you&apos;re scanned in and out and the organizer confirms who attended.</p>
+            <p className="max-w-sm text-muted">Events marked with a certificate give you one after you check in and out, at the door or online, and the organizer confirms who attended.</p>
             <Btn href="/events">Find events with certificates</Btn>
           </div>
         ) : (
