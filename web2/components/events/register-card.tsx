@@ -272,7 +272,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
       <AnimatePresence mode="popLayout" initial={false}>
         {active && reg && viewer ? (
           <div key="has" className="flex flex-col gap-3">
-            <RegistrationConfirmation event={event} />
+            <RegistrationConfirmation event={event} online={online} />
             {event.external
               ? <p className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15px]"><ExternalLink size={17} className="mt-0.5 shrink-0 text-muted" /><span>Your ticket and check-in are on {ext?.label ?? 'the partner site'}. {ext ? <a href={ext.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-green-text underline underline-offset-4">Open {ext.label}</a> : null}</span></p>
               : online ? <OnlineJoin detail={detail} reg={reg} onChange={onChange} />

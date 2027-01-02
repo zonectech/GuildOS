@@ -16,6 +16,8 @@ import { createNotification } from './notification.service';
 import { autoFinalizeAt } from './event/event-shared';
 
 export type NotifiableEvent = {
+  /** This attendee joins online: no door pass; they check in and join from the event page. */
+  online?: boolean;
   whatToBring?: string;
   attendanceSource?: 'GUILDOS' | 'EXTERNAL';
   title: string;
@@ -105,7 +107,7 @@ export function notifyRegistrationPending(userId: string, event: NotifiableEvent
 }
 
 export function notifyRegistrationConfirmed(userId: string, event: NotifiableEvent) {
-  void createNotification({ userId, type: 'SYSTEM', title: `You're registered: ${event.title}`, body: 'Your pass is ready. Show it at the door to check in.', link: `/events/${event.slug}` });
+  void createNotification({ userId, type: 'SYSTEM', title: `You're registered: ${event.title}`, body: event.online ? 'Join from the event page: Check in and join opens 15 minutes before it starts.' : 'Your pass is ready. Show it at the door to check in.', link: `/events/${event.slug}` });
   void notify(
     userId,
     'CONFIRMATION',
@@ -115,7 +117,8 @@ export function notifyRegistrationConfirmed(userId: string, event: NotifiableEve
       `You are successfully registered for ${event.title}.`,
       ...whenWhere(event),
       ...partnerRegLines(event),
-      'Your QR pass and the organizer’s attendance instructions are on the event page. Certificates are available only when offered by the organizer and the attendance requirements are met.',
+      event.online ? 'You’ll join from the event page: press Check in and join from 15 minutes before it starts, and Check out there after it ends.' : 'Your QR pass and the organizer’s attendance instructions are on the event page.',
+      'Certificates are available only when offered by the organizer and the attendance requirements are met.',
     ],
     event,
   );

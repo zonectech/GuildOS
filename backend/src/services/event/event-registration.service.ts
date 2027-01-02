@@ -189,7 +189,7 @@ export async function registerForEvent(
   await registration.save();
 
   if (status === 'CONFIRMED') {
-    notifyRegistrationConfirmed(userId, { title: event.title, slug: event.slug, startDate: event.startDate, venue: event.venue, meetingLink: event.meetingLink, whatToBring: event.whatToBring, attendanceSource: event.attendanceSource, chatLink: attendeeChatLinkFor(event, sectionKey), partnerRegistrationUrl: event.partnerRegistrationUrl, partnerRegistrationLabel: event.partnerRegistrationLabel });
+    notifyRegistrationConfirmed(userId, { online: event.mode === 'VIRTUAL' || attendanceMode === 'ONLINE', title: event.title, slug: event.slug, startDate: event.startDate, venue: event.venue, meetingLink: event.meetingLink, whatToBring: event.whatToBring, attendanceSource: event.attendanceSource, chatLink: attendeeChatLinkFor(event, sectionKey), partnerRegistrationUrl: event.partnerRegistrationUrl, partnerRegistrationLabel: event.partnerRegistrationLabel });
   }
 
   if (status === 'WAITLISTED') notifyRegistrationPending(userId, { title: event.title, slug: event.slug }, 'WAITLISTED');
@@ -708,6 +708,7 @@ export async function getUserRegistrations(userId: string) {
           passCode: registration.passCode ?? '',
           checkInAt: registration.checkInAt,
           checkOutAt: registration.checkOutAt,
+          attendanceMode: registration.attendanceMode ?? null,
           certificateEligible: registration.certificateEligible,
           attended: Boolean(event.attendanceFinalizedAt && registration.status === 'COMPLETED'),
         },
