@@ -9,8 +9,32 @@ import { Btn } from '@/components/ui/bits';
 import { Sheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
 
-type Filter = 'all' | 'host' | 'mine';
 const MAX_PICK = 10;
+/** How long each photo stays in the viewer before the next one, like a status. */
+const STORY_MS = 5000;
+
+/** One person's photos in the album: the organizer first, then everyone in the order they first added. */
+type Group = { key: string; by: Memory['by']; fromHost: boolean; photos: Memory[] };
+function groupByPerson(list: Memory[]): Group[] {
+  const map = new Map<string, Group>();
+  for (const p of list) {
+    const key = p.by.id || p.by.username || p.by.name;
+    const g = map.get(key) ?? { key, by: p.by, fromHost: false, photos: [] };
+    g.photos.push(p); g.fromHost = g.fromHost || p.fromHost;
+    map.set(key, g);
+  }
+  const all = [...map.values()];
+  return [...all.filter((g) => g.fromHost), ...all.filter((g) => !g.fromHost)];
+}
+
+/** Photos you've already watched, kept on this device so a circle stays pale on your next visit. */
+const seenKey = (eventId: string) => `album-seen:${eventId}`;
+function readSeen(eventId: string): Set<string> {
+  try { return new Set(JSON.parse(localStorage.getItem(seenKey(eventId)) || '[]') as string[]); } catch { return new Set(); }
+}
+function writeSeen(eventId: string, seen: Set<string>) {
+  try { localStorage.setItem(seenKey(eventId), JSON.stringify([...seen].slice(-500))); } catch { /* storage full or blocked: fine */ }
+}
 
 /**
  * The event's album: photos from people who were checked in, and from its organizers.
@@ -19,9 +43,14 @@ const MAX_PICK = 10;
 export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: string; eventTitle: string; signedIn: boolean }) {
   const toast = useToast();
   const [album, setAlbum] = useState<Album | null>(null);
-  const [filter, setFilter] = useState<Filter>('all');
   const [adding, setAdding] = useState(false);
-  const [open, setOpen] = useState<Memory | null>(null);
+  // The viewer: which person's photos, and which photo.
+  const [open, setOpen] = useState<{ g: number; i: number } | null>(null);
+  const [seen, setSeen] = useState<Set<string>>(() => new Set());
+  useEffect(() => { setSeen(readSeen(eventId)); }, [eventId]);
+  const markSeen = useCallback((id: string) => {
+    setSeen((cur) => { if (cur.has(id)) return cur; const next = new Set(cur); next.add(id); writeSeen(eventId, next); return next; });
+  }, [eventId]);
   const [more, setMore] = useState(false);
 
   const load = useCallback(() => { eventAlbum(eventId).then(setAlbum).catch(() => setAlbum(null)); }, [eventId]);
@@ -40,11 +69,10 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
     setMore(false);
   };
 
-  const shown = useMemo(() => (album?.memories ?? []).filter((p) => filter === 'all' || (filter === 'host' ? p.fromHost : p.mine)), [album, filter]);
+  const groups = useMemo(() => groupByPerson(album?.memories ?? []), [album]);
   if (!album || (!album.total && !album.viewer.canAdd)) return null;
   const v = album.viewer;
-  const hasHost = album.memories.some((p) => p.fromHost);
-  const hasMine = album.memories.some((p) => p.mine);
+  const current = open ? groups[open.g]?.photos[open.i] : undefined;
 
   const act = async (fn: () => Promise<unknown>, done: string) => {
     try { await fn(); toast(done); setOpen(null); load(); } catch (e) { toast(e instanceof Error ? e.message : 'Something went wrong'); }
@@ -73,34 +101,41 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
 
       {album.total ? (
         <>
-          {hasHost || hasMine ? (
-            <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Show photos">
-              {([['all', 'All'], ...(hasHost ? [['host', 'From the organizer']] : []), ...(hasMine ? [['mine', 'Mine']] : [])] as [Filter, string][]).map(([k, label]) => (
-                <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
-                  className={`h-9 border-2 border-line px-3 text-[14px] font-semibold ${filter === k ? 'bg-night text-cream' : 'bg-surface text-ink hover:bg-mist'}`}>{label}</button>
-              ))}
-            </div>
-          ) : null}
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-            {shown.map((p, i) => (
-              <button key={p.id} type="button" onClick={() => setOpen(p)} aria-label={`Open photo ${i + 1}${p.caption ? `: ${p.caption}` : ''}`}
-                className="relative aspect-square overflow-hidden border-2 border-line bg-mist">
-                <img src={mediaUrl(p.image)} alt="" loading="lazy" decoding="async" className={`size-full object-cover ${p.hidden ? 'opacity-40' : ''}`} />
-                {p.fromHost ? <span className="absolute bottom-1 left-1 bg-night px-1 font-mono text-[9.5px] font-semibold text-cream">HOST</span> : null}
-                {p.hidden ? <span className="absolute inset-x-1 top-1 bg-night px-1 text-center text-[10.5px] font-semibold text-cream">Hidden</span> : null}
-              </button>
-            ))}
+          {/* One circle per person: a ring split into one piece per photo, and their photo count. */}
+          <div className="no-bar -mx-1 flex gap-4 overflow-x-auto px-1 pt-1 pb-2" role="list" aria-label="People who added photos">
+            {groups.map((g, gi) => {
+              const done = g.photos.every((p) => seen.has(p.id));
+              return (
+                <button key={g.key} type="button" role="listitem" onClick={() => setOpen({ g: gi, i: done ? 0 : Math.max(0, g.photos.findIndex((p) => !seen.has(p.id))) })}
+                  aria-label={`${g.by.name}${g.fromHost ? ', organizer' : ''}, ${g.photos.length} photo${g.photos.length === 1 ? '' : 's'}${done ? ', seen' : ''}`}
+                  className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 md:w-[92px]">
+                  <span className="relative size-[72px] md:size-[86px]">
+                    <StoryRing count={g.photos.length} seen={done} />
+                    <span className={`absolute inset-[6px] grid place-items-center overflow-hidden rounded-full ${done ? 'opacity-75' : ''}`}><Avatar name={g.by.name} src={g.by.avatar} size={74} ring={false} className="!size-full !min-h-0 !min-w-0" /></span>
+                    <span className="absolute -right-0.5 -bottom-0.5 grid h-6 min-w-6 place-items-center border-2 border-paper bg-coral px-1.5 font-mono text-[12.5px] font-bold text-night">{g.photos.length}</span>
+                  </span>
+                  <span className="max-w-full truncate text-center text-[13px] font-semibold leading-tight">{g.by.name}</span>
+                  {g.fromHost ? <span className="-mt-1 font-mono text-[10.5px] font-semibold tracking-[.06em] text-gold uppercase">Organizer</span> : null}
+                </button>
+              );
+            })}
           </div>
-          {album.nextOffset ? <div className="mt-3"><Btn kind="secondary" wide onClick={loadMore} disabled={more}>{more ? 'Loading…' : 'See more photos'}</Btn></div> : null}
+          {album.nextOffset ? <div className="mt-3"><Btn kind="secondary" wide onClick={loadMore} disabled={more}>{more ? 'Loading…' : 'Load more photos'}</Btn></div> : null}
         </>
       ) : null}
 
-      {open ? <PhotoView key={open.id} memory={open} isHost={v.isHost} signedIn={signedIn} onClose={() => setOpen(null)}
-        position={{ at: shown.findIndex((p) => p.id === open.id) + 1, of: shown.length }}
-        onMove={(step) => { const i = shown.findIndex((p) => p.id === open.id); const next = shown[i + step]; if (next) setOpen(next); }}
-        onDelete={() => act(() => deleteMemory(open.id), 'Photo deleted')}
-        onHide={(hidden) => act(() => hideMemory(open.id, hidden), hidden ? 'Photo hidden from the album' : 'Photo is back in the album')}
-        onReport={() => act(() => reportMemory(open.id), 'Thanks. The organizers will take a look.')} /> : null}
+      {open && current ? <StoryView key={`${open.g}`} group={groups[open.g]} index={open.i} isHost={v.isHost} signedIn={signedIn}
+        onSeen={markSeen} onClose={() => setOpen(null)}
+        onMove={(step) => {
+          const g = groups[open.g];
+          const i = open.i + step;
+          if (i >= 0 && i < g.photos.length) setOpen({ g: open.g, i });
+          else if (i >= g.photos.length) { if (open.g + 1 < groups.length) setOpen({ g: open.g + 1, i: 0 }); else setOpen(null); }
+          else if (open.g > 0) setOpen({ g: open.g - 1, i: groups[open.g - 1].photos.length - 1 });
+        }}
+        onDelete={() => act(() => deleteMemory(current.id), 'Photo deleted')}
+        onHide={(hidden) => act(() => hideMemory(current.id, hidden), hidden ? 'Photo hidden from the album' : 'Photo is back in the album')}
+        onReport={() => act(() => reportMemory(current.id), 'Thanks. The organizers will take a look.')} /> : null}
 
       <AddPhotosSheet open={adding} onClose={() => setAdding(false)} eventId={eventId} eventTitle={eventTitle} remaining={v.remaining}
         onAdded={(n) => { setAdding(false); toast(`${n} photo${n === 1 ? '' : 's'} added to the album`); load(); }} />
@@ -108,52 +143,102 @@ export function MemoriesSection({ eventId, eventTitle, signedIn }: { eventId: st
   );
 }
 
-function PhotoView({ memory, isHost, signedIn, position, onMove, onClose, onDelete, onHide, onReport }: {
-  memory: Memory; isHost: boolean; signedIn: boolean; position: { at: number; of: number }; onMove: (step: -1 | 1) => void;
+/** The ring around a person's circle: one piece per photo, lime until you've seen them all. */
+function StoryRing({ count, seen }: { count: number; seen: boolean }) {
+  const r = 46; const c = 2 * Math.PI * r; const gap = count > 1 ? Math.min(6, c / count / 3) : 0; const seg = c / Math.max(count, 1);
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 size-full -rotate-90">
+      {Array.from({ length: Math.min(count, 30) }, (_, i) => (
+        <circle key={i} cx="50" cy="50" r={r} fill="none" strokeWidth="5" stroke={seen ? 'color-mix(in srgb, var(--tint) 45%, transparent)' : 'var(--coral)'}
+          strokeDasharray={`${seg - gap} ${c - seg + gap}`} strokeDashoffset={-i * seg} />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * One person's photos, full screen, like a status: bars on top, each photo for a few seconds, tap the
+ * right side for the next and the left side to go back. At the end it moves on to the next person.
+ */
+function StoryView({ group, index, isHost, signedIn, onSeen, onMove, onClose, onDelete, onHide, onReport }: {
+  group: Group; index: number; isHost: boolean; signedIn: boolean; onSeen: (id: string) => void; onMove: (step: -1 | 1) => void;
   onClose: () => void; onDelete: () => void; onHide: (hidden: boolean) => void; onReport: () => void;
 }) {
+  const memory = group.photos[index];
   const close = useRef<HTMLButtonElement>(null);
-  // Delete asks once more: the photo and its file are gone for good.
+  // Delete asks once more: the photo and its file are gone for good. The clock stops while it asks.
   const [confirming, setConfirming] = useState(false);
-  const touch = useRef<number | null>(null);
-  const hasPrev = position.at > 1;
-  const hasNext = position.at > 0 && position.at < position.of;
+  const [progress, setProgress] = useState(0);
+  const [held, setHeld] = useState(false);
+  const touch = useRef<{ x: number; y: number; at: number } | null>(null);
+  const paused = confirming || held;
   useEffect(() => { close.current?.focus(); }, []);
+  // Set once the current photo's time is up, so a photo moves on only once.
+  const advanced = useRef(false);
+  useEffect(() => { onSeen(memory.id); setProgress(0); setConfirming(false); advanced.current = false; }, [memory.id, onSeen]);
+  // The clock: it fills the current bar and moves on when full, and it waits while paused.
+  useEffect(() => {
+    if (paused) return;
+    let raf = 0; let last = performance.now();
+    const tick = (now: number) => {
+      const dt = now - last; last = now;
+      setProgress((p) => {
+        const next = p + dt / STORY_MS;
+        if (next >= 1) {
+          if (!advanced.current) { advanced.current = true; window.setTimeout(() => onMove(1), 0); }
+          return 1;
+        }
+        return next;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [paused, memory.id, onMove]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowLeft' && hasPrev) onMove(-1);
-      else if (e.key === 'ArrowRight' && hasNext) onMove(1);
+      else if (e.key === 'ArrowLeft') onMove(-1);
+      else if (e.key === 'ArrowRight') onMove(1);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [onClose, onMove, hasPrev, hasNext]);
-  const arrow = 'absolute top-1/2 z-10 grid size-12 -translate-y-1/2 place-items-center border-2 border-cream/40 bg-night/70 hover:bg-cream/10';
+  }, [onClose, onMove]);
+  const arrow = 'absolute top-1/2 z-10 hidden size-12 -translate-y-1/2 place-items-center border-2 border-cream/40 bg-night/70 hover:bg-cream/10 md:grid';
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Photo ${position.at} of ${position.of}`} className="fixed inset-0 z-[80] flex flex-col bg-night/95 text-cream" onClick={onClose}>
-      <div className="flex items-center justify-between gap-3 p-3" onClick={(e) => e.stopPropagation()}>
+    <div role="dialog" aria-modal="true" aria-label={`${group.by.name}: photo ${index + 1} of ${group.photos.length}`} className="fixed inset-0 z-[80] flex flex-col bg-night text-cream">
+      <div className="flex gap-1 px-3 pt-3" aria-hidden="true">
+        {group.photos.map((p, i) => (
+          <span key={p.id} className="h-[3px] flex-1 overflow-hidden bg-cream/30"><i className="block h-full bg-cream" style={{ width: `${i < index ? 100 : i === index ? progress * 100 : 0}%` }} /></span>
+        ))}
+      </div>
+      <div className="flex items-center justify-between gap-3 px-3 pt-2 pb-2">
         <span className="flex min-w-0 items-center gap-2.5">
-          <Avatar name={memory.by.name} src={memory.by.avatar} size={36} />
-          <span className="min-w-0"><b className="block truncate text-[15px]">{memory.by.name}{memory.fromHost ? ' · Host' : ''}</b>{memory.audience === 'ATTENDEES' ? <small className="block text-[12px] text-sand">In the attendee album only</small> : null}</span>
+          <Avatar name={group.by.name} src={group.by.avatar} size={36} />
+          <span className="min-w-0"><b className="block truncate text-[15px]">{group.by.name}{group.fromHost ? ' · Organizer' : ''}</b>
+            <small className="block text-[12.5px] text-sand">Photo {index + 1} of {group.photos.length}{memory.audience === 'ATTENDEES' ? ' · attendee album only' : ''}{memory.hidden ? ' · hidden from the album' : ''}</small></span>
         </span>
-        <span className="flex shrink-0 items-center gap-3">
-          {position.of > 1 ? <span className="font-mono text-[13.5px] text-sand">{position.at} / {position.of}</span> : null}
-          <button ref={close} type="button" onClick={onClose} aria-label="Close photo" className="grid size-11 place-items-center border-2 border-cream/40 hover:bg-cream/10"><X size={20} /></button>
-        </span>
+        <button ref={close} type="button" onClick={onClose} aria-label="Close photos" className="grid size-11 shrink-0 place-items-center border-2 border-cream/40 hover:bg-cream/10"><X size={20} /></button>
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-3"
-        onTouchStart={(e) => { touch.current = e.touches[0]?.clientX ?? null; }}
+        onPointerDown={() => setHeld(true)} onPointerUp={() => setHeld(false)} onPointerLeave={() => setHeld(false)} onPointerCancel={() => setHeld(false)}
+        onTouchStart={(e) => { const t = e.touches[0]; touch.current = t ? { x: t.clientX, y: t.clientY, at: Date.now() } : null; }}
         onTouchEnd={(e) => {
           const start = touch.current; touch.current = null;
-          const end = e.changedTouches[0]?.clientX;
-          if (start === null || end === undefined || Math.abs(end - start) < 50) return;
-          if (end < start && hasNext) onMove(1); else if (end > start && hasPrev) onMove(-1);
+          const t = e.changedTouches[0];
+          if (!start || !t) return;
+          const dx = t.clientX - start.x; const dy = t.clientY - start.y;
+          if (dy > 80 && Math.abs(dy) > Math.abs(dx)) { onClose(); return; }
+          if (Math.abs(dx) > 50) onMove(dx < 0 ? 1 : -1);
         }}>
-        <img src={mediaUrl(memory.image)} alt={memory.caption || 'Photo from the event'} className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
-        {hasPrev ? <button type="button" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); onMove(-1); }} className={`${arrow} left-2`}><ChevronLeft size={24} /></button> : null}
-        {hasNext ? <button type="button" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); onMove(1); }} className={`${arrow} right-2`}><ChevronRight size={24} /></button> : null}
+        <img src={mediaUrl(memory.image)} alt={memory.caption || `Photo from ${group.by.name}`} className={`max-h-full max-w-full object-contain ${memory.hidden ? 'opacity-50' : ''}`} />
+        {/* Tap zones: the left side goes back, the right side goes on. */}
+        <button type="button" aria-label="Previous photo" onClick={() => onMove(-1)} className="absolute inset-y-0 left-0 w-2/5 cursor-pointer" />
+        <button type="button" aria-label="Next photo" onClick={() => onMove(1)} className="absolute inset-y-0 right-0 w-3/5 cursor-pointer" />
+        <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => onMove(-1)} className={`${arrow} left-3`}><ChevronLeft size={24} /></button>
+        <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => onMove(1)} className={`${arrow} right-3`}><ChevronRight size={24} /></button>
       </div>
-      <div className="flex flex-col gap-3 p-4" onClick={(e) => e.stopPropagation()}>
+      <div className="flex flex-col gap-3 p-4">
         {memory.caption ? <p className="text-[16px]">{memory.caption}</p> : null}
         <div className="flex flex-wrap gap-2">
           {memory.mine || isHost ? (confirming ? (
@@ -166,6 +251,7 @@ function PhotoView({ memory, isHost, signedIn, position, onMove, onClose, onDele
           {isHost ? <button type="button" onClick={() => onHide(!memory.hidden)} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[14px] font-semibold hover:bg-cream/10">{memory.hidden ? <><Eye size={16} />Show in the album</> : <><EyeOff size={16} />Hide from the album</>}</button> : null}
           {signedIn && !memory.mine && !isHost ? <button type="button" onClick={onReport} className="inline-flex h-11 items-center gap-2 border-2 border-cream/40 px-3 text-[14px] font-semibold hover:bg-cream/10"><Flag size={16} />Report</button> : null}
         </div>
+        <p className="text-center text-[12.5px] text-sand md:hidden">Tap the right side for the next photo, the left side to go back</p>
       </div>
     </div>
   );
