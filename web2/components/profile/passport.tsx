@@ -302,9 +302,12 @@ function Certificates({ list, owner }: { list: MyCertificate[] | null; owner: bo
               <b className="block truncate text-[15.5px]">{c.eventTitle}</b>
               <small className="block text-[12.5px] text-muted">{c.communityName}{c.eventDate ? ` · ${fmtDate(c.eventDate, null, { year: true })}` : ''}{c.eventDate && !sameDay(c.eventDate, c.issuedAt) ? ` · issued ${fmtDate(c.issuedAt, null, { year: true })}` : ''}</small>
             </Link>
-            {c.status === 'VERIFIED' ? <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold tracking-[.04em] text-green-text uppercase max-sm:hidden"><BadgeCheck size={13} />Verified</span> : null}
-            <button type="button" onClick={() => void share(c)} aria-label={`Share ${c.eventTitle} certificate`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink"><Share2 size={16} /></button>
-            <a href={`${API_BASE_URL}/api/certificates/${enc(c.serial)}/pdf`} aria-label={`Download ${c.eventTitle} certificate`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink"><Download size={16} /></a>
+            {c.status === 'VERIFIED' ? <span className={`inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold tracking-[.04em] text-green-text uppercase ${owner ? 'max-sm:hidden' : ''}`}><BadgeCheck size={13} />Verified</span> : null}
+            {/* Sharing and downloading are the owner's; a visitor opens the certificate to check it. */}
+            {owner ? <>
+              <button type="button" onClick={() => void share(c)} aria-label={`Share ${c.eventTitle} certificate`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink"><Share2 size={16} /></button>
+              <a href={`${API_BASE_URL}/api/certificates/${enc(c.serial)}/pdf`} aria-label={`Download ${c.eventTitle} certificate`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink"><Download size={16} /></a>
+            </> : null}
           </li>
         ))}</ul>
       ) : <p className="text-[15px] text-muted">No certificates yet. They come from events that offer one, once attendance is finalized.</p>}
