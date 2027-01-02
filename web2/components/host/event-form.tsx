@@ -21,7 +21,7 @@ import { EventGigCard } from '@/components/events/views';
 import { EventCover } from '@/components/events/cover';
 import { CommunityLogo } from '@/components/communities/bits';
 import { Btn } from '@/components/ui/bits';
-import { Sheet } from '@/components/ui/sheet';
+import { Sheet, useIsDesktop } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
 import { CertificateDesigner } from '@/components/host/certificate-designer';
 import { Opt, Req, RequiredNote } from '@/components/ui/req';
@@ -29,6 +29,7 @@ import { Notice, PageHero, Rail } from '@/components/layout/page';
 import { eventShareUrl } from '@/lib/share-link';
 import { TagsField } from '@/components/host/tags-field';
 import { usePageHint } from '@/lib/page-hint';
+import { useBottomBar } from '@/lib/bottom-bar';
 
 const STEPS = ['Basics', 'How students join', 'Certificate', 'Preview'];
 const field = 'w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] outline-none transition-colors focus:border-green-text';
@@ -63,6 +64,9 @@ export function EventForm({ existing }: { existing?: HostEvent & { community: { 
   const toast = useToast();
   const { user, loading } = useSession();
   const [led, setLed] = useState<MyMembership[] | null>(null);
+  // Phones show a floating Preview button at the bottom, so Ask steps aside there.
+  const desktop = useIsDesktop();
+  useBottomBar(!desktop);
   const [communityId, setCommunityId] = useState(existing?.communityId ?? '');
   const [draft, setDraft] = useState<EventDraft>(existing?.draft ?? emptyDraft());
   const [ev, setEv] = useState<HostEvent | null>(existing ?? null);

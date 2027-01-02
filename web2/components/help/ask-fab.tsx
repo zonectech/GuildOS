@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { MessageCircleQuestion } from 'lucide-react';
 import { getPageHint } from '@/lib/page-hint';
 import { AskChat } from '@/components/help/ask-chat';
+import { useHasBottomBar } from '@/lib/bottom-bar';
 
 // Pages with their own help, their own bottom bar or a typing box at the bottom.
 const HIDE = /^\/(support|admin|scan|c\/|inbox\/|review\/|offline|oauth|design)/;
@@ -19,6 +20,7 @@ export function AskFab() {
   const router = useRouter();
   const path = usePathname();
   const hint = useCallback(() => getPageHint(), []);
+  const pageBar = useHasBottomBar();
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!open) return;
@@ -27,6 +29,8 @@ export function AskFab() {
     return () => window.removeEventListener('keydown', key);
   }, [open]);
   if (HIDE.test(path)) return null;
+  // A page's own Save bar or Preview button comes first: Ask steps aside until it's gone.
+  if (pageBar && !open) return null;
   const phoneHidden = HIDE_PHONE.test(path);
   const go = (href: string) => { setOpen(false); router.push(href); };
   return (
