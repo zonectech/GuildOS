@@ -8,16 +8,16 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { Bookmark, BookmarkCheck, ExternalLink, Star, Ticket } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ExternalLink, Globe, LogOut, MapPin, Star, Ticket, Video } from 'lucide-react';
 import type { EventDetail, Registration, User } from '@/lib/api/types';
-import { cancelPlace, getEvent, partnerOpened, rateEvent, register, toggleSaved, updateRegistrationAnswers } from '@/lib/api/events';
+import { cancelPlace, getEvent, partnerOpened, rateEvent, register, selfCheckIn, selfCheckOut, toggleSaved, updateRegistrationAnswers } from '@/lib/api/events';
 import { dateTile, phaseOf, registrationOpen } from '@/lib/events';
 import { spring } from '@/lib/motion';
 import { Btn } from '@/components/ui/bits';
 import { Stamp } from '@/components/brand/stamp';
 import { useToast } from '@/components/ui/toast';
 import { attendanceState, WAITING_BODY, WAITING_TITLE, waitingBy } from '@/lib/attendance';
-import { fmtWhen } from '@/lib/format';
+import { fmtTime, fmtWhen } from '@/lib/format';
 import { myCertificateName, saveCertificateName } from '@/lib/api/host';
 
 // Holding a place. On a multi-day event a student can reach COMPLETED (enough days) or PARTIAL before
@@ -42,6 +42,77 @@ export function Pass({ reg, title, name }: { reg: Registration; title: string; n
       {/* Ticket notches */}
       <span className="absolute top-[41px] -left-2.5 size-5 rounded-full bg-paper" /><span className="absolute top-[41px] -right-2.5 size-5 rounded-full bg-paper" />
     </m.div>
+  );
+}
+
+/** Someone joining online: they attend over the internet, so they check in and out here instead of with a QR pass. */
+export function isOnline(event: EventDetail['event'], reg: Registration | null) {
+  return event.mode === 'VIRTUAL' || (event.mode === 'HYBRID' && reg?.attendanceMode === 'ONLINE');
+}
+
+/**
+ * The online attendee's card. Joining checks them in (the server opens this from 15 minutes before the
+ * start, once check-in is open), and it hands back the meeting link. After the end time they check out
+ * here, which is what makes the event count, the same rule as the door scanner.
+ */
+function OnlineJoin({ detail, reg, onChange }: { detail: EventDetail; reg: Registration; onChange: (d: Partial<EventDetail>) => void }) {
+  const { event } = detail;
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 20_000); return () => window.clearInterval(t); }, []);
+  const start = event.startDate ? new Date(event.startDate).getTime() : NaN;
+  const end = event.endDate ? new Date(event.endDate).getTime() : NaN;
+  const running = event.status === 'CHECK_IN' || event.status === 'CHECK_OUT';
+  const opensAt = start - 15 * 60_000;
+  const canJoin = running && (!Number.isFinite(opensAt) || now >= opensAt);
+  const ended = Number.isFinite(end) && now >= end;
+
+  async function join() {
+    // Phones only allow a new tab straight from the tap, so it opens first and gets its address after.
+    const tab = window.open('', '_blank');
+    setBusy(true);
+    try {
+      const r = await selfCheckIn(event.id);
+      onChange({ viewerRegistration: r.registration });
+      if (r.meetingLink) {
+        if (tab) { tab.opener = null; tab.location.href = r.meetingLink; } else window.location.href = r.meetingLink;
+        if (!reg.checkInAt) toast('You’re checked in. Enjoy the session.');
+      } else {
+        tab?.close();
+        toast('You’re checked in, but the organizer hasn’t added the meeting link yet. Ask them for it.');
+      }
+    } catch (e) { tab?.close(); toast(e instanceof Error ? e.message : 'Unable to check in'); }
+    finally { setBusy(false); }
+  }
+  async function leave() {
+    setBusy(true);
+    try {
+      const r = await selfCheckOut(event.id);
+      onChange({ viewerRegistration: r });
+      toast('You’re checked out. It counts once the organizer finalizes attendance.');
+    } catch (e) { toast(e instanceof Error ? e.message : 'Unable to check out'); }
+    finally { setBusy(false); }
+  }
+
+  const head = <p className="flex items-center gap-2 text-[15px] font-semibold"><Globe size={17} className="shrink-0" />You&apos;re joining online</p>;
+  if (reg.checkOutAt) return <div className="flex flex-col gap-2">{head}<p className="rounded-2xl bg-tint px-4 py-3 text-[15px] text-green-text"><b>You&apos;re checked out.</b> It counts on your profile once the organizer finalizes attendance.</p></div>;
+  if (reg.checkInAt) return (
+    <div className="flex flex-col gap-3">
+      {head}
+      <p className="rounded-2xl bg-tint px-4 py-3 text-[15px] text-green-text"><b>You&apos;re checked in.</b> {ended ? 'The session has ended, so check out now to make it count.' : `Come back after it ends at ${fmtTime(event.endDate, event.timezone)} and check out here, so it counts.`}</p>
+      {ended
+        ? <Btn wide size="lg" onClick={() => void leave()} disabled={busy}><LogOut size={18} />{busy ? 'Checking out…' : 'Check out'}</Btn>
+        : <Btn wide size="lg" onClick={() => void join()} disabled={busy}><Video size={18} />{busy ? 'Opening…' : 'Rejoin the meeting'}</Btn>}
+    </div>
+  );
+  return (
+    <div className="flex flex-col gap-3">
+      {head}
+      {canJoin
+        ? <><Btn wide size="lg" onClick={() => void join()} disabled={busy}><Video size={18} />{busy ? 'Opening…' : 'Check in and join'}</Btn><p className="text-center text-[14px] text-muted">Joining here checks you in and opens the meeting.</p></>
+        : <p className="rounded-2xl bg-mist px-4 py-3 text-[15px]">The meeting link opens here{Number.isFinite(opensAt) ? <> at <b>{fmtTime(new Date(opensAt).toISOString(), event.timezone)}</b>, 15 minutes before it starts</> : ' shortly before it starts'}. Joining checks you in.</p>}
+    </div>
   );
 }
 
@@ -87,6 +158,9 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
   const canEditAnswers = Boolean(viewer && reg && !event.external && !event.finalized && Boolean(event.startDate && new Date(event.startDate).getTime() > Date.now()) && ['PUBLISHED', 'ANNOUNCED', 'POSTPONED'].includes(event.status) && phase === 'BEFORE' && !reg.checkInAt && ['CONFIRMED', 'PENDING_APPROVAL', 'WAITLISTED'].includes(reg.status) && (detail.registrationQuestions.length || reg.answers?.length));
 
   const [registrationForm, setRegistrationForm] = useState<'register' | 'edit' | null>(null);
+  // A hybrid event asks how they'll attend; in person keeps the QR pass, online checks in from this page.
+  const [joinMode, setJoinMode] = useState<'PHYSICAL' | 'ONLINE'>('PHYSICAL');
+  const online = isOnline(event, reg ?? null);
   const [saving, setSaving] = useState(false);
   async function flipSaved() {
     setSaving(true);
@@ -114,7 +188,7 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
     if (ext) window.open(ext.url, '_blank', 'noopener');
     setBusy(true);
     try {
-      const r = await register(event.id, answers, inviteToken);
+      const r = await register(event.id, answers, inviteToken, event.mode === 'HYBRID' ? joinMode : undefined);
       setRegistrationForm(null);
       // Show the pass as soon as the server says yes, then refresh the rest (counts, guest list) in the
       // background, so the Register button never comes back while that second request runs.
@@ -168,7 +242,8 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
         <p className="text-[16px]"><b>{WAITING_TITLE}</b></p>
         <p className="text-[15px] text-muted">{WAITING_BODY}</p>
         {waitingBy(event) ? <p className="text-[14px] font-semibold">{waitingBy(event)}</p> : null}
-        {!reg?.checkInAt ? <p className="rounded-2xl bg-mist px-4 py-3 text-left text-[14px]">We don&apos;t have a check-in for you yet. If you were there, tell the organizer before they finalize.</p>
+        {online && reg?.checkInAt && !reg.checkOutAt && (event.status === 'CHECK_IN' || event.status === 'CHECK_OUT') ? <div className="w-full"><OnlineJoin detail={detail} reg={reg} onChange={onChange} /></div>
+          : !reg?.checkInAt ? <p className="rounded-2xl bg-mist px-4 py-3 text-left text-[14px]">We don&apos;t have a check-in for you yet. If you were there, tell the organizer before they finalize.</p>
           : !reg.checkOutAt ? <p className="rounded-2xl bg-mist px-4 py-3 text-left text-[14px]">We have your check-in but no check-out. If you stayed to the end, tell the organizer: they can correct it before finalizing.</p>
           : null}
       </div>
@@ -200,7 +275,8 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
             <RegistrationConfirmation event={event} />
             {event.external
               ? <p className="flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[15px]"><ExternalLink size={17} className="mt-0.5 shrink-0 text-muted" /><span>Your ticket and check-in are on {ext?.label ?? 'the partner site'}. {ext ? <a href={ext.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-green-text underline underline-offset-4">Open {ext.label}</a> : null}</span></p>
-              : <Pass reg={reg} title={event.title} name={viewer.fullName} />}
+              : online ? <OnlineJoin detail={detail} reg={reg} onChange={onChange} />
+              : <>{event.mode === 'HYBRID' ? <p className="flex items-center gap-2 text-[15px] font-semibold"><MapPin size={17} className="shrink-0" />You&apos;re attending in person</p> : null}<Pass reg={reg} title={event.title} name={viewer.fullName} /></>}
             {!reg.checkInAt ? <button type="button" onClick={leave} disabled={busy} className="text-[14px] font-semibold text-muted hover:text-ink">Cancel my place</button> : null}
           </div>
         ) : (
@@ -249,6 +325,17 @@ export function RegisterCard({ detail, viewer, onChange, onRegistered, compact }
       {canEditAnswers ? <Btn wide kind="secondary" onClick={() => setRegistrationForm('edit')} disabled={busy}>Edit registration answers</Btn> : null}
       {viewer && !active && phase === 'BEFORE' && !compact ? <Btn wide kind="secondary" onClick={() => void flipSaved()} disabled={saving} aria-pressed={detail.saved}>{detail.saved ? <><BookmarkCheck size={17} />Saved</> : <><Bookmark size={17} />Save for later</>}</Btn> : null}
       <Sheet open={Boolean(registrationForm)} onClose={closeRegistration} title={registrationForm === 'edit' ? 'Edit registration answers' : 'Register for this event'}>
+        {registrationForm === 'register' && event.mode === 'HYBRID' ? (
+          <div role="radiogroup" aria-label="How will you attend?" className="flex flex-col gap-1.5 px-5 pb-4">
+            <span className="text-[14px] font-semibold">How will you attend?</span>
+            <div className="grid grid-cols-2 gap-2">
+              {([['PHYSICAL', 'In person', <MapPin key="p" size={16} />], ['ONLINE', 'Online', <Globe key="o" size={16} />]] as const).map(([v, label, icon]) => (
+                <button key={v} type="button" role="radio" aria-checked={joinMode === v} onClick={() => setJoinMode(v)}
+                  className={`flex h-11 items-center justify-center gap-2 border-2 text-[15px] font-semibold ${joinMode === v ? 'border-night bg-night text-paper' : 'border-line bg-surface text-ink'}`}>{icon}{label}</button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {viewer ? <RegistrationForm questions={detail.registrationQuestions} viewer={viewer} busy={busy} onSubmit={registrationForm === 'edit' ? saveAnswers : go} editing={registrationForm === 'edit'} submitLabel={event.registrationPolicy === 'APPROVAL' ? 'Send request' : spots === 0 && event.waitlistEnabled ? 'Join waitlist' : 'Confirm registration'} initialAnswers={registrationForm === 'edit' ? reg?.answers : undefined} /> : null}
       </Sheet>
       <ConfirmSheet open={asking} onClose={() => setAsking(false)} title={reg?.status === 'WAITLISTED' ? 'Leave the waitlist?' : reg?.status === 'PENDING_APPROVAL' ? 'Withdraw your request?' : 'Give up your place?'}

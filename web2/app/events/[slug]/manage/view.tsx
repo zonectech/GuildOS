@@ -9,9 +9,9 @@ import { useRouter } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { Notice, PageHero } from '@/components/layout/page';
 import { AnimatePresence } from 'motion/react';
-import { ArrowLeft, Ban, BellRing, Trash2, Check, ClipboardCheck, Clock3, Copy, CopyPlus, Download, ExternalLink, FileCheck2, FileSpreadsheet, FileText, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, Ban, BellRing, Trash2, Check, ClipboardCheck, Clock3, Copy, CopyPlus, Download, ExternalLink, Globe, FileCheck2, FileSpreadsheet, FileText, FileUp, LockKeyhole, Megaphone, Pencil, QrCode, Search, Sparkles, Star, TrendingUp, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
-  approveAttendee, declineAttendee, deleteDraft, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, extendEventEnd, openAttendance,
+  approveAttendee, declineAttendee, deleteDraft, confirmNextWaitlisted, addHelper, applyReport, issueReports, reviewIssue, cancelEvent, cloneEvent, corrections, correctCheckOut, eventAnalytics, eventInviteLink, eventRatings, finalize, helpers, issueCertificates, liveCounts, loadHostEvent, endEventNow, checkOutOnline, extendEventEnd, openAttendance,
   previewReport, registrations, removeHelper, sendUpdate, setRegistrationClosed, assignDuty, markPresent, correctCertificateName, type TeamDays, eventCaptions, saveShareCaption, teamLink, type EventCaptions, addAllVolunteers, copyTeam, teamSources, TEAM_DUTIES, type TeamSource,
   type AttendanceCorrection, type AttendanceRecord, type IssueReport, type AttendanceReport, type AttendeeStatus, type Helper, type LiveCounts, type Ratings,
 } from '@/lib/api/host';
@@ -534,6 +534,7 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to extend the event'); }
     finally { setBusy(false); }
   }
+  const online = ev.draft.mode === 'VIRTUAL' || ev.draft.mode === 'HYBRID';
   async function endNow() {
     await endEventNow(ev.id); await reload(); await refresh(); setMode('out');
     toast('Event ended. The scanner now checks people out.');
@@ -559,7 +560,9 @@ function Live({ ev, reloadPeople, reload }: { ev: Loaded; reloadPeople: () => Pr
         ))}
       </div>
       {notOpen ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[16px]">Check-in opens by itself 30 minutes before the start. To let people in sooner, open it now.</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in now</Btn></div>
+        <div className="flex flex-wrap items-center gap-3 rounded-none border-2 border-line bg-surface p-5"><p className="flex-1 text-[16px]">Check-in opens by itself 30 minutes before the start.{online ? ' Online attendees can join from 15 minutes before it.' : ' To let people in sooner, open it now.'}</p><Btn onClick={() => void open('CHECK_IN')}>Open check-in now</Btn></div>
+      ) : ev.draft.mode === 'VIRTUAL' ? (
+        <p className="flex items-start gap-2.5 border-2 border-line bg-surface p-5 text-[16px]"><Globe size={20} className="mt-0.5 shrink-0" /><span>Online attendees check themselves in when they tap <b>Check in and join</b> on the event page, and check out there after the end time.</span></p>
       ) : (
         <m.button type="button" whileTap={{ scale: 0.97 }} onClick={() => { setMode(ev.status === 'CHECK_OUT' ? 'out' : 'in'); setScanning(true); }} className="flex items-center justify-center gap-3 rounded-none bg-green py-6 text-[17px] font-extrabold text-white shadow-lift"><QrCode size={28} />Open scanner</m.button>
       )}
@@ -634,6 +637,14 @@ function After({ ev, people, reload, reloadPeople }: { ev: Loaded; people: Atten
     try { await finalize(ev.id); setConfirm(false); await reload(); await reloadPeople(); setParty(true); }
     catch (e) { toast(e instanceof Error ? e.message : 'Unable to finalize'); } finally { setBusy(false); }
   }
+  // Online attendees check themselves out; this catches the ones who closed the tab without doing it.
+  const onlineOpen = (ev.draft.mode === 'VIRTUAL' || ev.draft.mode === 'HYBRID') && !finalized && ['CHECK_IN', 'CHECK_OUT'].includes(ev.status) && incomplete.length > 0;
+  async function outOnline() {
+    setBusy(true);
+    try { const r = await checkOutOnline(ev.id); await reload(); await reloadPeople(); toast(r.checkedOut ? `Checked out ${r.checkedOut} online ${r.checkedOut === 1 ? 'attendee' : 'attendees'}` : 'Nobody was still checked in online'); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Unable to check out online attendees'); }
+    finally { setBusy(false); }
+  }
   async function issue() {
     setBusy(true);
     try { const r = await issueCertificates(ev.id); setIssued(r.totalCertificates); toast(`${r.issued} certificate${r.issued === 1 ? '' : 's'} issued`); await reloadPeople(); }
@@ -647,6 +658,7 @@ function After({ ev, people, reload, reloadPeople }: { ev: Loaded; people: Atten
           {incomplete.length ? (
             <>
               <p className="text-[15px] text-muted">{incomplete.length} {incomplete.length === 1 ? 'person' : 'people'} checked in but {incomplete.length === 1 ? 'was' : 'were'}n&apos;t scanned out. If you know when they left, correct it; every change is recorded with your reason.</p>
+              {onlineOpen ? <div className="flex flex-wrap items-center gap-3 text-[15px]"><span className="flex-1">Online attendees who stayed to the end but didn&apos;t check out can be checked out together.</span><Btn size="sm" kind="secondary" disabled={busy} onClick={() => void outOnline()}>Check out everyone online</Btn></div> : null}
               <ul className="flex flex-col divide-y divide-line rounded-2xl border-2 border-line">
                 {incomplete.map((p) => <li key={p.id} className="flex items-center gap-3 px-3 py-2.5"><Avatar name={p.name} size={32} /><span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{p.name}</b><small className="text-muted">In {time(p.checkInAt)} · no check-out</small></span><Btn size="sm" kind="secondary" onClick={() => setFixing(p)}>Correct</Btn></li>)}
               </ul>

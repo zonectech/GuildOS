@@ -90,7 +90,7 @@ function whenWhere(event: NotifiableEvent) {
   if (event.whatToBring) lines.push(`What to bring: ${event.whatToBring}`);
   // The meeting link is NOT emailed — online attendees unlock it by checking in
   // on the event page once the event is live (keeps attendance honest).
-  if (event.meetingLink) lines.push('Online: tap “Check in & join meeting” on the event page. It opens 15 minutes before start and checks you in as it takes you into the call');
+  if (event.meetingLink) lines.push('Online: tap “Check in and join” on the event page. It opens 15 minutes before the start and checks you in as it takes you into the call. After the end time, check out on the same page so the event counts');
   // The group chat IS emailed — every recipient of a whenWhere() notification holds a confirmed spot.
   if (event.chatLink) lines.push(`Join the attendee group chat: ${event.chatLink}`);
   return lines;
