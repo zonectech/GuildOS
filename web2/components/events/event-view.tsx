@@ -107,7 +107,10 @@ export function EventView({ slug, scroller, initial = null }: { slug: string; sc
     const after = fresh.event.goingCount;
     setDetail((d) => (d ? { ...d, ...fresh } : d));
     setMe(Boolean(fresh.viewerRegistration && ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED', 'PARTIAL_ATTENDANCE'].includes(fresh.viewerRegistration.status)));
-    if (after <= before) return fresh.event.checkedInCount !== detail.event.checkedInCount;
+    // An end time moved by the organizer (Extend, End now) or a status change counts as news, so the
+    // page keeps checking often and an online attendee's Check out button appears within seconds.
+    const moved = fresh.event.endDate !== detail.event.endDate || fresh.event.status !== detail.event.status;
+    if (after <= before) return moved || fresh.event.checkedInCount !== detail.event.checkedInCount;
     const joined = after - before;
     if (Date.now() - lastToast.current >= 30_000) {
       // No names: people who hide from guest lists must not be announced either.
