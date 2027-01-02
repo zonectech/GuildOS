@@ -108,6 +108,28 @@ export function CommunityCard({ c, next, live }: { c: Community; next?: Event | 
   );
 }
 
+/**
+ * The community card as it will look on Communities, drawn from a request that isn't sent yet: the same
+ * layout as CommunityCard, with local (blob:) pictures, no link and no members yet.
+ */
+export function CommunityCardPreview({ name, school, category, logoUrl, coverUrl }: { name: string; school: string; category: string; logoUrl?: string; coverUrl?: string }) {
+  return (
+    <div className="flex flex-col overflow-hidden rounded-none border-2 border-line bg-surface shadow-card">
+      <span className="relative h-24 overflow-hidden bg-[linear-gradient(135deg,var(--tint),var(--mist))]">{coverUrl ? <CoverArt src={coverUrl} local /> : null}</span>
+      <span className="relative z-10 -mt-8 flex items-end gap-2 px-4"><span className="rounded-full bg-surface p-1 shadow-card">
+        {logoUrl ? <img src={logoUrl} alt="" className="size-14 rounded-full bg-surface object-contain p-0.5" /> : <span className="grid size-14 place-items-center rounded-full bg-surface"><Crest name={name || 'Community'} size={56} tilt={0} /></span>}
+      </span></span>
+      <span className="flex flex-col gap-1.5 px-4 pt-2 pb-4">
+        <b className="truncate font-display text-[16px] leading-tight tracking-tight">{name || 'Community name'}</b>
+        <span className="truncate text-[14px] text-muted">{school || 'Your school'}</span>
+        {category ? <span className="w-fit rounded-none bg-mist px-2.5 py-0.5 text-[11.5px] font-semibold text-muted">{categoryLabel(category)}</span> : null}
+        <span className="flex items-center gap-2 pt-2 text-[14px] font-semibold text-muted"><Users size={14} /><span className="tabular-nums">1 member</span></span>
+        <span className="truncate text-[12.5px] text-muted">No upcoming events</span>
+      </span>
+    </div>
+  );
+}
+
 const MEDAL: [string, 'gold' | 'ink' | 'coral'][] = [['1st', 'gold'], ['2nd', 'ink'], ['3rd', 'coral']];
 
 /**
