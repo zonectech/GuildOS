@@ -67,7 +67,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       'Discover and register/RSVP for events. Some are instant, some need organizer approval; multi-day events let ' +
       'you pick which days you will attend, and some events have parallel sections/tracks (e.g. Data Science vs Coding) ' +
       'where you pick exactly one at registration (you can switch later if there is space). You get a QR pass, and ' +
-      'attendance is verified by checking IN and OUT at the event (online events: one tap “Check in & join meeting” from 15 minutes before start; it records attendance and opens the call). ' +
+      'attendance is verified by checking IN and OUT at the event (online events: one tap “Check in and join” from 15 minutes before start; it records attendance and opens the call). ' +
       'See your registrations at /my-events, save events for later (/events/saved), and subscribe your phone calendar ' +
       'once from /my-events ("Subscribe in calendar") so every registered event syncs automatically. On paid events, ' +
       'sharing from the event page gives you a personal referral link, and tickets bought through it are credited to you on ' +
@@ -85,7 +85,7 @@ export const STUDENT_CAPABILITIES: Capability[] = [
       '## Your QR pass and attendance',
       '- After registering you get a personal QR pass on the event page (also emailed for paid tickets).',
       '- Attendance is verified by scanning IN when you arrive and OUT when you leave. Both scans matter for certificates.',
-      '- Online events: the meeting link stays hidden until check-in. From 15 minutes before start, one tap on “Check in & join meeting” records your attendance and opens the call. A “doors open” notification pings you the moment check-in unlocks.',
+      '- Online events: the meeting link stays hidden until check-in. From 15 minutes before start, one tap on “Check in and join” records your attendance and opens the call. A “doors open” notification pings you the moment check-in unlocks.',
       '- Partner-org chapters (MLSA, GDG…): organizers can attach an official partner registration link (e.g. a Microsoft form). Attendees register on Kintriva first (that is what powers attendance, certificates and points), then get the partner form as a follow-up step on the event page and in their confirmation email.',
       '- On multi-day events, the same QR pass works every day.',
       '',

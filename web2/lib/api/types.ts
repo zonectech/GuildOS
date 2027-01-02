@@ -115,6 +115,8 @@ export interface Registration {
   passCode?: string;
   checkInAt: string | null;
   checkOutAt: string | null;
+  /** How this person attends: fixed by the event's mode, chosen at registration on a hybrid event. */
+  attendanceMode?: 'ONLINE' | 'PHYSICAL' | null;
 }
 
 export interface Attendance { checkInAt: string | null; checkOutAt: string | null; counted: boolean }

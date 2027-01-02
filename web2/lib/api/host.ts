@@ -151,6 +151,8 @@ export const sendUpdate = (id: string, subject: string, message: string) =>
 export const openAttendance = (id: string, status: 'CHECK_IN' | 'CHECK_OUT') => api(`/api/events/${enc(id)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
 /** The event finished early: the end time becomes now and check-out starts. */
 export const endEventNow = (id: string) => api(`/api/events/${enc(id)}/end-now`, { method: 'POST', body: '{}' });
+/** After the end time: checks out every online attendee who is still checked in, by the same rules as the scanner. */
+export const checkOutOnline = (id: string) => api<{ checkedOut: number; completed: number; partial: number }>(`/api/events/${enc(id)}/attendance/check-out-online`, { method: 'POST', body: '{}' });
 /** The event is running late: move the end time back by 5 to 240 minutes (only before any check-out). */
 export const extendEventEnd = (id: string, minutes: number) => api(`/api/events/${enc(id)}/extend`, { method: 'POST', body: JSON.stringify({ minutes }) });
 export const setRegistrationClosed = (id: string, closed: boolean) =>

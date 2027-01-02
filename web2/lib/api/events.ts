@@ -14,7 +14,7 @@ type RawEvent = {
   shareCaption?: string;
   attendanceSource?: 'GUILDOS' | 'EXTERNAL'; attendanceFinalizedAt?: string | null; finalizesAt?: string | null; partnerRegistrationUrl?: string; partnerRegistrationLabel?: string; days?: unknown[];
 };
-type RawRegistration = { _id: string; status: Registration['status']; qrToken: string; passCode?: string; checkInAt: string | null; checkOutAt: string | null; answers?: Registration['answers'] };
+type RawRegistration = { _id: string; status: Registration['status']; qrToken: string; passCode?: string; checkInAt: string | null; checkOutAt: string | null; answers?: Registration['answers']; attendanceMode?: Registration['attendanceMode'] };
 type RawDetail = {
   event: RawEvent;
   community: { id: string; name: string; slug: string; logo: string; verificationStatus: string; shortDescription?: string; category?: string; university?: string; memberCount?: number; eventCount?: number } | null;
@@ -72,7 +72,7 @@ function toEvent(e: RawEvent, community?: RawDetail['community']): Event {
 }
 
 const toRegistration = (r: RawRegistration | null): Registration | null =>
-  r ? { id: r._id, status: r.status, qrToken: r.qrToken, passCode: r.passCode, checkInAt: r.checkInAt, checkOutAt: r.checkOutAt, answers: r.answers ?? [] } : null;
+  r ? { id: r._id, status: r.status, qrToken: r.qrToken, passCode: r.passCode, checkInAt: r.checkInAt, checkOutAt: r.checkOutAt, answers: r.answers ?? [], attendanceMode: r.attendanceMode ?? null } : null;
 
 /* ── Real endpoints ── */
 /** All public events, or one community's (including events it co-hosted). */
@@ -130,8 +130,18 @@ export async function calendarFeedUrl(): Promise<string> {
   return `${API_BASE_URL}${r.path}`;
 }
 
-export async function register(eventId: string, answers: Record<string, string> = {}, inviteToken?: string): Promise<Registration> {
-  const r = await api<{ registration: RawRegistration }>(`/api/events/${enc(eventId)}/register`, { method: 'POST', body: JSON.stringify({ answers, ...(inviteToken ? { inviteToken } : {}) }) });
+export async function register(eventId: string, answers: Record<string, string> = {}, inviteToken?: string, attendanceMode?: 'ONLINE' | 'PHYSICAL'): Promise<Registration> {
+  const r = await api<{ registration: RawRegistration }>(`/api/events/${enc(eventId)}/register`, { method: 'POST', body: JSON.stringify({ answers, ...(inviteToken ? { inviteToken } : {}), ...(attendanceMode ? { attendanceMode } : {}) }) });
+  return toRegistration(r.registration) as Registration;
+}
+/** Online attendees check themselves in when they join; the meeting link comes back with it. */
+export async function selfCheckIn(eventId: string): Promise<{ registration: Registration; meetingLink: string }> {
+  const r = await api<{ registration: RawRegistration; meetingLink?: string }>(`/api/events/${enc(eventId)}/attendance/self-check-in`, { method: 'POST', body: '{}' });
+  return { registration: toRegistration(r.registration) as Registration, meetingLink: r.meetingLink ?? '' };
+}
+/** Online attendees check themselves out after the end time, so the event counts. */
+export async function selfCheckOut(eventId: string): Promise<Registration> {
+  const r = await api<{ registration: RawRegistration }>(`/api/events/${enc(eventId)}/attendance/self-check-out`, { method: 'POST', body: '{}' });
   return toRegistration(r.registration) as Registration;
 }
 export const cancelPlace = (eventId: string) => api(`/api/events/${enc(eventId)}/register`, { method: 'DELETE' });
